@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Usool – Check-in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#000000}
+a{color:#007A00}a:hover{color:#005C00}
+a,button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity 120ms ease-out,background-color 150ms ease-out}
+a:active,button:active{opacity:.82}
+:focus-visible{outline:3px solid #1A5F8D;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FAF8F3; display: flex; flex-direction: column; gap: 20px; padding: 52px 22px 28px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #000000; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Lesson.dc.html" aria-label="Close check-in" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E1DFD7; display: flex; align-items: center; justify-content: center; flex: none">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+    <div style="flex: 1; display: flex; gap: 4px">
+      <sc-for list="{{ segs }}" as="g" hint-placeholder-count="3">
+        <span style="{{ g.style }}"></span>
+      </sc-for>
+    </div>
+    <span style="font-size: 12px; font-weight: 700; color: #5E5E5E">{{ counter }}</span>
+  </div>
+
+  <sc-if value="{{ inQuiz }}" hint-placeholder-val="{{ true }}">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #7A6635">{{ q.topic }}</span>
+        <h1 style="margin: 0; font-size: 23px; line-height: 1.3; font-weight: 800; letter-spacing: -0.015em">{{ q.prompt }}</h1>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <sc-for list="{{ opts }}" as="o" hint-placeholder-count="3">
+          <button type="button" onClick="{{ o.pick }}" style="{{ o.style }}">
+            <span style="flex: 1; text-align: left">{{ o.text }}</span>
+            <sc-if value="{{ o.showRight }}" hint-placeholder-val="{{ false }}">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#009000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Correct" role="img"><path d="M5 12l5 5 9-10"></path></svg>
+            </sc-if>
+            <sc-if value="{{ o.showWrong }}" hint-placeholder-val="{{ false }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A3412" stroke-width="2.6" stroke-linecap="round" aria-label="Not quite" role="img"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFFFFF; border: 1px solid #E1DFD7; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 14px; font-weight: 800; color: #007A00">{{ verdict }}</span>
+          <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #3A3A3A">{{ q.why }}</p>
+        </div>
+      </sc-if>
+      <div style="margin-top: auto">
+        <sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ next }}" style="width: 100%; height: 56px; border-radius: 28px; border: none; background: #007A00; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">{{ nextLabel }}</button>
+        </sc-if>
+        <sc-if value="{{ waiting }}" hint-placeholder-val="{{ true }}">
+          <p style="margin: 0; text-align: center; font-size: 13px; color: #5E5E5E">Choose an answer. There's no penalty for getting it wrong.</p>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ finished }}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; text-align: center">
+      <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#009000" stroke-width="1.2" aria-hidden="true"><rect x="5" y="5" width="14" height="14"></rect><rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)"></rect><circle cx="12" cy="12" r="2.4" fill="#AF934C" stroke="none"></circle></svg>
+      <h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em">{{ score }} of 3</h1>
+      <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #4A4A4A; max-width: 300px">Alhamdulillah. Knowledge brings you closer to God when you act on it. Next up: wudu, the ritual washing.</p>
+      <a href="Wudu.dc.html" style="margin-top: 12px; display: flex; align-items: center; justify-content: center; width: 100%; height: 56px; border-radius: 28px; background: #007A00; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none">Start the wudu guide</a>
+      <button type="button" onClick="{{ restart }}" style="height: 44px; border: none; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: #007A00; cursor: pointer">Try again</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { i: 0, picked: null, score: 0 }; }
+  renderVals() {
+    const Q = [
+      { topic: 'The three dimensions', prompt: 'Which dimension is "to worship God as though you see Him"?',
+        opts: ['Islam: practice', 'Iman: faith', 'Ihsan: refinement'], a: 2,
+        why: 'Ihsan is the state of the heart: full awareness of and reverence for God. It gives the other two their purpose.' },
+      { topic: 'The five rulings', prompt: 'Feeding a needy person, when it is not owed, falls under which ruling?',
+        opts: ['Required (fard)', 'Commendable (mustahab)', 'Permissible (mubah)', 'Disliked (makruh)'], a: 1,
+        why: 'A commendable act earns reward from God, and leaving it is not a sin, only a missed opportunity.' },
+      { topic: 'Wudu', prompt: 'Which of these is an essential part of wudu, without which it is invalid?',
+        opts: ['Rinsing the mouth', 'Washing the face, arms and feet', 'Wiping the ears', 'Saying the testimony afterward'], a: 1,
+        why: 'The essentials are the intention, washing the face, arms and feet once, wiping the head, and no long break. The rest are recommended.' }
+    ];
+    const { i, picked, score } = this.state;
+    const finished = i >= Q.length;
+    const q = Q[Math.min(i, Q.length - 1)];
+    const answered = picked !== null;
+    const base = { display: 'flex', alignItems: 'center', gap: '10px', width: '100%', minHeight: '56px', padding: '12px 16px', borderRadius: '16px', fontFamily: 'inherit', fontSize: '15px', fontWeight: 600, color: '#000000', cursor: answered ? 'default' : 'pointer', boxSizing: 'border-box', background: '#FFFFFF', border: '1px solid #E1DFD7' };
+    return {
+      inQuiz: !finished, finished, q, answered, waiting: !answered, score,
+      counter: finished ? 'Done' : (i + 1) + ' / ' + Q.length,
+      segs: Q.map((_, k) => ({ style: { flex: 1, height: '5px', borderRadius: '3px', background: k < i || finished ? '#009000' : (k === i ? '#AF934C' : '#E1DFD7') } })),
+      verdict: answered ? (picked === q.a ? 'That’s right.' : 'Not quite. Here’s why:') : '',
+      nextLabel: i === Q.length - 1 ? 'See results' : 'Next question',
+      opts: q.opts.map((t, k) => {
+        const right = answered && k === q.a;
+        const wrong = answered && k === picked && k !== q.a;
+        const style = right ? { ...base, background: '#E6F4E6', border: '2px solid #009000' } : (wrong ? { ...base, background: '#FDF0E9', border: '2px solid #C2410C' } : base);
+        return { text: t, style, showRight: right, showWrong: wrong,
+          pick: () => { if (this.state.picked === null) this.setState({ picked: k, score: this.state.score + (k === q.a ? 1 : 0) }); } };
+      }),
+      next: () => this.setState({ i: this.state.i + 1, picked: null }),
+      restart: () => this.setState({ i: 0, picked: null, score: 0 })
+    };
+  }
+}
+</script>
+</body>
+</html>

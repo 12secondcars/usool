@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Usool – The Path</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#000000}
+a{color:#007A00}a:hover{color:#005C00}
+a,button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity 120ms ease-out,background-color 150ms ease-out}
+a:active,button:active{opacity:.82}
+:focus-visible{outline:3px solid #1A5F8D;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 4480px; box-sizing: border-box; background: #FAF8F3; display: flex; flex-direction: column; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #000000; overflow: hidden">
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 52px 20px 20px; min-height: 0">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font-size: 13px; font-weight: 600; color: #5E5E5E">{{ doneCount }} of {{ total }} lessons complete</span>
+      <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">Your path</h1>
+      <p style="margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: #4A4A4A">Seven stages, in the order of <em>Being Muslim: A Practical Guide</em>. Essential lessons come first so you can pray within your first weeks.</p>
+    </div>
+
+    <div role="group" aria-label="Lesson filter" style="display: flex; background: #ECEAE3; border-radius: 14px; padding: 4px; gap: 4px">
+      <sc-for list="{{ filters }}" as="f" hint-placeholder-count="2">
+        <sc-if value="{{ f.on }}" hint-placeholder-val="{{ false }}">
+          <button type="button" onClick="{{ f.pick }}" aria-pressed="true" style="flex: 1; height: 44px; border-radius: 11px; border: none; background: #FFFFFF; font-family: inherit; font-size: 13.5px; font-weight: 700; color: #007A00; cursor: pointer">{{ f.label }}</button>
+        </sc-if>
+        <sc-if value="{{ f.off }}" hint-placeholder-val="{{ true }}">
+          <button type="button" onClick="{{ f.pick }}" aria-pressed="false" style="flex: 1; height: 44px; border-radius: 11px; border: none; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 600; color: #4A4A4A; cursor: pointer">{{ f.label }}</button>
+        </sc-if>
+      </sc-for>
+    </div>
+
+    <sc-for list="{{ stages }}" as="s" hint-placeholder-count="7">
+      <section style="background: #FFFFFF; border: 1px solid #E1DFD7; border-radius: 20px; overflow: hidden">
+        <div style="width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px 10px; box-sizing: border-box; color: #000000">
+          <span style="{{ s.badge }}">{{ s.num }}</span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+            <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #7A6635">{{ s.dim }}</span>
+            <span style="font-size: 16px; font-weight: 800; letter-spacing: -0.01em">{{ s.title }}</span>
+            <span style="font-size: 12px; color: #5E5E5E">{{ s.done }} of {{ s.count }} done</span>
+          </span>
+        </div>
+        <p style="margin: 0 16px 12px; font-size: 13px; line-height: 1.5; color: #4A4A4A">{{ s.about }}</p>
+        <div style="height: 4px; background: #F0EEE8; margin: 0 16px 10px; border-radius: 2px"><div style="{{ s.bar }}"></div></div>
+        <sc-if value="{{ s.open }}" hint-placeholder-val="{{ true }}">
+          <ol style="list-style: none; margin: 0; padding: 0 8px 10px; display: flex; flex-direction: column">
+            <sc-for list="{{ s.lessons }}" as="l" hint-placeholder-count="4">
+              <li>
+                <a href="{{ l.href }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 8px; border-radius: 12px; text-decoration: none; color: #000000">
+                  <sc-if value="{{ l.isDone }}" hint-placeholder-val="{{ false }}">
+                    <span style="flex: none; width: 26px; height: 26px; border-radius: 13px; background: #007A00; display: flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>
+                  </sc-if>
+                  <sc-if value="{{ l.isNow }}" hint-placeholder-val="{{ false }}">
+                    <span style="flex: none; width: 26px; height: 26px; border-radius: 13px; border: 2px solid #AF934C; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 5px; background: #AF934C"></span></span>
+                  </sc-if>
+                  <sc-if value="{{ l.isNext }}" hint-placeholder-val="{{ true }}">
+                    <span style="flex: none; width: 26px; height: 26px; border-radius: 13px; border: 1.5px solid #C9CCC6; box-sizing: border-box"></span>
+                  </sc-if>
+                  <span style="flex: 1; font-size: 14.5px; font-weight: 600; line-height: 1.3">{{ l.t }}</span>
+                  <sc-if value="{{ l.ess }}" hint-placeholder-val="{{ false }}">
+                    <span style="flex: none; font-size: 12px; font-weight: 700; color: #007A00; background: #E6F4E6; padding: 3px 7px; border-radius: 8px">Essential</span>
+                  </sc-if>
+                </a>
+              </li>
+            </sc-for>
+          </ol>
+        </sc-if>
+      </section>
+    </sc-for>
+  </div>
+
+  <nav aria-label="Main" style="display: flex; justify-content: space-around; align-items: center; height: 78px; padding-bottom: 14px; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E1DFD7">
+    <a href="Home.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 64px; min-height: 48px; text-decoration: none; color: #5E5E5E; font-size: 12px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20H4z"></path><path d="M10 20v-5h4v5"></path></svg>Today</a>
+    <a href="Path.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 64px; min-height: 48px; text-decoration: none; color: #007A00; font-size: 12px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="6" r="2"></circle><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"></path></svg>Path</a>
+    <a href="Times.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 64px; min-height: 48px; text-decoration: none; color: #5E5E5E; font-size: 12px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7.5V12l3 2"></path></svg>Prayer</a>
+    <a href="Words.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 64px; min-height: 48px; text-decoration: none; color: #5E5E5E; font-size: 12px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"></path><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"></path></svg>Words</a>
+    <a href="Heart.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 64px; min-height: 48px; text-decoration: none; color: #5E5E5E; font-size: 12px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Heart</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":4480}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { open: 3, filter: 'all' }; }
+  renderVals() {
+    // status: d = done, n = now (current), blank = not started; e = essential
+    const L = 'Lesson.dc.html';
+    const stages = [
+      { num: 1, dim: 'Starting point', title: 'Foundations', lessons: [
+        { t: 'Advice for the journey', s: 'd' }, { t: 'The human story', s: 'd' },
+        { t: 'The three dimensions of Islam', s: 'd', e: 1 }, { t: 'How Islam is learned', s: 'd', h: 'Schools.dc.html' } ] },
+      { num: 2, dim: 'Iman · Belief', title: 'What Muslims believe', lessons: [
+        { t: 'The testimony of faith', s: 'd', e: 1, h: 'Belief1.dc.html' }, { t: 'The oneness of God', s: 'd', e: 1, h: 'Belief2.dc.html' },
+        { t: 'Faith built on reason', s: 'd', h: 'Belief3.dc.html' }, { t: 'The 99 Names of God', s: 'd', h: 'Belief4.dc.html' },
+        { t: 'Angels and jinn', s: 'd', h: 'Belief5.dc.html' }, { t: 'Scriptures and messengers', s: 'd', h: 'Belief6.dc.html' },
+        { t: 'The Day of Judgment', s: '', h: 'Belief7.dc.html' }, { t: 'Divine decree', s: '', h: 'Belief8.dc.html' } ] },
+      { num: 3, dim: 'Islam · Practice', title: 'Worship', lessons: [
+        { t: 'The five rulings', s: 'd', h: 'Worship1.dc.html' }, { t: 'Cleanliness and purity', s: 'd', e: 1, h: 'Worship2.dc.html' },
+        { t: 'Wudu: the ritual washing', s: 'n', e: 1, h: 'Wudu.dc.html' }, { t: 'Ghusl: the ritual bath', s: '', e: 1, h: 'Worship4.dc.html' },
+        { t: 'The prayer, step by step', s: '', e: 1, h: 'Prayer.dc.html' }, { t: 'Calls to prayer and presence in prayer', s: '', h: 'PrayerMore.dc.html' },
+        { t: 'The five daily prayers', s: '', e: 1, h: 'Times.dc.html' }, { t: 'Travel and joining a prayer late', s: '', h: 'Worship8.dc.html' },
+        { t: 'Purifying alms (zakah)', s: '', h: 'Zakat.dc.html' }, { t: 'Fasting Ramadan', s: '', h: 'Worship10.dc.html' },
+        { t: 'Hajj and ʿumrah', s: '', h: 'Worship11.dc.html' }, { t: 'Voluntary worship, duʿaʾ and dhikr', s: '', h: 'Worship12.dc.html' },
+        { t: 'Rulings particular to women', s: '', h: 'Worship13.dc.html' } ] },
+      { num: 4, dim: 'Ihsan · Refinement', title: 'The heart', lessons: [
+        { t: 'Human consciousness: fitrah, nafs, reason', s: '', h: 'Heart1.dc.html' }, { t: 'The path of refinement', s: '', h: 'Heart2.dc.html' },
+        { t: 'Destructive vices', s: '', h: 'Heart3.dc.html' }, { t: 'Saving virtues', s: '', h: 'Heart4.dc.html' }, { t: 'Noble character (adab)', s: '', h: 'Heart5.dc.html' } ] },
+      { num: 5, dim: 'Sources', title: 'The Prophet ﷺ and the Quran', lessons: [
+        { t: 'The role of the Prophet ﷺ', s: '', h: 'Prophet1.dc.html' }, { t: 'Sending blessings (salawat)', s: '', h: 'Prophet2.dc.html' },
+        { t: 'His life in Mecca', s: '', h: 'Prophet3.dc.html' }, { t: 'His life in Medina', s: '', h: 'Prophet4.dc.html' },
+        { t: 'The nature of the Quran', s: '', h: 'Quran1.dc.html' }, { t: 'Major themes of the Quran', s: '', h: 'Quran2.dc.html' },
+        { t: 'Short surahs for your prayer', s: '', e: 1, h: 'Quran3.dc.html' } ] },
+      { num: 6, dim: 'Sacred time', title: 'The Muslim year', lessons: [
+        { t: 'The lunar calendar', s: '', h: 'Year1.dc.html' }, { t: 'The Friday prayer (Jumuʿah)', s: '', e: 1, h: 'Year2.dc.html' },
+        { t: 'Ramadan and ʿId al-Fitr', s: '', h: 'Year3.dc.html' }, { t: 'ʿId al-Adha', s: '', h: 'Year4.dc.html' } ] },
+      { num: 7, dim: 'Lifestyle', title: 'Living Islam', lessons: [
+        { t: 'Living by God\u2019s law', s: '', h: 'Life1.dc.html' }, { t: 'Halal food and drink', s: '', e: 1, h: 'Life2.dc.html' },
+        { t: 'Dress, modesty and hygiene', s: '', h: 'Life3.dc.html' }, { t: 'Money, inheritance and usury', s: '', h: 'Life4.dc.html' },
+        { t: 'Everyday etiquette', s: '', e: 1, h: 'Life5.dc.html' }, { t: 'Men, women and marriage', s: '', h: 'Life6.dc.html' },
+        { t: 'Family, kin and neighbors', s: '', h: 'Life7.dc.html' }, { t: 'Community, differences and culture', s: '', h: 'Life8.dc.html' } ] }
+    ];
+    const ABOUT = {
+      1: 'Where Islam sits in the human story, the map of the religion, and how its knowledge is passed down.',
+      2: 'The six things every Muslim believes in, built on the testimony of faith.',
+      3: 'The five rulings, purity, and the Five Pillars, with the prayer at the center.',
+      4: 'How the soul works, the vices to remove, and the virtues to grow, until your character resembles the Prophet’s ﷺ.',
+      5: 'Who the Prophet ﷺ is to us, his life, and the nature and themes of the Quran.',
+      6: 'The Islamic calendar, Friday prayer, and the two festivals.',
+      7: 'How Islamic law shapes daily life: food, dress, money, manners, marriage, family, community and culture.'
+    };
+    const ess = this.state.filter === 'ess';
+    let doneCount = 0, total = 0;
+    stages.forEach((s) => s.lessons.forEach((l) => { total++; if (l.s === 'd') doneCount++; }));
+    return {
+      doneCount, total,
+      filters: [{ id: 'all', label: 'All lessons' }, { id: 'ess', label: 'Essentials first' }].map((f) => ({
+        ...f, on: this.state.filter === f.id, off: this.state.filter !== f.id, pick: () => this.setState({ filter: f.id })
+      })),
+      stages: stages.map((s) => {
+        const done = s.lessons.filter((l) => l.s === 'd').length;
+        const open = true;
+        const complete = done === s.lessons.length;
+        const shown = ess ? s.lessons.filter((l) => l.e) : s.lessons;
+        return {
+          num: s.num, dim: s.dim, title: s.title, about: ABOUT[s.num], done, count: s.lessons.length, open, openStr: open ? 'true' : 'false',
+          toggle: () => this.setState({ open: open ? 0 : s.num }),
+          badge: { flex: 'none', width: '40px', height: '40px', borderRadius: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '16px', fontWeight: 800, background: complete ? '#007A00' : (done > 0 ? '#F6F2E8' : '#F0EEE8'), color: complete ? '#FFFFFF' : (done > 0 ? '#7A6635' : '#5E5E5E') },
+          chev: { flex: 'none', transform: open ? 'rotate(180deg)' : 'none' },
+          bar: { width: Math.round(done / s.lessons.length * 100) + '%', height: '4px', borderRadius: '2px', background: complete ? '#007A00' : '#AF934C' },
+          lessons: shown.map((l) => ({ t: l.t, ess: !!l.e, isDone: l.s === 'd', isNow: l.s === 'n', isNext: l.s === '', href: l.h || L }))
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

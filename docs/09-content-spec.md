@@ -1,0 +1,559 @@
+# 09 · Content Spec
+
+**Product:** Usool · **Status:** v1.0 · **Last updated:** 29 Nov 2026
+**Owner:** content-writer (new text), content-pipeline (structure), content-integrity (verification), human scholar (sign-off)
+**Rule zero:** this document and the prototype together are the real, finished content the app ships with. Nothing in the app may say "Lorem ipsum", "[MENTOR NAME]", "TBD" or any other placeholder. The CI content linter fails the build if it finds one.
+
+---
+
+## 0. Where the content comes from
+
+| Source | What | Status |
+|---|---|---|
+| **The prototype** (64 frames) | 47 of 49 lessons, all 58 Words, all 99 Names, the Heart page, Schools compared (2 parts), 3 tour profiles, Opening, Welcome, Today, Prayer, Qiblah, Zakah, Circle copy | Written and source-checked on 29 Nov 2026 (§6.2). **Awaiting human scholar sign-off.** Extracted verbatim by `tools/extract-prototype` |
+| **This document** | Lessons 1.1 and 1.2 (§4), check-ins for all 12 Essential lessons (§5), all system copy the prototype doesn't have: permissions, notifications, empty states, errors, Settings, Circle real states (§7) | Finished here. **Awaiting source check and scholar sign-off** |
+| **islamicapi.com (build time)** | 99 Names transliteration, Arabic and meanings; duʿaʾ text (e.g. dua 170, after wudu) | Snapshotted into `content/`, then reviewed like any other text |
+| **islamicapi.com (runtime)** | Prayer times, Hijri date, suhur/iftar, nisab | Live data, display rules in §8 |
+| **quranenc.com** | Uthmani Arabic for every Quran passage | Pinned snapshot; byte-exact comparison in CI |
+
+---
+
+## 1. Content inventory
+
+### 1.1 The Path: 7 stages, 49 lessons
+
+E = Essential (12 total). Check-in: ✅ exists in prototype · 🆕 written in §5 · P2 = Phase 2. Minutes marked "est." have no read time in the prototype; confirm after extraction (words ÷ 200 wpm, rounded up).
+
+| ID | Stage | Lesson | Min | E | Template | Prototype frame | Status | Check-in |
+|---|---|---|---|---|---|---|---|---|
+| 1.1 | Foundations | Advice for the journey | 5 | | article | none | 🆕 §4.1 | P2 |
+| 1.2 | Foundations | The human story | 7 | | article | none | 🆕 §4.2 | P2 |
+| 1.3 | Foundations | The three dimensions of Islam | 7 | E | article | 04 Lesson | Built | ✅ + 🆕 (§5.1) |
+| 1.4 | Foundations | How Islam is learned (the four schools of law) | 8 | | schools | 1.4 | Built | P2 |
+| 2.1 | Belief | The testimony of faith | 6 | E | article | 2.1 | Built | 🆕 |
+| 2.2 | Belief | The oneness of God | 7 | E | article | 2.2 | Built | 🆕 |
+| 2.3 | Belief | Faith built on reason | 8 | | article | 2.3 | Built | P2 |
+| 2.4 | Belief | The 99 Names of God | 5 | | article | 2.4 (+ 09b/09c) | Built | P2 |
+| 2.5 | Belief | Angels and jinn | 7 | | article | 2.5 | Built | P2 |
+| 2.6 | Belief | Scriptures and messengers | 10 | | article | 2.6 | Built | P2 |
+| 2.7 | Belief | The Day of Judgment | 7 | | article | 2.7 | Built | P2 |
+| 2.8 | Belief | Divine decree | 6 | | article | 2.8 | Built | P2 |
+| 3.1 | Worship | The five rulings | 7 | | article | 3.1 | Built | P2 (uses prototype quiz Q2) |
+| 3.2 | Worship | Cleanliness and purity | 8 | E | article | 3.2 | Built | 🆕 |
+| 3.3 | Worship | Wudu: the ritual washing | 6 | E | guide | 06 Wudu | Built | 🆕 (uses prototype quiz Q3) |
+| 3.4 | Worship | Ghusl: the ritual bath | 6 | E | guide | 3.4 | Built | 🆕 |
+| 3.5 | Worship | The prayer, step by step | 12 est. | E | prayerSteps | 08 How to pray | Built | 🆕 |
+| 3.6 | Worship | Calls to prayer and presence in prayer | 10 est. | | article | 08b Prayer reference | Built | P2 |
+| 3.7 | Worship | The five daily prayers | 6 est. | E | prayerTimes | 07 Prayer | Built | 🆕 |
+| 3.8 | Worship | Travel and joining a prayer late | 6 | | article | 3.8 | Built | P2 |
+| 3.9 | Worship | Purifying alms (zakah) | 6 est. | | zakat | 12 Zakah | Built | P2 |
+| 3.10 | Worship | Fasting Ramadan | 10 | | article | 3.10 | Built | P2 (Ramadan) |
+| 3.11 | Worship | Hajj and ʿumrah | 10 | | article | 3.11 | Built | P2 |
+| 3.12 | Worship | Voluntary worship, duʿaʾ and dhikr | 10 | | article | 3.12 | Built | P2 |
+| 3.13 | Worship | Rulings particular to women | 6 | | article | 3.13 | Built | P2 |
+| 4.1 | The heart | Human consciousness: fitrah, nafs, reason | 8 | | article | 4.1 | Built | P2 |
+| 4.2 | The heart | The path of refinement | 8 | | article | 4.2 | Built | P2 |
+| 4.3 | The heart | Destructive vices | 10 | | article | 4.3 | Built | P2 |
+| 4.4 | The heart | Saving virtues | 10 | | article | 4.4 | Built | P2 |
+| 4.5 | The heart | Noble character (adab) | 10 | | article | 4.5 | Built | P2 |
+| 5.1 | The Prophet ﷺ and the Quran | The role of the Prophet ﷺ | 12 | | article | 5.1 | Built | P2 |
+| 5.2 | The Prophet ﷺ and the Quran | Sending blessings (salawat) | 7 | | article | 5.2 | Built | P2 |
+| 5.3 | The Prophet ﷺ and the Quran | His life in Mecca | 12 | | article | 5.3 | Built | P2 |
+| 5.4 | The Prophet ﷺ and the Quran | His life in Medina | 14 | | article | 5.4 | Built | P2 |
+| 5.5 | The Prophet ﷺ and the Quran | The nature of the Quran | 12 | | article | 5.5 | Built | P2 |
+| 5.6 | The Prophet ﷺ and the Quran | Major themes of the Quran | 8 | | article | 5.6 | Built | P2 |
+| 5.7 | The Prophet ﷺ and the Quran | Short surahs for your prayer | 10 | E | article | 5.7 | Built | 🆕 |
+| 6.1 | The Muslim year | The lunar calendar | 7 | | article | 6.1 | Built | P2 |
+| 6.2 | The Muslim year | The Friday prayer (Jumuʿah) | 9 | E | article | 6.2 | Built | 🆕 |
+| 6.3 | The Muslim year | Ramadan and ʿId al-Fitr | 10 | | article | 6.3 | Built | P2 (Ramadan) |
+| 6.4 | The Muslim year | ʿId al-Adha | 7 | | article | 6.4 | Built | P2 |
+| 7.1 | Living Islam | Living by God's law | 6 | | article | 7.1 | Built | P2 |
+| 7.2 | Living Islam | Halal food and drink | 6 | E | article | 7.2 | Built | 🆕 |
+| 7.3 | Living Islam | Dress, modesty and hygiene | 8 | | article | 7.3 | Built | P2 |
+| 7.4 | Living Islam | Money, inheritance and usury | 6 | | article | 7.4 | Built | P2 |
+| 7.5 | Living Islam | Everyday etiquette | 9 | E | article | 7.5 | Built | 🆕 |
+| 7.6 | Living Islam | Men, women and marriage | 10 | | article | 7.6 | Built | P2 |
+| 7.7 | Living Islam | Family, kin and neighbors | 9 | | article | 7.7 | Built | P2 |
+| 7.8 | Living Islam | Community, differences and culture | 12 | | article | 7.8 | Built | P2 |
+
+**Counts (CI-checked):** 4 + 8 + 13 + 5 + 7 + 4 + 8 = 49 lessons; 12 Essential.
+
+**Stage "about" lines** (Path screen, verbatim from the prototype):
+1. Where Islam sits in the human story, the map of the religion, and how its knowledge is passed down.
+2. The six things every Muslim believes in, built on the testimony of faith.
+3. The five rulings, purity, and the Five Pillars, with the prayer at the center.
+4. How the soul works, the vices to remove, and the virtues to grow, until your character resembles the Prophet's ﷺ.
+5. Who the Prophet ﷺ is to us, his life, and the nature and themes of the Quran.
+6. The Islamic calendar, Friday prayer, and the two festivals.
+7. How Islamic law shapes daily life: food, dress, money, manners, marriage, family, community and culture.
+
+### 1.2 Other content
+
+| Item | Count | Source | Notes |
+|---|---|---|---|
+| Words | 58 (Belief/Iman 16, Worship/Islam 25, The heart/Ihsan 17) | 09 Words | Verbatim |
+| 99 Names | 99 | 09b, 09c (from islamicapi.com asma-ul-husna) | One list in the app |
+| Heart page | 4 states, 7 vices, 7 virtues | 10 The heart | Verbatim |
+| Schools compared | Part 1 (purity, prayer), Part 2 (travel, fasting, zakah, daily life) | 13, 13b (`DATA` in script) | Verbatim |
+| Imams | 4 | 1.4 | Verbatim |
+| Tour | 3 profiles × 8 stops | Tour component `PROFILES` and `S` | Verbatim, except the lesson count (§7.3) |
+| Prayer walkthrough | 12 steps | 08 | Verbatim |
+| Wudu | 9 steps + before/after/essentials/nullifiers | 06 | Verbatim |
+
+---
+
+## 2. Content format
+
+### 2.1 Authoring files
+
+One Markdown file per lesson in `content/lessons/`, with YAML front matter for structured fields and fenced blocks for structured content. `tools/build-content` turns this into the JSON shape in PRD §5.1.
+
+```markdown
+---
+id: "1.1"
+stage: "1"
+order: 1
+slug: advice-for-the-journey
+title: Advice for the journey
+minutes: 5
+essential: false
+template: article
+followsSchool: all
+words: [fard, sunnah, shahadah, masjid]
+reflect: What is one small thing you could do every day, starting this week?
+next: { lessonId: "1.2", label: "Next: The human story" }
+---
+
+Intro paragraph text.
+
+## Section heading
+
+Paragraph text with **bold** and *italic* only.
+
+:::quran ref="2:185"
+en: God wants ease for you, and does not want hardship for you.
+:::
+
+:::keypoints
+- Point one.
+- Point two.
+:::
+```
+
+Supported directives: `:::phrase`, `:::quran`, `:::quote`, `:::steps`, `:::checklist`, `:::table`, `:::schooldiff`, `:::callout`, `:::keypoints`, `:::link`. Arabic fields in `:::quran` are **not** typed by authors: the build fills them from the pinned Quran snapshot by reference.
+
+### 2.2 Field rules
+
+| Field | Rule |
+|---|---|
+| `title` | ≤ 48 characters; sentence case |
+| `minutes` | integer; computed from word count ÷ 200, rounded up, unless a guide (then measured) |
+| Paragraph | ≤ 80 words; one idea |
+| Key points | 3–5 items, each ≤ 20 words |
+| Reflect | one question, ≤ 25 words, never about other people's faults |
+| `schoolDiff` | 2–4 rows covering all four schools exactly once; schools that agree share a row |
+| References | Quran as `Quran 62:9`; hadith as `Sahih al-Bukhari 6464`, `Sahih Muslim 234`, `Abu Dawud 5095` (collection + number in the numbering used by sunnah.com) |
+
+---
+
+## 3. Style guide
+
+### 3.1 Voice
+Warm, plain, steady. Speak to one person. Explain, don't preach. Assume intelligence, not background. Match the prototype's sentences: short, concrete, kind ("Steady beats fast." "There's no penalty for getting it wrong." "Islam doesn't replace who you are, it brings out the best of you.").
+
+### 3.2 Always / never
+
+| Always | Never |
+|---|---|
+| "God" in English; "Allah" when discussing the name itself | Mixing "Allah" and "God" in one paragraph without reason |
+| ﷺ after "the Prophet" and after "Muhammad" | "PBUH" |
+| Gloss a term on first use: "the ritual washing (wudu)" | Untranslated jargon |
+| Attribute rulings: "In the Maliki school, …" | "Islam says you must…" for a point the schools differ on |
+| "All four are sound." when showing differences | Ranking the schools |
+| Cite every Quran and hadith reference | Paraphrased hadith with no reference |
+| Commas, colons, full stops | **Em dashes** (the linter rejects them) |
+| "new Muslim", "convert" or "revert" as the user chooses | "born-again", "ex-Christian" |
+
+### 3.3 Spellings (canonical)
+
+Fajr · Zuhr · ʿAsr · Maghrib · ʿIshaʾ · wudu · ghusl · salah (in Words; "the prayer" in prose) · rakʿah / "prayer-unit" · qiblah · Kaʿbah · Makkah (on the compass) / Mecca (in history lessons, as in the prototype) · Medina · adhan · iqamah · Jumuʿah · duʿaʾ · dhikr · zakah · sadaqah · Ramadan · ʿId al-Fitr · ʿId al-Adha · Hajj · ʿumrah · Quran (no apostrophe) · hadith · Sunnah · madhhab · Hanafi · Maliki · Shafiʿi · Hanbali · shahadah · tawhid · shirk · fitrah · nafs · taqwa · tawbah · ihsan · iman · halal · haram.
+
+Transliteration: ʿ for ʿayn, ʾ for hamza, no macrons, hyphens to show joined words in recited phrases (Bismillahir-Rahmanir-Rahim). Word cards keep the prototype's simpler forms (Mala'ikah, Rak'ah, Du'a'), which the linter allows only on `Word` entries.
+
+### 3.4 Numbers, dates, money
+Times: `6:04 AM`. Dates: `Sun 29 Nov 2026`. Hijri: `19 Jumada al-Thani 1448 AH`. Money: `$14,223` (cards), `$200.00` (calculator results), currency code shown once per screen. Degrees: `54.6°`. Distances: `10,496 km`.
+
+---
+
+## 4. New lessons (finished text)
+
+### 4.1 Lesson 1.1 · Advice for the journey · 5 min read
+
+**Kicker:** Stage 1 · Foundations · Lesson 1 of 4
+
+**Intro:** You've started something that lasts a lifetime. Before the lessons begin, here is the advice new Muslims hear again and again from people who walked this road before them.
+
+**Go at a pace you can keep**
+The Prophet ﷺ was asked which deeds God loves most. He said: those done regularly, even if they are small. A little every day will carry you further than a lot at once that burns out.
+You don't have to change everything this week. Add one good habit, let it settle, then add the next.
+*Reference: Sahih al-Bukhari 6464.*
+
+**Learn what comes first, first**
+Some knowledge is required of every Muslim: what you believe, and how to purify yourself and pray. Scholars call this personal obligation (fard ʿayn). Learn it before anything else.
+That is why some lessons here are marked Essential. Do those in your first weeks. Everything else can wait until the prayer feels natural.
+
+**Your past is behind you**
+When a person becomes Muslim, the wrongs of their past are wiped away. A Companion who was worried about his past was told by the Prophet ﷺ that Islam erases what came before it. Start from here, with a clean page.
+*Reference: Sahih Muslim 121.*
+
+**God made this religion easy**
+:::quran ref="2:185"
+en: God wants ease for you, and does not want hardship for you.
+:::
+:::quran ref="2:286"
+en: God does not burden any soul with more than it can bear.
+:::
+If something feels impossible right now, it is very likely not the first thing you need to do. Ask a teacher what comes first.
+
+**Keep good company, and keep your family**
+Find Muslims who are kind and patient, and a teacher you trust. Go to the masjid for Friday prayer when you can.
+Keep your relationships with your family and old friends. The Quran tells us to treat parents with kindness in this world even when they do not share our faith.
+*Reference: Quran 31:15.*
+
+**Ask a teacher, not a search engine**
+You will hear many opinions, online and in person. Questions about what is allowed belong with a qualified teacher who follows a recognised school of law. Arguments about small details are not your concern in your first year.
+
+**Expect ups and downs**
+Faith rises and falls. Some days you will feel close to God and some days distant. Feeling distant doesn't mean you have failed. Keep praying, ask God for help, and come back.
+
+:::keypoints
+- Small and steady beats big and short-lived.
+- Learn belief, purification and the prayer first.
+- Islam wipes away what came before it.
+- Keep your family close, find good company, and take questions to a teacher.
+:::
+
+**Words from this lesson:** Fard · required · Shahadah · testimony · Sunnah · the Prophetic Way · Masjid · mosque
+**Reflect:** What is one small thing you could do every day, starting this week?
+**Button:** Next: The human story
+
+### 4.2 Lesson 1.2 · The human story · 7 min read
+
+**Kicker:** Stage 1 · Foundations · Lesson 2 of 4
+
+**Intro:** Before learning what Muslims do, it helps to know the story Muslims believe they belong to. It starts before any of us were born, and it explains why you are here.
+
+**Created with a purpose**
+:::quran ref="51:56"
+en: I did not create jinn and humans except to worship Me.
+:::
+Worship in Islam is wider than prayer. Telling the truth, caring for your family and doing honest work can all be worship when they are done for God.
+
+**Adam, the first human**
+God created Adam, taught him the names of things, and placed humanity on earth as its stewards, trusted to look after it.
+Adam and his wife ate from the one tree they had been told to avoid. They regretted it and turned to God, and God forgave them.
+*References: Quran 2:30–31, 2:37.*
+
+**No inherited sin**
+In Islam, every person is born free of sin and answers only for their own choices. Adam's mistake was forgiven and is not carried by his children.
+:::quran ref="6:164"
+en: No soul bears the burden of another.
+:::
+This is one of the first differences many new Muslims notice, especially those raised in a church.
+
+**A nature that already knows God**
+Islam teaches that every person is born with a primary nature (fitrah) that recognises its Creator. The Prophet ﷺ said that every child is born upon the fitrah.
+Seen this way, coming to Islam is less like becoming someone new and more like returning to who you were made to be. That is why some people prefer the word "revert". "Convert" is fine too.
+*References: Quran 30:30; Sahih al-Bukhari 1385.*
+
+**One message, many messengers**
+God did not leave any people without guidance. He sent prophets to every nation, from Adam to Noah, Abraham, Moses and Jesus, peace be upon them all. Each called people to the same thing: worship God alone.
+Muhammad ﷺ is the last of them. Muslims believe in and love every one of those prophets, Jesus included.
+*References: Quran 16:36; 33:40.*
+
+**The test, and the return**
+:::quran ref="67:2"
+en: He created death and life to test which of you is best in deeds.
+:::
+This life is short and meaningful. Every person returns to God, and the life after this one is the lasting one. You'll learn more about it in Stage 2.
+
+:::keypoints
+- Humans were created to know and worship God.
+- Everyone is born free of sin, with a nature that recognises God.
+- Every prophet brought the same message; Muhammad ﷺ is the last.
+- This life is a test, and everyone returns to God.
+:::
+
+**Words from this lesson:** Fitrah · primary nature · Nabi · prophet · Rasul · messenger · Akhirah · the next life
+**Reflect:** Which part of this story speaks most to your own journey to Islam?
+**Button:** Next: The three dimensions of Islam
+
+**English renderings of the Quran in both lessons are our own, matching the prototype's practice. The Arabic for each `:::quran` block is filled from the pinned snapshot by reference.**
+
+---
+
+## 5. Check-ins for the 12 Essential lessons
+
+Format matches the prototype's Check-in (topic, prompt, options, one answer, why). Three questions each. Correct answer marked ✓. Pass messages: on 3/3 and 2/3 use the lesson's message; on 0–1/3: "Good start. Read the lesson once more when you're ready; it'll stick." with "Try again".
+
+### 5.1 · 1.3 The three dimensions of Islam
+The prototype's three questions are redistributed: Q1 stays here, Q2 moves to 3.1 (Phase 2), Q3 moves to 3.3.
+1. **The three dimensions.** Which dimension is "to worship God as though you see Him"? · Islam: practice · Iman: faith · **Ihsan: refinement ✓** · *Why:* Ihsan is the state of the heart: full awareness of and reverence for God. It gives the other two their purpose. (prototype)
+2. **The story.** Who did the Prophet ﷺ say the stranger in white clothes was? · A Companion from Medina · **The angel Gabriel ✓** · A traveller from Syria · *Why:* After he left, the Prophet ﷺ told ʿUmar it was Gabriel, who came to teach them their religion.
+3. **Why all three matter.** According to the lesson, what happens when belief is dropped? · **Islam becomes a cultural habit ✓** · It becomes cold and legalistic · It becomes whatever you happen to feel · *Why:* Without belief, practice is habit. Without practice it becomes whatever you feel, and without the inner life it turns cold.
+**Pass message:** Alhamdulillah. You have the map of the whole religion. Next up: where it all begins, the testimony of faith.
+
+### 5.2 · 2.1 The testimony of faith
+1. **The words.** How does the first half of the shahadah begin? · With praise of God · **With a complete denial: nothing is worthy of worship ✓** · With the name of the Prophet ﷺ · *Why:* It denies everything, then makes one exception: except God. That is pure monotheism.
+2. **Entering Islam.** What enters a person into Islam? · Being registered at a mosque · **Saying and believing the shahadah ✓** · Completing a course · *Why:* Saying it, and believing it, is how a person becomes Muslim.
+3. **In daily life.** Besides entering Islam, where else do you say the testimony? · Only once in your life · **After wudu and in every tashahhud of the prayer ✓** · Only on Fridays · *Why:* You renew it after every wudu and in the sitting of every prayer.
+**Pass message:** Alhamdulillah. Everything else you believe rests on these words. Next: the oneness of God.
+
+### 5.3 · 2.2 The oneness of God
+1. **Tawhid.** What is the most central belief in Islam? · **God's oneness (tawhid) ✓** · Fasting in Ramadan · Belief in angels · *Why:* Every other belief and practice is built on it.
+2. **Al-Ikhlas.** "He neither begets, nor was He begotten" rules out what? · That God is merciful · **That God has a child or a parent ✓** · That God created the world · *Why:* Chapter 112 rules out everything God is not, including having a child or a parent.
+3. **Shirk.** Which of these is shirk? · Asking God for help · **Believing something has power on its own, apart from God ✓** · Praying in a different school's way · *Why:* Shirk is associating partners with God, including believing anything has power apart from Him, however small.
+**Pass message:** Alhamdulillah. Say "La hawla wa la quwwata illa billah" when you need strength. Next: faith built on reason.
+
+### 5.4 · 3.2 Cleanliness and purity
+1. **Water.** Which water can you use for wudu? · Tea that has cooled · **Tap water, rain or sea water with no change in colour, taste or smell ✓** · Any water that looks clean · *Why:* Only unaltered water purifies. Water changed by something clean, like tea, is fine to drink but not for wudu.
+2. **Filth.** Mud on your trousers is… · Filth (najasah), so you can't pray · **Dirty, but not filth ✓** · Filth only for Hanafis · *Why:* Filth is a legal category. Mud is dirt, not filth, so it doesn't stop your prayer.
+3. **Before prayer.** How many conditions must be in place before every prayer? · Two · **Four: clean body, clothes and place; purity; facing the qiblah; being covered ✓** · Six · *Why:* This lesson covers the first two; the qiblah and covering come later.
+**Pass message:** Alhamdulillah. You're ready for the washing itself. Next: wudu.
+
+### 5.5 · 3.3 Wudu: the ritual washing
+1. **The essentials.** Which of these is an essential part of wudu, without which it is invalid? · Rinsing the mouth · **Washing the face, arms and feet ✓** · Wiping the ears · Saying the testimony afterward · *Why:* The essentials are the intention, washing the face, arms and feet once, wiping the head, and no long break. The rest are recommended. (prototype)
+2. **Wiping and washing.** What is the difference between wiping and washing? · There is no difference · **Washing pours water and rubs; wiping passes a wet hand over without pouring ✓** · Wiping uses soap · *Why:* The head and ears are wiped; the face, arms and feet are washed.
+3. **If you forget.** You forgot to rinse your nose. Is your wudu valid? · No, start again · **Yes, but it's best to go back and do it ✓** · Only if you remember within an hour · *Why:* The nose is recommended, not essential. Missing an essential would mean repeating the wudu.
+**Pass message:** Alhamdulillah. Now you're ready to pray. Next: ghusl, the ritual bath, and then the prayer itself.
+
+### 5.6 · 3.4 Ghusl: the ritual bath
+1. **When.** Which of these requires ghusl? · Eating meat · **Sexual intercourse, for both partners ✓** · Falling asleep · *Why:* Ghusl is required after intercourse, ejaculation, and the end of menstruation or post-childbirth bleeding.
+2. **Head.** How is the head treated in ghusl compared to wudu? · Wiped once, as in wudu · **Washed three times, to the roots of the hair ✓** · Not included · *Why:* In wudu you wipe the head; in ghusl you wash it, rubbing to the roots.
+3. **Until ghusl.** Before making ghusl, which of these may you not do? · Eat or drink · **Pray ✓** · Speak to people · *Why:* Until you make ghusl you may not pray, circle the Kaʿbah, touch a printed Arabic Quran, or enter a mosque's prayer area.
+**Pass message:** Alhamdulillah. You know both purifications. Next: the prayer, step by step.
+
+### 5.7 · 3.5 The prayer, step by step
+1. **Bowing.** What do you say when bowing (rukuʿ)? · **Subhana Rabbiyal-ʿAzim ✓** · Subhana Rabbiyal-Aʿla · Rabbighfir li · *Why:* "Glory be to my Lord, the Magnificent" in bowing; "the Most High" in prostration.
+2. **Third unit.** In the third or fourth unit of a prayer, what do you recite while standing? · Al-Fatihah and a short surah · **Only al-Fatihah ✓** · Nothing · *Why:* The short surah is added in the first two units only.
+3. **Ending.** How does the prayer end? · By standing up · **With the greeting of peace from the sitting position ✓** · By saying Amin · *Why:* You close by turning your head and saying "As-salamu ʿalaykum wa rahmatullah".
+**Pass message:** Alhamdulillah. You know the prayer from beginning to end. Pray the next prayer with the guide beside you.
+
+### 5.8 · 3.7 The five daily prayers
+1. **Units.** How many units does Maghrib have? · Two · **Three ✓** · Four · *Why:* Fajr has 2, Maghrib 3, and Zuhr, ʿAsr and ʿIshaʾ have 4.
+2. **Aloud.** Which prayer is recited entirely silently? · Fajr · **Zuhr ✓** · Maghrib · *Why:* Zuhr and ʿAsr are silent. Fajr, Maghrib and ʿIshaʾ are aloud in the first two units.
+3. **ʿAsr.** Why is ʿAsr later for Hanafis? · They use a different calendar · **Its time starts when a shadow is twice its object's length ✓** · They pray it after Maghrib · *Why:* The other three schools start ʿAsr at one shadow-length.
+**Pass message:** Alhamdulillah. Turn on prayer reminders in Settings if you'd like a gentle nudge at each time.
+
+### 5.9 · 5.7 Short surahs for your prayer
+1. **Every unit.** Which chapter is recited in every unit of every prayer? · Al-Ikhlas · **Al-Fatihah ✓** · An-Nas · *Why:* Al-Fatihah is recited in every unit; a short surah is added in the first two.
+2. **First to learn.** Which surah does the lesson suggest learning first? · Al-Kafirun · **Al-Ikhlas ✓** · An-Nasr · *Why:* Start with al-Ikhlas, then al-Falaq and an-Nas.
+3. **Protection.** Which two are recited morning and evening for protection? · Al-Kawthar and al-ʿAsr · **Al-Falaq and an-Nas ✓** · Al-Ikhlas and al-Kafirun · *Why:* They both seek God's protection, from harm and from the whisperer.
+**Pass message:** Alhamdulillah. Learn one line at a time, and say it in your next prayer.
+
+### 5.10 · 6.2 The Friday prayer (Jumuʿah)
+1. **What it replaces.** The Friday prayer replaces which daily prayer for those who attend? · Fajr · **Zuhr ✓** · ʿAsr · *Why:* It is a sermon then two units, in place of Zuhr.
+2. **Units.** How many units is the Friday prayer? · **Two, recited aloud ✓** · Four, recited silently · Three · *Why:* After the sermon and the iqamah, the imam leads two units aloud.
+3. **Rest day.** Is Friday a required day of rest? · Yes, all day · **No, you can go back to work afterwards ✓** · Only for men · *Why:* Unlike the Sabbath, Friday is not a day of rest; the gathering is what is required.
+**Pass message:** Alhamdulillah. Make ghusl, wear your best, and go early. May your first Jumuʿah be blessed.
+
+### 5.11 · 7.2 Halal food and drink
+1. **Pork.** Which of these may contain pork and needs a label check? · Plain rice · **Sweets made with gelatin ✓** · Fresh apples · *Why:* Pork byproducts like gelatin are forbidden too; check sweets, desserts and medicines.
+2. **Intoxicants.** How much of an intoxicant is allowed? · A little, if it doesn't make you drunk · **None, in any amount ✓** · Only at celebrations · *Why:* Anything that clouds the mind is forbidden in any amount.
+3. **Meat.** Which meat does the lesson say you may also eat if it meets the conditions? · Any meat from a supermarket · **Meat prepared by Jews or Christians, like kosher meat ✓** · Meat from animals that died naturally · *Why:* Meat from people of the Book that meets the conditions is permitted; carrion never is.
+**Pass message:** Alhamdulillah. When eating out, vegetarian and seafood options are usually a safe choice, and you can always ask how the meat is prepared.
+
+### 5.12 · 7.5 Everyday etiquette
+1. **Greeting.** What is the reply to "As-salamu ʿalaykum"? · Assalamu alaykum · **Wa ʿalaykumus-salam ✓** · Bismillah · *Why:* "And upon you be peace." Returning a greeting is required, with the same words or better.
+2. **Eating.** How do you begin eating? · With Alhamdulillah · **With Bismillah, and if you forget, say it when you remember ✓** · Silently · *Why:* Begin with God's name and finish with Alhamdulillah.
+3. **Speech.** What is backbiting? · Speaking loudly · **Saying anything about someone absent that they would dislike ✓** · Disagreeing politely · *Why:* Say something good or stay silent.
+**Pass message:** Alhamdulillah. Small manners, done for God, become worship.
+
+---
+
+## 6. Verification
+
+### 6.1 Sources (pinned)
+
+| Content type | Source of truth |
+|---|---|
+| Quran Arabic | Uthmani text, Noble Qur'an Encyclopedia (quranenc.com), snapshot pinned in `content/sources/quran-uthmani.json` with its SHA-256 |
+| Quran English | Our own renderings, reviewed by the scholar |
+| Hadith references | Collection and number (sunnah.com numbering) |
+| Maliki rulings | Aisha Bewley's translation of the Maliki Risala; Mukhtasar Ibn ʿAbd al-Hakam (ʿId takbir); SeekersGuidance Maliki answers |
+| Four-school differences | SeekersGuidance, IslamQA.org school sections, Egypt's Dar al-Iftaʾ, Jordan's Iftaa Department, IslamWeb, and the classical manuals they cite |
+| Imams' dates and regions | Encyclopaedia Britannica, Wikipedia (cross-checked) |
+| Duʿaʾ text | islamicapi.com dua entries, each checked against its cited hadith |
+| 99 Names | islamicapi.com asma-ul-husna, checked by the scholar |
+
+### 6.2 What was already checked in the prototype (29 Nov 2026)
+
+From the canvas "Verified" note:
+- Quran Arabic (al-Fatihah, 97, 103, 108–114): replaced with the quranenc.com Uthmani text; letters already matched, vowel marks corrected.
+- Maliki Qunut checked against Bewley's Maliki text; one phrase fixed. Maliki tashahhud matches Muwatta Malik 3:56 (ʿUmar).
+- Voluntary prayers corrected to SeekersGuidance's Maliki summary.
+- Daily duʿaʾs: Bukhari 6324, 142; Abu Dawud 5095, 30. Sacred months: Quran 9:36, Bukhari 4662. ʿId takbir: Maliki formula.
+- Dog saliva, tattoos before Islam: reworded to match SeekersGuidance and Dar al-Ifta.
+- Four schools: every difference checked against scholars of each school. Corrections: Maliki ʿId prayer has six extra takbirs in the first unit, not seven (seven is the Shafiʿi count); the adhan shown is the Hanafi/Hanbali form; paying zakat al-fitr in money is a Hanafi allowance.
+
+This was a source check, **not** a scholar sign-off. Every lesson still needs §6.3.
+
+### 6.3 Review process (per lesson)
+
+1. content-integrity builds a **review packet**: rendered screenshots of the lesson, a table of every Arabic block, reference and ruling with its source, and any open questions.
+2. The scholar reviewer marks each row ✓ / change / question.
+3. content-writer makes changes; content-integrity re-checks.
+4. The scholar signs off; content-integrity writes the ReviewRecord.
+5. Any later change to that lesson makes the ReviewRecord stale and CI blocks the merge until it's re-reviewed.
+
+```yaml
+# content/reviews/3.3.yaml
+lessonId: "3.3"
+contentHash: "sha256:…"          # of the lesson file at review time
+reviewedBy: ["<scholar name>, <school(s)>"]
+reviewedAt: "2026-12-12"
+sources:
+  - "Sahih Muslim 234 (dua after wudu)"
+  - "Bewley, Risala of Ibn Abi Zayd, ch. on wudu"
+schoolsCovered: [hanafi, maliki, shafii, hanbali]
+notes: "Ear-wiping marked recommended per Maliki."
+```
+
+### 6.4 New text in this document that needs a source check first
+
+| Item | References to verify |
+|---|---|
+| 1.1 | Sahih al-Bukhari 6464; Sahih Muslim 121; Quran 2:185, 2:286, 31:15 |
+| 1.2 | Quran 51:56, 2:30–31, 2:37, 6:164, 30:30, 16:36, 33:40, 67:2; Sahih al-Bukhari 1385 |
+| Check-ins | Each answer must match its lesson's reviewed text; if the lesson changes, its check-in is re-checked |
+
+---
+
+## 7. System copy (finished)
+
+All strings live in `apps/mobile/src/i18n/en.json` under the keys shown.
+
+### 7.1 Opening (`opening.*`), verbatim, founder-approved
+- `bismillah`: بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+- `dedication`: This app is built as a form of **Sadaqah** on behalf of the Rehman family, please keep them in your dua.
+- `sadaqahJariyah`: صَدَقَةٌ جَارِيَةٌ
+- `begin`: Bismillah, let's begin
+- `firstTime`: First time here? **Start with Welcome**
+- `loadingLabel` (screen reader): Loading Usool
+
+### 7.2 Welcome (`welcome.*`), verbatim from prototype
+- `stepLabel`: Step {n} of 3
+- `bismillahMeaning`: In God's name, the Most Merciful
+- `title`: Welcome. We'll take this one step at a time.
+- `body`: You're in this for the long run. Learn at a pace that suits you, keep God at the center, and don't try to change everything at once.
+- `startQuestion`: Where are you starting from?
+  - `new`: I just took my shahadah · Start with the essentials: wudu and prayer
+  - `months`: I've been Muslim a few months · Fill gaps in belief and worship
+  - `refresh`: I want to rebuild my basics · Work through every stage in order
+- `schoolQuestion`: Which school of law do you follow? · `whatsThis`: What's this?
+- School notes:
+  - `unsure`: That's fine. Guides follow the Maliki school, as Being Muslim does, and show all four wherever they differ. A teacher can help you choose.
+  - `maliki`: Guides follow the Maliki school, as Being Muslim does. Where the others differ, you'll see them too.
+  - `hanafi` / `shafii` / `hanbali`: Wherever the schools differ, lessons will point you to the {School} ruling, alongside the others.
+- `intention`: Before you begin, set your intention. The Prophet ﷺ taught that actions are judged by their intentions. Why are you learning this?
+- `intentionPlaceholder`: For example: to pray with confidence, and to grow closer to God.
+- `intentionPrivacy`: Only you can see this. It stays on your phone.
+- `cta`: Begin the path
+
+### 7.3 Tour (`tour.*`)
+Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one change: stop "path" body becomes **"Seven stages and {lessonCount} lessons, in the order of Being Muslim: A Practical Guide."** where `{lessonCount}` is derived (49). Add one line to the finish stop's tips: **"Settings has prayer reminders, your school of law and privacy options."**
+
+### 7.4 Today (`today.*`)
+- `greeting`: Assalamu alaykum · {hijriDay} {hijriMonth}
+- `nextPrayerKicker`: Next prayer · `openWalkthrough`: Open the prayer walkthrough
+- Prayer descriptions (`today.prayerDesc.*`):
+  - `fajr`: 2 prayer-units, the Quran recited aloud. Its time ends at sunrise ({sunrise}).
+  - `zuhr`: 4 prayer-units, recited silently. Its time begins just after the sun passes its highest point.
+  - `asr`: 4 prayer-units, recited silently. Its time begins when an object's shadow equals its own length (twice its length for Hanafis: {hanafiAsr}).
+  - `asrHanafi`: 4 prayer-units, recited silently. In the Hanafi school its time begins when a shadow is twice its object's length (other schools: {standardAsr}).
+  - `maghrib`: 3 prayer-units, the first two aloud. Pray it soon after sunset.
+  - `isha`: 4 prayer-units, the first two aloud. Its time begins when the red twilight fades.
+- `notStartedToast`: {prayer} starts at {time}.
+- `markedA11y`: {prayer}, {time}, prayed · `unmarkedA11y`: {prayer}, {time}, not marked yet. Double-tap to mark as prayed.
+- `firstPrayerLine`: May God accept it from you.
+- `undo`: Marked {prayer} as prayed. **Undo**
+- `continueKicker`: Continue · Stage {n} {stageTitle}
+- `dimensionsTitle`: The three dimensions · `islam`: Islam · Practice · `iman`: Iman · Faith · `ihsan`: Ihsan · Refinement
+- `dhikrKicker`: Daily remembrance · `dhikrSalawat`: Send blessings on the Prophet ﷺ, ten times · `dhikrA11y`: Count one blessing. {count} of 10.
+- `welcomeBack`: Welcome back. Pick up where you left off, or start the day with the prayer.
+- `fridayCard`: It's Jumuʿah. Read about the Friday prayer before you go.
+- `essentialsDoneTitle`: You've learned the essentials. · `essentialsDoneBody`: Everything else can be learned at your own pace. When you started, you wrote: "{intention}" · (if no intention) Everything else can be learned at your own pace. Keep God at the center, and keep going.
+
+### 7.5 Permissions (`permissions.*`)
+- `location.title`: Prayer times for where you are
+- `location.body`: Usool uses your location to work out today's prayer times and the direction of the qiblah. It stays on your phone; we only send a rounded area (about 1 km) to look up prayer times.
+- `location.allow`: Use my location · `location.city`: Choose a city instead
+- iOS purpose string (`NSLocationWhenInUseUsageDescription`): Usool uses your location to show prayer times and the qiblah direction for where you are.
+- `notifications.title`: A gentle reminder at each prayer?
+- `notifications.body`: Get a quiet notification when each prayer time begins. You can choose which prayers in Settings, and turn them off any time.
+- `notifications.allow`: Turn on reminders · `notifications.later`: Not now
+- `motion.body`: Your phone's compass shows which way to turn. Hold it flat and away from metal.
+- iOS motion purpose string (`NSMotionUsageDescription`): Usool uses your phone's compass to point you toward the qiblah.
+
+### 7.6 Notifications (`notifications.*`)
+- `prayerBegun.title`: {prayer} has begun · `prayerBegun.body`: {time} · Tap to see today's prayers.
+- `friday.title`: It's Jumuʿah · `friday.body`: The Friday prayer starts after the call at midday.
+- `nudge.title`: Your next lesson · `nudge.body`: About {minutes} minutes: {lessonTitle}.
+
+### 7.7 Empty states and errors
+
+| Key | Title | Body | Action |
+|---|---|---|---|
+| `empty.noLocation` | Add your location | Add your location to see today's prayer times and the qiblah. | Use my location · Choose a city |
+| `empty.circleNoPartners` | No partner masjids near you yet | We're adding masjids and new-Muslim circles as they join. You can still find Friday prayer near you, and ask a teacher your questions. | Find Friday prayer near me (opens maps search "mosque") · Tell us about your masjid |
+| `empty.circleNoLocation` | Find people near you | Choose a city to see masjids and new-Muslim circles near you. | Choose a city |
+| `empty.mentor` | Find a mentor | A mentor is a friend and guide who has walked this path. Partner masjids match new Muslims with mentors they know and trust. | Ask {partner} for a mentor · See masjids near you |
+| `empty.pathDone` | You've reached the end of the path | (use prototype 7.8 end text) | Back to Today |
+| `error.timesOffline` | n/a (inline) | Calculated on your phone. We'll update from the internet when you're back online. | n/a |
+| `error.timesFailed` | Couldn't load prayer times | Check your connection and try again. Times calculated on your phone are shown for now. | Try again |
+| `error.nisabFailed` | Couldn't update the nisab | Showing the last value we had, from {date}. | Try again |
+| `error.compassNone` | (prototype) | This device didn't share a compass reading. On a phone, allow motion access when asked. You can also turn the dial below to see how it works. | n/a |
+| `error.compassDenied` | (prototype) | Motion access was turned off, so the compass can't read your direction. You can allow it in your phone's settings. | Open Settings |
+| `error.compassUnavailable` | (prototype) | The compass isn't available here. Try opening Usool on your phone. | n/a |
+| `banner.offline` | n/a | You're offline. Lessons and guides still work. | n/a |
+
+### 7.8 Circle (`circle.*`)
+- Intro (verbatim): Books and apps inform you. Good friends carry you. Keep your old friends too: Islam doesn't replace who you are, it brings out the best of you.
+- `askTeacher.title`: Ask a teacher · body (verbatim): Questions about what's allowed go to a qualified scholar, not a search engine. Answers follow the school of law you picked when you joined. · `askTeacher.cta`: Send to a teacher
+- `askTeacher.sheetTitle`: Teachers who answer {School} questions · `askTeacher.unsure`: Teachers from all four schools
+- `nearYou.title`: Near you · `nearYou.jumuah`: Friday prayer (Jumuʿah) · `nearYou.circle`: New Muslims circle · row: {name} · {time}
+- `tellUs`: Don't see your masjid? Tell us
+- Partner data (names, times, venues) comes only from `partner_orgs` rows that Josh has verified. **No partner is listed until it has confirmed its details in writing.**
+
+### 7.9 Settings (`settings.*`)
+Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr time: Follows your school / Standard / Hanafi · Reminders: Fajr, Zuhr, ʿAsr, Maghrib, ʿIshaʾ · Quiet hours) · **Learning** (School of law · Where you're starting from · Show Arabic · Replay the tour) · **Zakah** (Currency) · **Privacy** (Share anonymous usage · Export my data · Reset progress) · **About** (Why Usool exists · How content is checked · Share Usool with a new Muslim · Licences · Version {v}).
+- `about.why`: Usool is built as a form of Sadaqah on behalf of the Rehman family. Please keep them in your duʿa. It is free, with no ads, and always will be.
+- `about.content`: Lessons follow the order of Being Muslim: A Practical Guide by Asad Tarsin. Step-by-step guides follow the Maliki school, as the book does, and show the Hanafi, Shafiʿi and Hanbali rulings wherever they differ. Every lesson is checked against classical sources and reviewed by {reviewer}. Found something that looks wrong? Use "Report an issue" at the end of any lesson. *(Book attribution wording final only after the Sandala permission decision; see Roadmap launch gate.)*
+- `privacy.analytics`: Share anonymous usage · Helps us see which lessons work. No personal details, no location, nothing you write.
+- `privacy.reset.confirm`: Reset all progress? This clears your lessons, prayer log and notes on this phone. It can't be undone. · Buttons: **Reset everything** / Cancel
+- `share.message`: I've been using Usool to learn the basics of Islam, step by step. It's free and has no ads: {storeLink}
+
+### 7.10 Report an issue (`report.*`)
+- `title`: Report an issue with this lesson
+- `body`: Tell us what looks wrong. We read every report, and a teacher checks anything about a ruling.
+- `placeholder`: What did you notice?
+- `send`: Send · `sent`: Thank you. JazakAllahu khayran.
+- `privacy`: We only receive the lesson and what you write here.
+
+---
+
+## 8. Live data display rules
+
+| Field | Source | Display | Fallback |
+|---|---|---|---|
+| Prayer times | `/prayer-times` | `h:mm AM` in device locale's 12/24h setting | Device-calculated (adhan) + note |
+| Sunrise, avoid windows | `/prayer-times` | `7:29–7:44` | Device-calculated |
+| Hijri date | `/prayer-times` | `19 Jumada al-Thani 1448 AH` | Device calculation (Umm al-Qura) with "approximately" in a11y label |
+| Suhur ends / iftar / length | `/fasting` (or Fajr/Maghrib) | `6:04 AM`, `4:43 PM`, `10h 39m` | From prayer times |
+| Nisab gold / silver | `/nisab` | `$14,223`, `$167.33 per gram` | Last cached value + date |
+| Qiblah bearing / distance | Device | `54.6°`, `10,496 km` | Always available |
+
+---
+
+## 9. Not shipping in the MVP
+Audio recitation · positional diagrams · check-ins for non-Essential lessons (Phase 2) · French and Spanish · Ramadan mode copy (Phase 2, written in Feb) · mentor messaging copy.

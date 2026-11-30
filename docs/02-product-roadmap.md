@@ -1,0 +1,205 @@
+# 02 · Product Roadmap
+
+**Product:** Usool · **Owner:** Josh Kapur · **Status:** v1.0 · **Last updated:** 29 Nov 2026
+**Reads with:** 01 Market Research, 04 PRD, 10 Onboarding & Activation, 12 Growth
+
+---
+
+## 1. Product vision
+
+> Within their first 30 days, every new Muslim who installs Usool can make wudu and pray all five prayers correctly, knows what they believe and why, and knows who to turn to when they have a question.
+
+Three principles decide every trade-off:
+
+1. **Prayer first.** The book calls learning the prayer a new Muslim's most important task. Anything that delays a user's first correct prayer is lower priority.
+2. **Learn it, then do it, on the same screen.** Lessons connect to the tools that put them into practice.
+3. **Gentle over sticky.** No streak loss, no guilt, no dark patterns. Retention comes from usefulness at prayer time, not from fear of missing out.
+
+---
+
+## 2. The core loop
+
+```
+            ┌────────────────────────────────────────────────┐
+            │  OPEN  · Opening dedication (≈2 s, every launch) │
+            └───────────────────────┬────────────────────────┘
+                                    ▼
+            ┌────────────────────────────────────────────────┐
+            │  TODAY · next prayer + "Continue" lesson card    │
+            └──────────┬──────────────────────────┬──────────┘
+                       ▼                          ▼
+        ┌──────────────────────────┐   ┌──────────────────────────┐
+        │ LEARN · lesson (5–14 min) │   │ DO · prayer walkthrough,  │
+        │ → check-in (3 questions)  │──▶│ wudu guide, qiblah, zakah │
+        └──────────────┬───────────┘   └─────────────┬────────────┘
+                       ▼                             ▼
+        ┌──────────────────────────────────────────────────────┐
+        │ MARK · tick the prayer, count the dhikr, check in your │
+        │ heart (no score, nothing lost if you miss a day)       │
+        └───────────────────────────┬──────────────────────────┘
+                                    ▼
+        ┌──────────────────────────────────────────────────────┐
+        │ RETURN · local notification at the next prayer time    │
+        └──────────────────────────────────────────────────────┘
+```
+
+The loop runs five times a day around the prayers, which is a natural, non-manipulative reason to open the app. The learning loop (lesson then check-in then next lesson) runs inside it at the user's own pace.
+
+---
+
+## 3. Feature scope
+
+Everything below exists in the prototype unless marked **NEW**. "MVP" means Phase 1.
+
+### 3.1 MoSCoW for the MVP
+
+| Priority | Feature | Prototype frame | Notes |
+|---|---|---|---|
+| **Must** | Opening dedication, every launch | 00 Opening | Auto-advances after ≈2 s once prayer times are loaded; tap to skip |
+| **Must** | Welcome: starting point, school of law, intention | 01 Welcome | 3 starting points × 5 school options |
+| **Must** | Quick tour, three profiles | 01b, 01c, 01d + Tour component | 8 stops; replay from "?" on Today |
+| **Must** | Today | 02 Today | Next prayer card, prayer ticks, Continue, three dimensions, daily remembrance counter |
+| **Must** | The Path, 7 stages, 49 lessons, Essentials filter | 03 The Path | Essentials = 12 lessons |
+| **Must** | Lesson template + all 49 lessons | 04 Lesson, 1.4, 2.1–7.8 | 47 built in prototype; **2 NEW** (1.1, 1.2), full text in Content Spec |
+| **Must** | Check-ins | 05 Check-in | Prototype has 3 questions for lesson 1.3. **NEW:** check-ins for all 12 Essentials (Content Spec §5). Other lessons: Phase 2 |
+| **Must** | Wudu guide | 06 | 9 steps, Essential vs Recommended, dua after wudu from API |
+| **Must** | Prayer tab with live times | 07 | islamicapi.com via Edge Function, on-device fallback |
+| **Must** | How to pray + Prayer reference | 08, 08b | 12-step walkthrough, hide-Arabic toggle, four-school differences |
+| **Must** | Qiblah compass | Qiblah compass | On-device great-circle bearing; compass heading; haptic when aligned |
+| **Must** | Words (58 terms in 3 sets) + 99 Names | 09, 09b, 09c | One scrolling page for the Names in the app |
+| **Must** | Heart | 10 | Four states of the heart, seven vices, seven virtues |
+| **Must** | Zakah lesson with live nisab + calculator | 12 | Gold and silver nisab in CAD |
+| **Must** | Four schools lesson + two comparison pages | 1.4, 13, 13b | Filter by school |
+| **Must** | Prayer-time notifications | **NEW** | Local, scheduled on device, per-prayer on/off |
+| **Must** | Settings | **NEW** | Location, calculation method, school, notifications, Arabic display, text size, privacy, about and dedication |
+| **Must** | Offline: all lessons, guides, words and the last 30 days of prayer times work with no network | **NEW** | Content ships in the app binary |
+| **Should** | Circle as a **directory** (vetted orgs, Friday prayer finder link, new-Muslim circles) | 11 Circle | Prototype shows mentor card with placeholders; MVP replaces mentor with "Find a mentor through a partner masjid" |
+| **Should** | "Ask a teacher" as a hand-off to partner Q&A services filtered by school | 11 Circle | Link-out, not in-app chat |
+| **Could** | Daily remembrance choices beyond salawat | 02 Today | Phase 2 |
+| **Won't (MVP)** | Accounts and sync | n/a | Phase 2, optional |
+| **Won't (MVP)** | In-app messaging with mentors | n/a | Safeguarding first; Phase 3 at the earliest |
+| **Won't (MVP)** | Audio recitation | n/a | Needs licensed audio; Phase 2 |
+| **Won't (ever)** | Ads, paywalls, streak-loss mechanics, public leaderboards | n/a | Conflicts with Sadaqah and tone |
+
+### 3.2 Fixes carried over from the prototype review
+
+These are inconsistencies in the prototype the build must resolve (also tracked in UI Kit and QA):
+
+1. The tour says "Seven stages and 52 lessons"; the Path defines **49**. Use 49, derived from the content, unless three more lessons are added on purpose.
+2. Lesson 1.3 header shows "2 / 4" but "Lesson 3". Should be "3 / 4".
+3. Stage 1 lessons 1.1 "Advice for the journey" and 1.2 "The human story" have no screens. Content Spec §4 provides the finished text.
+4. Circle uses placeholders (`[MENTOR NAME]`, `[YOUR MASJID]`, `[VENUE]`). Replace with real partner data or the empty states in Content Spec §7.
+5. Prayer times, nisab and the Hijri date are a 29 Nov 2026 Toronto snapshot. Wire them live.
+
+---
+
+## 4. Phased rollout
+
+Dates assume work starts **Mon 1 Dec 2026** with the agent team in AGENTS.md. Islamic dates are approximate and depend on moon sighting.
+
+| Phase | Window | Goal | Exit criteria |
+|---|---|---|---|
+| **0 · Foundations** | 1–14 Dec 2026 | Repo, tokens, content pipeline, scholar and permission requests out | Monorepo builds on iOS and Android; design tokens and 10 primitives in Storybook; all 47 prototype lessons extracted to JSON and passing schema validation; letter sent to Sandala and Dr. Tarsin; scholar reviewer(s) confirmed |
+| **1 · MVP build** | 15 Dec 2026 – 22 Jan 2027 | Every "Must" in §3.1 | All Must features pass the QA plan's P0 and P1 suites; scholar sign-off on all 49 lessons; App Store and Play listings ready |
+| **1b · Closed beta** | from 5 Jan 2027 | 30–50 testers: new Muslims from 3+ GTA convert programs, plus 5 born-Muslim reviewers | Activation ≥ 50% in beta (definition in §5); no P0 bugs open; 8 moderated usability sessions done |
+| **Launch gate** | 22 Jan 2027 | Go / no-go | Permission from Sandala received **or** marketing reworded per Market §6; scholar sign-off complete; privacy review complete. If any gate fails, ship beta-only through Ramadan and launch publicly after ʿId al-Fitr |
+| **1c · Public launch** | ≈ 29 Jan 2027 | Live before Ramadan (expected to begin ≈ 8 Feb 2027) | Featuring nomination submitted (Apple asks for at least two weeks' notice); launch partners announce |
+| **2 · Ramadan & depth** | Feb – May 2027 | Make the first Ramadan great; deepen learning | Ramadan mode (suhur/iftar on Today, fasting lessons surfaced, 30-night plan); flashcard review with spaced repetition; check-ins for all 49 lessons; optional account + sync; guides switch fully to the user's school; Circle v1 with partner-vetted mentor requests; French (Canada) |
+| **3 · Community & reach** | Jun – Dec 2027 | Make the path social without making it unsafe; reach more people | Masjid partner dashboard (coordinators see anonymous cohort progress, by consent); Spanish; audio pronunciation for every Arabic phrase (licensed); home-screen widgets; Hajj season content (ʿId al-Adha ≈ 16 May 2027 sits in Phase 2, so keep Stage 6 lesson 6.4 surfaced then) |
+
+### 4.1 Critical path
+
+```
+Sandala permission ──────────────────────────────┐
+Scholar reviewer confirmed ─▶ review 49 lessons ──┼─▶ Launch gate (22 Jan) ─▶ Launch (≈29 Jan)
+Content extraction ─▶ schema ─▶ lesson renderer ──┘
+Edge Function + key ─▶ prayer times ─▶ notifications ─▶ Today card
+```
+
+The human dependencies (permission and scholar review) are the long poles, not the engineering. Start them on day one.
+
+---
+
+## 5. Metrics that define success
+
+### 5.1 North Star
+
+**Weekly Practising Learners (WPL):** distinct users in a week who both (a) complete at least one lesson or guide and (b) mark at least one prayer as prayed.
+
+It captures the whole promise: learning that turns into worship. It cannot be gamed by notifications alone.
+
+### 5.2 Activation
+
+**Activated user:** within 72 hours of install, has (1) finished Welcome, (2) opened the wudu guide or prayer walkthrough to the end, and (3) marked at least one prayer.
+
+**Aha moment:** "I prayed a full prayer with Usool beside me." Instrumented as *prayer walkthrough reached step 12* followed by *a prayer marked within 60 minutes*. Detailed in 10 Onboarding & Activation.
+
+### 5.3 Metric tree and launch targets
+
+| Level | Metric | Definition | 90-day target |
+|---|---|---|---|
+| Acquisition | Install → Welcome complete | % of first opens that finish Welcome | ≥ 80% |
+| Activation | Activated in 72 h | As above | ≥ 45% |
+| Activation | Time to first prayer marked | Median minutes from first open | ≤ 24 h |
+| Engagement | Essentials completion | % of "just took shahadah" users who finish all 12 Essentials within 30 days | ≥ 25% |
+| Engagement | Prayers marked per active day | Mean, among users who use the tracker | ≥ 3 |
+| Engagement | Check-in completion | % of finished Essential lessons followed by a check-in | ≥ 60% |
+| Retention | D7 / D30 | Users who open the app on day 7 / day 30 | ≥ 35% / ≥ 20% |
+| Quality | Check-in first-try score | Mean score on first attempt | 2.0–2.6 of 3 (too high means questions are too easy) |
+| Quality | Store rating | iOS and Android | ≥ 4.7 |
+| Quality | Crash-free sessions | Sentry | ≥ 99.5% |
+| Trust | Content issues reported per 1,000 MAU | In-app "Report an issue with this lesson" | < 2, every one triaged in 72 h |
+| Community | Circle hand-offs | % of WAU who tap through to a partner org or Friday prayer finder | Track; no target in MVP |
+
+### 5.4 Guardrail metrics (must not get worse)
+
+- Notification opt-out rate < 15% after 30 days (if higher, we are nagging)
+- Uninstalls within 24 h of a notification
+- Users reporting "this made me feel bad" in feedback (qualitative; read every one)
+
+---
+
+## 6. Monetization
+
+Usool is Sadaqah. **It will never have ads, a paywall, or a premium tier.** That is a product decision, not just a pricing one: partners and users trust it because nothing is for sale.
+
+### 6.1 Running costs to cover (estimate at launch scale, under 10k MAU)
+
+| Item | Approximate cost | Notes |
+|---|---|---|
+| Apple Developer Program | US$99 / year | Required for App Store |
+| Google Play developer account | US$25 one-time | |
+| Supabase | Free tier to start; Pro plan when needed | Edge Functions, Postgres cache |
+| islamicapi.com | Per the account's plan | Cached server-side so calls scale with locations, not users |
+| Expo EAS | Free tier to start | Builds and OTA updates |
+| PostHog, Sentry | Free tiers | Opt-in analytics, crash reporting |
+| Domain, email | ≈ US$30 / year | |
+
+Check current pricing for each before budgeting; these change.
+
+### 6.2 How it stays funded (in order of fit)
+
+1. **Founder-funded Sadaqah** (current model, on behalf of the Rehman family).
+2. **"Share the reward" donations**, optional and never interruptive: a single line in Settings → About, linking to a **registered charity** that funds the app. Apple and Google both restrict in-app donations to registered nonprofits, so decide the entity first (partner with an existing Canadian registered charity, or register one). No donation prompts during lessons or prayer.
+3. **Partner sponsorship.** A masjid or convert-care organisation sponsors a stage ("Stage 3 is sponsored by …, please keep them in your duʿa"), shown in the same respectful style as the Rehman family dedication. No logos in lessons.
+4. **Grants** from Muslim charitable foundations focused on convert care and education.
+5. **Phase 3 masjid dashboard** offered free to partner masjids; any cost recovery is optional and covers hosting only.
+
+---
+
+## 7. Decision log (keep this updated)
+
+| Date | Decision | Why |
+|---|---|---|
+| 29 Nov 2026 | Course order follows *Being Muslim* | The audience already trusts it; it prioritises what every Muslim must know (fard ʿayn) |
+| 29 Nov 2026 | Step-by-step guides follow the Maliki school, others shown where they differ | Matches the book; four-school transparency is a differentiator |
+| 29 Nov 2026 | Opening dedication shows on every launch | Requested by the founder; it is the reason the app exists |
+| 29 Nov 2026 | Prayer times from islamicapi.com, via server only | Founder has an account; key must never ship in the app |
+| 29 Nov 2026 | Qiblah computed on device | No network needed; prototype already proves the maths |
+| 29 Nov 2026 | Free forever, no ads | Sadaqah |
+| 29 Nov 2026 | Mobile first with Expo (iOS + Android) | One codebase, native sensors, local notifications (see Architecture) |
+| 30 Nov 2026 | Fresh user's first lesson by starting point (H-15): just took shahadah 3.3 (Essentials order, Onboarding §5.1); a few months in 1.3; rebuilding my basics 1.1, then Path order. Tour Continue previews and the refresh start list are updated to match | Founder decision, 30 Nov 2026 |
+| 30 Nov 2026 | Provisional (H-40): lesson kicker and "n / m" are derived from data on every lesson, per PRD §6.5 | Prototype frames are inconsistent; proposed as PRD §9 deviation #13 |
+| 30 Nov 2026 | Provisional (H-17): packets use frontend-ui-engineering + its accessibility checklist where AGENTS.md names accessibility-engineering | That skill is not in the installed agent-skills pack |
+| 30 Nov 2026 | **The MVP ships on iOS only** (H-01). Code stays Expo cross-platform; all gates, E2E, performance budgets (on iPhone SE 3rd gen) and store work are iOS only. Android is a later phase | Founder decision, 30 Nov 2026 |
+| 30 Nov 2026 | Code lives in the private GitHub repo `12secondcars/usool`; every change lands by PR with Actions CI (H-03) | Founder decision, 30 Nov 2026 |

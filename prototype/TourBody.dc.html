@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Usool – Quick tour (shared component)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FAF8F3; display: flex; flex-direction: column; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #000000; overflow: hidden">
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 44px 20px 14px; min-height: 0">
+
+    <div style="display: flex; align-items: center; gap: 10px; min-height: 44px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#009000" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="14" height="14"></rect><rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)"></rect><circle cx="12" cy="12" r="2.4" fill="#AF934C" stroke="none"></circle></svg>
+      <span style="font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: #007A00">Usool</span>
+      <span style="flex: 1; font-size: 12px; font-weight: 600; color: #5E5E5E">Quick tour · {{ stepLabel }}</span>
+      <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+        <a href="Home.dc.html" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 700; color: #007A00; text-decoration: none">Skip tour</a>
+      </sc-if>
+    </div>
+
+    <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px">
+      <sc-for list="{{ segs }}" as="g" hint-placeholder-count="8">
+        <span style="{{ g.style }}"></span>
+      </sc-for>
+    </div>
+
+    <div style="height: 208px; flex: none; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1DFD7; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; justify-content: center; gap: 8px; overflow: hidden">
+
+      <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
+        <div aria-hidden="true" style="flex: 1; background: #000000; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px">
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#AF934C" stroke-width="1.2"><rect x="5" y="5" width="14" height="14"></rect><rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)"></rect><circle cx="12" cy="12" r="2.4" fill="#009000" stroke="none"></circle></svg>
+          <span style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: #FFFFFF">Usool</span>
+          <span style="width: 40px; height: 2px; border-radius: 1px; background: #AF934C"></span>
+          <span style="font-size: 13px; font-weight: 600; color: #D4D4D4">{{ introTag }}</span>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isToday }}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 8px">
+          <div style="background: #000000; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; color: #FFFFFF">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start">
+              <span style="display: flex; flex-direction: column; gap: 1px">
+                <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #D4D4D4">Next prayer</span>
+                <span style="font-size: 20px; font-weight: 800">ʿAsr <span style="font-size: 15px; font-weight: 500; color: #D4D4D4">· 2:24 PM</span></span>
+              </span>
+              <span lang="ar" dir="rtl" style="font-family: 'Amiri', serif; font-size: 22px; color: #AF934C">العصر</span>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <span style="width: 22px; height: 22px; border-radius: 11px; background: #AF934C; display: flex; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#003D00" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></span>
+              <span style="width: 22px; height: 22px; border-radius: 11px; background: #AF934C; display: flex; align-items: center; justify-content: center"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#003D00" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></span>
+              <span style="width: 22px; height: 22px; border-radius: 11px; border: 1.5px solid #4DA64D; box-sizing: border-box"></span>
+              <span style="width: 22px; height: 22px; border-radius: 11px; border: 1.5px solid #4DA64D; box-sizing: border-box"></span>
+              <span style="width: 22px; height: 22px; border-radius: 11px; border: 1.5px solid #4DA64D; box-sizing: border-box"></span>
+              <span style="margin-left: auto; font-size: 12px; font-weight: 600; color: #D4D4D4; align-self: center">2 of 5 prayed</span>
+            </div>
+          </div>
+          <div style="border: 1px solid #E1DFD7; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px">
+            <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #7A6635">{{ contKicker }}</span>
+            <span style="font-size: 15px; font-weight: 800">{{ contTitle }}</span>
+            <span style="height: 5px; border-radius: 3px; background: #ECEAE3; display: block"><span style="{{ contBar }}"></span></span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isPath }}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; background: #ECEAE3; border-radius: 12px; padding: 3px; gap: 3px">
+            <span style="{{ fAll }}">All lessons</span>
+            <span style="{{ fEss }}">Essentials first</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; padding: 2px 2px 0">
+            <span style="flex: none; width: 30px; height: 30px; border-radius: 15px; background: #007A00; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ stageNum }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 15px; font-weight: 800">{{ stageTitle }}</span>
+              <span style="height: 4px; border-radius: 2px; background: #F0EEE8; display: block"><span style="{{ stageBar }}"></span></span>
+            </span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 2px">
+            <sc-if value="{{ firstDone }}" hint-placeholder-val="{{ true }}">
+              <span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #007A00; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg></span>
+            </sc-if>
+            <sc-if value="{{ firstTodo }}" hint-placeholder-val="{{ false }}">
+              <span style="flex: none; width: 24px; height: 24px; border-radius: 12px; border: 2px solid #B9BDB8; box-sizing: border-box"></span>
+            </sc-if>
+            <span style="flex: 1; font-size: 14px; font-weight: 600">{{ row1 }}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 2px">
+            <span style="flex: none; width: 24px; height: 24px; border-radius: 12px; border: 2px solid #B9BDB8; box-sizing: border-box"></span>
+            <span style="flex: 1; font-size: 14px; font-weight: 600">{{ row2 }}</span>
+            <sc-if value="{{ essTag }}" hint-placeholder-val="{{ true }}">
+              <span style="font-size: 12px; font-weight: 700; color: #007A00; background: #E6F4E6; padding: 4px 8px; border-radius: 10px">Essential</span>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isPrayer }}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border: 1px solid #E1DFD7; border-radius: 12px; box-sizing: border-box">
+            <span style="flex: 1; font-size: 14px; font-weight: 800">Zuhr <span style="font-size: 12px; font-weight: 600; color: #5E5E5E">· Midday</span></span>
+            <span style="font-size: 14px; font-weight: 800">12:06 PM</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border: 2px solid #AF934C; border-radius: 12px; box-sizing: border-box">
+            <span style="flex: 1; font-size: 14px; font-weight: 800">ʿAsr <span style="font-size: 12px; font-weight: 600; color: #5E5E5E">· Afternoon</span></span>
+            <span style="font-size: 12px; font-weight: 700; color: #7A6635">Next</span>
+            <span style="font-size: 14px; font-weight: 800">2:24 PM</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border: 1px solid #E1DFD7; border-radius: 12px; box-sizing: border-box">
+            <span style="flex: 1; font-size: 14px; font-weight: 800">Maghrib <span style="font-size: 12px; font-weight: 600; color: #5E5E5E">· Sunset</span></span>
+            <span style="font-size: 14px; font-weight: 800">4:43 PM</span>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 4px">
+            <span style="display: flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 17px; background: #007A00; color: #FFFFFF; font-size: 13px; font-weight: 700">How to pray</span>
+            <span style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid #E1DFD7; font-size: 13px; font-weight: 700">
+              <svg width="18" height="18" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#E6F4E6" stroke="#BFE3BF"></circle><g transform="rotate(54.58 22 22)"><path d="M22 6l4 16h-8z" fill="#009000"></path><path d="M22 38l-4-16h8z" fill="#BFE3BF"></path></g></svg>
+              Qiblah 54.6° NE
+            </span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isWords }}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 10px">
+          <div style="background: #E6F4E6; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+            <span lang="ar" dir="rtl" style="font-family: 'Amiri', serif; font-size: 34px; line-height: 1.4; color: #009000">تَوْحِيد</span>
+            <span style="font-size: 15px; font-weight: 800">tawḥīd</span>
+            <span style="font-size: 13px; color: #3A3A3A">The oneness of God</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <span style="height: 30px; padding: 0 12px; border-radius: 15px; background: #007A00; color: #FFFFFF; font-size: 12.5px; font-weight: 700; display: flex; align-items: center">Belief</span>
+            <span style="height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid #E1DFD7; font-size: 12.5px; font-weight: 700; display: flex; align-items: center">Worship</span>
+            <span style="height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid #E1DFD7; font-size: 12.5px; font-weight: 700; display: flex; align-items: center">The heart</span>
+            <span style="height: 30px; padding: 0 12px; border-radius: 15px; border: 1px solid #AF934C; color: #7A6635; font-size: 12.5px; font-weight: 700; display: flex; align-items: center">99 Names</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isHeart }}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 14px; font-weight: 800">How is your heart right now?</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <span style="border: 1px solid #E1DFD7; border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px; font-weight: 800">I did good</span><span style="font-size: 12px; line-height: 1.35; color: #5E5E5E">See it as a gift from God</span></span>
+            <span style="border: 1px solid #E1DFD7; border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px; font-weight: 800">I slipped up</span><span style="font-size: 12px; line-height: 1.35; color: #5E5E5E">Turn back and seek forgiveness</span></span>
+            <span style="border: 1px solid #E1DFD7; border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px; font-weight: 800">Life is easy</span><span style="font-size: 12px; line-height: 1.35; color: #5E5E5E">Be grateful</span></span>
+            <span style="border: 2px solid #009000; border-radius: 12px; padding: 8px 9px; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px; font-weight: 800">It’s hard</span><span style="font-size: 12px; line-height: 1.35; color: #5E5E5E">Be patient and content</span></span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isCircle }}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="flex: 1; font-size: 20px; font-weight: 800; letter-spacing: -0.02em">Today</span>
+            <span style="width: 38px; height: 38px; border-radius: 19px; background: #FFFFFF; border: 1px solid #E1DFD7; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#009000" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"></circle><path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.7"></path><path d="M12 17h.01"></path></svg></span>
+            <span style="width: 38px; height: 38px; border-radius: 19px; background: #FFFFFF; border: 1px solid #E1DFD7; box-shadow: 0 0 0 3px #AF934C; box-sizing: border-box; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#009000" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M16 14.6c2.3 0 3.9 1.3 4.5 3.9"></path></svg></span>
+          </div>
+          <div style="background: #000000; border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; color: #FFFFFF">
+            <span style="flex: none; width: 38px; height: 38px; border-radius: 19px; background: #AF934C; color: #000000; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">[AB]</span>
+            <span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #D4D4D4">Your mentor</span><span style="font-size: 14px; font-weight: 800">[MENTOR NAME]</span></span>
+          </div>
+          <div style="border: 1px solid #E1DFD7; border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; gap: 8px">
+            <span style="flex: 1; font-size: 13px; font-weight: 800">Ask a teacher</span>
+            <span style="font-size: 12px; color: #5E5E5E">Near you</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isFinish }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #7A6635">{{ startLabel }}</span>
+          <sc-for list="{{ starts }}" as="r" hint-placeholder-count="3">
+            <a href="{{ r.href }}" style="display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 10px; border-radius: 12px; border: 1px solid #E1DFD7; text-decoration: none; color: #000000">
+              <span style="flex: none; width: 26px; height: 26px; border-radius: 13px; background: #007A00; color: #FFFFFF; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ r.num }}</span>
+              <span style="flex: 1; font-size: 14px; font-weight: 700">{{ r.title }}</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#007A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+            </a>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+
+    <div aria-live="polite" style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #7A6635">{{ kicker }}</span>
+      <h1 style="margin: 0; font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em">{{ title }}</h1>
+      <p style="margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: #4A4A4A">{{ body }}</p>
+    </div>
+
+    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ tips }}" as="t" hint-placeholder-count="3">
+        <li style="display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: #3A3A3A">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#007A00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M5 12l5 5 9-10"></path></svg>
+          <span>{{ t.text }}</span>
+        </li>
+      </sc-for>
+    </ul>
+
+    <div style="display: flex; gap: 10px; margin-top: auto">
+      <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
+        <button type="button" onClick="{{ back }}" style="flex: none; width: 104px; height: 52px; border-radius: 26px; border: 1px solid #D5D3CB; background: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; color: #000000; cursor: pointer">Back</button>
+      </sc-if>
+      <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{ next }}" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 26px; border: none; background: #007A00; font-family: inherit; font-size: 15px; font-weight: 700; color: #FFFFFF; cursor: pointer">{{ nextLabel }}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </button>
+      </sc-if>
+      <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+        <a href="Home.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 26px; background: #007A00; font-size: 15px; font-weight: 700; color: #FFFFFF; text-decoration: none">Go to Today
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </a>
+      </sc-if>
+    </div>
+  </div>
+
+  <nav aria-label="App tabs: tap one to see it in the tour" style="display: flex; justify-content: space-around; align-items: center; height: 78px; padding-bottom: 14px; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E1DFD7">
+    <button type="button" onClick="{{ goToday }}" aria-pressed="{{ prToday }}" style="{{ navToday }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20H4z"></path><path d="M10 20v-5h4v5"></path></svg>Today</button>
+    <button type="button" onClick="{{ goPath }}" aria-pressed="{{ prPath }}" style="{{ navPath }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="6" r="2"></circle><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"></path></svg>Path</button>
+    <button type="button" onClick="{{ goPrayer }}" aria-pressed="{{ prPrayer }}" style="{{ navPrayer }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7.5V12l3 2"></path></svg>Prayer</button>
+    <button type="button" onClick="{{ goWords }}" aria-pressed="{{ prWords }}" style="{{ navWords }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"></path><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"></path></svg>Words</button>
+    <button type="button" onClick="{{ goHeart }}" aria-pressed="{{ prHeart }}" style="{{ navHeart }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Heart</button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["new","months","refresh"],"default":"new"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 0 }; }
+  renderVals() {
+    // One profile per answer to "Where are you starting from?" on Welcome.
+    const PROFILES = {
+      new: {
+        introKicker: 'Quick tour · for new Muslims',
+        introTag: 'Start with the essentials.',
+        introBody: "You've taken the biggest step already. Here is what each part of Usool is for and where to find it, so you can focus on the essentials.",
+        contKicker: 'Continue · Stage 3 Worship', contTitle: 'Wudu: the ritual washing', contPct: 27,
+        ess: true, stageNum: '3', stageTitle: 'Stage 3 · Worship', stagePct: 30,
+        firstDone: true, row1: 'Cleanliness and purity', row2: 'Wudu: the ritual washing', essTag: true,
+        pathTip: 'Essentials first shows what to learn in your first weeks',
+        finishBody: 'Start with wudu, then the prayer. Everything else can wait until those feel natural.',
+        startLabel: 'Your first three lessons',
+        starts: [['Wudu.dc.html', 'Wudu: the ritual washing'], ['Prayer.dc.html', 'How to pray, step by step'], ['Quran3.dc.html', 'Short surahs for your prayer']]
+      },
+      months: {
+        introKicker: 'Quick tour · a few months in',
+        introTag: 'Fill the gaps, at your pace.',
+        introBody: 'You already know some of the basics. This tour shows where everything lives so you can fill the gaps in belief and worship.',
+        contKicker: 'Continue · Stage 2 Belief', contTitle: 'The oneness of God', contPct: 40,
+        ess: false, stageNum: '2', stageTitle: 'Stage 2 · Belief', stagePct: 15,
+        firstDone: true, row1: 'The testimony of faith', row2: 'The oneness of God', essTag: false,
+        pathTip: 'Skip what you already know. Tap any lesson to open it',
+        finishBody: 'Strengthen the foundations under what you already practise. Pick any of these to start.',
+        startLabel: 'Good places to fill gaps',
+        starts: [['Belief2.dc.html', 'The oneness of God'], ['Worship1.dc.html', 'The five rulings'], ['PrayerMore.dc.html', 'Check your prayer: full reference']]
+      },
+      refresh: {
+        introKicker: 'Quick tour · rebuilding your basics',
+        introTag: 'Every stage, in order.',
+        introBody: 'You want to go through everything properly, from the start. Here is how Usool is laid out so you can work stage by stage.',
+        contKicker: 'Continue · Stage 1 Foundations', contTitle: 'The three dimensions', contPct: 15,
+        ess: false, stageNum: '1', stageTitle: 'Stage 1 · Foundations', stagePct: 5,
+        firstDone: false, row1: 'The three dimensions', row2: 'The four schools of law', essTag: false,
+        pathTip: 'Work through the stages in order, from the top down',
+        finishBody: 'Begin at Stage 1 and take each lesson in order. Steady beats fast.',
+        startLabel: 'Where Stage 1 begins',
+        starts: [['Lesson.dc.html', 'The three dimensions'], ['Schools.dc.html', 'The four schools of law'], ['Belief1.dc.html', 'The testimony of faith']]
+      }
+    };
+    const P = PROFILES[this.props.start] || PROFILES.new;
+
+    const S = [
+      { key: 'intro', tab: '', kicker: P.introKicker,
+        title: "Here's how Usool works",
+        body: P.introBody,
+        tips: ['Tap Next, or tap any tab below to jump to it', 'Skip any time. You can replay the tour from Today'] },
+      { key: 'today', tab: 'today', kicker: 'Tab 1 of 5 · bottom bar',
+        title: 'Today is your home',
+        body: 'The app opens here. It shows what matters right now.',
+        tips: ['The black card shows the next prayer. Tick each one off as you pray it', 'Continue takes you back to the lesson you were on', 'Tap the counter to keep count of your daily remembrance'] },
+      { key: 'path', tab: 'path', kicker: 'Tab 2 of 5 · bottom bar',
+        title: 'The Path is your course',
+        body: 'Seven stages and 52 lessons, in the order of Being Muslim: A Practical Guide.',
+        tips: [P.pathTip, 'A green tick marks a lesson you have finished', 'Where the four schools differ, the lesson shows all four'] },
+      { key: 'prayer', tab: 'prayer', kicker: 'Tab 3 of 5 · bottom bar',
+        title: 'Everything for the five prayers',
+        body: "Today's prayer times for where you are, with the next one outlined in gold.",
+        tips: ['How to pray walks you through a whole prayer, word by word', 'The qiblah card points you towards the Kaʿbah', 'Suhur and iftar times are here too, for days you fast'] },
+      { key: 'words', tab: 'words', kicker: 'Tab 4 of 5 · bottom bar',
+        title: "Learn the words you'll hear",
+        body: 'Arabic terms come up all the time. Flashcards help them stick.',
+        tips: ['Three sets: belief, worship and the heart', 'Each card has the Arabic, how to say it and what it means', 'All 99 Names of God are here, with their meanings'] },
+      { key: 'heart', tab: 'heart', kicker: 'Tab 5 of 5 · bottom bar',
+        title: 'Check in with your heart',
+        body: 'Pick how you are right now and Usool gives you the inner response the book teaches for it.',
+        tips: ['Four states: you did good, slipped up, life is easy, or it is hard', 'You get a short remembrance to say', 'There is no score. It is only for you'] },
+      { key: 'circle', tab: '', kicker: 'Top right of Today',
+        title: "You don't have to do this alone",
+        body: 'Tap the people icon at the top of Today to reach your circle.',
+        tips: ['Message or meet up with your mentor', 'Ask a teacher about what is allowed. Answers follow your school of law', 'Find Friday prayer and new Muslim circles near you'] },
+      { key: 'finish', tab: '', kicker: 'All set',
+        title: "You're ready to begin",
+        body: P.finishBody,
+        tips: ['Replay this tour any time with the ? button on Today', 'Not sure about something? Ask a teacher from your circle'] }
+    ];
+    const last = S.length - 1;
+    const i = Math.max(0, Math.min(last, this.state.step));
+    const s = S[i];
+    const go = (n) => () => this.setState({ step: Math.max(0, Math.min(last, n)) });
+
+    const base = { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '3px', minWidth: '64px', minHeight: '52px', padding: '4px 6px', border: 'none', borderRadius: '14px', background: 'transparent', fontFamily: 'inherit', fontSize: '12px', fontWeight: 600, color: '#5E5E5E', cursor: 'pointer', boxSizing: 'border-box' };
+    const on = Object.assign({}, base, { background: '#E6F4E6', color: '#007A00', fontWeight: 700, boxShadow: '0 0 0 2px #AF934C' });
+    const nav = (id) => (s.tab === id ? on : base);
+    const pr = (id) => (s.tab === id ? 'true' : 'false');
+
+    const fBase = { flex: 1, height: '34px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '13px', fontWeight: 600, color: '#4A4A4A' };
+    const fOn = Object.assign({}, fBase, { background: '#FFFFFF', boxShadow: '0 0 0 2px #AF934C', fontWeight: 700, color: '#007A00' });
+    const bar = (pct, h, col) => ({ display: 'block', width: pct + '%', height: h, borderRadius: '3px', background: col });
+
+    return {
+      kicker: s.kicker, title: s.title, body: s.body,
+      tips: s.tips.map((t) => ({ text: t })),
+      stepLabel: (i + 1) + ' of ' + (last + 1),
+      segs: S.map((x, k) => ({ style: { display: 'block', height: '4px', borderRadius: '2px', background: k <= i ? '#007A00' : '#E1DFD7' } })),
+      isIntro: s.key === 'intro', isToday: s.key === 'today', isPath: s.key === 'path', isPrayer: s.key === 'prayer',
+      isWords: s.key === 'words', isHeart: s.key === 'heart', isCircle: s.key === 'circle', isFinish: s.key === 'finish',
+      introTag: P.introTag,
+      contKicker: P.contKicker, contTitle: P.contTitle, contBar: bar(P.contPct, '5px', '#007A00'),
+      fAll: P.ess ? fBase : fOn, fEss: P.ess ? fOn : fBase,
+      stageNum: P.stageNum, stageTitle: P.stageTitle, stageBar: bar(P.stagePct, '4px', '#AF934C'),
+      firstDone: P.firstDone, firstTodo: !P.firstDone, row1: P.row1, row2: P.row2, essTag: P.essTag,
+      startLabel: P.startLabel,
+      starts: P.starts.map((r, k) => ({ href: r[0], title: r[1], num: k + 1 })),
+      showBack: i > 0, notLast: i < last, isLast: i === last,
+      nextLabel: i === 0 ? 'Start the tour' : 'Next',
+      next: go(i + 1), back: go(i - 1),
+      navToday: nav('today'), navPath: nav('path'), navPrayer: nav('prayer'), navWords: nav('words'), navHeart: nav('heart'),
+      prToday: pr('today'), prPath: pr('path'), prPrayer: pr('prayer'), prWords: pr('words'), prHeart: pr('heart'),
+      goToday: go(1), goPath: go(2), goPrayer: go(3), goWords: go(4), goHeart: go(5)
+    };
+  }
+}
+</script>
+</body>
+</html>

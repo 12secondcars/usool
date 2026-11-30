@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Usool – Your circle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#000000}
+a{color:#007A00}a:hover{color:#005C00}
+a,button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity 120ms ease-out,background-color 150ms ease-out}
+a:active,button:active{opacity:.82}
+:focus-visible{outline:3px solid #1A5F8D;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; background: #FAF8F3; display: flex; flex-direction: column; gap: 16px; padding: 52px 20px 28px; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #000000; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Home.dc.html" aria-label="Back to Today" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E1DFD7; display: flex; align-items: center; justify-content: center; flex: none">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">Your circle</h1>
+  </div>
+
+  <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #4A4A4A">Books and apps inform you. Good friends carry you. Keep your old friends too: Islam doesn't replace who you are, it brings out the best of you.</p>
+
+  <div style="background: #000000; border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; color: #FFFFFF">
+    <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #D4D4D4">Your mentor</span>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="flex: none; width: 52px; height: 52px; border-radius: 26px; background: #AF934C; color: #000000; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center">[AB]</span>
+      <span style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 17px; font-weight: 800">[MENTOR NAME]</span>
+        <span style="font-size: 12.5px; color: #D4D4D4">Matched through [YOUR MASJID]</span>
+      </span>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <a href="#" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 22px; background: #FFFFFF; color: #007A00; font-size: 14px; font-weight: 700; text-decoration: none">Message</a>
+      <a href="#" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 22px; border: 1px solid #4DA64D; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none">Meet up</a>
+    </div>
+  </div>
+
+  <form style="background: #FFFFFF; border: 1px solid #E1DFD7; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 10px; margin: 0">
+    <label for="ask" style="font-size: 15px; font-weight: 800">Ask a teacher</label>
+    <span style="font-size: 12.5px; line-height: 1.5; color: #5E5E5E">Questions about what's allowed go to a qualified scholar, not a search engine. Answers follow the school of law you picked when you joined.</span>
+    <textarea id="ask" rows="3" placeholder="e.g. Can I pray at work if I can't do a full wudu?" style="resize: none; border: 1px solid #D5D3CB; border-radius: 14px; padding: 12px; font-family: inherit; font-size: 14px; color: #000000; background: #FBFBF8"></textarea>
+    <button type="button" style="height: 48px; border-radius: 24px; border: none; background: #007A00; color: #FFFFFF; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer">Send to a teacher</button>
+  </form>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 14px; font-weight: 800">Near you</span>
+    <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E1DFD7; border-radius: 16px; padding: 12px 14px">
+      <span style="flex: none; width: 40px; height: 40px; border-radius: 12px; background: #E6F4E6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#009000" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V11a8 8 0 0 1 16 0v10z"></path><path d="M10 21v-4a2 2 0 0 1 4 0v4"></path></svg></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700">Friday prayer (Jumuʿah)</span><span style="font-size: 12.5px; color: #5E5E5E">[YOUR MASJID] · [TIME]</span></span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid #E1DFD7; border-radius: 16px; padding: 12px 14px">
+      <span style="flex: none; width: 40px; height: 40px; border-radius: 12px; background: #F6F2E8; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A6635" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"></circle><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M16 14.6c2.3 0 3.9 1.3 4.5 3.9"></path></svg></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700">New Muslims circle</span><span style="font-size: 12.5px; color: #5E5E5E">[VENUE] · [DAY AND TIME]</span></span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

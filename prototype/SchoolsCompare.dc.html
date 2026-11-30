@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Usool – The four schools compared</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#000000}
+a{color:#007A00}a:hover{color:#005C00}
+a,button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity 120ms ease-out,background-color 150ms ease-out}
+a:active,button:active{opacity:.82}
+:focus-visible{outline:3px solid #1A5F8D;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 5420px; box-sizing: border-box; background: #FAF8F3; display: flex; flex-direction: column; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #000000; overflow: hidden">
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 52px 20px 24px; min-height: 0">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="Schools.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E1DFD7; display: flex; align-items: center; justify-content: center; flex: none">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+      </a>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #7A6635">Reference</span>
+        <span style="font-size: 16px; font-weight: 800">The four schools</span>
+      </div>
+    </div>
+    <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 800; letter-spacing: -0.025em">Where the four schools differ</h1>
+    <p style="margin: -6px 0 0; font-size: 14.5px; line-height: 1.55; color: #3A3A3A">Every difference this course points out, in two parts. This one covers purity and prayer. Choose your school to see only its rulings.</p>
+    <div role="group" aria-label="Show rulings for" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{ picks }}" as="b" hint-placeholder-count="5">
+        <button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.pressed }}" style="{{ b.style }}">{{ b.label }}</button>
+      </sc-for>
+    </div>
+    <span style="font-size: 12.5px; color: #5E5E5E">{{ summary }}</span>
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="6">
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 8px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -0.015em">{{ g.title }}</h2>
+        <sc-for list="{{ g.issues }}" as="it" hint-placeholder-count="3">
+          <div style="background: #FFFFFF; border: 1px solid #E1DFD7; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 15px; font-weight: 800">{{ it.t }}</span>
+            <sc-for list="{{ it.rows }}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; gap: 10px; align-items: flex-start">
+                <span style="flex: none; display: flex; flex-direction: column; gap: 4px">
+                  <sc-for list="{{ r.chips }}" as="c" hint-placeholder-count="1"><span style="{{ c.style }}">{{ c.n }}</span></sc-for>
+                </span>
+                <span style="flex: 1; font-size: 13.5px; line-height: 1.5; color: #222222; padding-top: 2px">{{ r.x }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+    <p style="margin: 0; font-size: 12.5px; line-height: 1.5; color: #5E5E5E; background: #FFFFFF; border: 1px solid #E1DFD7; border-radius: 14px; padding: 12px 14px">Checked against answers from scholars of each school (SeekersGuidance, IslamQA.org’s school-by-school sections, Egypt’s Dar al-Iftaʾ, Jordan’s Iftaa Department, IslamWeb) and the classical manuals they cite. Where your local scholars differ, follow them, and ask a teacher of your school about your own situation.</p>
+    <a href="SchoolsCompare2.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 28px; background: #007A00; color: #FFFFFF; font-size: 16px; font-weight: 700; text-decoration: none">Part 2: travel, fasting, zakah and daily life</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":5420}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pick: 'all' }; }
+  renderVals() {
+    const DATA = [{"title": "Purity", "issues": [{"t": "What wudu requires", "rows": [{"n": ["Hanafi"], "x": "Four things: washing the face, the arms to the elbows and the feet to the ankles, and wiping at least a quarter of the head. Intention, order and an unbroken flow are sunnah."}, {"n": ["Maliki"], "x": "Intention, the four washings with the whole head wiped, rubbing each part (dalk), and no long break."}, {"n": ["Shafiʿi"], "x": "Intention at the face, the four washings (wiping any part of the head is enough), in the Quran’s order."}, {"n": ["Hanbali"], "x": "Intention, the four washings with the whole head wiped, rinsing the mouth and nose, saying Bismillah, in order and without a long break."}]}, {"t": "Touching someone of the opposite sex", "rows": [{"n": ["Hanafi"], "x": "Never breaks wudu, with or without desire."}, {"n": ["Maliki"], "x": "Breaks it only when pleasure is intended or felt."}, {"n": ["Shafiʿi"], "x": "Any skin-to-skin touch with a non-mahram of the opposite sex breaks it, even with no desire."}, {"n": ["Hanbali"], "x": "Breaks it only when there is desire."}]}, {"t": "Touching your private part", "rows": [{"n": ["Hanafi"], "x": "Does not break wudu, though washing the hands is recommended."}, {"n": ["Maliki", "Shafiʿi", "Hanbali"], "x": "Breaks wudu when touched directly with the palm or inner fingers."}]}, {"t": "Bleeding and vomiting", "rows": [{"n": ["Hanafi"], "x": "Blood or pus that flows from a wound, and a mouthful of vomit, break wudu."}, {"n": ["Maliki", "Shafiʿi", "Hanbali"], "x": "Neither breaks wudu."}]}, {"t": "Eating camel meat", "rows": [{"n": ["Hanbali"], "x": "Breaks wudu, following a hadith in Sahih Muslim."}, {"n": ["Hanafi", "Maliki", "Shafiʿi"], "x": "Does not break wudu."}]}, {"t": "What ghusl requires", "rows": [{"n": ["Hanafi"], "x": "Three things: rinsing the mouth, rinsing the nose, and washing the whole body. Intention is sunnah."}, {"n": ["Maliki"], "x": "Intention, washing the whole body with rubbing, getting water through all the hair, and no long break."}, {"n": ["Shafiʿi"], "x": "Two things: intention, and washing the whole body. Rinsing the mouth and nose is sunnah."}, {"n": ["Hanbali"], "x": "Intention, and washing the whole body, which includes rinsing the mouth and nose."}]}, {"t": "Dogs", "rows": [{"n": ["Hanafi"], "x": "A dog is not filth in itself, but its saliva and sweat are. A bowl it licks is washed three times."}, {"n": ["Maliki"], "x": "Every living animal is pure, dogs and their saliva included. Washing a licked bowl seven times is an act of obedience, not cleaning filth."}, {"n": ["Shafiʿi", "Hanbali"], "x": "The whole dog is filth. Anything it licks is washed seven times, once with earth."}]}, {"t": "How long menstruation can last", "rows": [{"n": ["Hanafi"], "x": "At least three days, at most ten."}, {"n": ["Maliki"], "x": "No minimum; at most 15 days (with the “usual plus three days” rule above)."}, {"n": ["Shafiʿi", "Hanbali"], "x": "At least one day and night, at most 15 days."}]}]}, {"title": "Prayer", "issues": [{"t": "When ʿAsr begins", "rows": [{"n": ["Hanafi"], "x": "When a shadow is twice its object’s length (plus its midday shadow). Many Hanafi scholars also accept the earlier time."}, {"n": ["Maliki", "Shafiʿi", "Hanbali"], "x": "When a shadow equals its object’s length (plus its midday shadow)."}]}, {"t": "Where the hands go while standing", "rows": [{"n": ["Hanafi"], "x": "Right hand over left, below the navel for men; women place them on the chest."}, {"n": ["Maliki"], "x": "Left at the sides, in the well-known view. Folding them is also accepted."}, {"n": ["Shafiʿi"], "x": "Right over left, below the chest and above the navel."}, {"n": ["Hanbali"], "x": "Right over left below the navel; placing them above it is also reported from Imam Ahmad."}]}, {"t": "Raising the hands", "rows": [{"n": ["Hanafi", "Maliki"], "x": "Only with the opening Allahu akbar."}, {"n": ["Shafiʿi", "Hanbali"], "x": "With the opening Allahu akbar, before bowing, and on rising from the bow."}]}, {"t": "Bismillah before al-Fatihah", "rows": [{"n": ["Hanafi"], "x": "Said silently in every unit."}, {"n": ["Maliki"], "x": "Not said in the obligatory prayers."}, {"n": ["Shafiʿi"], "x": "Part of al-Fatihah, so it is required, and said aloud in the aloud prayers."}, {"n": ["Hanbali"], "x": "Said silently."}]}, {"t": "Reciting al-Fatihah behind an imam", "rows": [{"n": ["Hanafi"], "x": "The follower stays silent; the imam’s recitation counts for him."}, {"n": ["Maliki", "Hanbali"], "x": "Not required, since the imam’s recitation counts for you; many recite it in the silent prayers."}, {"n": ["Shafiʿi"], "x": "Every follower must recite it in every unit."}]}, {"t": "The words of the tashahhud", "rows": [{"n": ["Hanafi", "Hanbali"], "x": "The version taught to Ibn Masʿud."}, {"n": ["Maliki"], "x": "The version ʿUmar taught from the pulpit (the one on this page)."}, {"n": ["Shafiʿi"], "x": "The version narrated by Ibn ʿAbbas."}]}, {"t": "The dawn supplication (Qunut) in Fajr", "rows": [{"n": ["Hanafi", "Hanbali"], "x": "Not part of the Fajr prayer."}, {"n": ["Maliki"], "x": "Recommended, said silently in the second unit, the version above."}, {"n": ["Shafiʿi"], "x": "Sunnah, after rising from the bow in the second unit."}]}, {"t": "Qunut in Witr", "rows": [{"n": ["Hanafi"], "x": "Required every night, before bowing in the third unit."}, {"n": ["Maliki"], "x": "Disliked in Witr; one report from Imam Malik allows it in the last half of Ramadan."}, {"n": ["Shafiʿi"], "x": "Sunnah in the second half of Ramadan."}, {"n": ["Hanbali"], "x": "Sunnah all year."}]}, {"t": "The call to prayer and the iqamah", "rows": [{"n": ["Hanafi", "Hanbali"], "x": "The adhan above: four Allahu akbars and no repetition (15 phrases). Hanafis double the phrases of the iqamah."}, {"n": ["Maliki"], "x": "Two Allahu akbars at the start, and the two testimonies said quietly, then aloud (17 phrases). The iqamah is said once each, except Allahu akbar."}, {"n": ["Shafiʿi"], "x": "Four Allahu akbars, with the testimonies repeated quietly then aloud (19 phrases). The iqamah is mostly said once each."}]}, {"t": "Witr", "rows": [{"n": ["Hanafi"], "x": "Required (wajib), not optional: three units with one greeting of peace, and the Qunut before bowing in the third."}, {"n": ["Maliki"], "x": "A confirmed sunnah: one unit, after the two units of Shafʿ."}, {"n": ["Shafiʿi"], "x": "A confirmed sunnah: at least one unit, up to eleven; three is the least that is ideal."}, {"n": ["Hanbali"], "x": "A confirmed sunnah: at least one unit, or three or more."}]}]}];
+    const COL = {"Hanafi": ["#1A5F8D", "#E6EEF4"], "Maliki": ["#007A00", "#E6F4E6"], "Shafiʿi": ["#7A6635", "#F6F2E8"], "Hanbali": ["#000000", "#ECECEC"]};
+    const BTN = {"display": "flex", "alignItems": "center", "height": "44px", "padding": "0 16px", "borderRadius": "20px", "fontFamily": "inherit", "fontSize": "13.5px", "fontWeight": 700, "cursor": "pointer", "boxSizing": "border-box"};
+    const pick = this.state.pick;
+    const chip = (n) => ({ n: n, style: { display: 'block', width: '66px', boxSizing: 'border-box', textAlign: 'center', fontSize: '12px', fontWeight: 800, color: COL[n][0], background: COL[n][1], padding: '4px 0', borderRadius: '8px' } });
+    const labels = [['all', 'All four'], ['Hanafi', 'Hanafi'], ['Maliki', 'Maliki'], ['Shafiʿi', 'Shafiʿi'], ['Hanbali', 'Hanbali']];
+    let count = 0;
+    const groups = DATA.map((g) => ({
+      title: g.title,
+      issues: g.issues.map((it) => {
+        const rows = it.rows
+          .filter((r) => pick === 'all' || r.n.includes(pick))
+          .map((r) => ({ x: r.x, chips: (pick === 'all' ? r.n : [pick]).map(chip) }));
+        count += 1;
+        return { t: it.t, rows: rows };
+      })
+    }));
+    return {
+      groups: groups,
+      summary: pick === 'all' ? count + ' differences on this page.' : 'Showing the ' + pick + ' ruling for each of the ' + count + ' differences.',
+      picks: labels.map(([id, label]) => {
+        const on = pick === id;
+        const c = id === 'all' ? ['#007A00', '#E6F4E6'] : COL[id];
+        return { label: label, pressed: on ? 'true' : 'false', pick: () => this.setState({ pick: id }),
+          style: Object.assign({}, BTN, on ? { background: c[0], color: '#FFFFFF', border: '1px solid ' + c[0] } : { background: '#FFFFFF', color: '#000000', border: '1px solid #E1DFD7' }) };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

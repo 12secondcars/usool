@@ -1,0 +1,29 @@
+Usool – Today
+ Assalamu alaykum · 19 Jumada al-Thani
+Today
+[->Tour.dc.html] 
+[->Circle.dc.html] 
+ Next prayer
+ ʿAsr · 2:24 PM
+ العصر
+4 prayer-units, recited silently. Its time begins when an object's shadow equals its own length (twice its length for Hanafis: 3:01 PM).
+ {{ p.name }}
+ {{ p.time }}
+[->Prayer.dc.html] Open the prayer walkthrough
+[->Wudu.dc.html] 
+ Continue · Stage 3 Worship
+ Essential
+ Wudu: the ritual washing
+ Lesson 3 of 13 · 9 steps · about 6 min
+ The three dimensions
+[->Lesson.dc.html] 
+ {{ d.name }}
+ {{ d.sub }}
+ Daily remembrance
+ Send blessings on the Prophet ﷺ, ten times
+{{ count }}/10
+[->Home.dc.html] Today
+[->Path.dc.html] Path
+[->Times.dc.html] Prayer
+[->Words.dc.html] Words
+[->Heart.dc.html] Heart

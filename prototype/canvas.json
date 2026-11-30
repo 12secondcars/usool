@@ -1,0 +1,703 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-29T18:55:00Z"
+  },
+  "title": "Usool: A Structured Path for New Muslims",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 1080,
+      "title": "01 Welcome",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Home.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 1040,
+      "title": "02 Today",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Path.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 4480,
+      "title": "03 The Path",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Lesson.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 1200,
+      "title": "04 Lesson",
+      "radius": 36
+    },
+    "Quiz.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "05 Check-in",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Wudu.dc.html": {
+      "x": 0,
+      "y": 6020,
+      "w": 390,
+      "h": 5310,
+      "title": "06 Wudu guide",
+      "radius": 36
+    },
+    "Times.dc.html": {
+      "x": 470,
+      "y": 6020,
+      "w": 390,
+      "h": 1320,
+      "title": "07 Five daily prayers",
+      "radius": 36
+    },
+    "Prayer.dc.html": {
+      "x": 1410,
+      "y": 6020,
+      "w": 390,
+      "h": 7040,
+      "title": "08 How to pray",
+      "radius": 36
+    },
+    "PrayerMore.dc.html": {
+      "x": 1880,
+      "y": 6020,
+      "w": 390,
+      "h": 6700,
+      "title": "08b Prayer reference",
+      "radius": 36
+    },
+    "Words.dc.html": {
+      "x": 2350,
+      "y": 6020,
+      "w": 390,
+      "h": 6130,
+      "title": "09 Words",
+      "radius": 36
+    },
+    "Names.dc.html": {
+      "x": 2820,
+      "y": 6020,
+      "w": 390,
+      "h": 5830,
+      "title": "09b 99 Names (1–50)",
+      "radius": 36
+    },
+    "NamesMore.dc.html": {
+      "x": 3290,
+      "y": 6020,
+      "w": 390,
+      "h": 5690,
+      "title": "09c 99 Names (51–99)",
+      "radius": 36
+    },
+    "Heart.dc.html": {
+      "x": 3760,
+      "y": 6020,
+      "w": 390,
+      "h": 5030,
+      "title": "10 The heart",
+      "radius": 36
+    },
+    "Circle.dc.html": {
+      "x": 4230,
+      "y": 6020,
+      "w": 390,
+      "h": 900,
+      "title": "11 Circle",
+      "radius": 36
+    },
+    "Zakat.dc.html": {
+      "x": 4700,
+      "y": 6020,
+      "w": 390,
+      "h": 1550,
+      "title": "12 Zakah lesson",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "Belief1.dc.html": {
+      "x": 0,
+      "y": 13660,
+      "w": 390,
+      "h": 2010,
+      "title": "2.1 The testimony of faith",
+      "radius": 36
+    },
+    "Belief2.dc.html": {
+      "x": 470,
+      "y": 13660,
+      "w": 390,
+      "h": 2410,
+      "title": "2.2 The oneness of God",
+      "radius": 36
+    },
+    "Belief3.dc.html": {
+      "x": 940,
+      "y": 13660,
+      "w": 390,
+      "h": 2380,
+      "title": "2.3 Faith built on reason",
+      "radius": 36
+    },
+    "Belief4.dc.html": {
+      "x": 1410,
+      "y": 13660,
+      "w": 390,
+      "h": 1990,
+      "title": "2.4 The 99 Names of God",
+      "radius": 36
+    },
+    "Belief5.dc.html": {
+      "x": 1880,
+      "y": 13660,
+      "w": 390,
+      "h": 2530,
+      "title": "2.5 Angels and jinn",
+      "radius": 36
+    },
+    "Belief6.dc.html": {
+      "x": 2350,
+      "y": 13660,
+      "w": 390,
+      "h": 3550,
+      "title": "2.6 Scriptures and messengers",
+      "radius": 36
+    },
+    "Belief7.dc.html": {
+      "x": 2820,
+      "y": 13660,
+      "w": 390,
+      "h": 1880,
+      "title": "2.7 The Day of Judgment",
+      "radius": 36
+    },
+    "Belief8.dc.html": {
+      "x": 3290,
+      "y": 13660,
+      "w": 390,
+      "h": 1950,
+      "title": "2.8 Divine decree",
+      "radius": 36
+    },
+    "Worship1.dc.html": {
+      "x": 0,
+      "y": 17810,
+      "w": 390,
+      "h": 3000,
+      "title": "3.1 The five rulings",
+      "radius": 36
+    },
+    "Worship2.dc.html": {
+      "x": 470,
+      "y": 17810,
+      "w": 390,
+      "h": 3750,
+      "title": "3.2 Cleanliness and purity",
+      "radius": 36
+    },
+    "Worship4.dc.html": {
+      "x": 940,
+      "y": 17810,
+      "w": 390,
+      "h": 3330,
+      "title": "3.4 Ghusl",
+      "radius": 36
+    },
+    "Worship8.dc.html": {
+      "x": 1410,
+      "y": 17810,
+      "w": 390,
+      "h": 3510,
+      "title": "3.8 Travel and joining late",
+      "radius": 36
+    },
+    "Worship10.dc.html": {
+      "x": 1880,
+      "y": 17810,
+      "w": 390,
+      "h": 5160,
+      "title": "3.10 Fasting Ramadan",
+      "radius": 36
+    },
+    "Worship11.dc.html": {
+      "x": 2350,
+      "y": 17810,
+      "w": 390,
+      "h": 3880,
+      "title": "3.11 Hajj and ʿumrah",
+      "radius": 36
+    },
+    "Worship12.dc.html": {
+      "x": 2820,
+      "y": 17810,
+      "w": 390,
+      "h": 5100,
+      "title": "3.12 Voluntary worship",
+      "radius": 36
+    },
+    "Worship13.dc.html": {
+      "x": 3290,
+      "y": 17810,
+      "w": 390,
+      "h": 3160,
+      "title": "3.13 Rulings for women",
+      "radius": 36
+    },
+    "Heart1.dc.html": {
+      "x": 0,
+      "y": 23570,
+      "w": 390,
+      "h": 2770,
+      "title": "4.1 Human consciousness",
+      "radius": 36
+    },
+    "Heart2.dc.html": {
+      "x": 470,
+      "y": 23570,
+      "w": 390,
+      "h": 2780,
+      "title": "4.2 The path of refinement",
+      "radius": 36
+    },
+    "Heart3.dc.html": {
+      "x": 940,
+      "y": 23570,
+      "w": 390,
+      "h": 3410,
+      "title": "4.3 Destructive vices",
+      "radius": 36
+    },
+    "Heart4.dc.html": {
+      "x": 1410,
+      "y": 23570,
+      "w": 390,
+      "h": 3590,
+      "title": "4.4 Saving virtues",
+      "radius": 36
+    },
+    "Heart5.dc.html": {
+      "x": 1880,
+      "y": 23570,
+      "w": 390,
+      "h": 3490,
+      "title": "4.5 Noble character",
+      "radius": 36
+    },
+    "Prophet1.dc.html": {
+      "x": 0,
+      "y": 27760,
+      "w": 390,
+      "h": 4400,
+      "title": "5.1 The role of the Prophet ﷺ",
+      "radius": 36
+    },
+    "Prophet2.dc.html": {
+      "x": 470,
+      "y": 27760,
+      "w": 390,
+      "h": 3500,
+      "title": "5.2 Sending blessings",
+      "radius": 36
+    },
+    "Prophet3.dc.html": {
+      "x": 940,
+      "y": 27760,
+      "w": 390,
+      "h": 3880,
+      "title": "5.3 His life in Mecca",
+      "radius": 36
+    },
+    "Prophet4.dc.html": {
+      "x": 1410,
+      "y": 27760,
+      "w": 390,
+      "h": 4270,
+      "title": "5.4 His life in Medina",
+      "radius": 36
+    },
+    "Quran1.dc.html": {
+      "x": 1880,
+      "y": 27760,
+      "w": 390,
+      "h": 4160,
+      "title": "5.5 The nature of the Quran",
+      "radius": 36
+    },
+    "Quran2.dc.html": {
+      "x": 2350,
+      "y": 27760,
+      "w": 390,
+      "h": 2620,
+      "title": "5.6 Major themes of the Quran",
+      "radius": 36
+    },
+    "Quran3.dc.html": {
+      "x": 2820,
+      "y": 27760,
+      "w": 390,
+      "h": 5240,
+      "title": "5.7 Short surahs for your prayer",
+      "radius": 36
+    },
+    "Year1.dc.html": {
+      "x": 0,
+      "y": 33600,
+      "w": 390,
+      "h": 3040,
+      "title": "6.1 The lunar calendar",
+      "radius": 36
+    },
+    "Year2.dc.html": {
+      "x": 470,
+      "y": 33600,
+      "w": 390,
+      "h": 4570,
+      "title": "6.2 The Friday prayer",
+      "radius": 36
+    },
+    "Year3.dc.html": {
+      "x": 940,
+      "y": 33600,
+      "w": 390,
+      "h": 5070,
+      "title": "6.3 Ramadan and ʿId al-Fitr",
+      "radius": 36
+    },
+    "Year4.dc.html": {
+      "x": 1410,
+      "y": 33600,
+      "w": 390,
+      "h": 3560,
+      "title": "6.4 ʿId al-Adha",
+      "radius": 36
+    },
+    "Life1.dc.html": {
+      "x": 0,
+      "y": 39270,
+      "w": 390,
+      "h": 2640,
+      "title": "7.1 Living by God’s law",
+      "radius": 36
+    },
+    "Life2.dc.html": {
+      "x": 470,
+      "y": 39270,
+      "w": 390,
+      "h": 3100,
+      "title": "7.2 Halal food and drink",
+      "radius": 36
+    },
+    "Life3.dc.html": {
+      "x": 940,
+      "y": 39270,
+      "w": 390,
+      "h": 3740,
+      "title": "7.3 Dress, modesty and hygiene",
+      "radius": 36
+    },
+    "Life4.dc.html": {
+      "x": 1410,
+      "y": 39270,
+      "w": 390,
+      "h": 2390,
+      "title": "7.4 Money, inheritance and usury",
+      "radius": 36
+    },
+    "Life5.dc.html": {
+      "x": 1880,
+      "y": 39270,
+      "w": 390,
+      "h": 4580,
+      "title": "7.5 Everyday etiquette",
+      "radius": 36
+    },
+    "Life6.dc.html": {
+      "x": 2350,
+      "y": 39270,
+      "w": 390,
+      "h": 4180,
+      "title": "7.6 Men, women and marriage",
+      "radius": 36
+    },
+    "Life7.dc.html": {
+      "x": 2820,
+      "y": 39270,
+      "w": 390,
+      "h": 3050,
+      "title": "7.7 Family, kin and neighbors",
+      "radius": 36
+    },
+    "Life8.dc.html": {
+      "x": 3290,
+      "y": 39270,
+      "w": 390,
+      "h": 4380,
+      "title": "7.8 Community, differences and culture",
+      "radius": 36
+    },
+    "Schools.dc.html": {
+      "x": 4280,
+      "y": 0,
+      "w": 390,
+      "h": 4780,
+      "title": "1.4 The four schools of law",
+      "radius": 36
+    },
+    "SchoolsCompare.dc.html": {
+      "x": 4750,
+      "y": 0,
+      "w": 390,
+      "h": 5420,
+      "title": "13 Schools compared: purity and prayer",
+      "radius": 36,
+      "is_interactive": true
+    },
+    "SchoolsCompare2.dc.html": {
+      "x": 5220,
+      "y": 0,
+      "w": 390,
+      "h": 4620,
+      "title": "13b Schools compared: travel to daily life",
+      "radius": 36,
+      "is_interactive": true
+    },
+    "Splash.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "00 Opening",
+      "radius": 36
+    },
+    "Qibla.dc.html": {
+      "x": 940,
+      "y": 6020,
+      "w": 390,
+      "h": 1420,
+      "title": "Qiblah compass",
+      "radius": 36,
+      "is_interactive": true
+    },
+    "Tour.dc.html": {
+      "x": 5690,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "01b Quick tour: just took shahadah",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "TourMonths.dc.html": {
+      "x": 6160,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "01c Quick tour: a few months in",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "TourRefresh.dc.html": {
+      "x": 6630,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "01d Quick tour: rebuilding the basics",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "TourBody.dc.html": {
+      "x": 7100,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Tour component (shared by all three)",
+      "is_interactive": true,
+      "radius": 36
+    }
+  },
+  "order": [
+    "Splash.dc.html",
+    "Main.dc.html",
+    "Tour.dc.html",
+    "TourMonths.dc.html",
+    "TourRefresh.dc.html",
+    "TourBody.dc.html",
+    "Home.dc.html",
+    "Path.dc.html",
+    "Lesson.dc.html",
+    "Quiz.dc.html",
+    "Schools.dc.html",
+    "SchoolsCompare.dc.html",
+    "SchoolsCompare2.dc.html",
+    "Wudu.dc.html",
+    "Times.dc.html",
+    "Qibla.dc.html",
+    "Prayer.dc.html",
+    "PrayerMore.dc.html",
+    "Words.dc.html",
+    "Names.dc.html",
+    "NamesMore.dc.html",
+    "Heart.dc.html",
+    "Circle.dc.html",
+    "Zakat.dc.html",
+    "Belief1.dc.html",
+    "Belief2.dc.html",
+    "Belief3.dc.html",
+    "Belief4.dc.html",
+    "Belief5.dc.html",
+    "Belief6.dc.html",
+    "Belief7.dc.html",
+    "Belief8.dc.html",
+    "Worship1.dc.html",
+    "Worship2.dc.html",
+    "Worship4.dc.html",
+    "Worship8.dc.html",
+    "Worship10.dc.html",
+    "Worship11.dc.html",
+    "Worship12.dc.html",
+    "Worship13.dc.html",
+    "Heart1.dc.html",
+    "Heart2.dc.html",
+    "Heart3.dc.html",
+    "Heart4.dc.html",
+    "Heart5.dc.html",
+    "Prophet1.dc.html",
+    "Prophet2.dc.html",
+    "Prophet3.dc.html",
+    "Prophet4.dc.html",
+    "Quran1.dc.html",
+    "Quran2.dc.html",
+    "Quran3.dc.html",
+    "Year1.dc.html",
+    "Year2.dc.html",
+    "Year3.dc.html",
+    "Year4.dc.html",
+    "Life1.dc.html",
+    "Life2.dc.html",
+    "Life3.dc.html",
+    "Life4.dc.html",
+    "Life5.dc.html",
+    "Life6.dc.html",
+    "Life7.dc.html",
+    "Life8.dc.html"
+  ],
+  "notes": {
+    "row1": {
+      "x": 0,
+      "y": -300,
+      "text": "Learn: opening dedication, welcome, today, the path, a lesson, a check-in, the four schools of law, and the quick tour in three versions",
+      "kind": "title1",
+      "maxW": 7490
+    },
+    "row2": {
+      "x": 0,
+      "y": 5720,
+      "text": "Practice: wudu, prayer, words and the 99 Names, the heart, good company, zakah (also Stage 3 lessons)",
+      "kind": "title1",
+      "maxW": 5090
+    },
+    "about": {
+      "x": 2820,
+      "y": 0,
+      "w": 380,
+      "size": "m",
+      "fill": "green",
+      "text": "Usool (roots) turns Asad Tarsin's Being Muslim: A Practical Guide into a 7-stage path. Order follows the book: Foundations, Belief, Worship, the Heart, the Prophet and the Quran, the Muslim Year, Living Islam.\n\nLessons marked Essential form a 'first 30 days' track, because the book calls learning the prayer the most important task for a new Muslim.\n\nStep-by-step guides follow the Maliki school, as the book does. Wherever the four schools (Hanafi, Maliki, Shafiʿi, Hanbali) differ, the lesson shows all four, and two reference pages compare them. Welcome asks which school you follow.\n\nEvery page shows its full content. The prayer guide and the 99 Names each run over two linked pages only because a canvas frame can't be taller than 8,000 px; in the app each would be one scrolling page."
+    },
+    "api": {
+      "x": 3280,
+      "y": 0,
+      "w": 420,
+      "size": "m",
+      "fill": "blue",
+      "text": "Live data: islamicapi.com (snapshot 29 Nov 2026, Toronto)\n\nprayer-time (ISNA; school=1 standard ʿAsr 2:24 PM, school=2 Hanafi ʿAsr 3:01 PM): Today, Prayer, qiblah, times to avoid\nfasting: suhur and iftar on Prayer\nzakat-nisab (85 g / 595 g, CAD): Zakah lesson\nasma-ul-husna: all 99 Names pages\ndua id 170: dua after wudu\n\nThe key is sent as a URL parameter, so in the real app call it from a server or edge function and cache the results. Never ship it in the app.\n\nQiblah compass: works out the qiblah on the phone itself (great-circle bearing to the Kaʿbah, 21.4225 N, 39.8262 E) from your location, or Toronto if location isn't shared. Reads the heading from the phone's compass (iOS asks for motion access first). No API call needed."
+    },
+    "row3": {
+      "x": 0,
+      "y": 13360,
+      "text": "Stage 2 lessons: Belief (Iman), lessons 1 to 8",
+      "kind": "title1",
+      "maxW": 3680
+    },
+    "row4": {
+      "x": 0,
+      "y": 17510,
+      "text": "Stage 3 lessons: Worship (Islam). Lessons 3, 5, 6, 7 and 9 are the Wudu, Prayer, Times and Zakah pages above",
+      "kind": "title1",
+      "maxW": 3680
+    },
+    "row5": {
+      "x": 0,
+      "y": 23270,
+      "text": "Stage 4 lessons: The heart (Ihsan)",
+      "kind": "title1",
+      "maxW": 2270
+    },
+    "row6": {
+      "x": 0,
+      "y": 27460,
+      "text": "Stage 5 lessons: The Prophet ﷺ and the Quran",
+      "kind": "title1",
+      "maxW": 3210
+    },
+    "row7": {
+      "x": 0,
+      "y": 33300,
+      "text": "Stage 6 lessons: The Muslim year",
+      "kind": "title1",
+      "maxW": 1800
+    },
+    "row8": {
+      "x": 0,
+      "y": 38970,
+      "text": "Stage 7 lessons: Living Islam",
+      "kind": "title1",
+      "maxW": 3680
+    },
+    "verified": {
+      "x": 3760,
+      "y": 0,
+      "w": 440,
+      "size": "m",
+      "fill": "purple",
+      "text": "Verified 29 Nov 2026\n\nQuran Arabic (al-Fatihah, 97, 103, 108–114): replaced with the Uthmani text of the Noble Qur’an Encyclopedia (quranenc.com). Letters already matched; vowel marks were corrected.\n\nMaliki Qunut: checked against Aisha Bewley’s Maliki text; one phrase fixed.\nMaliki tashahhud: matches Muwatta Malik 3:56 (ʿUmar).\nVoluntary prayers: corrected to SeekersGuidance’s Maliki summary.\nDaily duʿaʾs: Bukhari 6324, 142; Abu Dawud 5095, 30.\nSacred months: Quran 9:36, Bukhari 4662.\nʿId takbir: Maliki formula (Mukhtasar Ibn ʿAbd al-Hakam).\nDog saliva, tattoos before Islam: reworded to match SeekersGuidance and Dar al-Ifta.\n\nFour schools (29 Nov 2026): every difference shown was checked against answers from scholars of each school (SeekersGuidance, IslamQA.org school sections, Egypt's Dar al-Iftaʾ, Jordan's Iftaa Department, IslamWeb), Bewley's translation of the Maliki Risala, and Wikipedia and Britannica for the imams' dates and regions.\n\nCorrections made along the way: the Maliki ʿId prayer has six extra takbirs in the first unit, not seven (the book's count is the Shafiʿi one); the adhan shown is the Hanafi/Hanbali form; paying zakat al-fitr in money is a Hanafi allowance; and the Prayer and Prayer reference frames were cutting off their last sections, now resized."
+    },
+    "palette": {
+      "x": 3760,
+      "y": -1500,
+      "w": 440,
+      "size": "m",
+      "fill": "yellow",
+      "text": "Colour theme\n\nGreen (Akhdar) #009000: icons, progress bars, selected outlines, large Quran text\nWhite (Abyad) #FFFFFF: cards, lesson pages, text on green and black\nBlack (Aswad) #000000: headings and the feature cards (next prayer, nisab)\nBlue (Azraq) #1A5F8D: keyboard focus ring and the Hanafi school\nGold #AF934C: accents on black, the logo, highlights\n\nButtons and small green text use #007A00, and small gold text uses #7A6635: deeper shades of the same two colours. #009000 (4.2:1) and #AF934C (3.0:1) on white fall short of the 4.5:1 that small text needs.\n\nSchools: Hanafi blue, Maliki green, Shafiʿi gold, Hanbali black."
+    },
+    "splash": {
+      "x": 0,
+      "y": -1500,
+      "w": 390,
+      "size": "m",
+      "fill": "green",
+      "text": "App launch flow\n\nThe Opening screen shows every time the app opens. In the real app it stays for about two seconds while today's prayer times load, then moves on by itself: to Welcome on the very first launch, and to Today every time after that.\n\nIn this prototype, tap \"Bismillah, let's begin\" to go to Today, or \"Start with Welcome\" to see the first-launch path.\n\nOnboarding: \"Begin the path\" on Welcome opens the Quick tour (8 stops: the five tabs, your circle, and where to start), which ends on Today. The tour follows the \"Where are you starting from?\" answer: each answer has its own version (01b, 01c, 01d), with a different intro, Continue lesson, Path view and first three lessons. All three share one tour component, so an edit there changes all of them. The ? button on Today replays it any time."
+    }
+  },
+  "designSystems": []
+}

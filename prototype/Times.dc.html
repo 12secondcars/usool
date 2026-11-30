@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Usool – The five daily prayers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Amiri:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#000000}
+a{color:#007A00}a:hover{color:#005C00}
+a,button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:opacity 120ms ease-out,background-color 150ms ease-out}
+a:active,button:active{opacity:.82}
+:focus-visible{outline:3px solid #1A5F8D;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 1320px; box-sizing: border-box; background: #FAF8F3; display: flex; flex-direction: column; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #000000; overflow: hidden">
+  <div style="flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 52px 20px 16px; min-height: 0">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; font-weight: 600; color: #5E5E5E">Toronto · Sun 29 Nov 2026</span>
+        <h1 style="margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em">Prayer</h1>
+        <span style="font-size: 12.5px; font-weight: 600; color: #7A6635">19 Jumada al-Thani 1448 AH</span>
+      </div>
+      <a href="Prayer.dc.html" style="display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 20px; background: #007A00; color: #FFFFFF; font-size: 13px; font-weight: 700; text-decoration: none">How to pray</a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ prayers }}" as="p" hint-placeholder-count="5">
+        <div style="{{ p.card }}">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 17px; font-weight: 800">{{ p.name }} <span style="font-size: 13px; font-weight: 600; color: #5E5E5E">· {{ p.en }}</span></span>
+              <span style="font-size: 12.5px; color: #5E5E5E">{{ p.units }} units · {{ p.voice }}</span>
+            </div>
+            <span lang="ar" dir="rtl" style="font-family: 'Amiri', serif; font-size: 20px; color: #007A00">{{ p.ar }}</span>
+            <span style="font-size: 15px; font-weight: 800; min-width: 72px; text-align: right">{{ p.time }}</span>
+          </div>
+          <div style="display: flex; gap: 4px; align-items: center">
+            <sc-for list="{{ p.boxes }}" as="b" hint-placeholder-count="4">
+              <span style="{{ b.style }}"></span>
+            </sc-for>
+          </div>
+          <span style="font-size: 12px; line-height: 1.45; color: #4A4A4A">{{ p.window }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; gap: 14px; font-size: 12px; color: #4A4A4A; align-items: center">
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 3px; background: #007A00"></span>Quran aloud</span>
+      <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 3px; background: #BFE3BF"></span>Quran silent</span>
+      <span>One block = one prayer-unit</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <a href="Qibla.dc.html" style="background: #FFFFFF; border: 1px solid #E1DFD7; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #000000">
+        <span style="font-size: 12px; font-weight: 700; color: #007A00; text-transform: uppercase; letter-spacing: 0.05em">Qiblah</span>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <svg width="44" height="44" viewBox="0 0 44 44" role="img" aria-label="Compass pointing 54.6 degrees, north-east">
+            <circle cx="22" cy="22" r="20" fill="#E6F4E6" stroke="#BFE3BF"></circle>
+            <text x="22" y="9" text-anchor="middle" font-size="7" font-weight="700" fill="#5E5E5E" font-family="Plus Jakarta Sans, sans-serif">N</text>
+            <g transform="rotate(54.58 22 22)"><path d="M22 6l4 16h-8z" fill="#009000"></path><path d="M22 38l-4-16h8z" fill="#BFE3BF"></path></g>
+          </svg>
+          <span style="display: flex; flex-direction: column"><span style="font-size: 20px; font-weight: 800">54.6°</span><span style="font-size: 12px; color: #5E5E5E">from north, NE</span></span>
+        </div>
+        <span style="font-size: 12px; color: #5E5E5E">The Kaʿbah is 10,496 km away</span>
+        <span style="font-size: 13px; font-weight: 700; color: #007A00">Open the compass</span>
+      </a>
+      <div style="background: #FFFFFF; border: 1px solid #E1DFD7; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; font-weight: 700; color: #007A00; text-transform: uppercase; letter-spacing: 0.05em">If fasting today</span>
+        <span style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #5E5E5E">Suhur ends</span><strong>6:04 AM</strong></span>
+        <span style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #5E5E5E">Iftar</span><strong>4:43 PM</strong></span>
+        <span style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #5E5E5E">Length</span><strong>10h 39m</strong></span>
+        <span style="font-size: 12px; line-height: 1.4; color: #5E5E5E">Mondays and Thursdays are blessed days to fast.</span>
+      </div>
+    </div>
+
+    <div style="background: #F6F2E8; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 14px; font-weight: 800; color: #3B3220">Times to avoid voluntary prayer</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ avoid }}" as="a" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; font-weight: 700; color: #7A6635">{{ a.label }}</span>
+            <span style="font-size: 13px; font-weight: 700; color: #3B3220">{{ a.span }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #E1DFD7; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 14px; font-weight: 800">Before every prayer</span>
+      <ol style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.45; color: #3A3A3A">
+        <li>Body, clothes and place free of impurity</li>
+        <li>In a state of purity (wudu, or ghusl if needed)</li>
+        <li>Facing the Kaʿbah in Mecca (the qiblah)</li>
+        <li>Covered: men navel to knee; women all but face and hands (Hanafis also allow the feet)</li>
+      </ol>
+    </div>
+
+    <span style="font-size: 12px; color: #5E5E5E">Times: ISNA method. ʿAsr at one shadow-length (Maliki, Shafiʿi, Hanbali); Hanafi ʿAsr 3:01 PM.</span>
+  </div>
+
+  <nav aria-label="Main" style="display: flex; justify-content: space-around; align-items: center; height: 78px; padding-bottom: 14px; box-sizing: border-box; background: #FFFFFF; border-top: 1px solid #E1DFD7">
+    <a href="Home.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 64px; min-height: 48px; text-decoration: none; color: #5E5E5E; font-size: 12px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20H4z"></path><path d="M10 20v-5h4v5"></path></svg>Today</a>
+    <a href="Path.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 64px; min-height: 48px; text-decoration: none; color: #5E5E5E; font-size: 12px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="6" r="2"></circle><path d="M8 18h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"></path></svg>Path</a>
+    <a href="Times.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 64px; min-height: 48px; text-decoration: none; color: #007A00; font-size: 12px; font-weight: 700"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7.5V12l3 2"></path></svg>Prayer</a>
+    <a href="Words.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 64px; min-height: 48px; text-decoration: none; color: #5E5E5E; font-size: 12px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"></path><path d="M20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"></path></svg>Words</a>
+    <a href="Heart.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 64px; min-height: 48px; text-decoration: none; color: #5E5E5E; font-size: 12px; font-weight: 600"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Heart</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Snapshot from islamicapi.com /prayer-time, Toronto (43.6532, -79.3832), 2026-11-29, method 2 (ISNA), school 1.
+    const P = [
+      { name: 'Fajr', en: 'Dawn', ar: 'الفجر', time: '6:04 AM', units: 2, aloud: true, window: 'From first light on the eastern horizon until sunrise (7:29 AM).' },
+      { name: 'Zuhr', en: 'Midday', ar: 'الظهر', time: '12:06 PM', units: 4, aloud: false, window: 'From when the sun passes its highest point until ʿAsr begins.' },
+      { name: 'ʿAsr', en: 'Afternoon', ar: 'العصر', time: '2:24 PM', units: 4, aloud: false, next: true, window: 'From when a shadow equals its object’s length until the sun touches the horizon. Hanafi ʿAsr begins at twice the length: 3:01 PM today.' },
+      { name: 'Maghrib', en: 'Sunset', ar: 'المغرب', time: '4:43 PM', units: 3, aloud: true, window: 'Once the sun has fully set. Pray it soon after its time begins.' },
+      { name: 'ʿIshaʾ', en: 'Night', ar: 'العشاء', time: '6:08 PM', units: 4, aloud: true, window: 'From when the red twilight fades until first light.' }
+    ];
+    return {
+      avoid: [
+        { label: 'Sunrise', span: '7:29–7:44' },
+        { label: 'Before noon', span: '11:56–12:06' },
+        { label: 'Sunset', span: '4:28–4:43' }
+      ],
+      prayers: P.map((p) => ({
+        ...p,
+        voice: p.aloud ? 'first two aloud' : 'all silent',
+        card: { background: '#FFFFFF', borderRadius: '18px', padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: '8px', border: p.next ? '2px solid #AF934C' : '1px solid #E1DFD7' },
+        boxes: Array.from({ length: p.units }, (_, k) => ({ style: { width: '22px', height: '10px', borderRadius: '3px', background: (p.aloud && k < 2) ? '#007A00' : '#BFE3BF' } }))
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+Usool – The four schools compared, part 2
+[->SchoolsCompare.dc.html] 
+ Reference
+ The four schools
+Where the schools differ, part 2
+Travel, the Friday prayer, fasting, zakah, the two ʿIds and daily life. Choose your school to see only its rulings.
+{{ b.label }}
+ {{ summary }}
+{{ g.title }}
+ {{ it.t }}
+ {{ c.n }}
+ {{ r.x }}
+Checked against answers from scholars of each school (SeekersGuidance, IslamQA.org’s school-by-school sections, Egypt’s Dar al-Iftaʾ, Jordan’s Iftaa Department, IslamWeb) and the classical manuals they cite. Where your local scholars differ, follow them, and ask a teacher of your school about your own situation.
+[->Path.dc.html] Back to the path

@@ -1,0 +1,272 @@
+# 03 · Design System
+
+**Product:** Usool · **Status:** v1.0, **locked** for the MVP · **Last updated:** 29 Nov 2026
+**Source of truth:** the Claude Design prototype. Every value below was extracted from its screens (inline styles across all 64 frames), not invented. If code and this doc disagree, this doc wins; if this doc and the prototype disagree, raise it before changing either.
+**Reads with:** 11 UI Kit (components built from these tokens)
+
+---
+
+## 1. Design principles
+
+1. **Calm, not clinical.** Warm off-white canvas, generous line height, no hard shadows. It should feel like a well-made book, not a dashboard.
+2. **One idea per card.** Every card answers one question ("When is the next prayer?", "What's my next lesson?").
+3. **Arabic is honoured, never decorative.** Arabic text always has its transliteration and meaning next to it, is set in a proper Naskh face, and is never used as a texture except the faint geometric pattern on the Opening screen.
+4. **Show every school, recommend one path.** Differences are visible but never alarming: same card style, neutral language, "All four are sound."
+5. **Tap targets are generous; text is readable.** 44 pt minimum target, 12 pt minimum text, 4.5:1 contrast for anything under 18 pt.
+6. **No guilt.** No red badges for missed prayers, no streak loss, no countdown pressure. Red-orange is used for one thing only: a wrong quiz answer, followed by an explanation.
+
+---
+
+## 2. Colour
+
+### 2.1 Brand palette (fixed by the founder)
+
+| Token | Hex | Name | Use |
+|---|---|---|---|
+| `brand.green` | `#009000` | Akhdar | Icons, progress fills, selected outlines, large Quran text, compass aligned ring |
+| `brand.white` | `#FFFFFF` | Abyad | Cards, lesson pages, text on green and on black |
+| `brand.black` | `#000000` | Aswad | Headings, the feature cards (Next prayer, Nisab), Opening screen |
+| `brand.blue` | `#1A5F8D` | Azraq | Keyboard focus ring, Hanafi school colour |
+| `brand.gold` | `#AF934C` | Gold | Accents on black, the logo, highlights, next-prayer outline, done-prayer ticks |
+
+### 2.2 Accessible shades (use these for text and buttons)
+
+`#009000` on white is 4.2:1 and `#AF934C` on white is 3.0:1, both below the 4.5:1 small text needs. So:
+
+| Token | Hex | Use |
+|---|---|---|
+| `green.700` (action) | `#007A00` | Primary buttons, links, small green text, active tab label |
+| `green.800` (pressed / hover) | `#005C00` | Link hover, pressed state |
+| `green.900` | `#003D00` | Text on green tint (success result) |
+| `gold.700` (text) | `#7A6635` | Small gold text: kickers, "Recommended" tag, counts |
+| `gold.900` | `#3B3220` | Text on gold tint |
+
+### 2.3 Neutrals and surfaces
+
+| Token | Hex | Use |
+|---|---|---|
+| `surface.canvas` | `#FAF8F3` | App background behind cards |
+| `surface.card` | `#FFFFFF` | Cards, sheets |
+| `surface.goldTint` | `#F6F2E8` | Daily remembrance, "Recommended" tag, partial stage badge |
+| `surface.greenTint` | `#E6F4E6` | "Essential" tag, correct answer, aligned compass, success result |
+| `surface.blueTint` | `#E6EEF4` | Hanafi chip background |
+| `surface.muted` | `#F0EEE8` | Not-started stage badge, below-nisab result |
+| `track` | `#ECEAE3` | Progress bar track |
+| `border.default` | `#E1DFD7` | Card borders, unselected options, tab bar top border |
+| `border.subtle` | `#E7E5DE` / `#E6E4DD` | Dividers inside cards (consolidate to `#E7E5DE`) |
+| `border.radioOff` | `#B9BDB8` | Unselected radio ring |
+| `text.primary` | `#000000` | Headings, titles |
+| `text.body` | `#222222` | Lesson body text |
+| `text.secondary` | `#4A4A4A` | Intro paragraphs |
+| `text.muted` | `#5E5E5E` | Meta lines, inactive tab labels, captions |
+| `text.onDark` | `#FFFFFF` | On black |
+| `text.onDarkMuted` | `#D4D4D4` | Secondary text on black |
+| `ring.todo` | `#4DA64D` | Un-ticked prayer circle on the black card |
+| `feedback.wrong` | `#C2410C` border, `#FDF0E9` fill | Wrong quiz answer only |
+
+### 2.4 The four schools
+
+Fixed mapping, used for chips, selectors and comparison rows. Never use these colours to mean anything else.
+
+| School | Solid | Chip fill | Chip text |
+|---|---|---|---|
+| Hanafi | `#1A5F8D` | `#E6EEF4` | `#1A5F8D` |
+| Maliki | `#007A00` | `#E6F4E6` | `#007A00` |
+| Shafiʿi | `#7A6635` | `#F6F2E8` | `#7A6635` |
+| Hanbali | `#000000` | `#F0EEE8` | `#000000` |
+| Not sure yet | `#3A3A3A` | `#F0EEE8` | `#3A3A3A` |
+
+### 2.5 Dark mode
+
+**Not in the MVP.** The app is light, with two deliberately black surfaces (Opening screen and feature cards). Phase 2 may add dark mode; when it does, the black feature cards become `#111111` with a `#2A2A2A` border so they still read as "feature".
+
+---
+
+## 3. Typography
+
+### 3.1 Families
+
+| Role | Family | Weights | Licence |
+|---|---|---|---|
+| Latin UI and body | **Plus Jakarta Sans** | 400, 500, 600, 700, 800 | SIL OFL (Google Fonts) |
+| Arabic (all Arabic text, including Quran) | **Amiri** | 400, 700 | SIL OFL (Google Fonts) |
+
+Fallback: system sans-serif. Bundle both fonts in the app (no network font loading).
+
+### 3.2 Type scale
+
+Sizes in points (pt on iOS, sp on Android). All sizes scale with the system text-size setting (Dynamic Type / font scale); see §8.
+
+| Token | Size | Weight | Line height | Letter spacing | Use |
+|---|---|---|---|---|---|
+| `display` | 30 | 800 | 1.15 | −0.02em | Next prayer name on the black card, Opening wordmark |
+| `title.l` | 26 | 800 | 1.15 | −0.02em | Screen titles ("Today", "Your path", lesson titles) |
+| `title.m` | 22 | 800 | 1.25 | −0.01em | Section headings in lessons, time on the black card (500, `#D4D4D4`) |
+| `title.s` | 19 | 800 | 1.25 | −0.01em | Card titles in lessons |
+| `headline` | 18 | 800 | 1.25 | −0.01em | Step titles, Continue card title |
+| `body.l` | 16 | 400–700 | 1.6 | 0 | Primary buttons (700), long-form intros |
+| `body` | 15 | 400–700 | 1.55 | 0 | Option labels (700), quiz options (600) |
+| `body.s` | 14 | 400–700 | 1.55 | 0 | Lesson body, step body, labels (700) |
+| `body.xs` | 13.5 | 400–600 | 1.5 | 0 | Most dense content: schools cards, Names meanings (the most-used size in the prototype) |
+| `caption` | 13 | 400–600 | 1.5 | 0 | Meta lines, small descriptions |
+| `caption.s` | 12.5 | 400–700 | 1.45 | 0 | Option sub-labels, step counts |
+| `micro` | 12 | 600–800 | 1.45 | 0 | Tags, tab labels |
+| `kicker` | 12 | 700 | 1.45 | 0.05–0.06em, UPPERCASE | "NEXT PRAYER", "CONTINUE · STAGE 3 WORSHIP", "THE FOUR SCHOOLS" |
+
+Nothing below 12 pt, ever.
+
+### 3.3 Arabic
+
+| Token | Size | Line height | Use |
+|---|---|---|---|
+| `arabic.quran` | 26–28 | 1.9 | Quran verses in lessons and the prayer walkthrough |
+| `arabic.l` | 28 | 1.6 | Bismillah on Opening and Welcome, prayer name on the black card |
+| `arabic.m` | 24 | 1.6 | Duʿaʾ text, Opening "صَدَقَةٌ جَارِيَةٌ" |
+| `arabic.s` | 20–22 | 1.6 | Word cards, Names |
+
+Rules:
+- Always set `lang="ar"` and right-to-left writing direction on the Arabic element only; the layout stays left-to-right.
+- Quran text uses the verified Uthmani text (Content Spec §6). Never re-type or "fix" vowel marks by hand.
+- Verse separators: `۝`.
+- Order in a phrase block, top to bottom: **Arabic → transliteration (italic or 600 weight, `text.body`) → English meaning (`text.muted`)**. The prayer walkthrough can hide the Arabic line; transliteration and English stay.
+- Transliteration conventions: ʿ for ʿayn, ʾ for hamza, no macrons, hyphens between joined words (Bismillahir-Rahmanir-Rahim). See Content Spec §3.
+
+---
+
+## 4. Spacing, layout and shape
+
+### 4.1 Spacing scale (4-pt base)
+
+`2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 52, 64`
+
+| Token | Value | Use |
+|---|---|---|
+| `screen.padX` | 20 | Left and right padding on every tab screen |
+| `screen.padTop` | 52 | Below the status bar on tab screens (use safe-area inset + 8 in code) |
+| `stack.section` | 16 | Gap between cards on Today and similar |
+| `stack.card` | 10–12 | Gap between items inside a card |
+| `card.pad` | 16 (lists), 18 (feature cards) | Card inner padding |
+| `option.pad` | 12 × 16 | Option buttons, quiz answers |
+
+### 4.2 Layout
+
+- Design width 390 pt (iPhone 14/15/16). Must also work at 375 pt (iPhone SE, mini) and up to 430 pt. Content is a single column.
+- Tab screens: header → stacked cards → bottom tab bar (78 pt tall, 14 pt bottom padding, plus safe-area inset).
+- Lesson screens: back button, progress label ("1 / 8"), kicker, title, meta ("6 min read · Essential"), body, then Key points → Words from this lesson → Reflect → Next button.
+- Sticky elements: only the tab bar and, on lessons, the top bar. Never a sticky CTA over content.
+
+### 4.3 Radius
+
+| Token | Value | Use |
+|---|---|---|
+| `radius.xs` | 3 | Progress bars, unit blocks on prayer cards |
+| `radius.s` | 8 | Tags (Essential, Recommended, school chips) |
+| `radius.m` | 12 | Small inner panels, inputs |
+| `radius.l` | 16 | Option buttons, quiz answers, dimension cards, result boxes |
+| `radius.xl` | 18–20 | Standard cards, step cards |
+| `radius.2xl` | 22 | Feature cards (black Next prayer card) |
+| `radius.pill` | height ÷ 2 | Buttons (56 → 28, 44 → 22), icon buttons, chips (44 → 20) |
+
+### 4.4 Borders and elevation
+
+- Elevation is expressed with **borders, not shadows**: 1 pt `border.default` on cards.
+- Selected state: 2 pt `brand.green` border (options), or solid school colour fill (school chips).
+- Next prayer: 2 pt `brand.gold` border.
+- The only shadow allowed: none in MVP. (If a bottom sheet is added, use 0 −2 12 rgba(0,0,0,0.08).)
+
+---
+
+## 5. Iconography and imagery
+
+- Line icons, 24 pt grid, 1.5–1.8 pt stroke, rounded caps, drawn in `text.muted` (inactive) or `green.700` (active). Use one icon set throughout (Lucide or Phosphor "regular" are close to the prototype's style; pick one and never mix).
+- **Logo:** two overlapping squares (one rotated 45°) forming an eight-pointed star, gold stroke, with a green dot in the centre. Wordmark "Usool" in Plus Jakarta Sans 800, −0.02em.
+- **Opening pattern:** a faint eight-point geometric pattern at 14% opacity on black.
+- **No photographs of people, no depictions of prophets, no images of the Kaʿbah as decoration.** The qiblah compass uses a simple cube glyph for the Kaʿbah.
+- No illustrations of people praying in the MVP; positions are taught with words. Phase 2 may add simple line diagrams of the positions, reviewed by scholars before they ship.
+
+---
+
+## 6. Interaction rules
+
+| Rule | Value |
+|---|---|
+| Minimum tap target | 44 × 44 pt (tabs are 64 × 48) |
+| Press feedback | Opacity to 0.82 while pressed |
+| Transition, colour and opacity | 120–150 ms, ease-out |
+| Compass dial rotation | 220 ms ease-out, always the short way round |
+| Focus ring (keyboard, switch control) | 3 pt `brand.blue`, 2 pt offset |
+| Reduce Motion on | All transitions and the Opening loading bar stop; content swaps instantly |
+| Haptics | One light impact when the compass aligns within ±5°; light selection tick on dhikr counter; nothing else |
+| Back | Lessons: top-left back to Path. Guides opened from Today return to Today |
+| Errors | Inline, beneath the thing that failed, plain words, one action ("Try again") |
+| Loading | Skeleton blocks in `surface.muted` for under 1 s waits; never a spinner over content |
+| Empty states | Always say what will appear and how to make it appear (Content Spec §7) |
+| Destructive actions | Only "Reset progress" in Settings; confirm with a second tap on a clearly labelled button |
+
+**Quiz feedback:** correct → green tint, 2 pt green border, "That's right." Wrong → `#FDF0E9` fill, 2 pt `#C2410C` border, "Not quite. Here's why:" and the explanation. Always shown; never a buzzer, never a lost life.
+
+**Progress:** green fills on `track`; Today's three-dimension bars use gold. Completed lessons get a green tick; the current lesson a gold ring.
+
+---
+
+## 7. Voice and tone
+
+- Plain English, short sentences, second person ("you").
+- **"God" in English copy; "Allah" when explaining the name itself or in Arabic.** The Prophet's name is followed by ﷺ.
+- Gloss every Arabic term on first use in a lesson ("ritual washing (wudu)").
+- Encourage, never scold: "There's no penalty for getting it wrong." "Steady beats fast."
+- Rulings are stated plainly and attributed to the school ("in the Maliki school"); differences end with "All four are sound. Follow your own school consistently, and ask a teacher of that school when something is unclear."
+- Never use em dashes in UI copy; use commas, colons or full stops.
+- Disclaimers are short and honest: "This is a learning aid, not a ruling."
+
+---
+
+## 8. Accessibility (non-negotiable for the MVP)
+
+Target: **WCAG 2.2 AA**, plus platform guidance.
+
+- Contrast: 4.5:1 for text under 18 pt (or 14 pt bold); 3:1 for large text and UI boundaries. Use the accessible shades in §2.2.
+- Dynamic Type / font scale up to **200%** without clipping or overlap; cards grow, rows wrap, nothing truncates mid-word. Arabic scales too.
+- Screen readers: every icon button has a label ("Replay the app tour", "Your circle", "Count one blessing"). Prayer ticks announce "Fajr, 6:04 AM, prayed". Arabic blocks are read with the Arabic voice (`lang="ar"`) and the transliteration and meaning follow.
+- Reading order matches visual order; lessons expose headings for rotor / heading navigation.
+- Reduce Motion respected (§6). No flashing.
+- Colour is never the only signal: Essential and Recommended have text labels; correct and wrong answers have text verdicts; the aligned compass also says "You're facing the qiblah".
+- Touch targets ≥ 44 pt; spacing between adjacent targets ≥ 8 pt.
+
+---
+
+## 9. Token file (for engineers)
+
+The design tokens live in `packages/design-tokens/src/tokens.ts` and are the only place hex values may appear in app code (lint rule: no raw hex outside the token package).
+
+```ts
+export const color = {
+  brand: { green: '#009000', white: '#FFFFFF', black: '#000000', blue: '#1A5F8D', gold: '#AF934C' },
+  green: { 700: '#007A00', 800: '#005C00', 900: '#003D00' },
+  gold: { 700: '#7A6635', 900: '#3B3220' },
+  surface: { canvas: '#FAF8F3', card: '#FFFFFF', goldTint: '#F6F2E8', greenTint: '#E6F4E6', blueTint: '#E6EEF4', muted: '#F0EEE8' },
+  track: '#ECEAE3',
+  border: { default: '#E1DFD7', subtle: '#E7E5DE', radioOff: '#B9BDB8' },
+  text: { primary: '#000000', body: '#222222', secondary: '#4A4A4A', muted: '#5E5E5E', onDark: '#FFFFFF', onDarkMuted: '#D4D4D4' },
+  ring: { todo: '#4DA64D', focus: '#1A5F8D' },
+  feedback: { wrongBorder: '#C2410C', wrongFill: '#FDF0E9' },
+  school: {
+    hanafi: { solid: '#1A5F8D', fill: '#E6EEF4' },
+    maliki: { solid: '#007A00', fill: '#E6F4E6' },
+    shafii: { solid: '#7A6635', fill: '#F6F2E8' },
+    hanbali: { solid: '#000000', fill: '#F0EEE8' },
+    unsure: { solid: '#3A3A3A', fill: '#F0EEE8' },
+  },
+} as const;
+
+export const radius = { xs: 3, s: 8, m: 12, l: 16, xl: 20, '2xl': 22 } as const;
+export const space = [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 40, 52, 64] as const;
+export const font = { sans: 'PlusJakartaSans', arabic: 'Amiri' } as const;
+export const motion = { fast: 120, base: 150, dial: 220, pressOpacity: 0.82 } as const;
+```
+
+---
+
+## 10. Change control
+
+The system is **locked** for the MVP. To change a token or rule: open an ADR (`docs/adr/NNN-design-<topic>.md`) with the reason, a before/after screenshot of every affected component, and the contrast check. The Design System agent reviews; the founder approves.
