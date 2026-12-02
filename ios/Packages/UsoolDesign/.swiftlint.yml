@@ -1,0 +1,9 @@
+# UsoolDesign only (nested config, merged over the root .swiftlint.yml).
+# Tokens.swift is docs/03 §9 verbatim (a gate checks it): its token names are the design system's own
+# (`xs`, `s`, `m`, `l`, `xl`) and a few lines are long. Nothing else is relaxed.
+identifier_name:
+  min_length: 1
+line_length: 160
+# The doc block aligns `public enum Gold  {` with a double space.
+disabled_rules:
+  - opening_brace

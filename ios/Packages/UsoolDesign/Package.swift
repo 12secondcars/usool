@@ -17,6 +17,7 @@ let package = Package(
         .target(
             name: "UsoolDesign",
             dependencies: [],
+            resources: [.copy("Resources/Fonts")],
             swiftSettings: strict
         ),
         .testTarget(
