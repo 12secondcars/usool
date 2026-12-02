@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import json
 import re
 import socket
 import subprocess
@@ -138,21 +139,25 @@ def api_tests(repo: Path) -> Problems:
 
 
 def supabase_up(repo: Path) -> Problems:
-    status = sh(["supabase", "status"], repo, timeout=120)
-    if status.code != 0:
-        return [
-            "`supabase status` failed: the local stack is not running (run `supabase start`)",
-            *tail(status.output, 3),
-        ]
-    listing = sh(["supabase", "migration", "list", "--local"], repo, timeout=120)
+    status = sh(["supabase", "status", "-o", "json"], repo, timeout=120)
+    if status.code != 0:  # never print `supabase status` output: it lists the local stack's keys
+        return ["`supabase status` failed: the local stack is not running (run `supabase start`)"]
+    listing = sh(["supabase", "migration", "list", "-o", "json"], repo, timeout=120)
     if listing.code != 0:
-        return ["`supabase migration list --local` failed", *tail(listing.output, 3)]
-    problems = []
-    for migration in sorted((repo / "supabase/migrations").glob("*.sql")):
-        version = migration.name.split("_")[0]
-        applied = any(re.search(rf"^\s*{version}\s*\|\s*{version}\s*\|", ln) for ln in listing.output.splitlines())
-        if not applied:
-            problems.append(f"migration not applied locally: {migration.name}")
+        return ["`supabase migration list` failed", *tail(listing.output, 3)]
+    applied: set[str] = set()
+    for line in listing.output.splitlines():
+        if line.lstrip().startswith("{"):
+            for row in json.loads(line).get("migrations", []):
+                if row.get("local") and row.get("local") == row.get("remote"):
+                    applied.add(str(row["local"]))
+    files = sorted((repo / "supabase/migrations").glob("*.sql"))
+    problems = [] if files else ["no migrations in supabase/migrations"]
+    for migration in files:
+        if migration.name.split("_")[0] not in applied:
+            problems.append(f"migration not applied to the local stack: {migration.name}")
+    if not problems:
+        print(f"    {len(files)} migration(s) applied to the local stack", flush=True)
     return problems
 
 
