@@ -14,6 +14,7 @@ import re
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic.alias_generators import to_camel
 
 SCHEMA_VERSION = "1.0.0"
 
@@ -25,7 +26,7 @@ SCHEMA_EXTENSIONS = (
     "Block heading.kicker: small label above a heading",
     "Block list.style 'numbered'; list.title",
     "Block phrase.title, phrase.translit/en may hold line breaks",
-    "Block quran.title, quran.subtitle",
+    "Block quran.title, quran.subtitle, quran.intro",
     "Block table.title",
     "Block steps.title; Step.label (e.g. 'Step 1 of 12 · Standing'), Step.phrases (more than one), Step.notes",
     "Block schoolDiff.title (the card's heading on its first topic)",
@@ -48,10 +49,13 @@ FollowsSchool = Literal["hanafi", "maliki", "shafii", "hanbali", "all"]
 
 ALL_SCHOOLS: tuple[SchoolId, ...] = ("hanafi", "maliki", "shafii", "hanbali")
 
+# Structural rules live in the models. Word-count rules (reflect <= 25 words, key point <= 20, paragraph <= 80)
+# are style rules checked by CT-8, because several prototype texts exceed them and extraction can't reword.
 TITLE_MAX = 48
 KEY_POINTS_MIN, KEY_POINTS_MAX = 3, 5
 KEY_POINT_MAX_WORDS = 20
 REFLECT_MAX_WORDS = 25
+PARAGRAPH_MAX_WORDS = 80
 
 _LESSON_ID = r"^[1-7]\.[0-9]{1,2}$"
 _HASH = r"^sha256:[0-9a-f]{64}$"
@@ -62,7 +66,18 @@ def words(text: str) -> int:
 
 
 class Model(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
+    """Python attributes are snake_case; the JSON contract (PRD §5.1) is camelCase, through aliases.
+    Dumps use the camelCase names by default so files and the pack always carry the contract's names."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True, alias_generator=to_camel)
+
+    def model_dump(self, **kwargs: Any) -> dict[str, Any]:
+        kwargs.setdefault("by_alias", True)
+        return super().model_dump(**kwargs)
+
+    def model_dump_json(self, **kwargs: Any) -> str:
+        kwargs.setdefault("by_alias", True)
+        return super().model_dump_json(**kwargs)
 
 
 NonEmpty = Annotated[str, Field(min_length=1)]
@@ -101,7 +116,7 @@ class Phrase(Model):
     translit: str
     en: str
     source: str | None = None
-    apiRef: str | None = None
+    api_ref: str | None = None
     title: str | None = None  # ext
 
 
@@ -119,6 +134,7 @@ class Quran(Model):
     en: str
     title: str | None = None  # ext
     subtitle: str | None = None  # ext
+    intro: str | None = None  # ext
 
 
 class Quote(Model):
@@ -275,31 +291,31 @@ Block = Annotated[
 
 
 class NextLink(Model):
-    lessonId: str | None = Field(default=None, pattern=_LESSON_ID)
+    lesson_id: str | None = Field(default=None, pattern=_LESSON_ID)
     label: NonEmpty
 
 
 class WordChip(Model):  # ext
-    wordId: NonEmpty
+    word_id: str | None  # null: the chip's word has no Words entry yet (reported, TODO(content))
     label: NonEmpty
 
 
 class ReviewRecord(Model):
-    lessonId: str = Field(pattern=_LESSON_ID)
-    contentHash: str = Field(pattern=_HASH)
+    lesson_id: str = Field(pattern=_LESSON_ID)
+    content_hash: str = Field(pattern=_HASH)
     status: ReviewStatus
     sources: list[str]
-    reviewedBy: list[str]
-    reviewedAt: str | None = None
-    sourceCheckedBy: str | None = None
-    schoolsCovered: list[SchoolId] | None = None
+    reviewed_by: list[str]
+    reviewed_at: str | None = None
+    source_checked_by: str | None = None
+    schools_covered: list[SchoolId] | None = None
     notes: str | None = None
 
     @model_validator(mode="after")
     def _approval_is_complete(self) -> ReviewRecord:
-        if self.status == "approved" and (not self.reviewedBy or not self.reviewedAt):
+        if self.status == "approved" and (not self.reviewed_by or not self.reviewed_at):
             raise ValueError("an approved ReviewRecord needs reviewedBy and reviewedAt")
-        if self.status == "pending" and self.reviewedBy:
+        if self.status == "pending" and self.reviewed_by:
             raise ValueError("a pending ReviewRecord has no reviewers yet")
         return self
 
@@ -308,23 +324,23 @@ class LessonFields(Model):
     """Everything a lesson file states (front matter + body). The pack's Lesson adds review and version."""
 
     id: str = Field(pattern=_LESSON_ID)
-    stageId: str = Field(pattern=r"^[1-7]$")
+    stage_id: str = Field(pattern=r"^[1-7]$")
     order: int = Field(ge=1)
     slug: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
     title: NonEmpty
-    pathTitle: str | None = None
+    path_title: str | None = None
     minutes: int = Field(ge=1)
     essential: bool
     template: Template
     intro: str | None = None
     blocks: list[Block]
-    keyPoints: list[NonEmpty] | None = None
-    wordIds: list[NonEmpty] | None = None
-    wordChips: list[WordChip] | None = None  # ext
+    key_points: list[NonEmpty] | None = None
+    word_ids: list[NonEmpty] | None = None
+    word_chips: list[WordChip] | None = None  # ext
     reflect: str | None = None
-    checkInId: str | None = None
+    check_in_id: str | None = None
     next: NextLink | None = None
-    followsSchool: FollowsSchool
+    follows_school: FollowsSchool
 
     @field_validator("title")
     @classmethod
@@ -333,59 +349,47 @@ class LessonFields(Model):
             raise ValueError(f"title is {len(v)} characters; at most {TITLE_MAX}")
         return v
 
-    @field_validator("keyPoints")
+    @field_validator("key_points")
     @classmethod
     def _key_points(cls, v: list[str] | None) -> list[str] | None:
-        if v is None:
-            return v
-        if not KEY_POINTS_MIN <= len(v) <= KEY_POINTS_MAX:
+        if v is not None and not KEY_POINTS_MIN <= len(v) <= KEY_POINTS_MAX:
             raise ValueError(f"key points: {len(v)} items; expected {KEY_POINTS_MIN} to {KEY_POINTS_MAX}")
-        for point in v:
-            if words(point) > KEY_POINT_MAX_WORDS:
-                raise ValueError(f"key point has {words(point)} words; at most {KEY_POINT_MAX_WORDS}: {point!r}")
-        return v
-
-    @field_validator("reflect")
-    @classmethod
-    def _reflect(cls, v: str | None) -> str | None:
-        if v is not None and words(v) > REFLECT_MAX_WORDS:
-            raise ValueError(f"reflect has {words(v)} words; at most {REFLECT_MAX_WORDS}")
         return v
 
     @model_validator(mode="after")
     def _ids(self) -> LessonFields:
-        if self.id.split(".")[0] != self.stageId:
-            raise ValueError(f"lesson {self.id} is not in stage {self.stageId}")
+        if self.id.split(".")[0] != self.stage_id:
+            raise ValueError(f"lesson {self.id} is not in stage {self.stage_id}")
         if int(self.id.split(".")[1]) != self.order:
             raise ValueError(f"lesson {self.id} has order {self.order}")
         ids = [b.id for b in self.blocks]
         if len(ids) != len(set(ids)):
             raise ValueError("block ids must be unique within a lesson")
-        if self.wordChips is not None and [c.wordId for c in self.wordChips] != (self.wordIds or []):
+        if self.word_chips is not None and [c.word_id for c in self.word_chips if c.word_id] != (self.word_ids or []):
             raise ValueError("wordChips must list the same words as wordIds, in order")
         return self
 
 
 class Lesson(LessonFields):
     review: ReviewRecord
-    contentVersion: NonEmpty
+    content_version: NonEmpty
 
 
 class Stage(Model):
     id: str = Field(pattern=r"^[1-7]$")
     num: int = Field(ge=1, le=7)
-    dimLabel: NonEmpty
+    dim_label: NonEmpty
     title: NonEmpty
     kicker: NonEmpty  # ext
     about: NonEmpty
     dimension: Dimension | None
-    lessonIds: list[str] = Field(min_length=1)
+    lesson_ids: list[str] = Field(min_length=1)
 
     @model_validator(mode="after")
     def _lessons_in_stage(self) -> Stage:
         if str(self.num) != self.id:
             raise ValueError(f"stage {self.id} has num {self.num}")
-        for i, lesson_id in enumerate(self.lessonIds, start=1):
+        for i, lesson_id in enumerate(self.lesson_ids, start=1):
             if lesson_id != f"{self.id}.{i}":
                 raise ValueError(f"stage {self.id}: lesson {i} is {lesson_id}, expected {self.id}.{i}")
         return self
@@ -444,9 +448,9 @@ class Question(Model):
 
 class CheckIn(Model):
     id: NonEmpty
-    lessonId: str = Field(pattern=_LESSON_ID)
+    lesson_id: str = Field(pattern=_LESSON_ID)
     questions: list[Question] = Field(min_length=1)
-    passMessage: NonEmpty
+    pass_message: NonEmpty
     next: NextLink | None = None
 
 
@@ -459,23 +463,23 @@ class TourProfile(Model):
     """Fields exactly as the prototype's PROFILES (TourBody), plus its id."""
 
     id: StartPoint
-    introKicker: NonEmpty
-    introTag: NonEmpty
-    introBody: NonEmpty
-    contKicker: NonEmpty
-    contTitle: NonEmpty
-    contPct: int
+    intro_kicker: NonEmpty
+    intro_tag: NonEmpty
+    intro_body: NonEmpty
+    cont_kicker: NonEmpty
+    cont_title: NonEmpty
+    cont_pct: int
     ess: bool
-    stageNum: NonEmpty
-    stageTitle: NonEmpty
-    stagePct: int
-    firstDone: bool
+    stage_num: NonEmpty
+    stage_title: NonEmpty
+    stage_pct: int
+    first_done: bool
     row1: NonEmpty
     row2: NonEmpty
-    essTag: bool
-    pathTip: NonEmpty
-    finishBody: NonEmpty
-    startLabel: NonEmpty
+    ess_tag: bool
+    path_tip: NonEmpty
+    finish_body: NonEmpty
+    start_label: NonEmpty
     starts: list[TourStart] = Field(min_length=1)
 
 
@@ -522,9 +526,9 @@ class HeartFile(Model):
     kicker: NonEmpty
     title: NonEmpty
     intro: NonEmpty
-    statesKicker: NonEmpty
-    statesTitle: NonEmpty
-    statesIntro: NonEmpty
+    states_kicker: NonEmpty
+    states_title: NonEmpty
+    states_intro: NonEmpty
     states: list[HeartState]
     vices: HeartSection
     virtues: HeartSection
@@ -558,7 +562,7 @@ class SchoolsComparedFile(Model):
 
 class Imam(Model):
     school: SchoolId
-    schoolName: NonEmpty
+    school_name: NonEmpty
     ar: NonEmpty
     name: NonEmpty
     dates: NonEmpty
@@ -572,13 +576,13 @@ class ImamsFile(Model):
 class AllowlistEntry(Model):
     """A known difference between a lesson and its prototype frame (CT-11)."""
 
-    lessonId: str = Field(pattern=_LESSON_ID)
+    lesson_id: str = Field(pattern=_LESSON_ID)
     kind: Literal["removed", "replaced", "relocated"]
     prototype: list[NonEmpty] = Field(min_length=1)
     content: list[str] = Field(default_factory=list)
     reason: NonEmpty
     decision: str | None = None
-    reviewRecord: str
+    review_record: str
 
 
 class Allowlist(Model):
@@ -588,22 +592,22 @@ class Allowlist(Model):
 class Manifest(Model):
     version: NonEmpty
     sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    schemaVersion: NonEmpty
-    lessonCount: int = Field(ge=0)
-    minAppVersion: NonEmpty
+    schema_version: NonEmpty
+    lesson_count: int = Field(ge=0)
+    min_app_version: NonEmpty
 
 
 class ContentPack(Model):
     version: NonEmpty
-    schemaVersion: NonEmpty
+    schema_version: NonEmpty
     stages: list[Stage]
     lessons: list[Lesson]
     words: list[Word]
     names: list[DivineName]
-    checkIns: list[CheckIn]
+    check_ins: list[CheckIn]
     tour: TourFile
     heart: HeartFile
-    schoolsCompared: SchoolsComparedFile
+    schools_compared: SchoolsComparedFile
     imams: list[Imam]
 
 
@@ -630,7 +634,7 @@ def json_schema() -> dict[str, Any]:
     """One JSON Schema document with every exported model under ``$defs`` (deterministic)."""
     defs: dict[str, Any] = {}
     for model in EXPORTED:
-        schema = model.model_json_schema(ref_template="#/$defs/{model}")
+        schema = model.model_json_schema(by_alias=True, ref_template="#/$defs/{model}")
         defs.update(schema.pop("$defs", {}))
         defs[model.__name__] = schema
     return {

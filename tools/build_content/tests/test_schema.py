@@ -48,32 +48,47 @@ def test_valid_block_fixtures_pass(block: dict[str, Any]) -> None:
     assert BLOCKS.validate_python(block).type == block["type"]
 
 
+def _names(model: type[schema.Model]) -> set[str]:
+    return {field.alias or name for name, field in model.model_fields.items()}
+
+
 def test_prd_field_names_are_present() -> None:
-    lesson_fields = set(schema.Lesson.model_fields)
-    for name in (
-        "id stageId order slug title pathTitle minutes essential template intro blocks keyPoints wordIds "
-        "reflect checkInId next followsSchool review contentVersion"
-    ).split():
+    lesson_fields = _names(schema.Lesson)
+    for name in [
+        "id",
+        "stageId",
+        "order",
+        "slug",
+        "title",
+        "pathTitle",
+        "minutes",
+        "essential",
+        "template",
+        "intro",
+        "blocks",
+        "keyPoints",
+        "wordIds",
+        "reflect",
+        "checkInId",
+        "next",
+        "followsSchool",
+        "review",
+        "contentVersion",
+    ]:
         assert name in lesson_fields, name
-    assert {"id", "num", "dimLabel", "title", "about", "dimension", "lessonIds"} <= set(schema.Stage.model_fields)
-    assert {"n", "title", "count", "tag", "body", "posture", "phrase", "note"} <= set(schema.Step.model_fields)
-    assert {"id", "translit", "en", "ar", "definition", "set"} <= set(schema.Word.model_fields)
-    assert {"n", "translit", "ar", "en", "meaning"} <= set(schema.DivineName.model_fields)
-    assert {"id", "lessonId", "questions", "passMessage", "next"} <= set(schema.CheckIn.model_fields)
-    assert {"sources", "reviewedBy", "reviewedAt", "notes", "status", "contentHash"} <= set(
-        schema.ReviewRecord.model_fields
-    )
-    assert {"version", "sha256", "schemaVersion", "lessonCount", "minAppVersion"} <= set(
-        schema.Manifest.model_fields
-    )
+    assert {"id", "num", "dimLabel", "title", "about", "dimension", "lessonIds"} <= _names(schema.Stage)
+    assert {"n", "title", "count", "tag", "body", "posture", "phrase", "note"} <= _names(schema.Step)
+    assert {"id", "translit", "en", "ar", "definition", "set"} <= _names(schema.Word)
+    assert {"n", "translit", "ar", "en", "meaning"} <= _names(schema.DivineName)
+    assert {"id", "lessonId", "questions", "passMessage", "next"} <= _names(schema.CheckIn)
+    assert {"sources", "reviewedBy", "reviewedAt", "notes", "status", "contentHash"} <= _names(schema.ReviewRecord)
+    assert {"version", "sha256", "schemaVersion", "lessonCount", "minAppVersion"} <= _names(schema.Manifest)
 
 
 INVALID: list[tuple[str, dict[str, Any], str]] = [
     ("title over 48", lesson(title="x" * 49), "at most 48"),
     ("two key points", lesson(keyPoints=["One point.", "Two points."]), "expected 3 to 5"),
     ("six key points", lesson(keyPoints=["P."] * 6), "expected 3 to 5"),
-    ("long key point", lesson(keyPoints=["word " * 21, "b", "c"]), "at most 20"),
-    ("reflect over 25 words", lesson(reflect="word " * 26), "at most 25"),
     ("lesson in wrong stage", lesson(stageId="3"), "not in stage"),
     ("order mismatch", lesson(order=2), "has order"),
     ("unknown field", lesson(colour="red"), "Extra inputs"),
@@ -107,10 +122,18 @@ INVALID_BLOCKS: list[tuple[str, dict[str, Any], str]] = [
         {"type": "schoolDiff", "id": "b1", "topic": "t", "rows": [{"schools": ["hanafi"], "text": "x"}] * 5},
         "at most 4",
     ),
-    ("bad school id", {"type": "schoolDiff", "id": "b1", "topic": "t", "rows": [{"schools": ["x"], "text": "y"}]}, "schools"),
+    (
+        "bad school id",
+        {"type": "schoolDiff", "id": "b1", "topic": "t", "rows": [{"schools": ["x"], "text": "y"}]},
+        "schools",
+    ),
     (
         "steps out of order",
-        {"type": "steps", "id": "b1", "steps": [{"n": 1, "title": "a", "body": ""}, {"n": 3, "title": "b", "body": ""}]},
+        {
+            "type": "steps",
+            "id": "b1",
+            "steps": [{"n": 1, "title": "a", "body": ""}, {"n": 3, "title": "b", "body": ""}],
+        },
         "consecutively",
     ),
     ("bad tone", {"type": "callout", "id": "b1", "tone": "warning", "text": "x"}, "tone"),
@@ -124,21 +147,29 @@ def test_invalid_blocks_fail(name: str, data: dict[str, Any], message: str) -> N
 
 
 def test_review_record_rules() -> None:
-    pending = ReviewRecord(lessonId="2.1", contentHash=HASH, status="pending", sources=[], reviewedBy=[])
+    pending = ReviewRecord.model_validate(
+        dict(lessonId="2.1", contentHash=HASH, status="pending", sources=[], reviewedBy=[])
+    )
     assert pending.status == "pending"
     with pytest.raises(ValidationError, match="needs reviewedBy"):
-        ReviewRecord(lessonId="2.1", contentHash=HASH, status="approved", sources=[], reviewedBy=[])
+        ReviewRecord.model_validate(
+            dict(lessonId="2.1", contentHash=HASH, status="approved", sources=[], reviewedBy=[])
+        )
     with pytest.raises(ValidationError, match="no reviewers"):
-        ReviewRecord(lessonId="2.1", contentHash=HASH, status="pending", sources=[], reviewedBy=["Josh"])
+        ReviewRecord.model_validate(
+            dict(lessonId="2.1", contentHash=HASH, status="pending", sources=[], reviewedBy=["Josh"])
+        )
     with pytest.raises(ValidationError, match="pattern"):
-        ReviewRecord(lessonId="2.1", contentHash="md5:x", status="pending", sources=[], reviewedBy=[])
+        ReviewRecord.model_validate(
+            dict(lessonId="2.1", contentHash="md5:x", status="pending", sources=[], reviewedBy=[])
+        )
 
 
 def test_stage_lessons_must_be_in_order() -> None:
     fields = {"id": "1", "num": 1, "dimLabel": "d", "title": "t", "kicker": "k", "about": "a", "dimension": None}
-    schema.Stage(**fields, lessonIds=["1.1", "1.2"])
+    schema.Stage.model_validate({**fields, "lessonIds": ["1.1", "1.2"]})
     with pytest.raises(ValidationError, match="expected 1.2"):
-        schema.Stage(**fields, lessonIds=["1.1", "1.3"])
+        schema.Stage.model_validate({**fields, "lessonIds": ["1.1", "1.3"]})
 
 
 def test_json_schema_is_deterministic_and_matches_the_committed_file() -> None:

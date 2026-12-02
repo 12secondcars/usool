@@ -1777,6 +1777,18 @@
           "title": "Id",
           "type": "string"
         },
+        "intro": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Intro"
+        },
         "ref": {
           "minLength": 1,
           "title": "Ref",
@@ -2793,9 +2805,15 @@
           "type": "string"
         },
         "wordId": {
-          "minLength": 1,
-          "title": "Wordid",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Wordid"
         }
       },
       "required": [

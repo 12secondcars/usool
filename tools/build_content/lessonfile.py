@@ -59,7 +59,7 @@ _Dumper.add_representer(str, _str_representer)
 
 
 def dump_yaml(data: Any) -> str:
-    return yaml.dump(data, Dumper=_Dumper, allow_unicode=True, sort_keys=False, width=1_000_000)
+    return str(yaml.dump(data, Dumper=_Dumper, allow_unicode=True, sort_keys=False, width=1_000_000))
 
 
 def _plain_line(text: str) -> bool:
@@ -81,9 +81,9 @@ def _block_to_md(block: dict[str, Any]) -> str:
     kind = block["type"]
     fields = {k: v for k, v in block.items() if k not in ("type", "id") and v is not None}
     if kind == "paragraph" and _plain_paragraph(fields["text"]) and "\n- " not in "\n" + fields["text"]:
-        return fields["text"]
+        return str(fields["text"])
     if kind == "heading" and set(fields) == {"level", "text"} and _plain_line(fields["text"]):
-        return "#" * fields["level"] + " " + fields["text"]
+        return "#" * int(fields["level"]) + " " + str(fields["text"])
     if (
         kind == "list"
         and set(fields) == {"style", "items"}
@@ -95,6 +95,10 @@ def _block_to_md(block: dict[str, Any]) -> str:
     return f":::{kind}\n{body}:::"
 
 
+def _chip(chip: dict[str, Any]) -> dict[str, Any]:
+    return {"id": chip["wordId"], "label": chip["label"]} if chip.get("wordId") else {"label": chip["label"]}
+
+
 def dumps(lesson: dict[str, Any]) -> str:
     """Serialise a lesson (LessonFields-shaped dict) to the authoring format."""
     front: dict[str, Any] = {}
@@ -102,7 +106,7 @@ def dumps(lesson: dict[str, Any]) -> str:
     for key in FRONT_KEYS:
         if key == "words":
             chips = lesson.get("wordChips")
-            value: Any = [{"id": c["wordId"], "label": c["label"]} for c in chips] if chips else lesson.get("wordIds")
+            value: Any = [_chip(c) for c in chips] if chips else lesson.get("wordIds")
         else:
             value = lesson.get(renames.get(key, key))
         if value is not None:
@@ -134,8 +138,8 @@ def loads(text: str) -> dict[str, Any]:
             lesson["stageId"] = value
         elif key == "words":
             if value and isinstance(value[0], dict):
-                lesson["wordIds"] = [w["id"] for w in value]
-                lesson["wordChips"] = [{"wordId": w["id"], "label": w["label"]} for w in value]
+                lesson["wordIds"] = [w["id"] for w in value if w.get("id")]
+                lesson["wordChips"] = [{"wordId": w.get("id"), "label": w["label"]} for w in value]
             else:
                 lesson["wordIds"] = value
         else:
