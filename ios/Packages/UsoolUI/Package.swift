@@ -22,7 +22,7 @@ let package = Package(
         ),
         .testTarget(
             name: "UsoolUIComponentTests",
-            dependencies: ["UsoolUI"],
+            dependencies: ["UsoolUI", .product(name: "UsoolDesign", package: "UsoolDesign")],
             swiftSettings: strict
         ),
     ]
