@@ -1,5 +1,13 @@
 {
   "permissions": {
-    "deny": ["Read(./.env*)", "Read(./**/*.pem)", "Bash(supabase secrets list*)", "Bash(git push --force*)"]
+    "deny": [
+      "Read(./**/.env*)",
+      "Read(./**/*.p8)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.mobileprovision)",
+      "Bash(supabase secrets list*)",
+      "Bash(git push --force*)",
+      "Bash(fastlane *release*)"
+    ]
   }
 }

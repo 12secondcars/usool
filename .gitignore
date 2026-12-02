@@ -8,3 +8,11 @@ usool-build-kit.zip
 
 # OS
 .DS_Store
+
+# Supabase CLI local state
+supabase/.branches/
+supabase/.temp/
+
+# Apple signing
+*.p8
+*.mobileprovision
