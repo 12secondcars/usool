@@ -1,0 +1,43 @@
+"""Command line for the content tools."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from .schema import json_schema_text
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+def write_schema(root: Path) -> Path:
+    path = root / "content" / "content-schema.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json_schema_text(), encoding="utf-8")
+    return path
+
+
+def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="build_content")
+    parser.add_argument("command", choices=["schema", "check", "build"])
+    parser.add_argument("--root", type=Path, default=REPO, help="repository root (default: this checkout)")
+    parser.add_argument("--review-packet", metavar="LESSON_ID", help="with build: also print a review packet")
+    parser.add_argument("--launch", action="store_true", help="CT-9 at the launch gate: pending records fail")
+    args = parser.parse_args(argv)
+    root: Path = args.root
+    if args.command == "schema":
+        print(f"wrote {write_schema(root).relative_to(root)}")
+        return 0
+    from .checks import run_checks
+    from .pack import build, review_packet
+
+    ok = run_checks(root, launch=args.launch)
+    if args.command == "check":
+        return 0 if ok else 1
+    if not ok:
+        print("build stopped: content checks failed")
+        return 1
+    print(build(root))
+    if args.review_packet:
+        print(review_packet(root, args.review_packet))
+    return 0

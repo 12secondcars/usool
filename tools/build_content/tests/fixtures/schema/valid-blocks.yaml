@@ -1,0 +1,34 @@
+# One valid example of every block type (G0-10). Text here is test data, not app content.
+- {type: heading, id: b1, level: 2, text: A heading}
+- {type: heading, id: b2, level: 2, text: A heading, kicker: Small label}
+- {type: paragraph, id: b3, text: "Plain text with **bold** and *italic*."}
+- {type: list, id: b4, style: bullet, items: [One, Two]}
+- {type: list, id: b5, style: numbered, items: [One], title: Steps}
+- {type: phrase, id: b6, ar: "ٱللَّهُ أَكْبَرُ", translit: Allahu akbar, en: God is greater., source: Test source}
+- {type: quran, id: b7, ref: "Quran 112", ar: "قُلۡ هُوَ ٱللَّهُ أَحَدٌ", translit: Qul huwal-lahu ahad, en: "Say, He is God, One."}
+- {type: quote, id: b8, text: A quotation., ref: "Quran 3:164"}
+- type: steps
+  id: b9
+  steps:
+    - {n: 1, title: Intention, count: Once, tag: essential, body: Begin.}
+    - n: 2
+      title: Bow
+      body: Bend.
+      posture: bowing
+      phrase: {ar: "سُبْحَانَ رَبِّيَ ٱلْعَظِيمِ", translit: Subhana rabbiyal-ʿazim, en: Glory be to my Lord.}
+- {type: checklist, id: b10, title: Before you begin, items: [Clean clothes]}
+- {type: table, id: b11, columns: [Prayer, Units], rows: [[Fajr, "2"]], note: A note.}
+- type: schoolDiff
+  id: b12
+  topic: Raising the hands
+  rows:
+    - {schools: [hanafi, maliki], text: Only at the start.}
+    - {schools: [shafii, hanbali], text: Also before and after bowing.}
+- {type: callout, id: b13, tone: note, text: A note.}
+- {type: callout, id: b14, tone: aid, text: A learning aid., title: Note}
+- {type: imams, id: b15}
+- {type: nisab, id: b16}
+- {type: zakatCalculator, id: b17}
+- {type: recipients, id: b18, items: [The poor]}
+- {type: link, id: b19, label: Read all 99 Names, to: names}
+- {type: terms, id: b20, items: [{term: Islam, ar: "إسلام", gloss: the body, text: Surrender through action.}]}
