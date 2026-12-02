@@ -1,0 +1,161 @@
+# Extracted from the extraction's own decisions (header data, H-15, live data moved to fixtures) by tools/extract_prototype (G0-26/27/28).
+# Text is verbatim from the prototype. Changes go through the content gate (CLAUDE.md rule 1).
+entries:
+- lessonId: '1.3'
+  kind: replaced
+  prototype:
+  - Stage 1 · Foundations · Lesson 3
+  - The three dimensions of Islam
+  content:
+  - Stage 1 · Foundations · Lesson 3 of 4
+  - The three dimensions of Islam
+  reason: 'Lesson header (PRD §6.5): the kicker says which lesson of how many, from the stage data; PRD §9 deviation 6: lesson 1.3 is lesson 3 of 4'
+  reviewRecord: content/reviews/1.3.yaml
+- lessonId: '3.1'
+  kind: relocated
+  prototype: &id001
+  - Take the check-in
+  content: *id001
+  reason: A link placed after the key points is shown with the lesson's blocks
+  reviewRecord: content/reviews/3.1.yaml
+- lessonId: '3.3'
+  kind: replaced
+  prototype:
+  - Stage 3 · Worship · Lesson 3 of 13
+  - 'Wudu: the ritual washing'
+  content:
+  - Stage 3 · Worship · Lesson 3 of 13
+  - 'Wudu: the ritual washing'
+  - 6 min read · Essential
+  reason: 'Lesson header (PRD §6.5): the frame shows no read time; the header shows the Content Spec §1.1 value'
+  reviewRecord: content/reviews/3.3.yaml
+- lessonId: '3.5'
+  kind: replaced
+  prototype:
+  - Stage 3 · Worship · Lesson 5 of 13
+  - How to pray
+  content:
+  - Stage 3 · Worship · Lesson 5 of 13
+  - How to pray
+  - 12 min read · Essential
+  reason: 'Lesson header (PRD §6.5): the frame shows no read time; the header shows the Content Spec §1.1 value'
+  reviewRecord: content/reviews/3.5.yaml
+- lessonId: '3.6'
+  kind: replaced
+  prototype:
+  - Stage 3 · Worship · Lesson 6 of 13
+  - Prayer reference
+  content:
+  - Stage 3 · Worship · Lesson 6 of 13
+  - Prayer reference
+  - 10 min read
+  reason: 'Lesson header (PRD §6.5): the frame shows no read time; the header shows the Content Spec §1.1 value'
+  reviewRecord: content/reviews/3.6.yaml
+- lessonId: '3.7'
+  kind: replaced
+  prototype:
+  - Toronto · Sun 29 Nov 2026
+  - Prayer
+  - 19 Jumada al-Thani 1448 AH
+  - How to pray
+  content:
+  - Stage 3 · Worship · Lesson 7 of 13
+  - The five daily prayers
+  - 6 min read · Essential
+  reason: The Prayer tab's live header (place, date, Hijri date) and its How to pray button give way to the lesson header
+  reviewRecord: content/reviews/3.7.yaml
+- lessonId: '3.7'
+  kind: relocated
+  prototype:
+  - '{{ p.name }} · {{ p.en }}'
+  - '{{ p.units }} units · {{ p.voice }}'
+  - '{{ p.ar }}'
+  - '{{ p.time }}'
+  - '{{ p.window }}'
+  reason: Prayer tab live data or UI (kept in content/fixtures/toronto-2026-11-29.yaml)
+  reviewRecord: content/reviews/3.7.yaml
+- lessonId: '3.7'
+  kind: relocated
+  prototype:
+  - Quran aloud
+  - Quran silent
+  - One block = one prayer-unit
+  reason: Prayer tab live data or UI (kept in content/fixtures/toronto-2026-11-29.yaml)
+  reviewRecord: content/reviews/3.7.yaml
+- lessonId: '3.7'
+  kind: relocated
+  prototype:
+  - Qiblah
+  - 54.6°
+  - from north, NE
+  - The Kaʿbah is 10,496 km away
+  - Open the compass
+  - If fasting today
+  - Suhur ends
+  - 6:04 AM
+  - Iftar
+  - 4:43 PM
+  - Length
+  - 10h 39m
+  - Mondays and Thursdays are blessed days to fast.
+  reason: Prayer tab live data or UI (kept in content/fixtures/toronto-2026-11-29.yaml)
+  reviewRecord: content/reviews/3.7.yaml
+- lessonId: '3.7'
+  kind: relocated
+  prototype:
+  - Times to avoid voluntary prayer
+  - Sunrise
+  - 7:29–7:44
+  - Before noon
+  - 11:56–12:06
+  - Sunset
+  - 4:28–4:43
+  reason: Prayer tab live data or UI (kept in content/fixtures/toronto-2026-11-29.yaml)
+  reviewRecord: content/reviews/3.7.yaml
+- lessonId: '3.7'
+  kind: relocated
+  prototype:
+  - 'Times: ISNA method. ʿAsr at one shadow-length (Maliki, Shafiʿi, Hanbali); Hanafi ʿAsr 3:01 PM.'
+  reason: Prayer tab live data or UI (kept in content/fixtures/toronto-2026-11-29.yaml)
+  reviewRecord: content/reviews/3.7.yaml
+- lessonId: '3.9'
+  kind: replaced
+  prototype:
+  - Stage 3 · Worship · Lesson 9
+  - Purifying alms (zakah)
+  content:
+  - Stage 3 · Worship · Lesson 9 of 13
+  - Purifying alms (zakah)
+  - 6 min read
+  reason: 'Lesson header (PRD §6.5): the kicker says which lesson of how many, from the stage data; the frame shows no read time; the header shows the Content Spec §1.1 value'
+  reviewRecord: content/reviews/3.9.yaml
+- lessonId: '3.9'
+  kind: relocated
+  prototype:
+  - Nisab today · CAD
+  - Updated 29 Nov 2026
+  - Gold · 85 g
+  - $14,223
+  - $167.33 per gram
+  - Silver · 595 g
+  - $1,192
+  - $2.00 per gram
+  reason: Live nisab figures (islamicapi.com), kept in content/fixtures/toronto-2026-11-29.yaml
+  reviewRecord: content/reviews/3.9.yaml
+- lessonId: '3.9'
+  kind: relocated
+  prototype:
+  - Try it with a number
+  - Cash, bank balances, stocks and funds you held all year (CAD)
+  - '{{ result.head }}'
+  - '{{ result.due }}'
+  - '{{ result.note }}'
+  reason: Zakah calculator labels are app UI; its results are computed
+  reviewRecord: content/reviews/3.9.yaml
+- lessonId: '3.13'
+  kind: removed
+  prototype:
+  - Ask a teacher
+  reason: 'H-15: lesson 3.13''s ''Ask a teacher'' button is dropped; its prose stays'
+  decision: H-15
+  reviewRecord: content/reviews/3.13.yaml

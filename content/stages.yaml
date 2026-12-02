@@ -1,0 +1,115 @@
+# Extracted from prototype/Path.dc.html (stages, ABOUT) by tools/extract_prototype (G0-26/27/28).
+# Text is verbatim from the prototype. Changes go through the content gate (CLAUDE.md rule 1).
+stages:
+- id: '1'
+  num: 1
+  dimLabel: Starting point
+  title: Foundations
+  kicker: Foundations
+  about: Where Islam sits in the human story, the map of the religion, and how its knowledge is passed down.
+  dimension: null
+  lessonIds:
+  - '1.1'
+  - '1.2'
+  - '1.3'
+  - '1.4'
+- id: '2'
+  num: 2
+  dimLabel: Iman · Belief
+  title: What Muslims believe
+  kicker: Belief
+  about: The six things every Muslim believes in, built on the testimony of faith.
+  dimension: iman
+  lessonIds:
+  - '2.1'
+  - '2.2'
+  - '2.3'
+  - '2.4'
+  - '2.5'
+  - '2.6'
+  - '2.7'
+  - '2.8'
+- id: '3'
+  num: 3
+  dimLabel: Islam · Practice
+  title: Worship
+  kicker: Worship
+  about: The five rulings, purity, and the Five Pillars, with the prayer at the center.
+  dimension: islam
+  lessonIds:
+  - '3.1'
+  - '3.2'
+  - '3.3'
+  - '3.4'
+  - '3.5'
+  - '3.6'
+  - '3.7'
+  - '3.8'
+  - '3.9'
+  - '3.10'
+  - '3.11'
+  - '3.12'
+  - '3.13'
+- id: '4'
+  num: 4
+  dimLabel: Ihsan · Refinement
+  title: The heart
+  kicker: Ihsan · The heart
+  about: How the soul works, the vices to remove, and the virtues to grow, until your character resembles the Prophet’s ﷺ.
+  dimension: ihsan
+  lessonIds:
+  - '4.1'
+  - '4.2'
+  - '4.3'
+  - '4.4'
+  - '4.5'
+- id: '5'
+  num: 5
+  dimLabel: Sources
+  title: The Prophet ﷺ and the Quran
+  kicker: The Prophet ﷺ and the Quran
+  about: Who the Prophet ﷺ is to us, his life, and the nature and themes of the Quran.
+  dimension: null
+  lessonIds:
+  - '5.1'
+  - '5.2'
+  - '5.3'
+  - '5.4'
+  - '5.5'
+  - '5.6'
+  - '5.7'
+- id: '6'
+  num: 6
+  dimLabel: Sacred time
+  title: The Muslim year
+  kicker: The Muslim year
+  about: The Islamic calendar, Friday prayer, and the two festivals.
+  dimension: null
+  lessonIds:
+  - '6.1'
+  - '6.2'
+  - '6.3'
+  - '6.4'
+- id: '7'
+  num: 7
+  dimLabel: Lifestyle
+  title: Living Islam
+  kicker: Living Islam
+  about: 'How Islamic law shapes daily life: food, dress, money, manners, marriage, family, community and culture.'
+  dimension: null
+  lessonIds:
+  - '7.1'
+  - '7.2'
+  - '7.3'
+  - '7.4'
+  - '7.5'
+  - '7.6'
+  - '7.7'
+  - '7.8'
+pending:
+- id: '1.1'
+  title: Advice for the journey
+  reason: No prototype frame; text is in docs/09 §4 (G1-29)
+- id: '1.2'
+  title: The human story
+  reason: No prototype frame; text is in docs/09 §4 (G1-29)
