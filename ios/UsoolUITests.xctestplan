@@ -1,0 +1,24 @@
+{
+  "configurations" : [
+    {
+      "id" : "5B0C2D2E-4C61-4F0A-9E57-0A1B2C3D4E02",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : false
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Usool.xcodeproj",
+        "identifier" : "AA0000000000000000000032",
+        "name" : "UsoolUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

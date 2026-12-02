@@ -1,0 +1,10 @@
+// Usool · shared build settings for every target.
+// Josh fills in the real bundle id and team (HUMAN-PENDING H-05). Simulator builds need neither.
+
+USOOL_BUNDLE_ID = app.usool.ios
+PRODUCT_BUNDLE_IDENTIFIER = $(USOOL_BUNDLE_ID)
+DEVELOPMENT_TEAM =
+CODE_SIGN_STYLE = Automatic
+
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
