@@ -28,5 +28,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.1
+      - name: Install tools
+        working-directory: tools
+        run: uv sync --locked
+      - name: ruff and mypy (tools/)
+        working-directory: tools
+        run: uv run ruff check . && uv run mypy --strict .
+      - name: pytest (tools/, coverage ≥ 85%; the SwiftLint fixture test runs in ios.yml)
+        working-directory: tools
+        run: uv run pytest --ignore=verify/tests/test_swiftlint_rules.py
       - name: Validate content
         run: make content-check
