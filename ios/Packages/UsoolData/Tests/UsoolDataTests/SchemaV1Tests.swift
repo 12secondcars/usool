@@ -24,7 +24,9 @@ struct SchemaV1Tests {
         let context = container.mainContext
         context.insert(Profile(school: "unsure", locationMode: "none", createdAt: now))
         context.insert(LessonProgress(lessonId: "1.1", status: "inProgress", startedAt: now, contentVersion: "1"))
-        context.insert(CheckinAttempt(lessonId: "1.4", attemptNo: 1, score: 2, total: 3, answers: [0, 2, 1], createdAt: now))
+        context.insert(CheckinAttempt(
+            lessonId: "1.4", attemptNo: 1, score: 2, total: 3, answers: [0, 2, 1], createdAt: now
+        ))
         context.insert(ReflectionNote(lessonId: "1.1", text: "note", updatedAt: now))
         context.insert(PrayerLogEntry(date: "2026-11-29", prayer: "fajr", markedAt: now))
         context.insert(DhikrLog(date: "2026-11-29", kind: "salawat", count: 3))

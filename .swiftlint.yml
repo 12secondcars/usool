@@ -1,0 +1,72 @@
+# Usool · SwiftLint (ST-2). Run with `make lint-swift` (swiftlint lint --strict).
+# Custom rules are tested by tools/verify/tests/test_swiftlint_rules.py against
+# tools/verify/fixtures/swiftlint/. Never add `swiftlint:disable` to get to green.
+
+included:
+  - ios
+excluded:
+  - tools/verify/fixtures
+  - build
+  - ios/Packages/*/.build
+  - ios/Packages/*/.swiftpm
+
+# Multi-line literals end with a comma (smaller diffs; the Package.swift convention).
+trailing_comma:
+  mandatory_comma: true
+
+custom_rules:
+  color_literal_outside_design:
+    name: "Colour literal outside UsoolDesign"
+    regex: '\b(?:UI|NS)?Color\(\s*(?:\.\w+\s*,\s*)?(?:(?:red|hex|hue|white|displayP3Red)\s*:|0x|"#)|#colorLiteral\('
+    excluded:
+      - 'ios/Packages/UsoolDesign/'
+    excluded_match_kinds: [comment, doccomment]
+    message: "Colours come from UsoolDesign tokens, not literals."
+    severity: error
+
+  system_font_outside_design:
+    name: "System font size outside UsoolDesign"
+    regex: '(?:\.font\(\s*|\bFont)\.system\(\s*size\s*:'
+    excluded:
+      - 'ios/Packages/UsoolDesign/'
+    excluded_match_kinds: [comment, doccomment]
+    message: "Use a UsoolDesign text style (Plus Jakarta Sans / Amiri, scales with Dynamic Type)."
+    severity: error
+
+  font_size_below_12:
+    name: "Font size under 12"
+    regex: '\b(?:size|ofSize|fixedSize)\s*:\s*(?:[0-9]|1[01])(?:\.[0-9]+)?\b'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "No font size under 12 pt."
+    severity: error
+
+  text_literal_outside_previews:
+    name: "English Text literal outside previews and tests"
+    regex: '\bText\(\s*"[^"\n]*[A-Za-z][^"\n]*"\s*\)'
+    excluded:
+      - '/Tests/'
+      - '/UsoolTests/'
+      - '/UsoolUITests/'
+      - '/Previews/'
+      - 'Previews?\.swift$'
+    excluded_match_kinds: [comment, doccomment]
+    message: "User-facing strings come from Localizable.xcstrings (or Text(verbatim:) for non-language text)."
+    severity: error
+
+  no_print:
+    name: "print"
+    regex: '(?<![\w.])(?:debugPrint|print)\('
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Don't print; use os.Logger (and never log user data)."
+    severity: error
+
+  force_unwrap_outside_tests:
+    name: "Force unwrap outside tests"
+    regex: '(?:\b(?!try!|as!)\w+|[)\]])!(?![=!])'
+    excluded:
+      - '/Tests/'
+      - '/UsoolTests/'
+      - '/UsoolUITests/'
+    excluded_match_kinds: [comment, doccomment, string]
+    message: "Unwrap safely (guard let / if let / ??); force unwraps are allowed only in tests."
+    severity: error

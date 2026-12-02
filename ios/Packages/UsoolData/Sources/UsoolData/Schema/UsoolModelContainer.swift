@@ -22,7 +22,9 @@ public enum UsoolModelContainer {
     public static func onDisk(url: URL) throws -> ModelContainer {
         let directory = url.deletingLastPathComponent()
         let protection: [FileAttributeKey: Any] = [.protectionKey: storeProtection]
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: protection)
+        try FileManager.default.createDirectory(
+            at: directory, withIntermediateDirectories: true, attributes: protection
+        )
         try FileManager.default.setAttributes(protection, ofItemAtPath: directory.path())
 
         let configuration = ModelConfiguration(schema: schema, url: url)
