@@ -1,0 +1,40 @@
+name: api
+
+on:
+  pull_request:
+    paths:
+      - "api/**"
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: api
+
+jobs:
+  test:
+    name: ruff, mypy, pytest, pip-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: ruff
+        run: uv run ruff check .
+      - name: mypy
+        run: uv run mypy --strict .
+      - name: pytest
+        run: uv run pytest --cov
+      - name: pip-audit
+        run: uv run --with pip-audit pip-audit

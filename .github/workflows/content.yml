@@ -1,0 +1,32 @@
+name: content
+
+on:
+  pull_request:
+    paths:
+      - "content/**"
+      - "tools/**"
+      - "Makefile"
+  push:
+    branches: [main]
+    paths:
+      - "content/**"
+      - "tools/**"
+      - "Makefile"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: content-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Content check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1
+      - name: Validate content
+        run: make content-check
