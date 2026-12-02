@@ -25,7 +25,10 @@ setup: ## brew bundle, uv sync (api/ and tools/), supabase start
 	supabase start
 
 ios: ## Build the app for the iPhone 17 simulator
-	xcodebuild build -project $(PROJECT) -scheme Usool -destination '$(DEST)' -derivedDataPath $(BUILD)/DerivedData | $(XCPRETTY)
+	mkdir -p $(BUILD)
+	xcodebuild build -project $(PROJECT) -scheme Usool -destination '$(DEST)' -derivedDataPath $(BUILD)/DerivedData \
+	  > $(BUILD)/ios-build.log 2>&1 || { tail -50 $(BUILD)/ios-build.log; exit 1; }
+	grep -E '^\*\* BUILD SUCCEEDED \*\*' $(BUILD)/ios-build.log
 
 test-ios: ## Unit + snapshot tests for the app and every package (coverage in build/coverage)
 	rm -rf $(BUILD)/TestResults.xcresult
