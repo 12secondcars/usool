@@ -1,0 +1,80 @@
+{
+  "configurations" : [
+    {
+      "id" : "5B0C2D2E-4C61-4F0A-9E57-0A1B2C3D4E01",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Usool.xcodeproj",
+        "identifier" : "AA0000000000000000000031",
+        "name" : "UsoolTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/UsoolDesign",
+        "identifier" : "UsoolDesignTests",
+        "name" : "UsoolDesignTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/UsoolUI",
+        "identifier" : "UsoolUIComponentTests",
+        "name" : "UsoolUIComponentTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/UsoolDomain",
+        "identifier" : "UsoolDomainTests",
+        "name" : "UsoolDomainTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/UsoolContent",
+        "identifier" : "UsoolContentTests",
+        "name" : "UsoolContentTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/UsoolData",
+        "identifier" : "UsoolDataTests",
+        "name" : "UsoolDataTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/UsoolAPI",
+        "identifier" : "UsoolAPITests",
+        "name" : "UsoolAPITests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/UsoolPlatform",
+        "identifier" : "UsoolPlatformTests",
+        "name" : "UsoolPlatformTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Packages\/UsoolFeatures",
+        "identifier" : "UsoolFeaturesTests",
+        "name" : "UsoolFeaturesTests"
+      }
+    }
+  ],
+  "version" : 1
+}

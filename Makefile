@@ -5,7 +5,10 @@ SHELL := /bin/bash
 export PATH := /opt/homebrew/bin:$(HOME)/.local/bin:$(PATH)
 
 SIM ?= iPhone 17
-DEST := platform=iOS Simulator,name=$(SIM)
+# Pin the first available simulator named $(SIM) by UDID: xcodebuild refuses a name that matches two devices.
+SIM_ID = ${shell xcrun simctl list devices available 2>/dev/null | grep -E '^ +$(SIM) [(]' | head -1 \
+  | grep -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}'}
+DEST = platform=iOS Simulator,$(if $(SIM_ID),id=$(SIM_ID),name=$(SIM))
 PROJECT := ios/Usool.xcodeproj
 BUILD := build
 XCPRETTY := $(shell command -v xcbeautify >/dev/null 2>&1 && echo "xcbeautify --quieter" || echo cat)
@@ -32,7 +35,7 @@ ios: ## Build the app for the iPhone 17 simulator
 
 test-ios: ## Unit + snapshot tests for the app and every package (coverage in build/coverage)
 	rm -rf $(BUILD)/TestResults.xcresult
-	xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool -destination '$(DEST)' \
+	set -o pipefail; xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool -destination '$(DEST)' \
 	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/TestResults.xcresult -enableCodeCoverage YES | $(XCPRETTY)
 	mkdir -p $(BUILD)/coverage
 	xcrun xccov view --report --json $(BUILD)/TestResults.xcresult > $(BUILD)/coverage/coverage.json
@@ -42,7 +45,7 @@ test-domain: ## swift test in UsoolDomain (no simulator)
 
 test-ui: ## XCUITest journeys
 	rm -rf $(BUILD)/UITestResults.xcresult
-	xcodebuild test -project $(PROJECT) -scheme UsoolUITests -testPlan UsoolUITests -destination '$(DEST)' \
+	set -o pipefail; xcodebuild test -project $(PROJECT) -scheme UsoolUITests -testPlan UsoolUITests -destination '$(DEST)' \
 	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/UITestResults.xcresult | $(XCPRETTY)
 
 snapshots: ## Snapshot tests; RECORD=1 records new baselines (design-approved only)
