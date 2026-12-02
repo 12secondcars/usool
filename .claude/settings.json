@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "deny": ["Read(./.env*)", "Read(./**/*.pem)", "Bash(supabase secrets list*)", "Bash(git push --force*)"]
+  }
+}
