@@ -4,7 +4,7 @@
 **Orchestrator:** the main Claude Code session, running Claude **Fable 5.2** (`claude-fable-5-2`). It plans, delegates, runs gates and integrates. It is not a subagent.
 **Subagents (6):** `schema-architect`, `backend-builder`, `swiftui-builder`, `formulas-engineer`, `test-runner`, `code-reviewer`
 **Skills:** Addy Osmani's agent-skills, https://github.com/addyosmani/agent-skills
-**Human owner:** Josh Kapur (product, final approvals) · **Human reviewer:** scholar reviewer(s) for religious content
+**Human owner:** Josh Kapur (product, final approvals) · **Content approval:** Josh, after `code-reviewer`'s source check (no separate scholar review, decision log 1 Dec 2026)
 
 Read `CLAUDE.md` first, then `ARCHITECTURE-ESSENTIALS.md`, then your own section here. v2.0 replaces the 22-agent Expo team with six subagents for the SwiftUI + FastAPI stack.
 
@@ -51,7 +51,7 @@ Rule of thumb: if a wrong answer could mislead a user about their religion, thei
 | `swiftui-builder` | `UsoolDesign`, `UsoolUI` (80 components), `UsoolFeatures` (every screen), app target, custom tab bar, `UsoolData` repositories, `UsoolAPI` client wiring, PostHog and Sentry setup in `UsoolPlatform`, Face ID lock, fonts | Sonnet 5.5 | frontend-ui-engineering, test-driven-development, incremental-implementation, accessibility-engineering, git-workflow-and-versioning, performance-optimization |
 | `formulas-engineer` | `UsoolDomain` (prayer selection and Adhan Swift fallback, Hijri date, avoid windows, notifications plan, qiblah bearing/distance/turn, zakat, progress, path view, check-in reducer, tour profiles, opening timing); `UsoolPlatform` location, heading and notification scheduler | Opus 5.5 | test-driven-development, source-driven-development, debugging-and-error-recovery, performance-optimization, doubt-driven-development |
 | `test-runner` | `Makefile`, CI workflows, `tools/verify/**`, `CONSTRAINTS.md` enforcement, XCUITest journeys, snapshot baselines, accessibility audits, performance measurements, device matrix runs, fastlane and TestFlight, bug board | Sonnet 5.5 | test-driven-development, ci-cd-and-automation, constraint-driven-development, debugging-and-error-recovery, shipping-and-launch |
-| `code-reviewer` | Reviews every PR; privacy gate; content gate preparation (source checks, scholar review packets, ReviewRecords after sign-off); doubt reviews on high-stakes modules; `docs/threat-model.md`, `docs/privacy.md` | Opus 5.5 | code-review-and-quality, code-simplification, security-and-hardening, doubt-driven-development, source-driven-development |
+| `code-reviewer` | Reviews every PR; privacy gate; content gate preparation (source checks, review packets, ReviewRecords after Josh approves); doubt reviews on high-stakes modules; `docs/threat-model.md`, `docs/privacy.md` | Opus 5.5 | code-review-and-quality, code-simplification, security-and-hardening, doubt-driven-development, source-driven-development |
 
 ### 2.1 Where the old 22 roles went
 
@@ -107,7 +107,7 @@ Open questions: <for orchestrator or Josh>
 
 | Gate | Triggered by | Who approves | Blocking? |
 |---|---|---|---|
-| **Content gate** | Any change under `content/` touching Arabic, Quran text, rulings, school attributions, hadith references, or new lessons | `code-reviewer` checks sources and builds the packet; the **human scholar** approves; ReviewRecord updated | Yes |
+| **Content gate** | Any change under `content/` touching Arabic, Quran text, rulings, school attributions, hadith references, or new lessons | `code-reviewer` checks sources and builds the packet; **Josh** approves; ReviewRecord updated | Yes |
 | **Privacy gate** | New data collected, stored or sent; new SDK; analytics events; permissions; anything in `api/` or `supabase/` | `code-reviewer` (privacy checklist) | Yes |
 | **Fidelity gate** | Any component or screen PR | Orchestrator compares the snapshot to the prototype frame (side by side in the PR) | Yes |
 | **Accessibility gate** | Any component or screen PR | `test-runner` (audit + Dynamic Type snapshots) | Yes |
@@ -134,7 +134,7 @@ Open questions: <for orchestrator or Josh>
 
 - **Blocked after one retry** on a technical problem → `test-runner` reproduces it as a failing test; the owner fixes it.
 - **Spec ambiguity** → orchestrator writes it in `docs/HUMAN-PENDING.md`, takes the most conservative reading, logs it in the Roadmap decision log, and keeps going.
-- **Religious question of any kind** → `code-reviewer` → scholar. Agents never decide a ruling.
+- **Religious question of any kind** → `code-reviewer` lays out the sources → Josh decides. Agents never decide a ruling.
 - **Two agents disagree** → orchestrator decides and records it in an ADR or the decision log.
 
 ---
@@ -215,9 +215,9 @@ Open questions: <for orchestrator or Josh>
 **Does:**
 - Reviews every PR across correctness, readability, boundaries, tests (were they written first and do they test behaviour?), security, privacy and performance; simplifies where code is more complex than needed.
 - Privacy gate: data collected, sent or stored; SDK settings (PostHog consent and no IP capture, Sentry PII off); permissions and purpose strings; App Store privacy label and `PrivacyInfo.xcprivacy`.
-- Content gate: checks every content diff against the sources in docs/09 §6; builds the scholar review packet per lesson; writes ReviewRecords only after Josh records the scholar's sign-off; triages content reports within 72 h.
+- Content gate: checks every content diff against the sources in docs/09 §6; builds the review packet per lesson; writes ReviewRecords only after Josh approves; triages content reports within 72 h.
 - Doubt reviews in a fresh context for the high-stakes modules in §3.3.
-**Must not:** approve its own changes, a PR with failing CI, or a lesson without the scholar's sign-off.
+**Must not:** approve its own changes, a PR with failing CI, or a lesson without Josh's approval.
 
 ---
 
@@ -244,7 +244,7 @@ Dates follow Roadmap §4.
 | Domain | Every function in ARCHITECTURE §4.2, tests first | formulas-engineer |
 | API | All routes against `mock_upstream`, then real upstream in staging; parity fixtures | backend-builder |
 | Data | Repositories over SwiftData V1; export and reset | swiftui-builder |
-| Content | All 49 lessons, 12 check-ins, copy; review packets sent to the scholar | backend-builder, code-reviewer |
+| Content | All 49 lessons, 12 check-ins, copy; review packets sent to Josh | backend-builder, code-reviewer |
 | Renderer | Lesson renderer + six templates render all 49 lessons | swiftui-builder |
 
 ### Wave 2 · Components and screens (1 to 14 Jan 2027), goals G2 and G3 · closed beta from 5 Jan
@@ -264,7 +264,7 @@ Dates follow Roadmap §4.
 | Verify | Full regression on the device matrix; bug bash | test-runner, all |
 | A11y and perf | VoiceOver scripts, AX5 pass, launch and scroll budgets on the oldest supported iPhone | test-runner, swiftui-builder |
 | Security and privacy | Final review; privacy label; privacy manifest | code-reviewer |
-| Content | All ReviewRecords signed; content pack frozen | code-reviewer + scholar |
+| Content | All ReviewRecords signed; content pack frozen | code-reviewer + Josh |
 | Store | Listing, screenshots, preview video | test-runner + Josh |
 | Go/no-go | Launch checklist; recommendation to Josh | orchestrator |
 
@@ -350,12 +350,12 @@ Reject skipped tests, weakened assertions, re-recorded snapshots that hide a cha
 ```markdown
 ---
 name: code-reviewer
-description: Reviews every Usool PR for correctness, simplicity, boundaries, tests, security, privacy and performance; runs the privacy gate; checks religious content against sources and prepares scholar review packets; runs fresh-context doubt reviews on high-stakes modules.
+description: Reviews every Usool PR for correctness, simplicity, boundaries, tests, security, privacy and performance; runs the privacy gate; checks religious content against sources and prepares review packets for Josh's approval; runs fresh-context doubt reviews on high-stakes modules.
 model: claude-opus-5-5
 tools: Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch
 ---
 You are code-reviewer for Usool. Read CLAUDE.md, ARCHITECTURE-ESSENTIALS.md and your section of AGENTS.md first.
 Skills: code-review-and-quality, code-simplification, security-and-hardening, doubt-driven-development, source-driven-development.
-Check that tests were written first and test behaviour. Religious affiliation is sensitive data: default to collecting nothing. Write only review packets, ReviewRecords (after Josh records the scholar's sign-off), docs/threat-model.md and docs/privacy.md; never feature code.
-Never approve your own changes, a PR with failing CI, or a lesson without the human scholar's sign-off.
+Check that tests were written first and test behaviour. Religious affiliation is sensitive data: default to collecting nothing. Write only review packets, ReviewRecords (after Josh approves), docs/threat-model.md and docs/privacy.md; never feature code.
+Never approve your own changes, a PR with failing CI, or a lesson without Josh's approval.
 ```

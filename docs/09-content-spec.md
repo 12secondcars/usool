@@ -1,7 +1,7 @@
 # 09 · Content Spec
 
 **Product:** Usool · **Status:** v2.0 · **Last updated:** 1 Dec 2026
-**Owner:** backend-builder (extraction and structure), code-reviewer (verification and review packets), human scholar (sign-off). New religious text is written only on Josh's request and always passes the content gate.
+**Owner:** backend-builder (extraction and structure), code-reviewer (verification and review packets), Josh (approval; no separate scholar review since 1 Dec 2026). New religious text is written only on Josh's request and always passes the content gate.
 **Rule zero:** this document and the prototype together are the real, finished content the app ships with. Nothing in the app may say "Lorem ipsum", "[MENTOR NAME]", "TBD" or any other placeholder. The CI content linter fails the build if it finds one.
 **v2.0 change:** lesson text, check-ins and copy are unchanged. Tooling is now Python (`tools/extract_prototype`, `tools/build_content`), UI strings live in a String Catalog, and the permission and compass copy follows iOS (§7.5, §7.7). The Face ID notes lock adds a few strings (§7.5, §7.9).
 
@@ -11,8 +11,8 @@
 
 | Source | What | Status |
 |---|---|---|
-| **The prototype** (64 frames) | 47 of 49 lessons, all 58 Words, all 99 Names, the Heart page, Schools compared (2 parts), 3 tour profiles, Opening, Welcome, Today, Prayer, Qiblah, Zakah, Circle copy | Written and source-checked on 29 Nov 2026 (§6.2). **Awaiting human scholar sign-off.** Extracted verbatim by `tools/extract_prototype` |
-| **This document** | Lessons 1.1 and 1.2 (§4), check-ins for all 12 Essential lessons (§5), all system copy the prototype doesn't have: permissions, notifications, empty states, errors, Settings, Circle real states (§7) | Finished here. **Awaiting source check and scholar sign-off** |
+| **The prototype** (64 frames) | 47 of 49 lessons, all 58 Words, all 99 Names, the Heart page, Schools compared (2 parts), 3 tour profiles, Opening, Welcome, Today, Prayer, Qiblah, Zakah, Circle copy | Written and source-checked on 29 Nov 2026 (§6.2). **Awaiting Josh's approval (§6.3).** Extracted verbatim by `tools/extract_prototype` |
+| **This document** | Lessons 1.1 and 1.2 (§4), check-ins for all 12 Essential lessons (§5), all system copy the prototype doesn't have: permissions, notifications, empty states, errors, Settings, Circle real states (§7) | Finished here. **Awaiting source check and Josh's approval** |
 | **islamicapi.com (build time)** | 99 Names transliteration, Arabic and meanings; duʿaʾ text (e.g. dua 170, after wudu) | Snapshotted into `content/`, then reviewed like any other text |
 | **islamicapi.com (runtime, through the Usool API)** | Prayer times, Hijri date, suhur/iftar, nisab | Live data, display rules in §8 |
 | **quranenc.com** | Uthmani Arabic for every Quran passage | Pinned snapshot; byte-exact comparison in CI |
@@ -379,13 +379,13 @@ The prototype's three questions are redistributed: Q1 stays here, Q2 moves to 3.
 | Content type | Source of truth |
 |---|---|
 | Quran Arabic | Uthmani text, Noble Qur'an Encyclopedia (quranenc.com), snapshot pinned in `content/sources/quran-uthmani.json` with its SHA-256 |
-| Quran English | Our own renderings, reviewed by the scholar |
+| Quran English | Our own renderings, source-checked by `code-reviewer` and approved by Josh |
 | Hadith references | Collection and number (sunnah.com numbering) |
 | Maliki rulings | Aisha Bewley's translation of the Maliki Risala; Mukhtasar Ibn ʿAbd al-Hakam (ʿId takbir); SeekersGuidance Maliki answers |
 | Four-school differences | SeekersGuidance, IslamQA.org school sections, Egypt's Dar al-Iftaʾ, Jordan's Iftaa Department, IslamWeb, and the classical manuals they cite |
 | Imams' dates and regions | Encyclopaedia Britannica, Wikipedia (cross-checked) |
 | Duʿaʾ text | islamicapi.com dua entries, each checked against its cited hadith |
-| 99 Names | islamicapi.com asma-ul-husna, checked by the scholar |
+| 99 Names | islamicapi.com asma-ul-husna, source-checked by `code-reviewer` and approved by Josh |
 
 ### 6.2 What was already checked in the prototype (29 Nov 2026)
 
@@ -397,21 +397,23 @@ From the canvas "Verified" note:
 - Dog saliva, tattoos before Islam: reworded to match SeekersGuidance and Dar al-Ifta.
 - Four schools: every difference checked against scholars of each school. Corrections: Maliki ʿId prayer has six extra takbirs in the first unit, not seven (seven is the Shafiʿi count); the adhan shown is the Hanafi/Hanbali form; paying zakat al-fitr in money is a Hanafi allowance.
 
-This was a source check, **not** a scholar sign-off. Every lesson still needs §6.3.
+This was a source check, **not** an approval. Every lesson still needs §6.3.
 
 ### 6.3 Review process (per lesson)
 
 1. `code-reviewer` builds a **review packet** (`tools/build_content --review-packet <lessonId>` plus its own source check): rendered snapshots of the lesson from the app, a table of every Arabic block, reference and ruling with its source, and any open questions.
-2. The scholar reviewer marks each row ✓ / change / question.
-3. Changes are applied exactly as the scholar gives them; `code-reviewer` re-checks.
-4. The scholar signs off; Josh records it, and `code-reviewer` writes the ReviewRecord.
+2. Josh marks each row ✓ / change / question. Questions about a ruling are answered from the pinned sources; agents never decide a ruling.
+3. Changes are applied exactly as Josh gives them; `code-reviewer` re-checks.
+4. Josh approves; `code-reviewer` writes the ReviewRecord. (There is no separate scholar review: decision log, 1 Dec 2026.)
 5. Any later change to that lesson makes the ReviewRecord stale and CI blocks the merge until it's re-reviewed.
 
 ```yaml
 # content/reviews/3.3.yaml
 lessonId: "3.3"
 contentHash: "sha256:…"          # of the lesson file at review time
-reviewedBy: ["<scholar name>, <school(s)>"]
+status: approved                 # pending until Josh approves
+reviewedBy: ["Josh Kapur"]
+sourceCheckedBy: code-reviewer
 reviewedAt: "2026-12-12"
 sources:
   - "Sahih Muslim 234 (dua after wudu)"
@@ -462,7 +464,7 @@ All UI strings live in `ios/Usool/Resources/Localizable.xcstrings` (a String Cat
 - `cta`: Begin the path
 
 ### 7.3 Tour (`tour.*`)
-Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one change: stop "path" body becomes **"Seven stages and {lessonCount} lessons, in the order of Being Muslim: A Practical Guide."** where `{lessonCount}` is derived (49). Add one line to the finish stop's tips: **"Settings has prayer reminders, your school of law and privacy options."**
+Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one change: stop "path" body becomes **"Seven stages and {lessonCount} lessons, in the order of Being Muslim: A Practical Guide."** where `{lessonCount}` is derived (49). Add one line to the finish stop's tips: **"Settings has prayer reminders, your school of law and privacy options."** Drop three tips (decision log 1 Dec 2026): the Circle stop's "Message or meet up with your mentor" and "Ask a teacher about what is allowed. Answers follow your school of law", and the finish stop's "Not sure about something? Ask a teacher from your circle". Lesson 3.13 also loses its "Ask a teacher" link button; its prose stays.
 
 ### 7.4 Today (`today.*`)
 - `greeting`: Assalamu alaykum · {hijriDay} {hijriMonth}

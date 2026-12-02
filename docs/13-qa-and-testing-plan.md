@@ -59,7 +59,7 @@ Written in G0 by the orchestrator with `test-runner` (constraint-driven-developm
 
 ```
                  ┌──────────────────────────────┐
-                 │  Human: scholar review,       │  per lesson, before launch
+                 │  Human: content approval,     │  per lesson, before launch
                  │  usability, field test, beta  │
                  ├──────────────────────────────┤
                  │  Device matrix (manual + UI)  │  before beta, before launch, each release
@@ -193,7 +193,7 @@ Special cases: `AnswerOption` posts a VoiceOver announcement for correct/wrong; 
 ### 4.5 Prayer-time parity (CI with recorded fixtures; nightly live)
 Cities: Toronto, Montreal, Vancouver, Edmonton, Halifax, Iqaluit, New York, Chicago, Houston, London, Birmingham, Paris, Istanbul, Cairo, Riyadh, Makkah, Jakarta, Kuala Lumpur, Sydney, Cape Town, Lagos.
 Dates: 29 Nov 2026 (prototype day), 21 Mar 2027, 21 Jun 2027, 21 Dec 2027, both 2027 DST boundaries for North American and European cities, and a Ramadan day (≈ 20 Feb 2027).
-Methods: ISNA (2) for North America; Muslim World League elsewhere unless the scholar decides otherwise; both ʿAsr schools.
+Methods: ISNA (2) for North America; Muslim World League elsewhere unless Josh decides otherwise; both ʿAsr schools.
 Pass: device (Adhan Swift) within ±2 min of the API for every prayer; Toronto 29 Nov 2026 equals the prototype exactly: Fajr 6:04, Sunrise 7:29, Zuhr 12:06, ʿAsr 2:24 (Hanafi 3:01), Maghrib 4:43, ʿIshaʾ 6:08.
 Fixtures are recorded once from the live API by `backend-builder` (a script in `api/tests/fixtures/record.py`, run by Josh with the key) and committed as JSON; `formulas-engineer` reads them in Swift tests.
 
@@ -302,12 +302,12 @@ Budgets in §2. A PR that regresses a budget by > 10% is blocked.
 
 ## 9. Religious content QA (human)
 
-1. **Scholar review of every lesson** before launch (Content Spec §6.3). Launch gate: 49/49 signed.
-2. **Four-school review:** at least one reviewer per school checks that school's rows on every `schoolDiff` and both Schools compared pages, or one reviewer trained across the four schools signs all with sources.
+1. **Content approval of every lesson** before launch: `code-reviewer`'s source check, then Josh's approval (Content Spec §6.3). There is no separate scholar review (decision log, 1 Dec 2026). Launch gate: 49/49 approved.
+2. **Four-school source check:** `code-reviewer` checks each school's rows on every `schoolDiff` and both Schools compared pages against that school's sources in Content Spec §6.1.
 3. **Arabic proofread on device:** a fluent reader checks every Arabic block as rendered (Amiri shaping, vowel marks, line breaks at default and AX5 text) on two iPhones of different widths. Rendering bugs can change meaning even when the source text is right.
 4. **Recitation check:** transliteration of al-Fatihah, al-Ikhlas, the tashahhud and the Abrahamic prayer read aloud by a teacher against the Arabic.
 5. **Prayer-time sanity:** compare app times with two local masjids' published timetables for one week (Toronto) and note systematic differences (they may use different methods; document, don't "fix" silently).
-6. **Content reports** after launch: triaged within 72 h; ruling questions escalated to the scholar; corrections shipped as a verified content pack within 24 h of approval.
+6. **Content reports** after launch: triaged within 72 h; ruling questions escalated to Josh; corrections shipped as a verified content pack within 24 h of approval.
 
 ---
 
@@ -358,12 +358,12 @@ Things automated tests can't catch, checked by people:
 - [ ] E2E-1 to E2E-8 on the device matrix (simulators) and one real iPhone
 - [ ] A11Y-1 to A11Y-6 with VoiceOver
 - [ ] SP-1 to SP-5
-- [ ] Essentials lessons (12) scholar-signed
+- [ ] Essentials lessons (12) approved
 - [ ] First-prayer field test on 2 devices
 
 ### 12.2 Launch gate (22 Jan 2027)
 - [ ] Everything in 12.1, re-run on the release candidate
-- [ ] 49/49 lessons, 58 words, 99 Names, 12 check-ins scholar-signed (CT-9 green)
+- [ ] 49/49 lessons, 58 words, 99 Names, 12 check-ins approved (CT-9 green)
 - [ ] Performance budgets met on the oldest supported iPhone
 - [ ] SP-1 to SP-9; App Store privacy label and privacy manifest final
 - [ ] Usability: 8 sessions done, all P1 findings fixed
@@ -378,7 +378,7 @@ Full CI + nightly journeys green · regression on 3 devices (iPhone SE, iPhone 1
 
 ## 13. Closed beta
 
-- **Who:** 30 to 50 testers through 3+ GTA convert-care partners; 5 born-Muslim reviewers; 1 scholar.
+- **Who:** 30 to 50 testers through 3+ GTA convert-care partners; 5 born-Muslim reviewers.
 - **How:** TestFlight (external testing group, a public link per partner); analytics opt-in encouraged but not required. Testers need an iPhone on iOS 26.
 - **Feedback:** in-app "Report an issue", TestFlight screenshot feedback, a short form after day 3 and day 14 ("What confused you? What helped most? Did anything make you feel bad?"), and a WhatsApp group run by a partner coordinator (not by the app).
 - **Exit:** activation ≥ 50% among opted-in testers; no open P0/P1; at least 10 testers have prayed with the walkthrough.

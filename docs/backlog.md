@@ -1,2113 +1,1677 @@
-# Backlog · Usool build (G0 to G4)
+# Usool backlog · G0 to G4
 
-**Owner:** orchestrator · **Status:** v1.0 · **Created:** 30 Nov 2026 · **Updated by:** docs-keeper after every merge
-**Reads with:** AGENTS.md §3 (packet, report, gates, paths), docs/02 Roadmap §4, docs/04 PRD, docs/13 QA Plan, BUILD-PROMPT.md §3 (phase goals)
+**Owner:** orchestrator · **Status:** v2.0 (SwiftUI + FastAPI) · **Written:** 1 Dec 2026 · **Replaces:** the v1.0 Expo backlog
+**Reads with:** AGENTS.md §3 (packets, gates, ownership), 02 Roadmap §4 (dates), 04 PRD §6 (screen ACs), 13 QA Plan (case IDs), 11 UI Kit (components)
 
-Every task below is one task packet (AGENTS.md §3.2), sized at 1 day or less. The orchestrator dispatches it by expanding the shorthand in §0 into a full packet. Nothing here overrides CLAUDE.md, AGENTS.md or the PRD; if a task and a doc disagree, the doc wins and the task is fixed.
+Every task is at most one day of work for its owner, is written test-first, and becomes a task packet (AGENTS.md §3.1) when it's dispatched. Agents propose changes to this file through a PR; the orchestrator merges them.
 
 ---
 
 ## 0. How to read a task
 
-### 0.1 Shorthand used in packets
+Each task below lists every field of the AGENTS.md §3.1 packet. To keep the file readable, four fields that are the same for every task are written once here and expanded into the packet when it's dispatched:
 
-| Shorthand | Expands to |
+| Field | Standard value |
 |---|---|
-| **BASE** | Context to read: `CLAUDE.md`, `ARCHITECTURE-ESSENTIALS.md`, your own section of `AGENTS.md`, AGENTS.md §3.2 to §3.5 and §6 |
-| **Reviewer** `code-reviewer` | Always. Extra reviewers after `+`: `+sec` security-privacy (privacy gate), `+arch` architect (dependency, boundary or contract change), `+doubt` fresh-context code-reviewer doubt review, `+fid` design-system fidelity gate, `+a11y` accessibility gate, `+ci` content-integrity |
-| **Gate** | One of `none`, `content`, `privacy`, `founder` (AGENTS.md §3.4). Fidelity and accessibility gates are shown under Reviewer |
-| **frontend-ui-engineering[a11y]** | The skill `frontend-ui-engineering` plus its `references/accessibility-checklist.md`. Used wherever AGENTS.md names `accessibility-engineering`, which is not in the installed agent-skills pack (see HUMAN-PENDING H-17) |
-| **Paths** | `write:` = owned paths for this task (AGENTS.md §3.5, or a one-time grant marked **grant**). Everything else is read-only |
-| **Done when** (default) | PR open from `agent/<agent-id>/<task-id>`, CI green, every listed reviewer approved, docs/11 tracker or docs updated in the same PR, report (AGENTS.md §3.3) posted. Only listed when it differs |
-| **Est** | Agent-days. Nothing over 1 |
+| **Reviewer** | `code-reviewer` (never the task's own owner). Every PR, no exceptions |
+| **Context to read** | `CLAUDE.md`, `ARCHITECTURE-ESSENTIALS.md`, the owner's `.claude/agents/<name>.md` and AGENTS.md §4 section, **plus** the docs listed under "Read" in the task |
+| **Read-only paths** | Everything outside "Write" |
+| **Done when** | PR open on `agent/<owner>/<task-id>`, CI green, report posted in the AGENTS.md §3.2 format showing the test failing before and passing after, gates approved, docs/11 tracker updated (components) and this file's status updated in the same PR |
 
-### 0.2 Rules that apply to every task
-- Tests first (test-driven-development), thinnest slice (incremental-implementation), one logical change per commit (git-workflow-and-versioning).
-- No skipped or focused tests, no new `@ts-ignore`, `eslint-disable` or `any`, no lowered thresholds. After `g0-complete`, nobody edits `tools/verify/**` or `CONSTRAINTS.md`.
-- No Arabic, Quran text, duʿaʾ, hadith reference or ruling is typed, retyped or "fixed" by anyone except content-writer, and every such change passes content-integrity and the content gate. ReviewRecords stay `pending`.
-- No secrets read or printed. The islamicapi.com key exists only in Supabase secrets.
-- At most 6 builders run at once, each in its own worktree.
+**Gates** (AGENTS.md §3.3): `content` · `privacy` · `fidelity` · `a11y` · `founder` · `doubt` · `none`. Component and screen tasks always carry `fidelity` + `a11y`.
 
-### 0.3 Status legend
-⬜ not started · 🟡 in progress · 🔵 PR open · ✅ merged · ⛔ blocked (reason in the row)
+**Skills note:** `swiftui-builder`'s definition names `accessibility-engineering`, which isn't in the installed agent-skills set. Packets use `frontend-ui-engineering` (which covers accessibility) plus the `design:accessibility-review` skill instead, until Josh says otherwise (HUMAN-PENDING H-17).
 
-### 0.4 Target windows (Roadmap §4)
-| Phase | Window | Goal | Tasks |
+**Prototype paths:** the frames live at `prototype/<Frame>.dc.html` (64 files) with the canvas index in `prototype/canvas.json`. There is no `prototype/project/` folder and no `prototype/txt/` yet; G0-27 generates `prototype/txt/` (decision log, 1 Dec 2026).
+
+**Frame map (lesson → file):** 1.3 `Lesson` · 1.4 `Schools` · 2.1 to 2.8 `Belief1` to `Belief8` · 3.1 `Worship1` · 3.2 `Worship2` · 3.3 `Wudu` · 3.4 `Worship4` · 3.5 `Prayer` · 3.6 `PrayerMore` · 3.7 `Times` · 3.8 `Worship8` · 3.9 `Zakat` · 3.10 to 3.13 `Worship10` to `Worship13` · 4.1 to 4.5 `Heart1` to `Heart5` · 5.1 to 5.4 `Prophet1` to `Prophet4` · 5.5 to 5.7 `Quran1` to `Quran3` · 6.1 to 6.4 `Year1` to `Year4` · 7.1 to 7.8 `Life1` to `Life8`. Screens: Opening `Splash` · Welcome `Main` · Tour `Tour`, `TourBody`, `TourMonths`, `TourRefresh` · Today `Home` · Path `Path` · Check-in `Quiz` · Qiblah `Qibla` · Words `Words` · Names `Names`, `NamesMore` · Heart `Heart` · Circle `Circle` · Schools compared `SchoolsCompare`, `SchoolsCompare2`. (Checked against the board titles in `canvas.json` on 1 Dec 2026.)
+
+**Status:** ⬜ not started · 🟡 in progress · ✅ merged · ⛔ blocked (reason in the row)
+
+---
+
+## Phase summary
+
+| Phase | Window | Tasks | Exit (verified by `make verify-gN`, which prints `GATE GN: PASS`) |
 |---|---|---|---|
-| G0 Foundations | 1 to 14 Dec 2026 | `GATE G0: PASS`, tag `g0-complete` | 34 |
-| G1 Engine | 15 to 23 Dec 2026 | `GATE G1: PASS` | 42 |
-| G2 Components | 24 Dec 2026 to 2 Jan 2027 | `GATE G2: PASS` | 33 |
-| G3 Screens | 3 to 14 Jan 2027 | `GATE G3: PASS` | 38 |
-| G4 Hardening | 15 to 22 Jan 2027 | `GATE G4: PASS`, LAUNCH-READINESS.md | 20 |
+| G0 Foundations | 1 to 14 Dec 2026 | 36 | Xcode project and API skeleton build in CI; package graph enforced; tokens + 10 primitives with previews and snapshots; 47 lessons extracted and schema-valid; Supabase tables with RLS; CONSTRAINTS.md and all five verify scripts frozen |
+| G1 Engine | 15 to 31 Dec 2026 | 48 | Every `UsoolDomain` function tested (PR, NT, QB, ZK, CI, PG, OP suites green); repositories over SwiftData V1; all API routes green against `mock_upstream` (API-1 to API-9); content pack with 49 lessons and 12 check-ins (CT-1 to CT-13); renderer shows all 49 lessons |
+| G2 Components | 1 to 7 Jan 2027 | 24 | All 80 docs/11 components Code + Preview + Test + A11y ✅; platform services (analytics, crash, haptics, network, biometrics) behind protocols |
+| G3 Screens | 5 to 14 Jan 2027 | 28 | Every PRD §6 screen wired to data; E2E-1 to E2E-8 green on iPhone 17 and iPhone SE (3rd generation); fidelity baselines approved; TestFlight beta build |
+| G4 Hardening | 15 to 22 Jan 2027 | 15 | A11y, performance, security and privacy suites green; fidelity review done; review packets complete; launch-readiness report delivered |
 
-Closed beta starts 5 Jan 2027 (Roadmap §4), in the middle of G3. G3-37 produces a TestFlight beta build from whatever is merged by then; see HUMAN-PENDING H-09 and H-10.
-
----
-
-## G0 · Foundations
-
-**Exit criteria (the checks `pnpm verify:g0` prints, one `CHECK <name>` line each):**
-
-| Check | Passes when |
-|---|---|
-| `layout` | Every directory in ARCHITECTURE.md §3 exists with a package.json where one is expected |
-| `install` | `pnpm install --frozen-lockfile` succeeds |
-| `typecheck` / `lint` / `test` | Each exits 0 across the workspace |
-| `ios-build` | Expo dev build compiles and launches on the iOS simulator (success line captured). The MVP is iOS only (H-01, 30 Nov 2026), so there is no Android check |
-| `storybook` | Storybook web build succeeds and lists the 10 primitives |
-| `supabase-local` | `pnpm supabase:start` is up and the mock islamicapi health endpoint returns 200 |
-| `ci-workflow` | `.github/workflows/ci.yml` has jobs for typecheck, lint, test, content build, gitleaks |
-| `lint-rules` | Fixture files prove each custom rule fires: raw hex, font size under 12, inline UI string, boundary violation, `console.log` |
-| `gitleaks` | Clean on the repo |
-| `tokens-exact` | `packages/design-tokens` deep-equals the token block parsed from docs/03 §9 |
-| `primitives` | Text, ArabicText, Button, IconButton, Card, Tag, ProgressBar, TabBar, ScreenHeader, LessonHeader each have component, stories and passing tests |
-| `content-zod` | Every file under `content/` validates against the Zod schema |
-| `content-extracted` | 47 lessons, 58 words (16/25/17), 99 Names, 3 tour profiles × 8 stops, prototype check-in, Schools compared parts 1 and 2, 4 imams present |
-| `ct-11-parity` | CT-11 passes for all 47 extracted lessons |
-| `constraints` | `CONSTRAINTS.md` contains every row of docs/13 §2 |
-| `verify-scripts` | `verify:g1` to `verify:g4` exist and run to completion (they print FAIL now) |
-| `adrs` | `docs/adr/001` to `010` exist with status Accepted |
-| `human-pending` | `docs/HUMAN-PENDING.md` exists and was updated in this phase |
-
-**Critical path:** G0-01 → G0-04 → G0-08 → G0-10 → G0-11 → G0-13 · G0-01 → G0-15 → G0-16 → G0-17 → G0-21 · G0-26 → G0-28.
-
-### Repo and tooling
-
-#### G0-01 · Scaffold the pnpm + Turborepo monorepo ⬜
-- **Owner** release-devops · **Reviewer** code-reviewer +arch · **Gate** none · **Depends** H-02 (toolchain) · **Est** 1d
-- **Skills** ci-cd-and-automation, git-workflow-and-versioning, source-driven-development
-- **Context** BASE · ARCHITECTURE.md §3, §8 · CLAUDE.md "Commands" and "Repo map"
-- **Prototype** none
-- **Inputs** none
-- **Deliverable** root `package.json`, `pnpm-workspace.yaml`, `turbo.json`, `tsconfig.base.json` (strict), `.gitignore` (includes `.env*`), `.nvmrc`, `.editorconfig`; empty workspaces `apps/mobile`, `apps/storybook`, `packages/{design-tokens,ui,domain,content,api-client}`, `tools/`, `e2e/`, `supabase/`
-- **Acceptance criteria**
-  - [ ] Fresh clone: `pnpm install` then `pnpm typecheck && pnpm lint && pnpm test` exit 0 through Turborepo
-  - [ ] Every command in CLAUDE.md "Commands" exists as a root script; not-yet-built ones print `not implemented: <task-id>` and exit 1
-  - [ ] Layout matches ARCHITECTURE.md §3 exactly
-- **Tests** CI smoke (install + typecheck)
-- **Out of scope** Expo app, lint rules, CI workflow, Storybook
-- **Paths** write: root config files, `*/package.json` of new workspaces
-
-#### G0-02 · Pin the stack for the chosen Expo SDK ⬜
-- **Owner** architect · **Reviewer** code-reviewer +sec · **Gate** none · **Depends** G0-01 · **Est** 0.5d
-- **Skills** source-driven-development, documentation-and-adrs, api-and-interface-design
-- **Context** BASE · PRD §3 (tech stack) · ARCHITECTURE.md §1, §3
-- **Prototype** none
-- **Inputs** current Expo SDK release notes and the versions each library's docs recommend for it
-- **Deliverable** `docs/adr/versions.md`: exact version for every dependency in PRD §3 (Expo SDK, React Native, Expo Router, expo-sqlite, Drizzle, TanStack Query, Zustand, FlashList, expo-location, expo-notifications, expo-haptics, expo-keep-awake, expo-localization, adhan, Zod, Storybook RN + web, Jest, RNTL, Maestro, Playwright, Sentry RN, PostHog RN, Supabase CLI), each with the doc URL that recommends it; minimum iOS version the SDK supports vs PRD §2
-- **Acceptance criteria**
-  - [ ] Every version has a source link; no `^` or `~` ranges
-  - [ ] Any conflict with PRD §2 (iOS 16+) is written up as an open question in HUMAN-PENDING
-  - [ ] No dependency is chosen in a way that rules out Android later (the code stays Expo cross-platform; only the gates are iOS only)
-- **Tests** none (document)
-- **Out of scope** installing anything
-- **Paths** write: `docs/adr/**`
-
-#### G0-03 · Write ADRs 001 to 010 ⬜
-- **Owner** architect · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-02 · **Est** 1d
-- **Skills** documentation-and-adrs, source-driven-development, doubt-driven-development
-- **Context** BASE · ARCHITECTURE.md §11 (list), §1 to §10 · Roadmap §7
-- **Prototype** none
-- **Inputs** `docs/adr/versions.md`
-- **Deliverable** `docs/adr/001-expo-react-native.md` … `010-design-tokens-only.md` (template from documentation-and-adrs), `docs/adr/README.md` index
-- **Acceptance criteria**
-  - [ ] One ADR per row of ARCHITECTURE.md §11, status Accepted, dated 29 Nov 2026, context/decision/consequences/alternatives filled
-  - [ ] Index lists all ten with one-line summaries
-- **Tests** none (document)
-- **Out of scope** new decisions not in ARCHITECTURE.md §11
-- **Paths** write: `docs/adr/**`
-
-#### G0-04 · Expo app skeleton that boots on simulators ⬜
-- **Owner** release-devops · **Reviewer** code-reviewer +arch · **Gate** none · **Depends** G0-01, G0-02 · **Est** 1d
-- **Skills** ci-cd-and-automation, source-driven-development, git-workflow-and-versioning
-- **Context** BASE · ARCHITECTURE.md §3, §4.1, §4.4 · PRD §3, §4.1
-- **Prototype** none
-- **Inputs** pinned versions
-- **Deliverable** `apps/mobile` with Expo Router, typed routes enabled, one placeholder route per tab group (no screens), `src/i18n/en.json` with a single key, `app.config.ts` (scheme `usool`, portrait only, iOS location/motion purpose strings left as TODO keys for G3), dev client config; `pnpm dev` works
-- **Acceptance criteria**
-  - [ ] `npx expo run:ios` builds and launches on the iOS simulator; success line captured in the PR
-  - [ ] No background location entitlement or permission in the generated config
-- **Tests** a render test of the root layout (Jest + RNTL)
-- **Out of scope** fonts, tokens, real screens, EAS
-- **Paths** write: `apps/mobile/**` (**grant** until G3; screens owners take over `app/` and `src/features/` after)
-
-#### G0-05 · ESLint base config and module boundaries ⬜
-- **Owner** architect · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-01 · **Est** 0.5d
-- **Skills** api-and-interface-design, documentation-and-adrs
-- **Context** BASE · ARCHITECTURE.md §3 dependency rule, §4.1
-- **Prototype** none
-- **Inputs** none
-- **Deliverable** `packages/eslint-config` (**grant**, root config) with eslint-plugin-boundaries encoding `app → features → ui | domain | api-client | db | platform → design-tokens`; `domain` may not import React, React Native or Expo; `ui` may not import features, db or api-client; screens may not import db; `no-console`
-- **Acceptance criteria**
-  - [ ] A fixture file for each forbidden import fails lint; allowed imports pass
-  - [ ] Config consumed by every workspace
-- **Tests** lint fixture tests under `packages/eslint-config/__fixtures__`
-- **Out of scope** design and i18n rules (G0-06, G0-07)
-- **Paths** write: `packages/eslint-config/**`, root `.eslintrc*`
-
-#### G0-06 · Design lint rules: no raw hex, no font size under 12 ⬜
-- **Owner** design-system · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-05 · **Est** 0.5d
-- **Skills** constraint-driven-development, frontend-ui-engineering[a11y]
-- **Context** BASE · docs/03 §2, §3.2, §9 · CLAUDE.md §4
-- **Prototype** none
-- **Inputs** eslint config package
-- **Deliverable** custom rules `usool/no-raw-hex` (any hex outside `packages/design-tokens`) and `usool/min-font-size` (literal or token font sizes under 12) in `packages/eslint-config/rules`
-- **Acceptance criteria**
-  - [ ] Fixtures: `#007A00` in `packages/ui` fails; same in `packages/design-tokens` passes; `fontSize: 11` fails; `fontSize: 12` passes
-- **Tests** rule unit tests (RuleTester)
-- **Out of scope** contrast tests (G0-10)
-- **Paths** write: `packages/eslint-config/rules/**` (**grant**)
-
-#### G0-07 · i18n lint rule and string loader ⬜
-- **Owner** release-devops · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-05, G0-04 · **Est** 0.5d
-- **Skills** ci-cd-and-automation, constraint-driven-development
-- **Context** BASE · PRD §8 (i18n) · CLAUDE.md §6 · docs/09 §7 (key names)
-- **Prototype** none
-- **Inputs** eslint config package
-- **Deliverable** rule `usool/no-inline-ui-strings` (string literals as JSX children or `accessibilityLabel`/`title`/`placeholder` props outside tests and stories); typed `t()` helper in `apps/mobile/src/i18n` with key autocompletion from `en.json`
-- **Acceptance criteria**
-  - [ ] `<Text>Hello</Text>` in a feature fails; `<Text>{t('opening.begin')}</Text>` passes
-  - [ ] Unknown key is a type error
-- **Tests** RuleTester + a type test
-- **Out of scope** writing the copy (G1-29)
-- **Paths** write: `packages/eslint-config/rules/**` (**grant**), `apps/mobile/src/i18n/**`
-
-#### G0-08 · Storybook: on-device and web build ⬜
-- **Owner** release-devops · **Reviewer** code-reviewer +arch · **Gate** none · **Depends** G0-04 · **Est** 1d
-- **Skills** ci-cd-and-automation, source-driven-development
-- **Context** BASE · docs/11 §1, §4 · docs/13 §4.9
-- **Prototype** none
-- **Inputs** pinned Storybook versions
-- **Deliverable** `apps/storybook` (RN on device + web build via react-native-web) loading stories from `packages/ui/**/*.stories.tsx`; scripts `pnpm storybook`, `pnpm storybook:web`, `pnpm storybook:build`
-- **Acceptance criteria**
-  - [ ] `pnpm storybook:build` produces a static site with a sample story
-  - [ ] On-device Storybook opens in the iOS simulator
-- **Tests** build in CI
-- **Out of scope** visual regression and axe (G2-01, G2-02)
-- **Paths** write: `apps/storybook/**`, root scripts
-
-#### G0-09 · CI workflow ⬜
-- **Owner** release-devops · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G0-05, G0-06, G0-07 · **Est** 1d
-- **Skills** ci-cd-and-automation, security-and-hardening, git-workflow-and-versioning
-- **Context** BASE · ARCHITECTURE.md §7, §8 · docs/13 §2, §4.1 (ST-1 to ST-4)
-- **Prototype** none
-- **Inputs** lint config, scripts
-- **Deliverable** `.github/workflows/ci.yml`: install (cached) → typecheck → lint → unit tests → `pnpm content:build` → gitleaks on the diff and on the built JS bundle (patterns for the islamicapi key and `api_key=`) → `pnpm audit`; `.gitleaks.toml`; branch protection notes for Josh in the PR
-- **Acceptance criteria**
-  - [ ] A planted fake key in a fixture branch makes gitleaks fail; removing it passes
-  - [ ] Each job fails the run on error; no `continue-on-error`
-  - [ ] Runs on every PR to `12secondcars/usool`; the same steps also run locally via `pnpm ci:local`
-- **Tests** workflow runs green on the PR
-- **Out of scope** Storybook visual jobs, Maestro, bundle size (added by G2-01, G3-29, G4-05)
-- **Paths** write: `.github/**`, `.gitleaks.toml`, root scripts
-
-#### G0-10 · Design tokens package ⬜
-- **Owner** design-system · **Reviewer** code-reviewer +a11y · **Gate** none · **Depends** G0-01 · **Est** 0.5d
-- **Skills** frontend-ui-engineering[a11y], constraint-driven-development
-- **Context** BASE · docs/03 §2 to §4, §9, §10
-- **Prototype** palette note on the canvas (`prototype/canvas.json` → notes.palette)
-- **Inputs** none
-- **Deliverable** `packages/design-tokens/src/tokens.ts` exactly as docs/03 §9 (with `border.subtle` = `#E7E5DE`), type scale from §3.2, a test that parses the §9 code block from the doc and deep-equals the export, and a contrast table test for every text/background pairing used in docs/03
-- **Acceptance criteria**
-  - [ ] Token test passes against the doc, so any drift between doc and code fails CI
-  - [ ] Contrast table in the PR: every small-text pairing ≥ 4.5:1, large text ≥ 3:1
-- **Tests** unit (tokens, contrast)
-- **Out of scope** fonts (G0-11), dark mode
-- **Paths** write: `packages/design-tokens/**`
-
-#### G0-11 · Fonts, Text and ArabicText ⬜
-- **Owner** design-system · **Reviewer** code-reviewer +fid +a11y · **Gate** none · **Depends** G0-10, G0-08 · **Est** 1d
-- **Skills** frontend-ui-engineering[a11y], test-driven-development, constraint-driven-development
-- **Context** BASE · docs/03 §3 · docs/11 §3.1, §4 · CLAUDE.md "Known gotchas" (Arabic in RN Text)
-- **Prototype** Splash (00), Main (01), Prayer (08), Belief1 (2.1)
-- **Inputs** tokens; Plus Jakarta Sans and Amiri font files (OFL) with licences
-- **Deliverable** font loading in `apps/mobile`; `packages/ui/src/primitives/{Text,ArabicText}` with `.tsx`, `.stories.tsx`, `.test.tsx`; docs/11 rows updated
-- **Acceptance criteria**
-  - [ ] Text supports every variant in docs/11 §3.1 and refuses sizes under 12
-  - [ ] ArabicText sets `writingDirection: 'rtl'` on itself only and `accessibilityLanguage="ar"`; `hidden` variant renders nothing visible but keeps the reveal slot
-  - [ ] Stories at 100% and 200% text show no truncation
-- **Tests** component (render each variant, a11y props, 200% layout snapshot)
-- **Out of scope** PhraseBlock and QuranBlock (G2)
-- **Paths** write: `packages/ui/src/primitives/{Text,ArabicText}/**` (**grant**), `apps/mobile/assets/fonts/**` (**grant**), docs/11 rows
-
-#### G0-12 · Button, Card and Tag ⬜
-- **Owner** design-system · **Reviewer** code-reviewer +fid +a11y · **Gate** none · **Depends** G0-11 · **Est** 1d
-- **Skills** frontend-ui-engineering[a11y], test-driven-development, incremental-implementation
-- **Context** BASE · docs/03 §2, §4, §6 · docs/11 §3.1, §4
-- **Prototype** Lesson (04), Quiz (05), Splash (00), Home (02), Path (03), Wudu (06)
-- **Inputs** Text, tokens
-- **Deliverable** `packages/ui/src/primitives/{Button,Card,Tag}` with stories and tests; docs/11 rows
-- **Acceptance criteria**
-  - [ ] Button variants primary (green pill 56, `#007A00`), secondary, on-dark, ghost link; pressed opacity 0.82; disabled; 44 pt minimum hit area
-  - [ ] Card variants default, feature, tint-gold, tint-green, outlined-gold
-  - [ ] Tag variants essential, recommended, school ×5, neutral; text always present
-- **Tests** component (variants, press, disabled, a11y role/label/state)
-- **Out of scope** other primitives
-- **Paths** write: `packages/ui/src/primitives/{Button,Card,Tag}/**` (**grant**), docs/11 rows
-
-#### G0-13 · IconButton and ProgressBar ⬜
-- **Owner** ui-builder-a · **Reviewer** code-reviewer +fid +a11y · **Gate** none · **Depends** G0-11 · **Est** 0.5d
-- **Skills** frontend-ui-engineering[a11y], test-driven-development, incremental-implementation, git-workflow-and-versioning
-- **Context** BASE · docs/11 §3.1, §4
-- **Prototype** Home (02) header, Lesson (04) back button, Path (03)
-- **Inputs** Text, tokens
-- **Deliverable** `packages/ui/src/primitives/{IconButton,ProgressBar}` with stories and tests; docs/11 rows
-- **Acceptance criteria**
-  - [ ] IconButton requires `accessibilityLabel` at the type level (missing label is a type error)
-  - [ ] ProgressBar green and gold, heights 5 and 6, announces "27 percent"
-- **Tests** component + type test
-- **Out of scope** icon set beyond what these two need
-- **Paths** write: `packages/ui/src/primitives/{IconButton,ProgressBar}/**`, docs/11 rows
-
-#### G0-14 · TabBar, ScreenHeader and LessonHeader ⬜
-- **Owner** ui-builder-a · **Reviewer** code-reviewer +fid +a11y · **Gate** none · **Depends** G0-12, G0-13 · **Est** 1d
-- **Skills** frontend-ui-engineering[a11y], test-driven-development, incremental-implementation, git-workflow-and-versioning
-- **Context** BASE · docs/11 §3.2 · PRD §4.1, §6.3, §6.5
-- **Prototype** Home (02), Path (03), Times (07), Words (09), Heart (10), Lesson (04)
-- **Inputs** primitives
-- **Deliverable** `packages/ui/src/navigation/{TabBar,ScreenHeader,LessonHeader}` with stories and tests; docs/11 rows
-- **Acceptance criteria**
-  - [ ] TabBar: 5 tabs with icon + label, active `green.700` weight 700, 78 pt + safe area, tab role and selected state
-  - [ ] ScreenHeader: greeting line + title + up to 3 right IconButtons
-  - [ ] LessonHeader: kicker, title, meta; all text from props
-- **Tests** component
-- **Out of scope** LessonTopBar (G2-10)
-- **Paths** write: `packages/ui/src/navigation/{TabBar,ScreenHeader,LessonHeader}/**`, docs/11 rows
-
-### Content pipeline
-
-#### G0-15 · Content schema v1 ⬜
-- **Owner** content-pipeline (with architect) · **Reviewer** code-reviewer +arch +ci · **Gate** none · **Depends** G0-01 · **Est** 1d
-- **Skills** api-and-interface-design, source-driven-development, test-driven-development
-- **Context** BASE · PRD §5.1 · docs/09 §2, §6.3 · ARCHITECTURE.md §5.4, §6
-- **Prototype** none
-- **Inputs** none
-- **Deliverable** `packages/content/schema.ts` (Zod) for Stage, Lesson, every Block type, Step, Word, DivineName, CheckIn, TourProfile, ReviewRecord (with `lessonId`, `contentHash`, `reviewedBy`, `reviewedAt`, `sources`, `schoolsCovered`, `notes`, and status `pending | signed`), SchoolsCompared, Imam, Manifest; exported TS types; field rules from docs/09 §2.2 as refinements
-- **Acceptance criteria**
-  - [ ] Types match PRD §5.1 field for field; additions are listed in the PR and approved by architect
-  - [ ] A ReviewRecord cannot be `signed` without a non-empty `reviewedBy` and `reviewedAt`
-- **Tests** unit (valid and invalid fixtures for each type)
-- **Out of scope** loaders, validators beyond Zod
-- **Paths** write: `packages/content/**`
-
-#### G0-16 · Extractor core on three sample lessons ⬜
-- **Owner** content-pipeline · **Reviewer** code-reviewer +ci · **Gate** none · **Depends** G0-15 · **Est** 1d
-- **Skills** source-driven-development, test-driven-development, incremental-implementation
-- **Context** BASE · ARCHITECTURE.md §6.2 · docs/09 §0, §2.1 · PRD §5.1
-- **Prototype** Lesson (1.3), Wudu (3.3), Belief1 (2.1); `prototype/*.dc.html` (the docs say `prototype/project/`; the real path is `prototype/`, G0-34 fixes the docs)
-- **Inputs** prototype HTML, schema
-- **Deliverable** `tools/extract-prototype` (Node, TS): strips `<script>`/`<svg>`, walks the DOM in order, maps step cards → `steps`, `lang="ar"` + transliteration + English → `phrase`/`quran`, four-schools blocks → `schoolDiff`, Key points, Words from this lesson, Reflect; writes Markdown + front matter per docs/09 §2.1; writes `tools/extract-prototype/report.md` of unmapped residue
-- **Acceptance criteria**
-  - [ ] The three sample lessons validate against the schema
-  - [ ] Every character of Arabic in the source appears unchanged (byte-equal) in the output
-  - [ ] Nothing is reworded; the residue report lists anything not mapped
-- **Tests** unit per mapper; golden-file test for the three lessons
-- **Out of scope** the other 44 lessons
-- **Paths** write: `tools/extract-prototype/**`, `content/lessons/{1.3,2.1,3.3}*`
-
-#### G0-17 · Extract all 47 prototype lessons ⬜
-- **Owner** content-pipeline · **Reviewer** code-reviewer +ci · **Gate** content (extraction only; ReviewRecords stay pending) · **Depends** G0-16 · **Est** 1d
-- **Skills** source-driven-development, incremental-implementation, test-driven-development
-- **Context** BASE · docs/09 §1.1 (ids, titles, templates, minutes), §2 · PRD §5.1
-- **Prototype** the 47 lesson frames listed in docs/09 §1.1 (Lesson, Schools, Belief1–8, Worship1/2/4/8/10–13, Wudu, Prayer, PrayerMore, Times, Zakat, Heart1–5, Prophet1–4, Quran1–3, Year1–4, Life1–8)
-- **Inputs** extractor core
-- **Deliverable** `content/lessons/<id>-<slug>.md` for 47 lessons; `content/stages.yaml` (7 stages, verbatim "about" lines, dim labels, ordered lesson ids incl. 1.1 and 1.2); residue resolved by hand **without changing wording**; `pnpm content:extract` script (one-off, documented as "don't rerun without asking")
-- **Acceptance criteria**
-  - [ ] 47 lesson files validate; ids, titles, templates and `essential` flags match docs/09 §1.1 and the Path frame data
-  - [ ] Residue report is empty or every remaining item is explained
-  - [ ] No wording differs from the prototype (proved by G0-21)
-- **Tests** content validation in CI
-- **Out of scope** lessons 1.1 and 1.2 (G1-26), check-ins (G1-27)
-- **Paths** write: `content/lessons/**`, `content/stages.yaml`, `tools/extract-prototype/**`
-
-#### G0-18 · Extract Words, 99 Names and the Heart page ⬜
-- **Owner** content-pipeline · **Reviewer** code-reviewer +ci · **Gate** content (extraction only) · **Depends** G0-16 · **Est** 1d
-- **Skills** source-driven-development, test-driven-development
-- **Context** BASE · docs/09 §1.2 · PRD §5.1 (Word, DivineName), §6.14, §6.15
-- **Prototype** Words (09), Names (09b), NamesMore (09c), Heart (10)
-- **Inputs** extractor core
-- **Deliverable** `content/words.yaml` (58: 16 iman, 25 islam, 17 ihsan, prototype order), `content/names.yaml` (99, numbered, prototype order), `content/heart.yaml` (4 states, 7 vices with remedies, 7 virtues)
-- **Acceptance criteria**
-  - [ ] Counts exact; Arabic byte-equal to source; order matches the frames
-  - [ ] Word ids stable and slugged (used by deep links `/words/[setId]#[wordId]`)
-- **Tests** count and order tests
-- **Out of scope** flashcards
-- **Paths** write: `content/{words,names,heart}.yaml`, `tools/extract-prototype/**`
-
-#### G0-19 · Extract tour, check-in, Schools compared, imams and snapshots ⬜
-- **Owner** content-pipeline · **Reviewer** code-reviewer +ci · **Gate** content (extraction only) · **Depends** G0-16 · **Est** 1d
-- **Skills** source-driven-development, test-driven-development
-- **Context** BASE · ARCHITECTURE.md §6.2 step 3 · docs/09 §1.2, §7.3 · PRD §6.2, §6.13
-- **Prototype** TourBody (`PROFILES`, `S`), Quiz (05), SchoolsCompare (13), SchoolsCompare2 (13b) `DATA`, Schools (1.4) imams, Home (02) and Times (07) snapshot values, Splash (00), Main (01), Circle (11), Qibla
-- **Inputs** extractor core
-- **Deliverable** `content/tour.yaml` (3 profiles × 8 stops, verbatim; the "52 lessons" string kept as extracted and flagged for G1-29), `content/checkins/prototype-1.3.yaml` (the prototype's 3 questions, reference only), `content/schools-compared.yaml` (parts 1 and 2), `content/imams.yaml`, `packages/domain/__fixtures__/toronto-2026-11-29.json` (times, Hijri, avoid windows, fasting, nisab, qiblah from the prototype)
-- **Acceptance criteria**
-  - [ ] Data read from the scripts as JSON, not re-typed
-  - [ ] Toronto fixture equals PRD §6.10, §6.11, §6.12 values (Fajr 6:04 … ʿIshaʾ 6:08, Hanafi ʿAsr 3:01, sunrise 7:29, 54.6°, 10,496 km, gold 14,223.36, silver 1,192.01)
-- **Tests** schema validation + fixture value test
-- **Out of scope** the 12 Essential check-ins (G1-27)
-- **Paths** write: `content/{tour,schools-compared,imams}.yaml`, `content/checkins/prototype-1.3.yaml`, `packages/domain/__fixtures__/**` (**grant**), `tools/extract-prototype/**`
-
-#### G0-20 · Content validators (CT-1 to CT-8, CT-10) ⬜
-- **Owner** content-pipeline · **Reviewer** code-reviewer +ci · **Gate** none · **Depends** G0-15 · **Est** 1d
-- **Skills** test-driven-development, api-and-interface-design
-- **Context** BASE · docs/13 §4.2 · docs/09 §2.2, §3 · ARCHITECTURE.md §5.4
-- **Prototype** none
-- **Inputs** schema
-- **Deliverable** `packages/content/validate/*` and `pnpm content:check`: CT-1 schema, CT-2 counts, CT-3 links, CT-5 phrase completeness, CT-6 schoolDiff covers four schools once, CT-7 followsSchool + footer, CT-8 style lint (em dash, "the Prophet" + ﷺ, placeholders, simplified transliteration allowed only on Word entries), CT-10 check-in answers; CT-4 and CT-9 as stubs that report "not yet implemented"
-- **Acceptance criteria**
-  - [ ] Each test has a failing fixture and a passing fixture
-  - [ ] Output names the case ID, file and line for every failure
-  - [ ] CT-2 is configurable so verify:g0 checks extraction counts (47) and verify:g1 checks final counts (49)
-- **Tests** unit per validator
-- **Out of scope** CT-4 (G1-25), CT-9 (G1-30), CT-11 (G0-21), CT-12 (G0-22)
-- **Paths** write: `packages/content/**`
-
-#### G0-21 · Plain-text renderer and CT-11 parity ⬜
-- **Owner** content-pipeline · **Reviewer** code-reviewer +ci · **Gate** none · **Depends** G0-17, G0-20 · **Est** 1d
-- **Skills** test-driven-development, source-driven-development
-- **Context** BASE · docs/13 §4.2 (CT-11) · ARCHITECTURE.md §6.2 step 5
-- **Prototype** `prototype/txt/*.txt` for the 47 lessons
-- **Inputs** extracted lessons
-- **Deliverable** `packages/content/render/plainText.ts` (Lesson → text in block order), CT-11 test comparing it to the prototype text with whitespace normalised; template chrome the app derives from data (top bar position, kicker) excluded and listed; `content/parity-allowlist.yaml` (empty, each future entry needs a ReviewRecord)
-- **Acceptance criteria**
-  - [ ] CT-11 passes for all 47 lessons with an empty allowlist
-  - [ ] Excluded chrome is listed in the test with the reason (PRD §6.5 derives it)
-- **Tests** CT-11
-- **Out of scope** the RN renderer (G1-36)
-- **Paths** write: `packages/content/**`, `content/parity-allowlist.yaml`
-
-#### G0-22 · build-content: hashed pack and manifest (CT-12) ⬜
-- **Owner** content-pipeline · **Reviewer** code-reviewer +doubt · **Gate** none · **Depends** G0-20 · **Est** 0.5d
-- **Skills** api-and-interface-design, test-driven-development
-- **Context** BASE · ARCHITECTURE.md §5.4 · PRD §8 (content integrity)
-- **Prototype** none
-- **Inputs** validators
-- **Deliverable** `tools/build-content` and `pnpm content:build`: validate → emit `content-pack.json` + `manifest.json` `{version, schemaVersion, sha256, lessonCount, minAppVersion}`; CT-12
-- **Acceptance criteria**
-  - [ ] Build fails on any validation error; deterministic output (same input → same hash)
-  - [ ] CT-12 detects a one-byte change to the pack
-- **Tests** unit + CT-12
-- **Out of scope** OTA download (G1-35)
-- **Paths** write: `tools/build-content/**`, `packages/content/**`
-
-### Backend
-
-#### G0-23 · Local Supabase and a mock islamicapi server ⬜
-- **Owner** backend-edge · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G0-01, H-02 (Docker) · **Est** 1d
-- **Skills** api-and-interface-design, security-and-hardening, test-driven-development
-- **Context** BASE · ARCHITECTURE.md §8 (dev env), §5.1 · PRD §7.1
-- **Prototype** canvas note "api" (`prototype/canvas.json` → notes.api)
-- **Inputs** Toronto fixture (G0-19)
-- **Deliverable** `supabase/` initialised (`config.toml`); `supabase/mock-islamicapi/` serving `/api/v1/prayer-time/`, `/fasting/`, `/zakat-nisab/` from recorded fixtures, with a health endpoint and a switch to simulate 5xx and timeouts; scripts `pnpm supabase:start` and `pnpm supabase:test`
-- **Acceptance criteria**
-  - [ ] `pnpm supabase:start` brings up Supabase and the mock; health returns 200
-  - [ ] The mock rejects requests without an `api_key` param but never logs its value
-  - [ ] No real key anywhere in the repo
-- **Tests** mock contract tests
-- **Out of scope** migrations and functions (G1)
-- **Paths** write: `supabase/**`
-
-#### G0-24 · Edge Function and api-client contracts ⬜
-- **Owner** architect (with backend-edge) · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G0-15 · **Est** 0.5d
-- **Skills** api-and-interface-design, documentation-and-adrs, doubt-driven-development
-- **Context** BASE · PRD §7.1, §5.3, §8 · ARCHITECTURE.md §5.1, §5.5
-- **Prototype** none
-- **Inputs** none
-- **Deliverable** `packages/api-client/src/contracts.ts`: Zod request and response schemas for `GET /prayer-times`, `/fasting`, `/nisab`, `POST /report-content`, `GET /config`; error shape (400, 429, 502 with retry-after); `docs/adr/011-edge-contracts.md`
-- **Acceptance criteria**
-  - [ ] Request schema rejects coordinates with more than 2 decimal places
-  - [ ] `days` ≤ 30, `school` ∈ {1, 2}, `method` from an allowlist
-- **Tests** schema unit tests
-- **Out of scope** implementations
-- **Paths** write: `packages/api-client/**` (**grant** for architect), `docs/adr/**`
-
-#### G0-25 · Domain function signatures ⬜
-- **Owner** architect · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-15 · **Est** 0.5d
-- **Skills** api-and-interface-design, documentation-and-adrs
-- **Context** BASE · ARCHITECTURE.md §4.2, §5.2, §5.3 · PRD §5.4
-- **Prototype** none
-- **Inputs** content types
-- **Deliverable** `packages/domain/src/*/index.ts` typed signatures that throw `not implemented` for `opening`, `tour`, `prayer` (`times`, `next`, `avoidWindows`, `hijri`), `progress`, `path`, `checkin`, `qiblah`, `zakat`, `circle`, `notifications`; every function takes `now` (and locale where relevant) as a parameter
-- **Acceptance criteria**
-  - [ ] Package imports nothing from React, React Native or Expo (boundary lint passes)
-  - [ ] Signatures documented with one-line JSDoc each
-- **Tests** typecheck only
-- **Out of scope** implementations (G1)
-- **Paths** write: `packages/domain/src/**` (**grant** for architect)
-
-### Quality bar and gates
-
-#### G0-26 · CONSTRAINTS.md ⬜
-- **Owner** qa-automation · **Reviewer** code-reviewer, then orchestrator approval · **Gate** founder (thresholds are Josh's to change) · **Depends** none · **Est** 0.5d
-- **Skills** constraint-driven-development, test-driven-development
-- **Context** BASE · docs/13 §2 · AGENTS.md §6
-- **Prototype** none
-- **Inputs** none
-- **Deliverable** `CONSTRAINTS.md` at the repo root: every row of docs/13 §2 with dimension, threshold, where enforced (CI / perf job / Sentry), the command that measures it, and "changing this needs Josh + an ADR"
-- **Acceptance criteria**
-  - [ ] Every docs/13 §2 row present with the same number
-  - [ ] Performance rows that docs/13 measures on "low-end Android" are measured on the iPhone SE (3rd gen) instead (iOS-only MVP, H-01); the numbers do not change
-  - [ ] Machine-readable block (YAML front matter) that the verify scripts read
-- **Tests** a test that parses docs/13 §2 and CONSTRAINTS.md and checks they agree
-- **Out of scope** the checks themselves (G0-27)
-- **Paths** write: `CONSTRAINTS.md` (**grant**)
-
-#### G0-27 · Constraint checks in CI ⬜
-- **Owner** qa-automation · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-26, G0-09 · **Est** 1d
-- **Skills** constraint-driven-development, ci-cd-and-automation, test-driven-development
-- **Context** BASE · docs/13 §2 · CONSTRAINTS.md
-- **Prototype** none
-- **Inputs** CI workflow
-- **Deliverable** `tools/constraints/` (**grant**): checks for `.skip`/`.only`, new `@ts-ignore`/`eslint-disable`/`any` without an approved exception comment, em dashes in `content/` and `i18n/`, coverage thresholds per package (domain 95/90, ui 80, overall 70) wired into Jest config, bundle size placeholder; CI job `constraints`
-- **Acceptance criteria**
-  - [ ] Each check has a failing fixture
-  - [ ] Coverage thresholds come from CONSTRAINTS.md, not duplicated numbers
-- **Tests** unit per check
-- **Out of scope** perf and Sentry thresholds (G4)
-- **Paths** write: `tools/constraints/**` (**grant**), `.github/workflows/ci.yml` (constraints job only, **grant**), jest configs
-
-#### G0-28 · Verify framework and verify:g0 ⬜
-- **Owner** qa-automation · **Reviewer** code-reviewer +doubt · **Gate** founder (locked after G0) · **Depends** G0-26 · **Est** 1d
-- **Skills** constraint-driven-development, test-driven-development, ci-cd-and-automation
-- **Context** BASE · BUILD-PROMPT.md §3 (all five goals) · this file's G0 exit table
-- **Prototype** none
-- **Inputs** CONSTRAINTS.md
-- **Deliverable** `tools/verify/` (**grant**) with a small runner: each check is a function returning PASS/FAIL with a reason; prints `CHECK <name>: PASS|FAIL` per line and `GATE G0: PASS (n/n)` or `GATE G0: FAIL (n/n)`; exit code 1 on FAIL; `pnpm verify:g0`; every G0 check in the exit table
-- **Acceptance criteria**
-  - [ ] Output format exactly as above; a check that throws counts as FAIL, never as skipped
-  - [ ] Runner itself is unit-tested, including "a missing check is a FAIL"
-- **Tests** unit (runner), integration (verify:g0 on the current tree)
-- **Out of scope** G1 to G4 checks (G0-29, G0-30)
-- **Paths** write: `tools/verify/**`, root `package.json` scripts
-
-#### G0-29 · verify:g1 and verify:g2 ⬜
-- **Owner** qa-automation · **Reviewer** code-reviewer +doubt · **Gate** founder (locked after G0) · **Depends** G0-28 · **Est** 1d
-- **Skills** constraint-driven-development, test-driven-development
-- **Context** BASE · BUILD-PROMPT.md §3 (G1, G2) · G1 and G2 exit tables in this file · docs/13 §4
-- **Prototype** none
-- **Inputs** runner
-- **Deliverable** every G1 and G2 check in their exit tables, including `frozen-gates` (`git diff --stat g0-complete -- tools/verify CONSTRAINTS.md` is empty) and `earlier-gates` (re-runs the earlier verify scripts)
-- **Acceptance criteria**
-  - [ ] Both run to completion today and print FAIL with a reason per check, not a crash
-  - [ ] Checks read thresholds from CONSTRAINTS.md
-- **Tests** unit per check with fixtures
-- **Out of scope** G3, G4
-- **Paths** write: `tools/verify/**`
-
-#### G0-30 · verify:g3 and verify:g4 ⬜
-- **Owner** qa-automation · **Reviewer** code-reviewer +doubt · **Gate** founder (locked after G0) · **Depends** G0-28 · **Est** 1d
-- **Skills** constraint-driven-development, test-driven-development
-- **Context** BASE · BUILD-PROMPT.md §3 (G3, G4) · G3 and G4 exit tables in this file · docs/13 §4.8, §6 to §8, §12.2
-- **Prototype** none
-- **Inputs** runner
-- **Deliverable** every G3 and G4 check in their exit tables, including Maestro summary parsing, the AC-to-test map check, review packet counts and LAUNCH-READINESS parsing
-- **Acceptance criteria**
-  - [ ] Both run to completion today and print FAIL with a reason per check
-  - [ ] Human-only items are checked as "listed in HUMAN-PENDING with owner and date", never auto-passed
-- **Tests** unit per check with fixtures
-- **Out of scope** nothing else
-- **Paths** write: `tools/verify/**`
-
-### Spec, privacy and docs
-
-#### G0-31 · Testable acceptance criteria for every MVP screen ⬜
-- **Owner** spec-steward · **Reviewer** code-reviewer · **Gate** none · **Depends** none · **Est** 1d
-- **Skills** spec-driven-development, planning-and-task-breakdown, interview-me
-- **Context** BASE · PRD §5.4, §6.0 to §6.17, §9 · docs/10 §2 to §5 · docs/13 §4
-- **Prototype** every screen frame
-- **Inputs** PRD
-- **Deliverable** `docs/acceptance.md`: each PRD §6 AC numbered (`AC-6.3.4` style) and rewritten as Given/When/Then; each mapped to a planned test ID (unit, component, Maestro step) and to the G3 task that will satisfy it; conflicts listed for Josh (one question at a time via HUMAN-PENDING)
-- **Acceptance criteria**
-  - [ ] Every AC sentence in PRD §6 has an ID and a planned test
-  - [ ] Every PRD §9 deviation has a planned test
-- **Tests** none (document); G3-33 checks the map
-- **Out of scope** changing requirements
-- **Paths** write: `docs/acceptance.md` (**grant**)
-
-#### G0-32 · Threat model v1 and privacy declarations draft ⬜
-- **Owner** security-privacy · **Reviewer** code-reviewer · **Gate** privacy · **Depends** none · **Est** 1d
-- **Skills** security-and-hardening, doubt-driven-development
-- **Context** BASE · ARCHITECTURE.md §7, §9 · PRD §2, §5, §8 · docs/10 §6 · docs/13 §7
-- **Prototype** none
-- **Inputs** none
-- **Deliverable** `docs/threat-model.md` v1 (assets, data flows, threats, controls, test IDs SP-1 to SP-8), `docs/privacy.md` draft (App Store privacy label answers, data inventory per table in PRD §5.2 and §5.3)
-- **Acceptance criteria**
-  - [ ] Every data item in PRD §5.2 and §5.3 classified (on device / sent / never sent) with its control
-  - [ ] Every analytics event in docs/10 §6 reviewed against "no free text, no coordinates"
-- **Tests** none (document)
-- **Out of scope** implementation
-- **Paths** write: `docs/threat-model.md`, `docs/privacy.md` (**grant**)
-
-#### G0-33 · Prototype reference screenshots ⬜
-- **Owner** design-system · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-01 · **Est** 0.5d
-- **Skills** frontend-ui-engineering[a11y], browser-testing-with-devtools
-- **Context** BASE · docs/13 §4.9 (prototype fidelity baselines)
-- **Prototype** all 64 frames
-- **Inputs** `prototype/*.dc.html`, `prototype/canvas.json` (frame sizes)
-- **Deliverable** `tools/prototype-shots` (**grant**) rendering each frame at 390 pt width in headless Chromium, output to `docs/fidelity/prototype/<frame>.png`, plus a script to place an app screenshot beside it
-- **Acceptance criteria**
-  - [ ] 64 PNGs, one per frame, full height, named after the canvas title
-- **Tests** none (tooling)
-- **Out of scope** app screenshots
-- **Paths** write: `tools/prototype-shots/**`, `docs/fidelity/**`
-
-#### G0-34 · Docs sync for G0 ⬜
-- **Owner** docs-keeper · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-03, G0-28 · **Est** 0.5d
-- **Skills** documentation-and-adrs, context-engineering
-- **Context** BASE · README.md, CLAUDE.md, ARCHITECTURE.md §6.2, ARCHITECTURE-ESSENTIALS.md
-- **Prototype** none
-- **Inputs** merged G0 PRs
-- **Deliverable** fix the prototype path (`prototype/project/*.dc.html` → `prototype/*.dc.html`) in CLAUDE.md and ARCHITECTURE.md §6.2; mark Android as a later phase wherever the docs promise it for the MVP (CLAUDE.md, ARCHITECTURE*.md, PRD §1, §2, §8, §10, Roadmap §3 to §4, QA §5 to §8 and §12, Growth store sections), keeping the code cross-platform; add `verify:g0`…`g4`, `content:check`, `ci:local` to CLAUDE.md commands; ADR index linked from ESSENTIALS; docs/11 summary counts; this backlog's statuses; Roadmap §7 decision log rows for decisions made in G0
-- **Acceptance criteria**
-  - [ ] Every command in CLAUDE.md runs
-  - [ ] docs/11 summary row counts match the rows
-- **Tests** none
-- **Out of scope** architecture changes
-- **Paths** write: `*.md` at root, `docs/**` (except files other agents own)
-
-### Checkpoint G0
-- [ ] `pnpm verify:g0` prints `GATE G0: PASS (n/n)`
-- [ ] Orchestrator tags the final G0 commit `g0-complete`
-- [ ] HUMAN-PENDING current; Josh reviews before G1 starts
+G2 and G3 overlap on purpose (Roadmap Wave 2): screen tasks start as soon as the components they need are ✅.
 
 ---
 
-## G1 · Engine
+## G0 · Foundations (1 to 14 Dec 2026)
 
-**Exit criteria (`pnpm verify:g1`):**
+Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-architect`) · Quality bar (orchestrator + `test-runner`) · Tokens (`swiftui-builder`) · Content (`backend-builder`) · Privacy (`code-reviewer`) · Backlog (orchestrator).
 
-| Check | Passes when |
-|---|---|
-| `earlier-gates` | `verify:g0` still ends `GATE G0: PASS` |
-| `frozen-gates` | `git diff --stat g0-complete -- tools/verify CONSTRAINTS.md` is empty |
-| `typecheck` / `lint` / `test` | Exit 0 |
-| `domain-suites` | Every case ID PR-1…9, NT-1…5, QB-1…15, ZK-1…5, CI-1…4, PG-1…5, OP-1…2 exists as a named test and passes |
-| `domain-coverage` | `packages/domain` ≥ 95% lines, ≥ 90% branches (from CONSTRAINTS.md) |
-| `prayer-parity` | Device (adhan) within ±2 min of recorded API fixtures for every city, date, method and ʿAsr school in docs/13 §4.5 |
-| `toronto-exact` | Toronto 29 Nov 2026 equals the prototype: 6:04, 7:29, 12:06, 2:24 (Hanafi 3:01), 4:43, 6:08 |
-| `db` | 11 tables from PRD §5.2; DB-1…5 pass |
-| `supabase` | 6 tables from PRD §5.3 with RLS enabled; EF-1…8 pass against the mock upstream |
-| `no-api-key` | gitleaks clean on repo and built JS bundle |
-| `content-49` | 49 lessons, 12 check-ins (3 questions each), words, names, copy; CT-1…8 and CT-10…12 pass |
-| `ct-9-pending` | CT-9 reports all 49 lessons as "pending scholar review" by name; none signed |
-| `renderer-49` | Harness renders all 49 lessons from the pack with no per-lesson layout code |
+### Repo, CI and quality bar
 
-### Prayer, qiblah and notifications (prayer-sensors; every PR gets `+doubt`)
+#### G0-01 · Create the Makefile and Brewfile with every CLAUDE.md command · ⬜
+- **Owner:** test-runner · **Gate:** none · **Depends:** none
+- **Skills:** ci-cd-and-automation, test-driven-development, incremental-implementation
+- **Read:** CLAUDE.md "Commands"; ARCHITECTURE §3, §8
+- **Prototype:** n/a
+- **Inputs:** the command list in CLAUDE.md
+- **Deliverable:** `Makefile` (every target in CLAUDE.md, `make help` lists them); `Brewfile` (swiftlint, gitleaks, xcbeautify); targets whose tooling doesn't exist yet exit non-zero with "not built yet: <task id>"
+- **Acceptance criteria:**
+  - [ ] `make help` lists exactly the CLAUDE.md targets, including `verify-g0` to `verify-g4`
+  - [ ] `make setup` runs `brew bundle`, `uv sync` in `api/` (when present) and `supabase start`
+  - [ ] `make secrets-scan` runs `gitleaks git --redact` and fails on a planted fake key
+  - [ ] No target hides a failure (`|| true` is not allowed)
+- **Tests to write first:** `tools/verify/tests/test_makefile.py` (pytest): parses CLAUDE.md, asserts each command is a Makefile target; fails before the Makefile exists
+- **Out of scope:** the real build and test commands (G0-04), verify scripts (G0-16)
+- **Write:** `Makefile`, `Brewfile`, `tools/verify/tests/test_makefile.py`
 
-#### G1-01 · prayer.times: API days merged with the adhan fallback ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +doubt +arch (adds `adhan`) · **Gate** none · **Depends** G0-25, G0-19 · **Est** 1d
-- **Skills** test-driven-development, source-driven-development, debugging-and-error-recovery
-- **Context** BASE · PRD §5.4, §6.10, §7.1 · ARCHITECTURE.md §5.1 · docs/13 §4.3 (PR-9), §4.5 · CLAUDE.md known gotchas
-- **Prototype** Times (07), Home (02)
-- **Inputs** Toronto fixture, api-client contracts
-- **Deliverable** `packages/domain/prayer/times.ts`: given API days (possibly partial), area, method, school, timezone and `now`, returns 30 days of times with `source` per day; missing days filled by adhan; ADR line for `adhan`
-- **Acceptance criteria**
-  - [ ] PR-9: a missing date is filled from the device calculation and marked `source=device`
-  - [ ] Both ʿAsr times (school 1 and 2) present on every day
-  - [ ] Pure: no clock, no I/O
-- **Tests** unit (PR-9, Toronto fixture)
-- **Out of scope** selection of the next prayer (G1-02), caching
-- **Paths** write: `packages/domain/prayer/**`, `docs/adr/**` (one line)
+#### G0-02 · Create the Xcode project with an empty app target · ⬜
+- **Owner:** test-runner · **Gate:** none · **Depends:** none
+- **Skills:** ci-cd-and-automation, source-driven-development, test-driven-development
+- **Read:** ARCHITECTURE §3, §4.1; PRD §2, §3
+- **Prototype:** n/a
+- **Inputs:** none
+- **Deliverable:** `ios/Usool.xcodeproj` (targets Usool, UsoolTests, UsoolUITests; schemes Usool and UsoolUITests; deployment target iOS 26.0; Swift 6 language mode, strict concurrency complete); `ios/Usool/UsoolApp.swift` and `RootView.swift` showing a blank black view; `Info.plist` with a solid black launch screen
+- **Acceptance criteria:**
+  - [ ] `xcodebuild build -scheme Usool -destination 'platform=iOS Simulator,name=iPhone 17'` succeeds with zero warnings
+  - [ ] The app launches on iPhone 17 and iPhone SE (3rd generation) simulators
+  - [ ] Bundle id and team are read from an `.xcconfig`, not hard-coded, so Josh can set them (H-05)
+  - [ ] No third-party package added
+- **Tests to write first:** `UsoolUITests/LaunchTests.swift`: launches the app and asserts the root view exists (fails before the target exists)
+- **Out of scope:** local packages (G0-03, G0-04), real screens, fastlane (G3-27)
+- **Write:** `ios/Usool.xcodeproj/**`, `ios/Usool/**` (this task only; swiftui-builder owns `ios/Usool/**` afterwards), `ios/UsoolUITests/LaunchTests.swift`, `ios/Config/*.xcconfig`
 
-#### G1-02 · prayer.next and Hanafi ʿAsr ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +doubt · **Gate** none · **Depends** G1-01 · **Est** 0.5d
-- **Skills** test-driven-development, source-driven-development
-- **Context** BASE · PRD §5.4 ("Next prayer", "ʿAsr shown"), §6.3 · docs/09 §7.4 (prayer descriptions) · docs/13 PR-1 to PR-3
-- **Prototype** Home (02)
-- **Inputs** times
-- **Deliverable** `prayer.next(times, school, now)` returning the prayer, time, and the alternate ʿAsr for the description
-- **Acceptance criteria**
-  - [ ] PR-1, PR-2, PR-3 pass exactly as written in docs/13
-- **Tests** unit
-- **Out of scope** UI strings
-- **Paths** write: `packages/domain/prayer/**`
+#### G0-03 · Create the eight local Swift packages and enforce the dependency rule · ⬜
+- **Owner:** schema-architect · **Gate:** none · **Depends:** none
+- **Skills:** api-and-interface-design, source-driven-development, documentation-and-adrs
+- **Read:** ARCHITECTURE §3 (dependency rule), §4.1; QA §4.1 ST-1, ST-5
+- **Prototype:** n/a
+- **Inputs:** none
+- **Deliverable:** `ios/Packages/{UsoolDesign,UsoolUI,UsoolDomain,UsoolContent,UsoolData,UsoolAPI,UsoolPlatform,UsoolFeatures}/Package.swift` (swift-tools-version 6, `.iOS(.v26)`, each with one source file and a test target); `tools/verify/package_graph.py` that reads every `Package.swift` and checks the graph
+- **Acceptance criteria:**
+  - [ ] Graph is exactly `UsoolFeatures → UsoolUI | UsoolDomain | UsoolAPI | UsoolData | UsoolContent | UsoolPlatform → UsoolDesign`
+  - [ ] `UsoolDomain` has no dependencies and imports only Foundation; `UsoolUI` depends only on `UsoolDesign`
+  - [ ] `-warnings-as-errors` set for `UsoolDomain`, `UsoolDesign`, `UsoolUI` (ST-1)
+  - [ ] `swift test` passes in each package
+- **Tests to write first:** `tools/verify/tests/test_package_graph.py` with fixture `Package.swift` files: a correct graph passes, a `UsoolUI → UsoolData` edge and a `UsoolDomain → SwiftUI` import each fail (ST-5)
+- **Out of scope:** real code in the packages; third-party packages (each needs its own ADR line)
+- **Write:** `ios/Packages/*/Package.swift`, `ios/Packages/*/Sources/**` placeholders, `ios/Packages/*/Tests/**` placeholders, `tools/verify/package_graph.py`, `tools/verify/tests/test_package_graph.py`
 
-#### G1-03 · Day boundaries, DST and timezone changes ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +doubt · **Gate** none · **Depends** G1-02 · **Est** 1d
-- **Skills** test-driven-development, debugging-and-error-recovery
-- **Context** BASE · CLAUDE.md known gotchas (midnight reset, DST) · docs/13 PR-4, PR-5, PR-7
-- **Prototype** none
-- **Inputs** times, next
-- **Deliverable** `prayer.localDate(now, tz)`, reset rules for ticks and dhikr at local midnight, recomputation on timezone change
-- **Acceptance criteria**
-  - [ ] PR-4: 23:59:59 → 00:00:00 resets ticks and dhikr; next stays Fajr
-  - [ ] PR-5: Toronto 14 Mar 2027 and 7 Nov 2027 have no duplicate or missing prayer
-  - [ ] PR-7: Toronto → Vancouver recomputes times and flags the notifications plan for rebuild
-- **Tests** unit with fixed `now`
-- **Out of scope** scheduling
-- **Paths** write: `packages/domain/prayer/**`
+#### G0-04 · Wire the packages into the app and make the build and test targets real · ⬜
+- **Owner:** test-runner · **Gate:** none · **Depends:** G0-01, G0-02, G0-03
+- **Skills:** ci-cd-and-automation, test-driven-development
+- **Read:** CLAUDE.md "Commands"; QA §3
+- **Prototype:** n/a
+- **Inputs:** project from G0-02, packages from G0-03
+- **Deliverable:** packages added to the project; `make ios`, `make test-ios`, `make test-domain`, `make test-ui`, `make lint` (Swift half) working; test plans `Usool.xctestplan` (unit + snapshot) and `UsoolUITests.xctestplan`; code coverage on
+- **Acceptance criteria:**
+  - [ ] `make test-ios` runs every package's tests on iPhone 17 and prints an `xcbeautify` summary
+  - [ ] `make test-domain` runs `swift test` in `UsoolDomain` without a simulator in under 30 s
+  - [ ] A deliberately failing test makes each target exit non-zero
+  - [ ] Coverage report (`xccov`) written to `build/coverage/`
+- **Tests to write first:** a temporary failing `@Test` in `UsoolDomain` proves `make test-domain` fails, then is replaced with a passing smoke test
+- **Out of scope:** coverage thresholds (G0-15), CI wiring (G0-13)
+- **Write:** `Makefile`, `ios/Usool.xcodeproj/**`, `ios/*.xctestplan`
 
-#### G1-04 · Avoid windows and Hijri date ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +doubt · **Gate** none · **Depends** G1-01 · **Est** 0.5d
-- **Skills** test-driven-development, source-driven-development
-- **Context** BASE · PRD §6.10 · docs/09 §8 (display rules) · docs/13 PR-6 · CLAUDE.md known gotchas (Hijri)
-- **Prototype** Times (07)
-- **Inputs** times
-- **Deliverable** `prayer.avoidWindows(day)`; `prayer.hijri(day, source)` returning the API's Hijri date, or a device Umm al-Qura calculation flagged `approximate`
-- **Acceptance criteria**
-  - [ ] PR-6: Sunrise 7:29–7:44, Before noon 11:56–12:06, Sunset 4:28–4:43 for 29 Nov 2026
-  - [ ] Toronto 29 Nov 2026 Hijri equals "19 Jumada al-Thani 1448 AH" from the fixture
-- **Tests** unit
-- **Out of scope** formatting in UI
-- **Paths** write: `packages/domain/prayer/**`
+#### G0-05 · Add SwiftLint with the token and string custom rules · ⬜
+- **Owner:** test-runner · **Gate:** none · **Depends:** G0-03
+- **Skills:** constraint-driven-development, test-driven-development, ci-cd-and-automation
+- **Read:** CLAUDE.md §4, §6; QA §4.1 ST-2; 03 Design System §9; 11 UI Kit §4
+- **Prototype:** n/a
+- **Inputs:** none
+- **Deliverable:** `.swiftlint.yml` with custom rules: no `Color(red:`/hex initialisers outside `UsoolDesign`; no `.font(.system(size:` outside `UsoolDesign`; no font size literal under 12; no `Text("literal")` with English outside previews and tests; no `print(`; no force unwraps outside tests; `swiftlint:disable` counted (G0-15)
+- **Acceptance criteria:**
+  - [ ] `swiftlint --strict` passes on the current tree
+  - [ ] Each rule fires on its own fixture file and on nothing else
+  - [ ] `make lint` runs it
+- **Tests to write first:** `tools/verify/tests/test_swiftlint_rules.py`: runs SwiftLint on `tools/verify/fixtures/swiftlint/*.swift` (one violating file and one clean file per rule) and asserts exactly the expected violations
+- **Out of scope:** ruff and mypy config (G0-07)
+- **Write:** `.swiftlint.yml`, `tools/verify/fixtures/swiftlint/**`, `tools/verify/tests/test_swiftlint_rules.py`, `Makefile`
 
-#### G1-05 · High-latitude rule ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +doubt · **Gate** none · **Depends** G1-01 · **Est** 0.5d
-- **Skills** source-driven-development, test-driven-development
-- **Context** BASE · PRD §11 Q4 · docs/13 PR-8 · CLAUDE.md known gotchas
-- **Prototype** none
-- **Inputs** adhan docs for its high-latitude rules
-- **Deliverable** rule selection (conservative default until H-07 is answered: adhan's recommended rule for the latitude, documented), a `ruleNote` on affected days
-- **Acceptance criteria**
-  - [ ] PR-8: Iqaluit, 21 Jun 2027 has defined Fajr and ʿIshaʾ and a rule note
-  - [ ] The chosen rule and its source are recorded in Roadmap §7 and HUMAN-PENDING H-07
-- **Tests** unit
-- **Out of scope** UI copy for the note (G1-29)
-- **Paths** write: `packages/domain/prayer/**`
+#### G0-13 · Wire CI to the Makefile and add the guardrail jobs · ⬜
+- **Owner:** test-runner · **Gate:** none · **Depends:** G0-04, G0-05, G0-07, G0-15
+- **Skills:** ci-cd-and-automation, constraint-driven-development
+- **Read:** ARCHITECTURE §8 (CI); QA §2, §4.1; current `.github/workflows/*.yml`
+- **Prototype:** n/a
+- **Inputs:** the four workflows merged in PR #3
+- **Deliverable:** `ios.yml` runs `make lint`, `make ios`, `make test-ios`, `make test-ui` (smoke: E2E-1, E2E-5, E2E-7 once they exist), uploads coverage; `api.yml` adds `supabase start` for API-8 and coverage gates; `content.yml` runs `make content-check`; new `guardrails.yml` runs the G0-15 checks on every PR without a path filter; Dependabot weekly for Swift and Python
+- **Acceptance criteria:**
+  - [ ] Every workflow calls `make` targets, not ad-hoc commands
+  - [ ] Snapshot tests run on one pinned simulator runtime (QA §4.9)
+  - [ ] `guardrails` and `gitleaks` run on every PR; path-filtered jobs are not required checks (note in the PR for Josh's branch protection)
+  - [ ] macOS minutes: iOS job skips when no iOS path changed
+- **Tests to write first:** a throwaway PR branch with a skipped test, a `swiftlint:disable` and an em dash in a fixture must fail `guardrails` (evidence: run links)
+- **Out of scope:** release lanes (G3-27), nightly full E2E (G3-22)
+- **Write:** `.github/**`
 
-#### G1-06 · notifications.plan ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +doubt +sec · **Gate** privacy · **Depends** G1-03 · **Est** 1d
-- **Skills** test-driven-development, source-driven-development
-- **Context** BASE · PRD §7.2 · ARCHITECTURE.md §5.2 · docs/10 §5.2 · docs/09 §7.6 · docs/13 NT-1 to NT-5 · CLAUDE.md (64 pending limit)
-- **Prototype** none
-- **Inputs** times for 12 days, prefs, quiet hours, `now`
-- **Deliverable** `notifications.plan(...)` → ≤ 60 `{prayer, fireAt, titleKey, bodyKey, params}`; `notifications.diff(plan, scheduled)` → `{cancel, schedule}`
-- **Acceptance criteria**
-  - [ ] NT-1 to NT-5 pass exactly as written
-  - [ ] Never more than 60 entries, never in the past
-- **Tests** unit
-- **Out of scope** the expo-notifications wrapper (G3-26)
-- **Paths** write: `packages/domain/notifications/**`
+#### G0-14 · Write CONSTRAINTS.md from QA §2 · ⬜
+- **Owner:** orchestrator with test-runner · **Gate:** founder (Josh approves the numbers once) · **Depends:** none
+- **Skills:** constraint-driven-development, planning-and-task-breakdown
+- **Read:** QA §2 (every row), AGENTS.md §6; PRD §2 performance
+- **Prototype:** n/a
+- **Inputs:** QA §2 table
+- **Deliverable:** `CONSTRAINTS.md`: every QA §2 dimension with its threshold, how it's enforced (CI job, perf job, review) and the check id that enforces it; a "how to change a number" section (Josh's approval + ADR)
+- **Acceptance criteria:**
+  - [ ] Every QA §2 row appears with the same number
+  - [ ] Every row marked CI names the job and script that enforces it
+  - [ ] AGENTS.md §6's "changed files ≥ 90%" is recorded as the per-PR rule and QA's "≥ 95% overall" as the package rule (both kept)
+- **Tests to write first:** `tools/verify/tests/test_constraints.py`: parses `CONSTRAINTS.md` and asserts every QA §2 dimension is present with its number and an enforcing check id that exists in `tools/verify/` or `.github/`
+- **Out of scope:** the checks themselves (G0-15)
+- **Write:** `CONSTRAINTS.md`, `tools/verify/tests/test_constraints.py`
 
-#### G1-07 · Qiblah bearing, distance and turn ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +doubt · **Gate** none · **Depends** G0-25 · **Est** 0.5d
-- **Skills** test-driven-development, source-driven-development, performance-optimization
-- **Context** BASE · PRD §6.11 · ARCHITECTURE.md §5.3 · docs/13 QB-1 to QB-15
-- **Prototype** Qibla, Times (07) mini card
-- **Inputs** none
-- **Deliverable** `qiblah.bearing`, `qiblah.distanceKm`, `qiblah.turn(bearing, heading)`, `qiblah.shortestRotation(from, to)`, `qiblah.smooth(prev, next, α=0.25)`, `qiblah.orientationCorrect(heading, orientation)`
-- **Acceptance criteria**
-  - [ ] QB-1 to QB-15 pass; bearings within 0.1° (CONSTRAINTS.md)
-  - [ ] At the Kaʿbah: defined result, no NaN
-- **Tests** unit
-- **Out of scope** sensors
-- **Paths** write: `packages/domain/qiblah/**`
+#### G0-15 · Build the guardrail checks that stop a weakened bar · ⬜
+- **Owner:** test-runner · **Gate:** none · **Depends:** G0-14
+- **Skills:** constraint-driven-development, test-driven-development
+- **Read:** CONSTRAINTS.md; QA §2, §4.1; CLAUDE.md "How to work"
+- **Prototype:** n/a
+- **Inputs:** CONSTRAINTS.md
+- **Deliverable:** `tools/verify/guardrails.py` with checks: skipped or disabled tests (`.disabled`, `XCTSkip`, `pytest.mark.skip`, `@pytest.mark.xfail`); new suppressions (`swiftlint:disable`, `# type: ignore`, `# noqa`) without an issue-linked exception comment; em dashes in `content/` and `*.xcstrings`; coverage thresholds from `xccov` and `pytest-cov` reports; edits to `tools/verify/**` or `CONSTRAINTS.md` after the G0 freeze tag
+- **Acceptance criteria:**
+  - [ ] Each check has a failing and a passing fixture
+  - [ ] Output names the file and line of every violation
+  - [ ] `make verify-g0` will call it (G0-16)
+- **Tests to write first:** `tools/verify/tests/test_guardrails.py` with fixtures for every check
+- **Out of scope:** SwiftLint rules (G0-05)
+- **Write:** `tools/verify/guardrails.py`, `tools/verify/tests/**`, `tools/verify/fixtures/**`
 
-#### G1-08 · Record islamicapi fixtures for the QA city set ⬜
-- **Owner** backend-edge · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G1-21, H-05 (staging Supabase project with `ISLAMICAPI_KEY` secret) · **Est** 0.5d
-- **Skills** api-and-interface-design, security-and-hardening, test-driven-development
-- **Context** BASE · docs/13 §4.5 · PRD §7.1, §11 Q2 and Q3
-- **Prototype** none
-- **Inputs** deployed `prayer-times` function in staging
-- **Deliverable** `tools/record-fixtures` (**grant**) that calls the **staging Edge Function** (never islamicapi.com directly, so the key never leaves Supabase) for every city, date, method and school in §4.5; fixtures in `packages/domain/__fixtures__/api/`
-- **Acceptance criteria**
-  - [ ] Fixtures contain no key, no query strings with keys, coordinates at 2 dp
-  - [ ] Methods follow §4.5 (ISNA in North America, MWL elsewhere) until H-06 is answered
-- **Tests** fixture schema validation
-- **Out of scope** nightly live run (G4)
-- **Paths** write: `tools/record-fixtures/**`, `packages/domain/__fixtures__/api/**` (**grant**)
+#### G0-16 · Write the verify scripts for G0 to G4 and freeze them · ⬜
+- **Owner:** test-runner · **Gate:** founder (Josh reviews what each gate checks before the freeze) · **Depends:** G0-01, G0-03, G0-14, G0-15
+- **Skills:** constraint-driven-development, ci-cd-and-automation, test-driven-development
+- **Read:** this file's phase summary and every task's AC; QA §2, §4; BUILD-PROMPT.md
+- **Prototype:** n/a
+- **Inputs:** CONSTRAINTS.md, guardrails
+- **Deliverable:** `tools/verify/verify_g0.py` to `verify_g4.py` and `make verify-gN`; each runs its phase's checks (counts, suites, coverage, guardrails, tracker state, case-id coverage) and prints a per-check table, then `GATE GN: PASS` or `GATE GN: FAIL` with reasons; a `g0-freeze` git tag recorded in CONSTRAINTS.md
+- **Acceptance criteria:**
+  - [ ] Each gate only passes when every exit criterion in the phase summary is proven by output
+  - [ ] Each gate fails on the current empty repo with a readable list of what's missing
+  - [ ] Gates never edit files and never call the network
+  - [ ] After the freeze, guardrails fail any diff under `tools/verify/**`
+- **Tests to write first:** `tools/verify/tests/test_verify_gates.py`: each gate run against a fixture repo that meets its criteria passes, and against one with a single criterion removed fails naming that criterion
+- **Out of scope:** the checks' subjects (built in later phases)
+- **Write:** `tools/verify/**`, `Makefile`
 
-#### G1-09 · Prayer-time parity test ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +doubt · **Gate** none · **Depends** G1-01, G1-05, G1-08 · **Est** 0.5d
-- **Skills** test-driven-development, debugging-and-error-recovery
-- **Context** BASE · docs/13 §4.5 · CONSTRAINTS.md (±2 min)
-- **Prototype** Times (07)
-- **Inputs** recorded fixtures
-- **Deliverable** parity suite comparing adhan output to fixtures; report of the worst difference per city
-- **Acceptance criteria**
-  - [ ] Every prayer within ±2 minutes; Toronto 29 Nov 2026 exact
-  - [ ] Any failure is investigated, not tolerance-tweaked; method parameters documented
-- **Tests** parity suite
-- **Out of scope** changing the API side
-- **Paths** write: `packages/domain/prayer/**`
+### Decisions and contracts
 
-#### G1-10 · Platform wrapper interfaces and mocks ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +sec +arch · **Gate** privacy · **Depends** G0-04, G0-25 · **Est** 1d
-- **Skills** source-driven-development, test-driven-development
-- **Context** BASE · ARCHITECTURE.md §4.1 (Platform), §5.3 · docs/10 §2.2 · PRD §8 (store compliance)
-- **Prototype** none
-- **Inputs** pinned expo-location, expo-notifications, expo-haptics, expo-keep-awake, expo-localization
-- **Deliverable** `apps/mobile/src/platform/{location,heading,haptics,notifications,keepAwake,timezone}` interfaces with thin Expo implementations and in-memory mocks for tests; location rounds to 2 dp in a single exported function used by every network caller
-- **Acceptance criteria**
-  - [ ] "When in use" location only; no background mode
-  - [ ] Every wrapper is mockable in Jest without native modules
-- **Tests** unit with mocks
-- **Out of scope** permission UI (G3-24)
-- **Paths** write: `apps/mobile/src/platform/**`
+#### G0-06 · Write ADRs 011 to 016 and the supersede notes · ⬜
+- **Owner:** schema-architect · **Gate:** founder (014 stays Proposed until Josh picks the host, H-06) · **Depends:** none
+- **Skills:** documentation-and-adrs, source-driven-development
+- **Read:** ARCHITECTURE §11; Roadmap §7
+- **Prototype:** n/a
+- **Inputs:** ARCHITECTURE §11 table
+- **Deliverable:** `docs/adr/011` to `016` using the documentation-and-adrs template; `docs/adr/001` and `009` marked superseded; `docs/adr/README.md` index; ADR 017 "Pinned versions" listing Xcode 26.x, Swift 6, Python and uv versions, with links to the official docs checked; prototype path fix in ARCHITECTURE §3 and §6.2 and CLAUDE.md "Read first" (`prototype/<Frame>.dc.html`, `prototype/txt/` generated by G0-27)
+- **Acceptance criteria:**
+  - [ ] Each ADR has context, decision, consequences, alternatives and status matching ARCHITECTURE §11
+  - [ ] ADR 015 records the ReviewRecord `status: pending | approved` field (decision log, 1 Dec 2026)
+  - [ ] Every path in CLAUDE.md and ARCHITECTURE*.md exists or is created by a named task
+- **Tests to write first:** `tools/verify/tests/test_adrs.py`: every ADR in ARCHITECTURE §11 has a file with a matching status; every repo path named in CLAUDE.md "Read first" exists or is listed as generated
+- **Out of scope:** Phase 2 designs (G1-47)
+- **Write:** `docs/adr/**`, `ARCHITECTURE.md`, `ARCHITECTURE-ESSENTIALS.md`, `CLAUDE.md` (path lines only)
 
-### Other domain logic (screens owners)
+#### G0-07 · Create the api/ skeleton with /health · ⬜
+- **Owner:** backend-builder · **Gate:** privacy · **Depends:** G0-06 (ADR 013 file)
+- **Skills:** test-driven-development, api-and-interface-design, security-and-hardening, incremental-implementation
+- **Read:** ARCHITECTURE §3 (`api/`), §7; PRD §7.1; QA §4.6
+- **Prototype:** n/a
+- **Inputs:** ADR 013, ADR 017 versions
+- **Deliverable:** `api/pyproject.toml`, `api/uv.lock`, `api/app/main.py` (FastAPI app factory, `/health` returning `{status, version}`), `api/app/limits.py` stub, ruff and mypy `--strict` config, `api/tests/test_health.py`; `make api`, `make test-api`, `make lint` (Python half)
+- **Acceptance criteria:**
+  - [ ] `make test-api` green, coverage ≥ 85% lines and ≥ 80% branches
+  - [ ] ruff and `mypy --strict` clean
+  - [ ] Access log format drops the query string from day one
+  - [ ] Each dependency (fastapi, uvicorn, pydantic, httpx, slowapi, sqlalchemy, sentry-sdk, pytest, respx, pytest-cov) has an ADR line
+- **Tests to write first:** `test_health.py` (200 with the response model), `test_access_log.py` (a request with `?lat=43.65` logs no query string)
+- **Out of scope:** real routes (G1), Docker (G1-27)
+- **Write:** `api/**` except `api/openapi.json`
 
-#### G1-11 · zakat.result ⬜
-- **Owner** screens-practice · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-25 · **Est** 0.5d
-- **Skills** test-driven-development, incremental-implementation
-- **Context** BASE · PRD §6.12 · docs/13 ZK-1 to ZK-5 · docs/09 §3.4
-- **Prototype** Zakat (12) script (`head`, `due`, `RATE`)
-- **Inputs** none
-- **Deliverable** `zakat.parseAmount(input, locale)`, `zakat.result(amount, nisab)` returning the state key and amount due
-- **Acceptance criteria**
-  - [ ] ZK-1 to ZK-5 pass; state text keys match the prototype strings ("Above both nisab levels", "Above silver, below gold", "Below the nisab")
-- **Tests** unit
-- **Out of scope** currency fetching
-- **Paths** write: `packages/domain/zakat/**`
+#### G0-08 · Write the Supabase migrations for the five MVP tables with RLS · ⬜
+- **Owner:** schema-architect · **Gate:** doubt, privacy · **Depends:** none
+- **Skills:** api-and-interface-design, source-driven-development, doubt-driven-development, security-and-hardening
+- **Read:** PRD §5.3; ARCHITECTURE §7 (database exposure); QA §4.6 API-8
+- **Prototype:** n/a
+- **Inputs:** PRD §5.3 table definitions
+- **Deliverable:** `supabase/config.toml`; `supabase/migrations/0001_mvp_tables.sql` (`cache_prayer_times`, `cache_api`, `partner_orgs`, `content_reports`, `app_config`), RLS enabled on every table, no policies for `anon` or `authenticated`; a server role for the API with only the grants the routes need; `supabase/seed/partner_orgs.example.sql` (fake rows, clearly marked, never seeded in staging or production)
+- **Acceptance criteria:**
+  - [ ] `supabase start` and `supabase db reset` apply cleanly
+  - [ ] With the `anon` key every table returns zero rows and every insert fails (API-8)
+  - [ ] `content_reports` has no IP or user column; `message` has a 1000-character check
+  - [ ] Doubt review notes attached to the PR
+- **Tests to write first:** `api/tests/test_rls.py` (API-8) against the local stack, marked to run in CI's API job
+- **Out of scope:** Phase 2 sync tables
+- **Write:** `supabase/**`, `api/tests/test_rls.py`
 
-#### G1-12 · progress and path ⬜
-- **Owner** screens-learn · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-25, G0-17 · **Est** 1d
-- **Skills** test-driven-development, incremental-implementation
-- **Context** BASE · PRD §5.4, §6.3, §6.4 · docs/10 §3, §5.1 (Essentials order for `new`) · docs/13 PG-1 to PG-4
-- **Prototype** Path (03), Home (02), TourBody (`PROFILES`)
-- **Inputs** stages
-- **Deliverable** `progress.dimensions`, `progress.continueLesson`, `path.view(stages, progress, filter)`, `path.stageBadge`
-- **Acceptance criteria**
-  - [ ] PG-1 to PG-4 pass
-  - [ ] Continue for a fresh user: `new` → 3.3 Wudu (Essentials order from docs/10 §5.1, as E2E-1 expects); `months` → 1.3; `refresh` → 1.1 then Path order (H-15, decided 30 Nov 2026)
-- **Tests** unit
-- **Out of scope** UI
-- **Paths** write: `packages/domain/{progress,path}/**`
+#### G0-09 · Define SwiftData `UsoolSchemaV1` and the migration plan scaffold · ⬜
+- **Owner:** schema-architect · **Gate:** doubt, privacy · **Depends:** G0-03
+- **Skills:** api-and-interface-design, deprecation-and-migration, source-driven-development, doubt-driven-development
+- **Read:** PRD §5.2; ARCHITECTURE §4.3, §7 (local data), §10; CLAUDE.md "Known gotchas" (SwiftData); QA §4.7
+- **Prototype:** n/a
+- **Inputs:** PRD §5.2 model table
+- **Deliverable:** `UsoolData/Sources/Schema/UsoolSchemaV1.swift` with the 10 models and their unique constraints; `UsoolMigrationPlan` with V1 only; store file protection `.complete`; `ModelContainer` factory (on-disk and in-memory)
+- **Acceptance criteria:**
+  - [ ] All 10 models with the PRD §5.2 properties, types and uniqueness rules
+  - [ ] `Profile.latitude`/`longitude` documented as device-only
+  - [ ] A V1 store file is written and committed as a fixture for future DB-2 tests
+- **Tests to write first:** `UsoolDataTests/SchemaV1Tests.swift`: DB-1 (fresh in-memory container creates all 10 models), uniqueness on `PrayerLogEntry(date, prayer)` and `PrayerTimesCache(date, areaKey, method, school)`
+- **Out of scope:** repositories (G1-16 to G1-19)
+- **Write:** `ios/Packages/UsoolData/Sources/Schema/**`, `ios/Packages/UsoolData/Tests/**`
 
-#### G1-13 · checkin.reduce ⬜
-- **Owner** screens-learn · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-25 · **Est** 0.5d
-- **Skills** test-driven-development
-- **Context** BASE · PRD §6.6 · docs/13 CI-1 to CI-4
-- **Prototype** Quiz (05) script (state machine, verdict strings)
-- **Inputs** none
-- **Deliverable** `checkin.reduce(state, action)` and selectors (counter, verdict key, button label key)
-- **Acceptance criteria**
-  - [ ] CI-1 to CI-4 pass; verdict strings match the prototype exactly ("That’s right.", "Not quite. Here’s why:")
-- **Tests** unit
-- **Out of scope** UI
-- **Paths** write: `packages/domain/checkin/**`
+#### G0-10 · Define the content schema in Pydantic and export `content-schema.json` · ⬜
+- **Owner:** schema-architect · **Gate:** content (structure only; no text changes) · **Depends:** G0-06
+- **Skills:** api-and-interface-design, spec-driven-development, source-driven-development
+- **Read:** PRD §5.1; 09 Content Spec §2; ARCHITECTURE §5.4, §6
+- **Prototype:** n/a
+- **Inputs:** PRD §5.1 Swift sketch
+- **Deliverable:** `tools/build_content/schema.py` (Stage, Lesson, all 16 Block types, Step, Word, DivineName, CheckIn, TourProfile, ReviewRecord with `status: pending | approved` and `contentHash`, Manifest); `content/content-schema.json` exported from it; `make content-schema`
+- **Acceptance criteria:**
+  - [ ] Every PRD §5.1 type and field is present with the same names
+  - [ ] Field rules from 09 §2.2 enforced where they're structural (title ≤ 48, key points 3 to 5, reflect ≤ 25 words)
+  - [ ] Exported JSON Schema is deterministic (same bytes on every run)
+- **Tests to write first:** `tools/build_content/tests/test_schema.py`: one valid fixture per block type passes; one invalid fixture per rule fails with a clear message; schema export matches the committed file
+- **Out of scope:** validators beyond the schema (G0-30 to G0-33)
+- **Write:** `tools/build_content/schema.py`, `tools/build_content/tests/test_schema.py`, `tools/build_content/tests/fixtures/**`, `content/content-schema.json`
 
-#### G1-14 · tour.profileFor and opening timing ⬜
-- **Owner** screens-learn · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-25, G0-19 · **Est** 0.5d
-- **Skills** test-driven-development
-- **Context** BASE · PRD §6.0, §6.2 · ARCHITECTURE.md §4.4 · docs/13 PG-5, OP-1, OP-2
-- **Prototype** TourBody (`PROFILES`, `S`), Splash (00)
-- **Inputs** tour content
-- **Deliverable** `tour.profileFor(startPoint, content)`, `opening.shouldShow(lastShownAt, now)`, `opening.routeAt(start, dataReadyAt)`
-- **Acceptance criteria**
-  - [ ] PG-5, OP-1, OP-2 pass; for PG-5, the `months` and `refresh` Continue previews and the `refresh` start list follow H-15 (1.3; 1.1, 1.2, 1.3), everything else is the prototype's
-- **Tests** unit
-- **Out of scope** UI
-- **Paths** write: `packages/domain/{tour,opening}/**`
+#### G0-11 · Mirror the content schema as Codable types in `UsoolContent` · ⬜
+- **Owner:** schema-architect · **Gate:** none · **Depends:** G0-03, G0-10
+- **Skills:** api-and-interface-design, test-driven-development
+- **Read:** PRD §5.1; QA §4.2 CT-13
+- **Prototype:** n/a
+- **Inputs:** `content-schema.json` and its fixtures
+- **Deliverable:** `UsoolContent/Sources/Models/*.swift` (`Block` decoded from `{"type": …}`), all `Sendable`
+- **Acceptance criteria:**
+  - [ ] Every fixture from G0-10 decodes; every invalid fixture fails to decode
+  - [ ] Unknown block types fail loudly in debug and are skipped with a Sentry breadcrumb in release (documented)
+- **Tests to write first:** `UsoolContentTests/DecodeFixturesTests.swift` (parameterised over the fixture files)
+- **Out of scope:** pack loading and SHA checks (G1-36)
+- **Write:** `ios/Packages/UsoolContent/Sources/Models/**`, `ios/Packages/UsoolContent/Tests/**`
 
-#### G1-15 · circle.nearby ⬜
-- **Owner** screens-practice · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G1-07 · **Est** 0.5d
-- **Skills** test-driven-development
-- **Context** BASE · PRD §6.16 · docs/09 §7.8
-- **Prototype** Circle (11)
-- **Inputs** haversine from qiblah module
-- **Deliverable** `circle.nearby(partners, place, radiusKm=50)` sorted by distance, excluding rows with `verified_at` older than 12 months
-- **Acceptance criteria**
-  - [ ] Distance sort, 50 km cut, 12-month verification cut, all tested
-- **Tests** unit
-- **Out of scope** fetching partners
-- **Paths** write: `packages/domain/circle/**`
+#### G0-12 · Define the API contract and commit `api/openapi.json` v1 · ⬜
+- **Owner:** schema-architect (with backend-builder) · **Gate:** privacy · **Depends:** G0-07
+- **Skills:** api-and-interface-design, spec-driven-development, security-and-hardening
+- **Read:** PRD §7.1; ARCHITECTURE §5, ARCHITECTURE-ESSENTIALS "API"
+- **Prototype:** n/a
+- **Inputs:** PRD §7.1 route table
+- **Deliverable:** `api/app/schemas/*.py` request and response models for all seven routes (routes return 501 until G1); `api/openapi.json` exported by `make openapi`
+- **Acceptance criteria:**
+  - [ ] `/prayer-times` accepts only `lat`, `lon` (−90..90, −180..180, at most 2 decimal places), `from`, `days` (1 to 30), `method` (allowed set), `school` (1 or 2)
+  - [ ] `/directory` accepts no location parameter (API-9)
+  - [ ] `/report-content` body: `lessonId`, `blockId`, `contentVersion`, `message` (≤ 1000), `appVersion`; nothing else
+- **Tests to write first:** `api/tests/test_contract.py`: exported OpenAPI equals the committed file; a `lat` with 3 decimal places is rejected
+- **Out of scope:** route logic (G1-21 to G1-25), Swift client (G1-26)
+- **Write:** `api/app/schemas/**`, `api/openapi.json`, `api/tests/test_contract.py`
 
-### Local database (data-local)
+#### G0-19 · Add swift-snapshot-testing and the snapshot harness · ⬜
+- **Owner:** test-runner (schema-architect adds the ADR line) · **Gate:** none · **Depends:** G0-03, G0-06
+- **Skills:** test-driven-development, source-driven-development, ci-cd-and-automation
+- **Read:** QA §4.4, §4.9; 11 UI Kit §1, §4
+- **Prototype:** n/a
+- **Inputs:** none
+- **Deliverable:** swift-snapshot-testing (pointfreeco, pinned) as a test-only dependency of `UsoolUI` and `UsoolFeatures`; `SnapshotSupport` helpers: device configs for iPhone 17 (402 pt) and iPhone SE 3rd gen (375 pt), scale, `en_CA` locale, light appearance, Dynamic Type default / AX3 / AX5; `RECORD=1` gate in `make snapshots`
+- **Acceptance criteria:**
+  - [ ] A sample view snapshot is identical across two runs
+  - [ ] Recording only happens with `RECORD=1`; CI never records
+  - [ ] Tolerance set to 0.1% (QA §4.9)
+- **Tests to write first:** `UsoolUITests/SnapshotHarnessTests.swift`: a sample view at default and AX3 (fails before the harness exists)
+- **Out of scope:** component snapshots (each component task)
+- **Write:** `ios/Packages/UsoolUI/Tests/SnapshotSupport/**`, `ios/Packages/UsoolUI/Package.swift` (test dependency only, with schema-architect's approval in the PR), `Makefile`
 
-#### G1-16 · Drizzle schema and first migration ⬜
-- **Owner** data-local · **Reviewer** code-reviewer +sec +doubt · **Gate** privacy · **Depends** G0-04, G0-02 · **Est** 1d
-- **Skills** deprecation-and-migration, test-driven-development
-- **Context** BASE · PRD §5.2 · ARCHITECTURE.md §4.3, §10 (migration failure) · docs/13 §4.7
-- **Prototype** none
-- **Inputs** pinned expo-sqlite and Drizzle
-- **Deliverable** `apps/mobile/src/db/schema.ts` (11 tables, columns exactly as PRD §5.2), migration 0001, migration runner that runs in a transaction and keeps the old schema on failure
-- **Acceptance criteria**
-  - [ ] DB-1: fresh install creates all 11 tables
-  - [ ] DB-3: a forced failing migration leaves the old schema intact and reports the error
-- **Tests** unit with an in-memory SQLite driver
-- **Out of scope** repositories
-- **Paths** write: `apps/mobile/src/db/**`
+### Tokens and the first 10 components
 
-#### G1-17 · User-state repositories ⬜
-- **Owner** data-local · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G1-16 · **Est** 1d
-- **Skills** test-driven-development, performance-optimization
-- **Context** BASE · PRD §5.2, §6.1, §6.3, §6.5, §6.15 · ARCHITECTURE.md §4.3
-- **Prototype** none
-- **Inputs** schema
-- **Deliverable** repositories for profile, lesson_progress, checkin_attempt, reflection_note, prayer_log (unmark deletes), dhikr_log, heart_checkin, kv; transactional writes; indexes
-- **Acceptance criteria**
-  - [ ] Every repository method tested; prayer_log keyed by local date + prayer
-  - [ ] Intention and reflection text never leave these repositories except to the export
-- **Tests** unit
-- **Out of scope** caches (G1-18)
-- **Paths** write: `apps/mobile/src/db/**`
+Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, default and AX3), then the view, then a `#Preview` per variant and state, then accessibility modifiers and the catalog entry. Gate on every one: **fidelity, a11y**.
 
-#### G1-18 · Cache repositories and the TanStack Query persister ⬜
-- **Owner** data-local · **Reviewer** code-reviewer · **Gate** none · **Depends** G1-16 · **Est** 1d
-- **Skills** test-driven-development, performance-optimization
-- **Context** BASE · PRD §5.2 (`prayer_times_cache`, `remote_cache`, `notification_schedule`) · ARCHITECTURE.md §4.3, §5.1
-- **Prototype** none
-- **Inputs** schema
-- **Deliverable** cache repositories keyed by `(date, area_key, method, school)`; `remote_cache` with expiry; `notification_schedule` repository; SQLite persister for TanStack Query
-- **Acceptance criteria**
-  - [ ] Persisted queries survive a simulated restart
-  - [ ] `area_key` is always the 2 dp rounded value
-- **Tests** unit
-- **Out of scope** fetching
-- **Paths** write: `apps/mobile/src/db/**`
+#### G0-18 · Build `UsoolDesign`: tokens, type styles and bundled fonts · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity · **Depends:** G0-03
+- **Skills:** frontend-ui-engineering, test-driven-development, source-driven-development
+- **Read:** 03 Design System §2, §3, §4, §9; CLAUDE.md §4
+- **Prototype:** `Home`, `Lesson`, `Splash` (colours and type in use)
+- **Inputs:** 03 §9 token file; the font files and licences already in `ios/Usool/Resources/Fonts/` (downloaded 1 Dec 2026, hashes in `SOURCES.md`; keep them byte-identical)
+- **Deliverable:** `UsoolDesign/Sources/UsoolDesign/Tokens.swift` exactly as 03 §9; `UsoolFont` type styles from 03 §3.2 and §3.3, each built with `relativeTo:`; `arabicLineSpacing` token; font registration; font files and `OFL.txt` in resources
+- **Acceptance criteria:**
+  - [ ] Every 03 §9 value present, byte-identical hex values
+  - [ ] Contrast: `#007A00` and `#7A6635` on canvas and card ≥ 4.5:1 (computed in tests)
+  - [ ] No type style below 12 pt at default size
+  - [ ] Both families register and resolve all weights on the simulator
+- **Tests to write first:** `UsoolDesignTests/TokenTests.swift` (values, contrast pairs), `FontRegistrationTests.swift` (every weight resolves; font file hashes match `SOURCES.md`)
+- **Out of scope:** dark mode (PRD §1.2 non-goal)
+- **Write:** `ios/Packages/UsoolDesign/**`
 
-#### G1-19 · Export my data, Reset progress, upgrade harness ⬜
-- **Owner** data-local · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G1-17, G1-18 · **Est** 0.5d
-- **Skills** deprecation-and-migration, test-driven-development
-- **Context** BASE · PRD §6.17 (Reset, Export) · docs/13 DB-2, DB-4, DB-5
-- **Prototype** none
-- **Inputs** repositories
-- **Deliverable** `exportUserData()` → JSON of user tables only; `resetProgress()` clears all user tables except the analytics choice; DB-2 harness that upgrades from every released schema snapshot (one so far)
-- **Acceptance criteria**
-  - [ ] DB-2, DB-4, DB-5 pass
-- **Tests** unit
-- **Out of scope** Settings UI
-- **Paths** write: `apps/mobile/src/db/**`
+#### G0-20 · Build `UsoolText` and `ArabicText` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-18, G0-19
+- **Skills:** frontend-ui-engineering, test-driven-development, incremental-implementation, design:accessibility-review
+- **Read:** 11 UI Kit §3.1, §4; 03 §3; CLAUDE.md "Known gotchas" (Arabic in SwiftUI)
+- **Prototype:** `Splash`, `Main`, `Prayer`, `Lesson`
+- **Inputs:** tokens
+- **Deliverable:** `UsoolText` (all 13 styles), `ArabicText` (quran, l, m, s, hidden); previews; catalog entries
+- **Acceptance criteria:**
+  - [ ] `ArabicText` sets right-to-left on itself only and `accessibilitySpeechLanguage = "ar"`
+  - [ ] Arabic wraps without clipping at AX5 (snapshot)
+  - [ ] Every style scales with Dynamic Type
+- **Tests to write first:** snapshots per style at default and AX3; an accessibility test reading the speech language attribute
+- **Out of scope:** `PhraseBlock` (G1-37)
+- **Write:** `ios/Packages/UsoolUI/Sources/Primitives/{UsoolText,ArabicText}.swift`, matching tests, `docs/11` rows
 
-### Backend (backend-edge; every PR gets `+sec`)
+#### G0-21 · Build `UsoolButton` and `IconButton` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-20
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.1, §4 (pressed 0.82, 44 pt)
+- **Prototype:** `Lesson`, `Quiz`, `Splash`, `Home`
+- **Inputs:** tokens, `UsoolText`
+- **Deliverable:** `UsoolButton` styles primary (green `#007A00` pill 56), secondary, on-dark, ghost link; `IconButton` 44 pt with a required accessibility label
+- **Acceptance criteria:**
+  - [ ] Primary uses `#007A00`, never `#009000`
+  - [ ] Pressed opacity 0.82; disabled blocks the action
+  - [ ] `IconButton` has no initializer without a label; hit area ≥ 44 × 44
+- **Tests to write first:** snapshots per style and state; interaction test (closure fires, disabled doesn't)
+- **Out of scope:** `NextLessonButton` (G1-40)
+- **Write:** `ios/Packages/UsoolUI/Sources/Primitives/{UsoolButton,IconButton}.swift`, tests, `docs/11` rows
 
-#### G1-20 · Server tables and RLS ⬜
-- **Owner** backend-edge · **Reviewer** code-reviewer +sec +doubt · **Gate** privacy · **Depends** G0-23 · **Est** 0.5d
-- **Skills** security-and-hardening, deprecation-and-migration, test-driven-development
-- **Context** BASE · PRD §5.3 · ARCHITECTURE.md §7 · docs/13 EF-8
-- **Prototype** none
-- **Inputs** local Supabase
-- **Deliverable** forward-only migrations for the 6 tables with RLS; seed files empty except a fixture partner for tests (clearly marked test-only, never shipped)
-- **Acceptance criteria**
-  - [ ] EF-8: anon reads active `partner_orgs`, `teacher_services`, `app_config` only; cannot read caches or reports
-  - [ ] No column stores a user identifier or IP
-- **Tests** SQL/RLS tests via `pnpm supabase:test`
-- **Out of scope** real partner data (H-12)
-- **Paths** write: `supabase/**`
+#### G0-22 · Build `Card`, `Tag` and `ProgressBar` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-20
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.1
+- **Prototype:** `Home`, `Path`, `Wudu`, `Times`
+- **Inputs:** tokens, `UsoolText`
+- **Deliverable:** `Card` (default, feature, tint-gold, tint-green, outlined-gold); `Tag` (essential, recommended, five school tags, neutral) always with a text label; `ProgressBar` (green, gold; 5 and 6 pt) with `accessibilityValue` "n percent"
+- **Acceptance criteria:**
+  - [ ] Radii and borders from tokens (r20, r22, 1 pt `border.default`)
+  - [ ] Tags never rely on colour alone
+  - [ ] `ProgressBar` clamps to 0 to 100
+- **Tests to write first:** snapshots per variant; accessibility value test for `ProgressBar`
+- **Out of scope:** `SegmentedProgress` (G2-01)
+- **Write:** `ios/Packages/UsoolUI/Sources/Primitives/{Card,Tag,ProgressBar}.swift`, tests, `docs/11` rows
 
-#### G1-21 · prayer-times Edge Function ⬜
-- **Owner** backend-edge · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G1-20, G0-24 · **Est** 1d
-- **Skills** api-and-interface-design, test-driven-development, observability-and-instrumentation
-- **Context** BASE · PRD §7.1 · ARCHITECTURE.md §5.1 · docs/13 EF-1 to EF-4
-- **Prototype** canvas note "api"
-- **Inputs** contracts, mock upstream
-- **Deliverable** `supabase/functions/prayer-times`: Zod validation, per-date cache lookup, fan-out to upstream with key from secret, normalised response, 400-day TTL
-- **Acceptance criteria**
-  - [ ] EF-1 to EF-4 pass against the mock
-- **Tests** Deno tests
-- **Out of scope** rate limit and logging (G1-22)
-- **Paths** write: `supabase/**`
+#### G0-23 · Build `UsoolTabBar` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-21
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.2; PRD §4.1; ARCHITECTURE §4.1 (navigation)
+- **Prototype:** `Home`, `Path`, `Times`, `Words`, `Heart`
+- **Inputs:** tokens, SF Symbols chosen to match the prototype icons (listed in the PR)
+- **Deliverable:** `UsoolTabBar(selection:onSelect:)` with five tabs, icons and labels always shown, active green 700, inactive muted 600, 78 pt + safe area
+- **Acceptance criteria:**
+  - [ ] Each tab exposes `.isSelected` and "Tab, n of 5"
+  - [ ] Matches the prototype, not the iOS 26 system bar (fidelity screenshot)
+  - [ ] Labels don't truncate at AX3 (layout adapts)
+- **Tests to write first:** snapshots for each selected tab at default and AX3; interaction test for selection
+- **Out of scope:** hosting it in the `TabView` (G3-01)
+- **Write:** `ios/Packages/UsoolUI/Sources/Navigation/UsoolTabBar.swift`, tests, `docs/11` row
 
-#### G1-22 · Shared rate limit and log scrubbing ⬜
-- **Owner** backend-edge · **Reviewer** code-reviewer +sec +doubt · **Gate** privacy · **Depends** G1-21 · **Est** 0.5d
-- **Skills** security-and-hardening, observability-and-instrumentation, test-driven-development
-- **Context** BASE · PRD §8 (60 req/min per IP, IP not stored) · ARCHITECTURE.md §7, §9 · docs/13 EF-5, EF-6
-- **Prototype** none
-- **Inputs** prayer-times function
-- **Deliverable** `supabase/functions/_shared/{rateLimit,log,cors}.ts` used by every function; CORS locked to the app scheme and site
-- **Acceptance criteria**
-  - [ ] EF-5: 61st request in a minute from one IP gets 429
-  - [ ] EF-6: logs contain no query string, coordinates or key (asserted on captured log output)
-- **Tests** Deno tests
-- **Out of scope** alerting (G4-17)
-- **Paths** write: `supabase/**`
+#### G0-24 · Build `ScreenHeader` and `LessonHeader` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-21, G0-22
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.2; PRD §6.3 (header), §6.5
+- **Prototype:** `Home`, `Path`, `Times`, `Lesson`
+- **Inputs:** primitives
+- **Deliverable:** `ScreenHeader` (greeting line, title with `.isHeader`, trailing icon buttons); `LessonHeader` (kicker "Stage n · title · Lesson o of m", title, meta "x min read · Essential")
+- **Acceptance criteria:**
+  - [ ] All values come in as parameters (no counts hard-coded)
+  - [ ] Header trait and rotor heading level set
+- **Tests to write first:** snapshots (with and without Essential, long titles at AX3)
+- **Out of scope:** `LessonTopBar` (G1-42)
+- **Write:** `ios/Packages/UsoolUI/Sources/Navigation/{ScreenHeader,LessonHeader}.swift`, tests, `docs/11` rows
 
-#### G1-23 · fasting and nisab Edge Functions ⬜
-- **Owner** backend-edge · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G1-22 · **Est** 0.5d
-- **Skills** api-and-interface-design, test-driven-development
-- **Context** BASE · PRD §7.1, §6.12 · docs/09 §8
-- **Prototype** Times (07) fasting card, Zakat (12) nisab card
-- **Inputs** shared middleware
-- **Deliverable** `supabase/functions/{fasting,nisab}` with caching (400 days; 12 h)
-- **Acceptance criteria**
-  - [ ] EF-1 to EF-6 equivalents pass for both
-- **Tests** Deno tests
-- **Out of scope** currency detection on device
-- **Paths** write: `supabase/**`
+#### G0-25 · Add the debug component catalog · ⬜
+- **Owner:** swiftui-builder · **Gate:** a11y · **Depends:** G0-20
+- **Skills:** frontend-ui-engineering, test-driven-development
+- **Read:** 11 UI Kit §1 (A11y column), §4 item 5
+- **Prototype:** n/a
+- **Inputs:** components so far
+- **Deliverable:** `ComponentCatalog` view (debug builds only) listing every `UsoolUI` component with every variant; reachable via a launch argument for UI tests
+- **Acceptance criteria:**
+  - [ ] Not compiled into release builds
+  - [ ] A UI test opens it and runs `performAccessibilityAudit()` with 0 issues
+- **Tests to write first:** `UsoolUITests/CatalogAuditTests.swift`
+- **Out of scope:** the screens themselves
+- **Write:** `ios/Packages/UsoolUI/Sources/Catalog/**`, `ios/Usool/Debug/**`, `ios/UsoolUITests/CatalogAuditTests.swift`
 
-#### G1-24 · report-content and config Edge Functions ⬜
-- **Owner** backend-edge · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G1-22 · **Est** 0.5d
-- **Skills** security-and-hardening, test-driven-development
-- **Context** BASE · PRD §5.3, §7.1 · ARCHITECTURE.md §5.5 · docs/13 EF-7
-- **Prototype** none
-- **Inputs** shared middleware
-- **Deliverable** `supabase/functions/{report-content,config}`
-- **Acceptance criteria**
-  - [ ] EF-7: rejects > 1000 chars, strips HTML, stores no IP
-  - [ ] `config` returns `min_supported_version`, `content_version`, kill switches
-- **Tests** Deno tests
-- **Out of scope** daily digest email
-- **Paths** write: `supabase/**`
+### Content extraction and the content tools
 
-#### G1-25 · api-client implementation ⬜
-- **Owner** backend-edge · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G0-24, G1-10 · **Est** 0.5d
-- **Skills** api-and-interface-design, test-driven-development
-- **Context** BASE · ARCHITECTURE.md §5.1 · CLAUDE.md §2
-- **Prototype** none
-- **Inputs** contracts, location rounding helper
-- **Deliverable** typed client in `packages/api-client` with timeouts (2.5 s for prayer times), retries, error mapping; coordinates rounded at the client boundary
-- **Acceptance criteria**
-  - [ ] A test proves an unrounded coordinate can't be sent (type + runtime)
-- **Tests** unit with a mocked fetch
-- **Out of scope** query hooks (G3-27)
-- **Paths** write: `packages/api-client/**`
+#### G0-26 · Extract one lesson frame end to end (2.1) · ⬜
+- **Owner:** backend-builder · **Gate:** content (extraction must not change meaning) · **Depends:** G0-10
+- **Skills:** test-driven-development, incremental-implementation
+- **Read:** ARCHITECTURE §6.2; 09 Content Spec §2; this file §0 (frame map)
+- **Prototype:** `Belief1` (2.1)
+- **Inputs:** `prototype/Belief1.dc.html`
+- **Deliverable:** `tools/extract_prototype/` (Python, uv): strips `<script>`/`<svg>`, walks the DOM in order, maps step cards, `lang="ar"` + transliteration + English, "The four schools", "Key points", "Words from this lesson", "Reflect"; writes `content/lessons/2.1.md`
+- **Acceptance criteria:**
+  - [ ] Output validates against the G0-10 schema
+  - [ ] Whitespace-normalised plain text equals the frame's text (CT-11 for one lesson)
+  - [ ] Arabic copied byte for byte (no normalisation of Arabic)
+- **Tests to write first:** `tools/extract_prototype/tests/test_belief1.py` golden test against a hand-checked expected file (checked by code-reviewer, not typed from memory)
+- **Out of scope:** other frames (G0-27, G0-28)
+- **Write:** `tools/extract_prototype/**`, `content/lessons/2.1.md`
+
+#### G0-27 · Extract all 47 prototype lessons and generate `prototype/txt/` · ⬜
+- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-26
+- **Skills:** test-driven-development, incremental-implementation
+- **Read:** 09 §1.1; ARCHITECTURE §6.2
+- **Prototype:** every lesson frame in the §0 frame map
+- **Inputs:** 47 lesson frames
+- **Deliverable:** `content/lessons/*.md` for the 47 lessons; `content/stages.yaml`; `prototype/txt/<Frame>.txt` (plain text of every frame); `tools/extract_prototype/report.md` listing anything not mapped; `make content-extract` (one-off)
+- **Acceptance criteria:**
+  - [ ] 47 lesson files, all schema-valid
+  - [ ] Unmapped report is empty or every entry has a hand-fix commit reviewed by code-reviewer
+  - [ ] No Arabic, Quran text, ruling or reference changed (CT-11 parity for all 47)
+  - [ ] Lesson 1.3 header data says lesson 3 of 4 (deviation 6)
+  - [ ] Lesson 3.13 has no "Ask a teacher" link block (H-15, dropped 1 Dec 2026), recorded in `content/parity-allowlist.yaml`; its prose is unchanged
+- **Tests to write first:** parameterised parity test over all 47 frames (CT-11), written before the batch run
+- **Out of scope:** lessons 1.1 and 1.2 (G1-29), check-ins (G1-30)
+- **Write:** `tools/extract_prototype/**`, `content/lessons/**`, `content/stages.yaml`, `prototype/txt/**`
+
+#### G0-28 · Extract the inline data: Path, quiz, tour, schools compared, words, names, heart · ⬜
+- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-26
+- **Skills:** test-driven-development, incremental-implementation
+- **Read:** ARCHITECTURE §6.2 step 3; 09 §1.2, §7.3
+- **Prototype:** `Path`, `Quiz`, `TourBody`, `SchoolsCompare`, `SchoolsCompare2`, `Words`, `Names`, `NamesMore`, `Heart`, `Home`, `Times`
+- **Inputs:** inline script data in those frames
+- **Deliverable:** `content/words.yaml` (58), `content/names.yaml` (99), `content/tour.yaml` (3 × 8, lesson count as `{lessonCount}`), `content/heart.yaml` (4 + 7 + 7), `content/schools-compared.yaml` (parts 1 and 2), `content/quiz-1.3.yaml` (prototype check-in), `content/fixtures/toronto-2026-11-29.yaml` (Today/Times snapshot for tests only)
+- **Acceptance criteria:**
+  - [ ] Counts: 58 words (16/25/17), 99 names, 3 × 8 tour stops, 4/7/7 heart items
+  - [ ] Text verbatim from the prototype, except the 09 §7.3 tour changes (lesson count, the added Settings tip, and the three dropped tips: two "Ask a teacher" and "Message or meet up with your mentor")
+  - [ ] Snapshot data stored as a test fixture, never as app content
+- **Tests to write first:** count and parity tests per file
+- **Out of scope:** check-ins for the 12 Essentials (G1-30)
+- **Write:** `tools/extract_prototype/**`, `content/*.yaml`, `content/fixtures/**`
+
+#### G0-29 · Pin the Quran Uthmani snapshot · ⬜
+- **Owner:** backend-builder · **Gate:** content, founder (Josh approves the download, H-16) · **Depends:** G0-10
+- **Skills:** source-driven-development, security-and-hardening, test-driven-development
+- **Read:** 09 §0, §6.1; QA CT-4
+- **Prototype:** n/a
+- **Inputs:** list of every Quran reference used in the extracted lessons
+- **Deliverable:** `tools/build_content/fetch_quran.py` (downloads only the referenced surahs from quranenc.com, writes `content/sources/quran-uthmani.json` and its SHA-256 into `content/sources/SOURCES.md`); the file committed after Josh approves
+- **Acceptance criteria:**
+  - [ ] Covers every Quran reference in `content/`
+  - [ ] SHA-256 recorded and checked on every build
+  - [ ] Script never runs in CI (offline build)
+- **Tests to write first:** `tools/build_content/tests/test_quran_snapshot.py` (hash matches; every referenced verse is present)
+- **Out of scope:** comparing lesson text (G0-31)
+- **Write:** `tools/build_content/fetch_quran.py`, `content/sources/**`, tests
+
+#### G0-30 · Content validators: schema, counts and cross-references (CT-1, CT-2, CT-3, CT-10) · ⬜
+- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-10, G0-27, G0-28
+- **Skills:** test-driven-development, incremental-implementation
+- **Read:** QA §4.2; 09 §2
+- **Prototype:** n/a
+- **Inputs:** `content/`
+- **Deliverable:** `tools/build_content/validate.py` with CT-1, CT-2, CT-3, CT-10; `make content-check` (partial)
+- **Acceptance criteria:**
+  - [ ] Counts read from `content/`, never hard-coded in app code (the expected numbers live only in the test)
+  - [ ] In G0, CT-2 expects 47 lessons extracted plus 2 pending (1.1, 1.2) and reports the gap clearly
+- **Tests to write first:** pytest per check with failing fixtures
+- **Out of scope:** Arabic and style checks (G0-31)
+- **Write:** `tools/build_content/**` except `schema.py`
+
+#### G0-31 · Content validators: Arabic integrity, phrases, schools and style lint (CT-4 to CT-8) · ⬜
+- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-29, G0-30
+- **Skills:** test-driven-development, security-and-hardening
+- **Read:** QA §4.2; 09 §2.2, §3; CLAUDE.md §1, §6
+- **Prototype:** n/a
+- **Inputs:** `content/`, Quran snapshot
+- **Deliverable:** CT-4 (byte-for-byte Quran), CT-5, CT-6, CT-7 (standard footer), CT-8 (no em dashes, ﷺ after "the Prophet", banned placeholders)
+- **Acceptance criteria:**
+  - [ ] Any mismatch reports lesson id, block id and the first differing character position
+  - [ ] Validators never rewrite content
+- **Tests to write first:** fixtures for each failure (a vowel mark changed, a missing ﷺ, an em dash, a `[MENTOR NAME]`)
+- **Out of scope:** review records (G0-32)
+- **Write:** `tools/build_content/**` except `schema.py`
+
+#### G0-32 · Build the content pack: manifest, SHA-256, review gate (CT-9, CT-12) · ⬜
+- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-30, G0-34
+- **Skills:** test-driven-development, security-and-hardening
+- **Read:** ARCHITECTURE §5.4; QA CT-9, CT-12
+- **Prototype:** n/a
+- **Inputs:** validated content
+- **Deliverable:** `make content` emits `content-pack.json` + `manifest.json` (`version`, `sha256`, `schemaVersion`, `lessonCount`, `minAppVersion`), copies them to `ios/Usool/Resources/`; CT-9 fails a lesson whose ReviewRecord hash is stale and reports (doesn't fail) `status: pending` until the launch gate; `--review-packet <lessonId>` export
+- **Acceptance criteria:**
+  - [ ] Pack build is deterministic (same input → same SHA)
+  - [ ] CT-12 green; CT-9 passes with pending records and fails on a stale hash; at the launch gate it also fails any record that isn't `approved`
+- **Tests to write first:** determinism test; CT-9 fixtures (pending, approved and current, approved and stale)
+- **Out of scope:** Swift loader (G1-36)
+- **Write:** `tools/build_content/**` except `schema.py`, `ios/Usool/Resources/content-pack.json`, `ios/Usool/Resources/manifest.json`
+
+#### G0-33 · Prototype parity check in CI (CT-11) · ⬜
+- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-27, G0-32
+- **Skills:** test-driven-development
+- **Read:** ARCHITECTURE §6.2 step 5; QA CT-11
+- **Prototype:** all 47 lesson frames
+- **Inputs:** built pack, `prototype/txt/`
+- **Deliverable:** CT-11 in `make content-check` with `content/parity-allowlist.yaml` (each entry needs a ReviewRecord reference)
+- **Acceptance criteria:**
+  - [ ] 47/47 lessons match or are allowlisted with a reason
+  - [ ] Allowlist entries without a ReviewRecord reference fail
+- **Tests to write first:** fixture lesson with one changed word fails; same with an allowlist entry passes
+- **Out of scope:** none
+- **Write:** `tools/build_content/**`, `content/parity-allowlist.yaml`
+
+#### G0-34 · Create pending ReviewRecords for every extracted lesson · ⬜
+- **Owner:** code-reviewer · **Gate:** content · **Depends:** G0-10, G0-27
+- **Skills:** source-driven-development, code-review-and-quality
+- **Read:** 09 §6; CLAUDE.md §1
+- **Prototype:** n/a
+- **Inputs:** extracted lessons
+- **Deliverable:** `content/reviews/<id>.yaml` for each lesson with `status: pending`, `contentHash`, the sources from 09 §6.1 that apply, `reviewedBy: []`
+- **Acceptance criteria:**
+  - [ ] No record says `approved`
+  - [ ] Each record lists the sources its lesson relies on (09 §6.1, §6.2)
+- **Tests to write first:** CT-9 run shows every lesson with a pending record (fails before the records exist)
+- **Out of scope:** approval (Josh, H-03)
+- **Write:** `content/reviews/**`
+
+### Privacy
+
+#### G0-36 · Threat model v1 · ⬜
+- **Owner:** code-reviewer · **Gate:** privacy · **Depends:** none
+- **Skills:** security-and-hardening, code-review-and-quality
+- **Read:** ARCHITECTURE §7, §10; PRD §8; 01 Market §6; QA §7
+- **Prototype:** n/a
+- **Inputs:** ARCHITECTURE §7 table
+- **Deliverable:** `docs/threat-model.md`: assets, trust boundaries (device, API, Supabase, islamicapi.com, PostHog, Sentry), STRIDE per boundary, controls mapped to SP-1 to SP-9 and the tasks that build them
+- **Acceptance criteria:**
+  - [ ] Every ARCHITECTURE §7 threat present with its control and owning task
+  - [ ] Religious affiliation treated as sensitive data throughout
+- **Tests to write first:** n/a (document); `verify_g0` checks the file exists and each SP id is referenced
+- **Out of scope:** privacy label (G0-37)
+- **Write:** `docs/threat-model.md`
+
+#### G0-37 · Privacy notes and App Store privacy label draft · ⬜
+- **Owner:** code-reviewer · **Gate:** privacy · **Depends:** G0-36
+- **Skills:** security-and-hardening, code-review-and-quality
+- **Read:** PRD §8; 10 Onboarding §6; ARCHITECTURE §7
+- **Prototype:** n/a
+- **Inputs:** event list, data model
+- **Deliverable:** `docs/privacy.md`: data inventory (device, server, third parties), App Store privacy label answers, `PrivacyInfo.xcprivacy` required-reason API list (draft), purpose strings to use (from 09 §7.5)
+- **Acceptance criteria:**
+  - [ ] Every SwiftData model, Postgres table, PostHog event and Sentry field listed with purpose and retention
+  - [ ] "Data not linked to you" and "not used for tracking" justified line by line
+- **Tests to write first:** n/a (document); `verify_g0` checks every PRD §5.2 model and §5.3 table name appears
+- **Out of scope:** the final manifest (G4-07)
+- **Write:** `docs/privacy.md`
+
+### Backlog
+
+#### G0-38 · Write the backlog and the human-pending list · ✅ (this PR)
+- **Owner:** orchestrator · **Gate:** founder · **Depends:** none
+- **Skills:** planning-and-task-breakdown, spec-driven-development, context-engineering
+- **Read:** every doc in `docs/`, AGENTS.md, ARCHITECTURE.md
+- **Prototype:** all frames (contradiction check)
+- **Inputs:** the kit
+- **Deliverable:** `docs/backlog.md`, `docs/HUMAN-PENDING.md`, decision log entries in Roadmap §7
+- **Acceptance criteria:**
+  - [x] Every task ≤ 1 day with all §3.1 fields
+  - [x] Every PRD §6 screen and every QA case id is owned by a task
+- **Tests to write first:** n/a (planning)
+- **Out of scope:** dispatching
+- **Write:** `docs/backlog.md`, `docs/HUMAN-PENDING.md`, `docs/02-product-roadmap.md` (§7 only)
+
+**G0 numbering note:** G0-17 and G0-35 are intentionally unused (merged into G0-16 and G1-35).
+
+---
+
+## G1 · Engine (15 to 31 Dec 2026)
+
+Lanes (AGENTS.md §5 Wave 1): Domain (`formulas-engineer`) · API (`backend-builder`) · Data (`swiftui-builder`, `schema-architect`) · Content (`backend-builder`, `code-reviewer`) · Renderer (`swiftui-builder`). The UI Kit's "week 2" components (11 UI Kit §5) are built here because the renderer needs them.
+
+### Domain logic (`UsoolDomain`, Swift Testing, fixed `now`, `TimeZone`, `Calendar`)
+
+Every formulas-engineer task: tests first with injected clock, time zone and calendar; parameterised `@Test(arguments:)` for tables; property-style edge tests (midnight, DST, poles, date line); ≥ 95% line coverage on `UsoolDomain`; **doubt** gate on every change (AGENTS.md §4).
+
+#### G1-01 · Prayer schedule types and `next(after:)` (PR-1, PR-3, PR-4) · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G0-03, G0-28 (Toronto fixture)
+- **Skills:** test-driven-development, source-driven-development, doubt-driven-development
+- **Read:** PRD §5.4 (next prayer), §6.3; QA §4.3 Prayer selection; CLAUDE.md "Known gotchas"
+- **Prototype:** `Home`, `Times`
+- **Inputs:** `content/fixtures/toronto-2026-11-29.yaml`
+- **Deliverable:** `PrayerName`, `PrayerDay`, `PrayerSchedule` value types; `PrayerSchedule.next(after:)`
+- **Acceptance criteria:**
+  - [ ] PR-1: Toronto 29 Nov 2026 13:00 (Maliki) → ʿAsr 2:24 PM
+  - [ ] PR-3: 18:30 → tomorrow's Fajr
+  - [ ] PR-4: 23:59:59 → 00:00:00 keeps next = Fajr
+- **Tests to write first:** `PrayerScheduleTests` with PR-1, PR-3, PR-4 cases
+- **Out of scope:** Hanafi ʿAsr (G1-02), device fallback (G1-03)
+- **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, `ios/Packages/UsoolDomain/Tests/Prayer/**`
+
+#### G1-02 · Hanafi ʿAsr merge and prayer descriptions (PR-2) · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-01
+- **Skills:** test-driven-development, doubt-driven-development
+- **Read:** PRD §5.4 (ʿAsr shown), §6.3; 09 §7.4 (`today.prayerDesc.*`); CLAUDE.md "Hanafi ʿAsr"
+- **Prototype:** `Home`, `Times`
+- **Inputs:** school=1 and school=2 payloads from the fixture
+- **Deliverable:** merge of both ʿAsr times; `PrayerSchedule.mainAsr(for: school)`; description inputs for Today and Prayer
+- **Acceptance criteria:**
+  - [ ] PR-2: Hanafi → next ʿAsr 3:01 PM, description carries 2:24 PM
+  - [ ] `unsure`, Maliki, Shafiʿi, Hanbali → standard ʿAsr with Hanafi time in the description
+- **Tests to write first:** PR-2 and a five-school table test
+- **Out of scope:** UI copy rendering
+- **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, tests
+
+#### G1-03 · Adhan Swift fallback and gap filling (PR-9) · ⬜
+- **Owner:** formulas-engineer (schema-architect adds the ADR line for Adhan Swift) · **Gate:** doubt · **Depends:** G1-01, G0-06
+- **Skills:** test-driven-development, source-driven-development, doubt-driven-development
+- **Read:** ARCHITECTURE §5.1; PRD §3 (prayer times); ADR 004
+- **Prototype:** `Times`
+- **Inputs:** Adhan Swift docs for the pinned version
+- **Deliverable:** `DeviceCalculator` protocol in `UsoolDomain`; Adhan Swift implementation in `UsoolPlatform` (so `UsoolDomain` stays Foundation-only); `PrayerSchedule.build(api:device:dates:)` filling missing dates with `source = device`
+- **Acceptance criteria:**
+  - [ ] PR-9: payload missing a date → that date from the device, `source = device`
+  - [ ] `UsoolDomain` still imports only Foundation (ST-5)
+- **Tests to write first:** PR-9 with a stub calculator in `UsoolDomain`; an integration test in `UsoolPlatform` with real Adhan Swift for Toronto
+- **Out of scope:** parity across cities (G1-07)
+- **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, `ios/Packages/UsoolPlatform/Sources/PrayerCalc/**`, tests
+
+#### G1-04 · Daylight saving and time zone changes (PR-5, PR-7) · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-03
+- **Skills:** test-driven-development, debugging-and-error-recovery, doubt-driven-development
+- **Read:** QA PR-5, PR-7; CLAUDE.md "After ʿIshaʾ" and DST dates
+- **Prototype:** n/a
+- **Inputs:** Toronto DST dates (14 Mar 2027, 7 Nov 2027)
+- **Deliverable:** schedule recomputation on time zone change; DST-safe date arithmetic
+- **Acceptance criteria:**
+  - [ ] PR-5: no duplicate or missing prayer across both 2027 transitions
+  - [ ] PR-7: Toronto → Vancouver recomputes and flags the notification plan for rebuild
+- **Tests to write first:** PR-5 and PR-7 cases
+- **Out of scope:** scheduling itself (G1-08, G1-09)
+- **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, tests
+
+#### G1-05 · High-latitude rule (PR-8) · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-03; H-04 (rule choice, conservative default meanwhile)
+- **Skills:** test-driven-development, source-driven-development, doubt-driven-development
+- **Read:** QA PR-8; PRD §11 Q4; CLAUDE.md "High latitudes"
+- **Prototype:** n/a
+- **Inputs:** Adhan Swift high-latitude options
+- **Deliverable:** high-latitude rule applied when Fajr/ʿIshaʾ are undefined; a `ruleNote` the UI can show
+- **Acceptance criteria:**
+  - [ ] PR-8: Iqaluit 21 Jun 2027 → no undefined Fajr or ʿIshaʾ; note present
+  - [ ] Until H-04 is answered, the rule is Adhan Swift's recommended default for the method, logged in the decision log
+- **Tests to write first:** PR-8 plus a sweep over latitudes 55° to 70° asserting every prayer is defined
+- **Out of scope:** UI note styling
+- **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, `ios/Packages/UsoolPlatform/Sources/PrayerCalc/**`, tests
+
+#### G1-06 · Avoid windows and the Hijri date (PR-6) · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-01
+- **Skills:** test-driven-development, source-driven-development
+- **Read:** QA PR-6; PRD §3 (Hijri), §6.10; CLAUDE.md "Hijri date"
+- **Prototype:** `Times`, `Home`
+- **Inputs:** fixture
+- **Deliverable:** `PrayerSchedule.avoidWindows(for:)`; `HijriDate` from the API value, with `Calendar(identifier: .islamicUmmAlQura)` offline
+- **Acceptance criteria:**
+  - [ ] PR-6: sunrise 7:29 to 7:44, before noon 11:56 to 12:06, sunset 4:28 to 4:43
+  - [ ] Hijri shown is the API's for the civil date when present
+- **Tests to write first:** PR-6; Hijri API-vs-offline table
+- **Out of scope:** none
+- **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, tests
+
+#### G1-07 · Prayer-time parity against recorded fixtures (QA §4.5) · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-03, G1-05, G1-20; H-08 (Josh records fixtures)
+- **Skills:** test-driven-development, debugging-and-error-recovery, doubt-driven-development
+- **Read:** QA §4.5; ARCHITECTURE §5.1 (parity)
+- **Prototype:** `Times`
+- **Inputs:** `api/tests/fixtures/islamicapi/*.json`
+- **Deliverable:** parity suite over 21 cities × the QA dates × methods × both ʿAsr schools
+- **Acceptance criteria:**
+  - [ ] Every prayer within ±2 min of the API
+  - [ ] Toronto 29 Nov 2026 equals the prototype exactly (Fajr 6:04, Sunrise 7:29, Zuhr 12:06, ʿAsr 2:24 / Hanafi 3:01, Maghrib 4:43, ʿIshaʾ 6:08)
+  - [ ] Any city outside tolerance is reported, never "fixed" by adjusting the expected value
+- **Tests to write first:** the parameterised parity suite (fails until fixtures and fallback exist)
+- **Out of scope:** nightly live run (G3-22)
+- **Write:** `ios/Packages/UsoolPlatform/Tests/Parity/**`
+
+#### G1-08 · `NotificationPlan.make()` (NT-1, NT-2, NT-5) · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-04
+- **Skills:** test-driven-development, doubt-driven-development
+- **Read:** ARCHITECTURE §5.2; PRD §7.2; CLAUDE.md "64 pending"; 09 §7.6
+- **Prototype:** n/a
+- **Inputs:** schedule types
+- **Deliverable:** pure `NotificationPlan.make(times:prefs:now:)` → `[PlannedNotification]` (≤ 60)
+- **Acceptance criteria:**
+  - [ ] NT-1: 12 days, all on → exactly 60, chronological, none in the past
+  - [ ] NT-2: Fajr off, quiet hours 22:00 to 05:00 → none for Fajr, none inside quiet hours
+  - [ ] NT-5: correct local fire times across a DST boundary
+- **Tests to write first:** NT-1, NT-2, NT-5
+- **Out of scope:** `UNUserNotificationCenter` (G1-09)
+- **Write:** `ios/Packages/UsoolDomain/Sources/Notifications/**`, tests
+
+#### G1-09 · `NotificationScheduler` diff in `UsoolPlatform` (NT-3, NT-4) · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt, privacy · **Depends:** G1-08, G0-09
+- **Skills:** test-driven-development, source-driven-development, doubt-driven-development
+- **Read:** ARCHITECTURE §5.2; PRD §7.2
+- **Prototype:** n/a
+- **Inputs:** plan, `NotificationSchedule` model
+- **Deliverable:** `NotificationCenterProtocol` + live and recording mock; scheduler that diffs the plan against stored `NotificationSchedule` rows and only adds/removes changes; triggers enumerated (first open of day, place, method/school, prefs, `NSSystemTimeZoneDidChange`)
+- **Acceptance criteria:**
+  - [ ] NT-3: unchanged prefs → zero add/remove calls
+  - [ ] NT-4: location change → all future requests replaced
+  - [ ] Never requests authorization itself (only the permission flow does, G3-20)
+- **Tests to write first:** NT-3, NT-4 with the recording mock
+- **Out of scope:** permission UI (G3-20)
+- **Write:** `ios/Packages/UsoolPlatform/Sources/Notifications/**`, tests
+
+#### G1-10 · Qiblah bearing, distance and turn (QB-1 to QB-15) · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G0-03
+- **Skills:** test-driven-development, source-driven-development, doubt-driven-development
+- **Read:** PRD §6.11 (maths); QA §4.3 Qiblah; ARCHITECTURE §5.3
+- **Prototype:** `Qibla`
+- **Inputs:** QA reference table
+- **Deliverable:** `Qiblah.bearing(from:)`, `distanceKm(from:)`, `turn(bearing:heading:)` (instruction + aligned ±5°), `shortestRotation(from:to:)`
+- **Acceptance criteria:**
+  - [ ] QB-1 to QB-12 within 0.1° and 1 km
+  - [ ] QB-13: at the Kaʿbah → defined, no NaN, "at the Kaʿbah" state
+  - [ ] QB-14, QB-15 exact
+- **Tests to write first:** the QB table as a parameterised test
+- **Out of scope:** heading smoothing (G1-15)
+- **Write:** `ios/Packages/UsoolDomain/Sources/Qiblah/**`, tests
+
+#### G1-11 · `Zakat.result` (ZK-1 to ZK-5) · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G0-03
+- **Skills:** test-driven-development
+- **Read:** PRD §6.12; QA ZK; 09 §8
+- **Prototype:** `Zakat`
+- **Inputs:** gold 14,223.36 and silver 1,192.01 CAD
+- **Deliverable:** `Zakat.result(amount:nisab:)` with `Decimal` maths and a locale-aware parser
+- **Acceptance criteria:**
+  - [ ] ZK-1 to ZK-5 exactly, including ≥ at thresholds and invalid input → 0
+- **Tests to write first:** ZK table
+- **Out of scope:** UI
+- **Write:** `ios/Packages/UsoolDomain/Sources/Zakat/**`, tests
+
+#### G1-12 · Check-in reducer (CI-1 to CI-4) · ⬜
+- **Owner:** formulas-engineer · **Gate:** none · **Depends:** G0-03
+- **Skills:** test-driven-development
+- **Read:** PRD §6.6; QA CI
+- **Prototype:** `Quiz`
+- **Inputs:** none
+- **Deliverable:** `Checkin.State`, `Checkin.Action`, `Checkin.reduce(_:_:)`
+- **Acceptance criteria:**
+  - [ ] CI-1 to CI-4 exactly, including verdict strings as keys (copy from the String Catalog)
+- **Tests to write first:** CI table
+- **Out of scope:** UI
+- **Write:** `ios/Packages/UsoolDomain/Sources/Checkin/**`, tests
+
+#### G1-13 · Progress, Continue and Path view (PG-1 to PG-4) · ⬜
+- **Owner:** formulas-engineer · **Gate:** none · **Depends:** G0-11
+- **Skills:** test-driven-development
+- **Read:** PRD §5.4, §6.3, §6.4; QA PG
+- **Prototype:** `Home`, `Path`
+- **Inputs:** stage and lesson ids (as values, no content import in `UsoolDomain`)
+- **Deliverable:** `Progress.dimensions(_:)`, `Progress.continueLesson(_:)`, `PathView.build(stages:progress:filter:)`, stage badge state
+- **Acceptance criteria:**
+  - [ ] PG-1 to PG-4; denominators 25/19/5 derived from stage membership, asserted in tests
+- **Tests to write first:** PG table
+- **Out of scope:** UI
+- **Write:** `ios/Packages/UsoolDomain/Sources/Progress/**`, tests
+
+#### G1-14 · Tour profiles and Opening timing (PG-5, OP-1, OP-2) · ⬜
+- **Owner:** formulas-engineer · **Gate:** none · **Depends:** G0-28
+- **Skills:** test-driven-development
+- **Read:** PRD §6.0, §6.2; QA PG-5, OP; ARCHITECTURE §4.4
+- **Prototype:** `Splash`, `TourBody`
+- **Inputs:** `content/tour.yaml`
+- **Deliverable:** `Tour.profile(for:)`, `Opening.shouldShow(...)`, `Opening.shouldRoute(elapsed:ready:)`
+- **Acceptance criteria:**
+  - [ ] PG-5, OP-1, OP-2 exactly (0.5 s tap minimum, 2.0 s, 3.0 s cap, 30 min resume)
+- **Tests to write first:** PG-5, OP-1, OP-2
+- **Out of scope:** UI
+- **Write:** `ios/Packages/UsoolDomain/Sources/{Tour,Opening}/**`, tests
+
+#### G1-15 · Location and heading services in `UsoolPlatform` · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt, privacy · **Depends:** G1-10
+- **Skills:** test-driven-development, source-driven-development, doubt-driven-development
+- **Read:** ARCHITECTURE §5.3; CLAUDE.md "Compass", "Swift 6 strict concurrency"; 09 §7.5
+- **Prototype:** `Qibla`
+- **Inputs:** CoreLocation docs for iOS 26
+- **Deliverable:** `LocationProviding`, `HeadingProviding` protocols; live (main-actor `CLLocationManager`, When In Use only, `trueHeading` when ≥ 0 else `magneticHeading`, `headingOrientation` from interface orientation, α = 0.25 low-pass) and scripted mock implementations; `roundedAreaKey` (2 dp)
+- **Acceptance criteria:**
+  - [ ] Mock heading streams drive tests deterministically
+  - [ ] Coordinates leave this module only as full precision to the device model, or rounded via `roundedAreaKey`
+  - [ ] No background location capability
+- **Tests to write first:** smoothing across 350° → 10°; heading source selection; rounding table
+- **Out of scope:** permission prompt UI (G2-18)
+- **Write:** `ios/Packages/UsoolPlatform/Sources/{Location,Heading}/**`, tests
+
+### Local data (`UsoolData`)
+
+#### G1-16 · Repositories: Profile, LessonProgress, CheckinAttempt, ReflectionNote · ⬜
+- **Owner:** swiftui-builder · **Gate:** privacy · **Depends:** G0-09
+- **Skills:** test-driven-development, incremental-implementation
+- **Read:** PRD §5.2; ARCHITECTURE §4.3, §7 (local data)
+- **Prototype:** n/a
+- **Inputs:** `UsoolSchemaV1`
+- **Deliverable:** actor repositories over an injected `ModelContainer`; reflection notes with `.complete` file protection
+- **Acceptance criteria:**
+  - [ ] Views never see `ModelContext`
+  - [ ] One reflection note per lesson (unique)
+- **Tests to write first:** in-memory container tests for every repository method
+- **Out of scope:** export and reset (G1-19)
+- **Write:** `ios/Packages/UsoolData/Sources/Repositories/**`, tests
+
+#### G1-17 · Repositories: PrayerLog, Dhikr, HeartCheckin and Settings · ⬜
+- **Owner:** swiftui-builder · **Gate:** privacy · **Depends:** G0-09
+- **Skills:** test-driven-development, incremental-implementation
+- **Read:** PRD §5.2 (`@AppStorage` keys); CLAUDE.md "reset at local midnight"
+- **Prototype:** n/a
+- **Inputs:** schema
+- **Deliverable:** prayer log toggle (unmark deletes), dhikr counter per local date, heart check-ins, `SettingsRepository` over `@AppStorage` with every PRD §5.2 key and default
+- **Acceptance criteria:**
+  - [ ] Ticks and dhikr keyed by local date; PR-4 behaviour verified through the repository
+  - [ ] `analyticsOptIn` defaults to false
+- **Tests to write first:** repository tests with an injected clock and time zone
+- **Out of scope:** UI
+- **Write:** `ios/Packages/UsoolData/Sources/Repositories/**`, tests
+
+#### G1-18 · `PrayerTimesRepository` and `RemoteCache` · ⬜
+- **Owner:** swiftui-builder · **Gate:** privacy · **Depends:** G1-03, G1-26
+- **Skills:** test-driven-development, incremental-implementation
+- **Read:** ARCHITECTURE §5.1 (flow, one call per day per area), §5.5; PRD §7.1 TTLs
+- **Prototype:** n/a
+- **Inputs:** API client, device calculator
+- **Deliverable:** 30-day window, cache-first, online refresh with 2.5 s timeout, device fallback, `source` recorded; `RemoteCache` with `expiresAt` for nisab (12 h), directory (24 h), config (6 h)
+- **Acceptance criteria:**
+  - [ ] Only rounded `areaKey` is passed to the API
+  - [ ] Offline with no cache → device times, `source = device`
+  - [ ] At most one network call per day per area
+- **Tests to write first:** repository tests with a fake API client and fake clock (cache hit, stale, offline, partial)
+- **Out of scope:** UI states
+- **Write:** `ios/Packages/UsoolData/Sources/Repositories/**`, tests
+
+#### G1-19 · Export my data and Reset progress (DB-4, DB-5) · ⬜
+- **Owner:** swiftui-builder · **Gate:** privacy · **Depends:** G1-16, G1-17
+- **Skills:** test-driven-development
+- **Read:** PRD §6.17 (Privacy); QA DB-4, DB-5
+- **Prototype:** n/a
+- **Inputs:** repositories
+- **Deliverable:** `DataExporter` (JSON of all user models, nothing else), `DataResetter` (deletes all user models and settings except `analyticsOptIn`)
+- **Acceptance criteria:**
+  - [ ] DB-4 and DB-5 exactly
+- **Tests to write first:** DB-4, DB-5
+- **Out of scope:** share sheet UI (G3-19)
+- **Write:** `ios/Packages/UsoolData/Sources/**`, tests
+
+#### G1-46 · Migration test harness (DB-2, DB-3) · ⬜
+- **Owner:** schema-architect · **Gate:** doubt · **Depends:** G0-09
+- **Skills:** deprecation-and-migration, test-driven-development, doubt-driven-development
+- **Read:** QA DB-2, DB-3; ARCHITECTURE §10 (migration failure); CLAUDE.md "SwiftData"
+- **Prototype:** n/a
+- **Inputs:** V1 store fixture
+- **Deliverable:** a harness that opens every committed previous-version store with the current plan; failure path keeps the old store and reports read-only mode
+- **Acceptance criteria:**
+  - [ ] DB-2 passes for V1 (trivially) and is ready for V2
+  - [ ] DB-3: a corrupted fixture leaves the original file intact
+- **Tests to write first:** DB-2, DB-3
+- **Out of scope:** a V2 schema
+- **Write:** `ios/Packages/UsoolData/Sources/Schema/**`, `ios/Packages/UsoolData/Tests/Migrations/**`
+
+### API (`api/`, pytest + respx, privacy gate on every route)
+
+#### G1-20 · Fixture recorder and `mock_upstream` · ⬜
+- **Owner:** backend-builder · **Gate:** privacy · **Depends:** G0-07; H-08 (Josh runs the recorder with the key)
+- **Skills:** test-driven-development, security-and-hardening
+- **Read:** QA §4.5 (fixtures); ARCHITECTURE §8 (dev)
+- **Prototype:** n/a
+- **Inputs:** islamicapi.com endpoint docs (prayer-time, fasting, zakat-nisab, asma-ul-husna, dua)
+- **Deliverable:** `api/tests/fixtures/record.py` (reads the key from the environment, never prints it, strips it from saved URLs); `api/mock_upstream/` serving the recorded JSON; `make api` uses it
+- **Acceptance criteria:**
+  - [ ] Saved fixtures contain no key (gitleaks clean, plus a test that greps for `api_key`)
+  - [ ] Covers the QA §4.5 city/date/method set
+- **Tests to write first:** `test_fixtures_have_no_key.py`; `test_mock_upstream.py`
+- **Out of scope:** running the recorder (Josh, H-08)
+- **Write:** `api/tests/fixtures/**`, `api/mock_upstream/**`
+
+#### G1-21 · Upstream client with Pydantic models and the 502 path (API-4) · ⬜
+- **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-20, G0-12
+- **Skills:** test-driven-development, security-and-hardening, observability-and-instrumentation
+- **Read:** ARCHITECTURE §5.1; PRD §7.1; QA API-4
+- **Prototype:** n/a
+- **Inputs:** fixtures
+- **Deliverable:** `api/app/upstream/` (httpx client, key from `ISLAMICAPI_KEY`, Pydantic models per endpoint)
+- **Acceptance criteria:**
+  - [ ] API-4: 5xx, timeout or bad shape → 502 with `Retry-After`, no cache write, Sentry event without the query
+  - [ ] The key never appears in exceptions, logs or Sentry events
+- **Tests to write first:** API-4 cases with respx
+- **Out of scope:** routes
+- **Write:** `api/app/upstream/**`, tests
+
+#### G1-22 · `GET /prayer-times` with the Postgres cache (API-1, API-2, API-3) · ⬜
+- **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-21, G0-08
+- **Skills:** test-driven-development, api-and-interface-design
+- **Read:** PRD §7.1; ARCHITECTURE §5.1
+- **Prototype:** n/a
+- **Inputs:** contract, upstream client, `cache_prayer_times`
+- **Deliverable:** router, SQLAlchemy 2 async queries, per-date fan-out, normalised response
+- **Acceptance criteria:**
+  - [ ] API-1, API-2, API-3
+- **Tests to write first:** API-1 to API-3
+- **Out of scope:** limits (G1-25)
+- **Write:** `api/app/routers/prayer_times.py`, `api/app/db/**`, tests
+
+#### G1-23 · `GET /fasting` and `GET /nisab` · ⬜
+- **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-21, G0-08
+- **Skills:** test-driven-development
+- **Read:** PRD §7.1; 09 §8
+- **Prototype:** n/a
+- **Inputs:** fixtures
+- **Deliverable:** both routes with `cache_api` (400 days, 12 h)
+- **Acceptance criteria:**
+  - [ ] Response models match the contract; cache hit makes zero upstream calls
+  - [ ] Unsupported currency → 422; CAD default handled by the app
+- **Tests to write first:** route tests mirroring API-1 to API-4
+- **Out of scope:** none
+- **Write:** `api/app/routers/{fasting,nisab}.py`, tests
+
+#### G1-24 · `/directory`, `/config` and `/report-content` (API-7, API-9) · ⬜
+- **Owner:** backend-builder · **Gate:** privacy · **Depends:** G0-08, G0-12
+- **Skills:** test-driven-development, security-and-hardening
+- **Read:** PRD §5.3, §7.1; ARCHITECTURE §5.5, §5.6
+- **Prototype:** `Circle`
+- **Inputs:** tables
+- **Deliverable:** three routers
+- **Acceptance criteria:**
+  - [ ] API-9: only active partners verified within 12 months; no location parameter
+  - [ ] API-7: > 1000 chars or > 8 KB rejected; HTML stripped; no IP stored
+  - [ ] `/config` returns `min_supported_version`, `content_version`, kill switches
+- **Tests to write first:** API-7, API-9, config tests
+- **Out of scope:** daily digest email (G4-15)
+- **Write:** `api/app/routers/{directory,config,report_content}.py`, tests
+
+#### G1-25 · Rate limits, logging hygiene and Sentry (API-5, API-6) · ⬜
+- **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-22, G1-24
+- **Skills:** security-and-hardening, observability-and-instrumentation, test-driven-development
+- **Read:** PRD §7.1; ARCHITECTURE §7, §9
+- **Prototype:** n/a
+- **Inputs:** routes
+- **Deliverable:** slowapi 60/min per IP (5/min on report-content), IP in memory only; 8 KB body limit; `sentry-sdk[fastapi]` with `send_default_pii=False` and a `before_send` that drops query strings
+- **Acceptance criteria:**
+  - [ ] API-5: 61st request → 429
+  - [ ] API-6: caplog shows no query string, coordinates, IP or key
+- **Tests to write first:** API-5, API-6
+- **Out of scope:** alerting config (G4-15)
+- **Write:** `api/app/{main,limits}.py`, `api/app/observability/**`, tests
+
+#### G1-26 · `UsoolAPI` client generated from `openapi.json` · ⬜
+- **Owner:** swiftui-builder (schema-architect adds the ADR line for the generator) · **Gate:** privacy · **Depends:** G0-12
+- **Skills:** test-driven-development, source-driven-development, incremental-implementation
+- **Read:** ARCHITECTURE §3 (`UsoolAPI`); PRD §7.1
+- **Prototype:** n/a
+- **Inputs:** `api/openapi.json`
+- **Deliverable:** `make openapi` regenerates the client; a thin `UsoolAPIClient` actor with base URL injection (prod, staging, local `mock_upstream` for UI tests); coordinates accepted only as a rounded `AreaKey` type
+- **Acceptance criteria:**
+  - [ ] It's impossible to call `/prayer-times` with an unrounded coordinate (type-level)
+  - [ ] Generated code is committed and regenerates identically
+- **Tests to write first:** URLProtocol-stubbed tests per route; a test that `AreaKey(43.6532, -79.3832)` encodes as `43.65`, `-79.38`
+- **Out of scope:** repositories (G1-18)
+- **Write:** `ios/Packages/UsoolAPI/**`, `Makefile` (with test-runner's review)
+
+#### G1-27 · Dockerfile and staging deploy · ⬜
+- **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-25; H-06 (host), H-09 (Supabase staging + secrets)
+- **Skills:** security-and-hardening, ci-cd-and-automation, observability-and-instrumentation
+- **Read:** ARCHITECTURE §8; ADR 014
+- **Prototype:** n/a
+- **Inputs:** chosen host
+- **Deliverable:** `api/Dockerfile` (non-root, slim), `.github/workflows/api-deploy.yml` (staging on merge to `main` after tests; production manual) proposed to test-runner for `.github/`
+- **Acceptance criteria:**
+  - [ ] Image has no secrets baked in; `ISLAMICAPI_KEY` and DB URL come from the host's environment
+  - [ ] `/health` green on staging
+- **Tests to write first:** a container smoke test in CI (`docker run` + `/health`)
+- **Out of scope:** production promotion (G4-15)
+- **Write:** `api/Dockerfile`, `api/.dockerignore`; `.github/workflows/api-deploy.yml` via test-runner
+
+#### G1-28 · `/health/upstream` synthetic check · ⬜
+- **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-21
+- **Skills:** observability-and-instrumentation, test-driven-development
+- **Read:** ARCHITECTURE §9
+- **Prototype:** n/a
+- **Inputs:** upstream client
+- **Deliverable:** `/health/upstream` (Toronto, today, cached at most 15 min so the probe never fans out)
+- **Acceptance criteria:**
+  - [ ] Returns upstream status without leaking the key or payload
+- **Tests to write first:** respx success and failure cases
+- **Out of scope:** the external monitor (G4-15)
+- **Write:** `api/app/routers/health.py`, tests
 
 ### Content
 
-#### G1-26 · Lessons 1.1 and 1.2 ⬜
-- **Owner** content-writer · **Reviewer** content-integrity, code-reviewer · **Gate** content · **Depends** G0-17 · **Est** 0.5d
-- **Skills** spec-driven-development, source-driven-development, doubt-driven-development
-- **Context** BASE · docs/09 §2, §3, §4.1, §4.2, §6.4
-- **Prototype** Path (03) stage 1 rows
-- **Inputs** docs/09 §4 finished text
-- **Deliverable** `content/lessons/1.1-advice-for-the-journey.md`, `content/lessons/1.2-the-human-story.md`, **verbatim** from docs/09 §4; Quran Arabic filled by reference by the build, never typed
-- **Acceptance criteria**
-  - [ ] Text equals docs/09 §4 word for word (test)
-  - [ ] Every reference in docs/09 §6.4 listed in the lesson's sources for the review packet
-- **Tests** content validation, a verbatim-equality test against the doc
-- **Out of scope** any wording change
-- **Paths** write: `content/lessons/{1.1,1.2}*`
+#### G1-29 · Add lessons 1.1 and 1.2 from Content Spec §4 · ⬜
+- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-30
+- **Skills:** incremental-implementation, test-driven-development
+- **Read:** 09 §4.1, §4.2, §6.4
+- **Prototype:** none (PRD §9 deviation 11)
+- **Inputs:** 09 §4 text, copied exactly (no rewording); Quran Arabic filled by the build from the snapshot, never typed
+- **Deliverable:** `content/lessons/1.1.md`, `1.2.md`, pending ReviewRecords requested from code-reviewer
+- **Acceptance criteria:**
+  - [ ] Text identical to 09 §4 (a test diffs the plain text against the doc section)
+  - [ ] References listed in 09 §6.4 appear in the ReviewRecord sources for code-reviewer's source check
+- **Tests to write first:** parity test against the 09 §4 sections
+- **Out of scope:** check-ins for 1.1 and 1.2 (Phase 2)
+- **Write:** `content/lessons/1.1.md`, `content/lessons/1.2.md`
 
-#### G1-27 · Check-ins for the 12 Essential lessons ⬜
-- **Owner** content-writer · **Reviewer** content-integrity, code-reviewer · **Gate** content · **Depends** G0-17 · **Est** 0.5d
-- **Skills** spec-driven-development, doubt-driven-development
-- **Context** BASE · docs/09 §5 · PRD §5.1 (CheckIn) · docs/13 CT-10
-- **Prototype** Quiz (05)
-- **Inputs** docs/09 §5
-- **Deliverable** `content/checkins/<lessonId>.yaml` × 12, verbatim from docs/09 §5, linked from each lesson's `checkInId`
-- **Acceptance criteria**
-  - [ ] 12 files, 3 questions each, CT-10 passes
-  - [ ] Each answer cross-checked against its lesson's text by content-integrity
-- **Tests** content validation
-- **Out of scope** check-ins for other lessons (Phase 2)
-- **Paths** write: `content/checkins/**`
+#### G1-30 · Add the 12 Essential check-ins from Content Spec §5 · ⬜
+- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-30
+- **Skills:** incremental-implementation, test-driven-development
+- **Read:** 09 §5; QA CT-2, CT-10
+- **Prototype:** `Quiz`
+- **Inputs:** 09 §5 text, copied exactly
+- **Deliverable:** `content/checkins/<lessonId>.yaml` × 12
+- **Acceptance criteria:**
+  - [ ] 12 check-ins × 3 questions; CT-10 green
+  - [ ] Text identical to 09 §5
+- **Tests to write first:** count test and doc-parity test
+- **Out of scope:** check-ins for other lessons (Phase 2)
+- **Write:** `content/checkins/**`
 
-#### G1-28 · Pin the Quran Uthmani snapshot ⬜
-- **Owner** content-integrity · **Reviewer** code-reviewer · **Gate** content · **Depends** none · **Est** 0.5d
-- **Skills** source-driven-development, documentation-and-adrs
-- **Context** BASE · docs/09 §6.1, §6.2 · ARCHITECTURE.md §5.4
-- **Prototype** canvas note "verified"
-- **Inputs** quranenc.com Uthmani text for every surah and verse referenced in content (al-Fatihah, 97, 103, 108 to 114 and every `quran` block reference)
-- **Deliverable** `content/sources/quran-uthmani.json` with source URL, retrieval date and SHA-256; a source note in `content/sources/README.md`
-- **Acceptance criteria**
-  - [ ] Every `quran` block reference in content resolves to an entry
-  - [ ] Fetched, not typed; hash recorded
-- **Tests** CT-4 (G1-30) uses it
-- **Out of scope** translations
-- **Paths** write: `content/sources/**` (**grant**)
+#### G1-31 · Source-check the duʿaʾ texts and the 99 Names against islamicapi.com snapshots · ⬜
+- **Owner:** code-reviewer · **Gate:** content · **Depends:** G0-28, G1-20; H-08 (Josh records the asma-ul-husna and dua snapshots)
+- **Skills:** source-driven-development, code-review-and-quality
+- **Read:** 09 §0, §6.1, §6.2
+- **Prototype:** `Names`, `NamesMore`, `Wudu`
+- **Inputs:** extracted names and duʿaʾs, recorded snapshots
+- **Deliverable:** a comparison report in `docs/review-packets/sources-names-duas.md`; mismatches raised as questions for Josh, never edited
+- **Acceptance criteria:**
+  - [ ] Every name and duʿaʾ compared; differences listed with both versions
+- **Tests to write first:** n/a (review); the comparison script's own pytest
+- **Out of scope:** changing any text
+- **Write:** `docs/review-packets/**`, `content/reviews/**`
 
-#### G1-29 · System copy ⬜
-- **Owner** content-writer · **Reviewer** content-integrity, code-reviewer · **Gate** founder (Opening and About copy) · **Depends** G0-07, G0-19 · **Est** 1d
-- **Skills** spec-driven-development, doubt-driven-development
-- **Context** BASE · docs/09 §3, §7 (all), §8 · docs/10 §2.2, §5.2, §5.3
-- **Prototype** Splash, Main, Home, Times, Qibla, Circle, Zakat, TourBody
-- **Inputs** docs/09 §7
-- **Deliverable** `content/copy/*.yaml` with every key in docs/09 §7 verbatim; tour stop "path" body with `{lessonCount}` and the added finish tip (docs/09 §7.3); new tour copy for H-15: `months` Continue preview at 1.3, `refresh` Continue preview at 1.1 and its start list 1.1, 1.2, 1.3 (drafted in house voice, approved by Josh at the founder gate); high-latitude note string; prototype UI strings used by screens (labels, buttons)
-- **Acceptance criteria**
-  - [ ] Every key named in docs/09 §7 exists with the exact text
-  - [ ] No em dash, no placeholder; ﷺ after "the Prophet"
-- **Tests** CT-8 on copy; key-coverage test against docs/09 §7
-- **Out of scope** store listing copy (G4-12)
-- **Paths** write: `content/copy/**`
+#### G1-32 · Full content pack: 49 lessons, every CT check green · ⬜
+- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-31, G0-32, G0-33, G1-29, G1-30
+- **Skills:** test-driven-development, incremental-implementation
+- **Read:** QA §4.2
+- **Prototype:** n/a
+- **Inputs:** all content
+- **Deliverable:** `make content` builds a pack with 7 stages, 49 lessons, 12 essentials, 58 words, 99 names, 3 × 8 tour stops, 12 check-ins; copied into the app
+- **Acceptance criteria:**
+  - [ ] CT-1 to CT-12 green; CT-13 green in `UsoolContent`
+  - [ ] Every ReviewRecord pending, none stale
+- **Tests to write first:** CT-2 at full counts (fails until 1.1, 1.2 and check-ins land)
+- **Out of scope:** sign-off
+- **Write:** `ios/Usool/Resources/content-pack.json`, `manifest.json`, `tools/build_content/**`
 
-#### G1-30 · CT-4 and Quran fill by reference ⬜
-- **Owner** content-pipeline · **Reviewer** code-reviewer +ci +doubt · **Gate** none · **Depends** G1-28, G0-22 · **Est** 0.5d
-- **Skills** test-driven-development, source-driven-development
-- **Context** BASE · docs/09 §2.1 (Arabic in `:::quran` is filled by the build) · docs/13 CT-4
-- **Prototype** Quran3 (5.7), Prayer (08)
-- **Inputs** snapshot
-- **Deliverable** build step that fills `quran` block Arabic from the snapshot by `ref`; CT-4 byte-exact check for extracted blocks
-- **Acceptance criteria**
-  - [ ] CT-4 passes; any mismatch names the reference and the first differing code point
-  - [ ] A mismatch is reported to content-integrity, never "fixed" in place
-- **Tests** CT-4 with fixtures
-- **Out of scope** duʿaʾ text
-- **Paths** write: `tools/build-content/**`, `packages/content/**`
+#### G1-33 · Review packets for the 12 Essential lessons · ⬜
+- **Owner:** code-reviewer · **Gate:** content · **Depends:** G1-32, G1-45
+- **Skills:** source-driven-development, code-review-and-quality, doubt-driven-development
+- **Read:** 09 §6.3; QA §9
+- **Prototype:** the 12 lesson frames
+- **Inputs:** `--review-packet` export, renderer snapshots
+- **Deliverable:** `docs/review-packets/<id>.md` (+ rendered snapshots) for 1.3, 2.1, 2.2, 3.2, 3.3, 3.4, 3.5, 3.7, 5.7, 6.2, 7.2, 7.5 and their check-ins
+- **Acceptance criteria:**
+  - [ ] Every Arabic block, reference and ruling in a table with its source and a ✓/change/question column
+  - [ ] Packets handed to Josh by 22 Dec (beta needs the Essentials approved by 5 Jan)
+- **Tests to write first:** n/a (review)
+- **Out of scope:** recording approval (after Josh approves, H-03a)
+- **Write:** `docs/review-packets/**`
 
-#### G1-31 · CT-9 review freshness ⬜
-- **Owner** content-pipeline · **Reviewer** code-reviewer +ci · **Gate** none · **Depends** G0-22 · **Est** 0.5d
-- **Skills** test-driven-development, api-and-interface-design
-- **Context** BASE · docs/09 §6.3 · docs/13 CT-9 · ARCHITECTURE.md §5.4
-- **Prototype** none
-- **Inputs** schema
-- **Deliverable** CT-9: computes each lesson file's hash, compares to `content/reviews/<id>.yaml`; prints `pending scholar review: <id>` for pending records, fails on stale signed records or missing records
-- **Acceptance criteria**
-  - [ ] Pending is reported, not failed; stale signed fails; missing fails
-- **Tests** unit with fixtures
-- **Out of scope** writing records
-- **Paths** write: `packages/content/**`
+#### G1-34 · Review packets for the other 37 lessons, Words, Names, Heart and Schools compared · ⬜
+- **Owner:** code-reviewer · **Gate:** content · **Depends:** G1-33
+- **Skills:** source-driven-development, code-review-and-quality
+- **Read:** 09 §6.3; QA §9 items 1 and 2
+- **Prototype:** remaining frames
+- **Inputs:** packets workflow from G1-33
+- **Deliverable:** packets for the rest, split into at most 6 lessons per working day (this task repeats as G1-34a to G1-34g in the tracker)
+- **Acceptance criteria:**
+  - [ ] Four-school rows grouped per school, each checked against that school's sources in 09 §6.1 (QA §9 item 2)
+- **Tests to write first:** n/a (review)
+- **Out of scope:** sign-off
+- **Write:** `docs/review-packets/**`
 
-#### G1-32 · Pending ReviewRecords for all content ⬜
-- **Owner** content-integrity · **Reviewer** code-reviewer · **Gate** content · **Depends** G1-31, G1-26, G1-27 · **Est** 0.5d
-- **Skills** documentation-and-adrs, source-driven-development
-- **Context** BASE · docs/09 §6.1, §6.3
-- **Prototype** none
-- **Inputs** all content files
-- **Deliverable** `content/reviews/*.yaml` for 49 lessons, 12 check-ins, words, names, heart, schools compared: status `pending`, `contentHash`, `sources` filled from docs/09 §6.1, §6.2, `reviewedBy: []`
-- **Acceptance criteria**
-  - [ ] CT-9 prints every lesson as pending; none signed
-- **Tests** CT-9
-- **Out of scope** sign-off (human only)
-- **Paths** write: `content/reviews/**`
+#### G1-35 · String Catalogs from Content Spec §7 · ⬜
+- **Owner:** swiftui-builder · **Gate:** content, founder (Opening copy) · **Depends:** G0-02
+- **Skills:** frontend-ui-engineering, test-driven-development
+- **Read:** 09 §7 (all), §3; CLAUDE.md §6
+- **Prototype:** `Splash`, `Main`, `Home`, `Circle`
+- **Inputs:** 09 §7 text, copied exactly
+- **Deliverable:** `ios/Usool/Resources/Localizable.xcstrings` with every 09 §7 key; `InfoPlist.xcstrings` with the purpose strings (location, Face ID)
+- **Acceptance criteria:**
+  - [ ] Every key from 09 §7 present with identical text; no em dashes (guardrail)
+  - [ ] Opening dedication matches 09 §7.1 byte for byte
+- **Tests to write first:** `tools/verify/tests/test_strings.py`: parses 09 §7 and the catalog and diffs them
+- **Out of scope:** lesson text (content pack)
+- **Write:** `ios/Usool/Resources/*.xcstrings`, the test
 
-#### G1-33 · Full content pass at 49 lessons ⬜
-- **Owner** content-pipeline · **Reviewer** code-reviewer +ci · **Gate** none · **Depends** G1-26, G1-27, G1-29, G1-30, G1-32 · **Est** 1d
-- **Skills** test-driven-development, incremental-implementation
-- **Context** BASE · docs/13 §4.2 · docs/09 §1
-- **Prototype** none
-- **Inputs** all content
-- **Deliverable** content build emits the pack and `apps/mobile/src/i18n/en.json` from `content/copy`; CT-1 to CT-12 green except CT-9 pending; any structural residue fixed, any wording issue sent to content-writer
-- **Acceptance criteria**
-  - [ ] CT-2 counts: 7 / 49 / 12 / 58 (16/25/17) / 99 / 3×8 / 12 prayer steps / 9 wudu steps / 12 check-ins × 3
-- **Tests** full content suite
-- **Out of scope** wording
-- **Paths** write: `tools/build-content/**`, `packages/content/**`, `apps/mobile/src/i18n/en.json` (generated, **grant**)
+### Content pack loader, block components and the lesson renderer
 
-#### G1-34 · Review packets: the 12 Essential lessons ⬜
-- **Owner** content-integrity · **Reviewer** code-reviewer · **Gate** content · **Depends** G1-32, G0-33 · **Est** 1d
-- **Skills** source-driven-development, doubt-driven-development, documentation-and-adrs
-- **Context** BASE · docs/09 §6 · docs/13 §9
-- **Prototype** the 12 Essential lesson frames (screenshots from G0-33)
-- **Inputs** content, sources, check-ins
-- **Deliverable** `docs/review-packets/<id>.md` × 12: screenshots, a table of every Arabic block, reference and ruling with its source and a ✓/change/question column for the scholar, the lesson's check-in, open questions
-- **Acceptance criteria**
-  - [ ] Every Arabic block, reference and ruling in the lesson appears in the table
-  - [ ] Ready to send to the scholar as soon as H-04 names them (Essentials must be signed before beta, 5 Jan)
-- **Tests** packet completeness check
-- **Out of scope** signing anything
-- **Paths** write: `docs/review-packets/**` (**grant**)
+#### G1-36 · Content pack loader with SHA-256 and the correction-pack rule · ⬜
+- **Owner:** swiftui-builder · **Gate:** doubt · **Depends:** G0-11, G0-32
+- **Skills:** test-driven-development, security-and-hardening
+- **Read:** ARCHITECTURE §4.3 (content), §5.4 (correction pack rule), §10
+- **Prototype:** n/a
+- **Inputs:** pack and manifest
+- **Deliverable:** `ContentStore` (read-only in-memory index by lesson id), bundled pack loading, newer verified pack acceptance only if `minAppVersion ≤ appVersion`, SHA matches and schema version supported
+- **Acceptance criteria:**
+  - [ ] A tampered pack, a newer schema and a too-new `minAppVersion` are each rejected and the bundled pack used
+  - [ ] Loads the full pack in < 150 ms on iPhone 17 simulator (budget for 300 ms lesson open)
+- **Tests to write first:** CT-13 against the real pack; three rejection cases
+- **Out of scope:** download scheduling (G3-21 wires `/config`)
+- **Write:** `ios/Packages/UsoolContent/Sources/Loader/**`, tests
 
-#### G1-35 · Content loader and OTA verification ⬜
-- **Owner** content-pipeline · **Reviewer** code-reviewer +doubt +sec · **Gate** privacy · **Depends** G0-22 · **Est** 1d
-- **Skills** api-and-interface-design, test-driven-development, security-and-hardening
-- **Context** BASE · ARCHITECTURE.md §4.3, §5.4 (OTA rule), §10 · PRD §8
-- **Prototype** none
-- **Inputs** manifest format
-- **Deliverable** `packages/content/load.ts`: loads the bundled pack into a read-only index; accepts a downloaded pack only if `minAppVersion ≤ appVersion`, SHA-256 matches and schema version is supported; falls back to bundled otherwise
-- **Acceptance criteria**
-  - [ ] Tampered byte, wrong version and unsupported schema each fall back to bundled (tests)
-- **Tests** unit
-- **Out of scope** the download transport
-- **Paths** write: `packages/content/**`
+#### G1-37 · `PhraseBlock` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-20, G0-22
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.4; PRD §6.5 (Show Arabic off); QA §4.4 special cases
+- **Prototype:** `Wudu`, `Prayer`, `Belief1`, `Life5`
+- **Inputs:** primitives
+- **Deliverable:** `PhraseBlock` (Arabic, transliteration, English, source line; `showArabic` false hides Arabic and shows a reveal link)
+- **Acceptance criteria:**
+  - [ ] VoiceOver order: Arabic (Arabic voice), transliteration, English, source
+  - [ ] Reveal link shows the Arabic in place
+  - [ ] No clipping at AX5
+- **Tests to write first:** snapshots (shown, hidden, revealed; default, AX3, AX5); accessibility order test
+- **Out of scope:** none
+- **Write:** `ios/Packages/UsoolUI/Sources/Blocks/PhraseBlock.swift`, tests, `docs/11` row
 
-### Lesson renderer (screens-learn)
+#### G1-38 · `QuranBlock` and `QuoteBlock` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-37
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.4
+- **Prototype:** `Prayer`, `Belief2`, `Quran3`, `Year2`
+- **Inputs:** none
+- **Deliverable:** both views
+- **Acceptance criteria:**
+  - [ ] Verse separators (۝) and reference "Quran 62:9" rendered from data
+  - [ ] Show Arabic behaviour matches `PhraseBlock`
+- **Tests to write first:** snapshots incl. a multi-verse case at AX3
+- **Out of scope:** none
+- **Write:** `ios/Packages/UsoolUI/Sources/Blocks/{QuranBlock,QuoteBlock}.swift`, tests, `docs/11` rows
 
-#### G1-36 · Renderer core and the article template ⬜
-- **Owner** screens-learn · **Reviewer** code-reviewer +arch · **Gate** none · **Depends** G1-33, G0-14 · **Est** 1d
-- **Skills** frontend-ui-engineering[a11y], incremental-implementation, test-driven-development
-- **Context** BASE · PRD §5.1 (Block), §6.5 · ARCHITECTURE.md §6.1
-- **Prototype** Lesson (04), Belief1 (2.1)
-- **Inputs** content pack, primitives
-- **Deliverable** `apps/mobile/src/features/lesson/renderer/`: a block registry mapping every Block type to a renderer; G1 registers renderers built only from the 10 primitives; G2 components replace them in G3-08 without changing the registry API
-- **Acceptance criteria**
-  - [ ] Every Block type in the schema has a registered renderer (exhaustiveness is a type error otherwise)
-  - [ ] No lesson id appears in renderer code
-- **Tests** component (each block type renders its text)
-- **Out of scope** screen chrome, Show Arabic, progress saving (G3-08)
-- **Paths** write: `apps/mobile/src/features/lesson/**`
+#### G1-39 · `StepCard`, `ChecklistCard` and `Callout` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-22
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.4
+- **Prototype:** `Wudu`, `Worship4`, `Year2`, `Times`, `Prayer`, `Zakat`
+- **Inputs:** none
+- **Deliverable:** three views
+- **Acceptance criteria:**
+  - [ ] `StepCard` tag always has text (Essential / Recommended)
+  - [ ] `Callout` note and learning-aid variants
+- **Tests to write first:** snapshots per variant
+- **Out of scope:** guide mode (G3-09)
+- **Write:** `ios/Packages/UsoolUI/Sources/Blocks/**`, tests, `docs/11` rows
 
-#### G1-37 · Remaining templates and the all-49 harness ⬜
-- **Owner** screens-learn · **Reviewer** code-reviewer · **Gate** none · **Depends** G1-36 · **Est** 1d
-- **Skills** incremental-implementation, test-driven-development
-- **Context** BASE · PRD §5.1 (templates), §6.7 to §6.13 · ARCHITECTURE.md §6.1
-- **Prototype** Wudu (06), Prayer (08), Times (07), Zakat (12), Schools (1.4)
-- **Inputs** renderer core
-- **Deliverable** template shells `guide`, `prayerSteps`, `prayerTimes`, `zakat`, `schools`; a harness test that renders all 49 lessons and asserts every block's text appears
-- **Acceptance criteria**
-  - [ ] All 49 render with no per-lesson code
-  - [ ] Rendered text equals `plainText()` output for each lesson
-- **Tests** component harness
-- **Out of scope** live data inside templates (G3)
-- **Paths** write: `apps/mobile/src/features/lesson/**`
+#### G1-40 · `KeyPoints`, `WordLinks`, `NextLessonButton` and `SectionHeading` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-21, G0-22
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.2, §3.3
+- **Prototype:** `Lesson`, `Life8`
+- **Inputs:** none
+- **Deliverable:** four views
+- **Acceptance criteria:**
+  - [ ] `SectionHeading` exposes header trait and level for the rotor
+  - [ ] `NextLessonButton` three states: next, check-in, end of path
+- **Tests to write first:** snapshots; interaction tests for links and button
+- **Out of scope:** none
+- **Write:** `ios/Packages/UsoolUI/Sources/{Learning,Navigation}/**`, tests, `docs/11` rows
 
-### Observability
+#### G1-41 · `ReflectCard`, `SchoolDiffCard` and `SchoolFooter` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-22
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.3, §3.5; PRD §6.5 (user's school, notes lock)
+- **Prototype:** `Worship2`, `Worship4`, `Year2`, `Zakat`, `PrayerMore`, `Lesson`
+- **Inputs:** school colours
+- **Deliverable:** `ReflectCard` (prompt, optional note, `locked` state with an unlock closure), `SchoolDiffCard` (grouped chips, user's school highlighted with "Your school"; none when `unsure`), `SchoolFooter`
+- **Acceptance criteria:**
+  - [ ] Highlight uses fill + label, never colour alone
+  - [ ] Locked state never renders the note text
+- **Tests to write first:** snapshots per school highlight and locked/unlocked
+- **Out of scope:** `NotesLockGate` (G2-21)
+- **Write:** `ios/Packages/UsoolUI/Sources/{Learning,Schools}/**`, tests, `docs/11` rows
 
-#### G1-38 · Sentry with scrubbing ⬜
-- **Owner** analytics-observability · **Reviewer** code-reviewer +sec +arch · **Gate** privacy · **Depends** G0-04 · **Est** 0.5d
-- **Skills** observability-and-instrumentation, security-and-hardening
-- **Context** BASE · ARCHITECTURE.md §7, §9 · docs/13 SP-5
-- **Prototype** none
-- **Inputs** Sentry DSN supplied through env at build time (H-11); agents never read it
-- **Deliverable** Sentry RN init with `sendDefaultPii: false`, `beforeSend`/`beforeBreadcrumb` scrubbers removing intention, reflection, coordinates, check-in answers; disabled when no DSN
-- **Acceptance criteria**
-  - [ ] Unit test: an event containing intention text, a reflection note and coordinates comes out scrubbed
-- **Tests** unit
-- **Out of scope** dashboards
-- **Paths** write: `apps/mobile/src/platform/observability/**` (**grant**)
+#### G1-42 · `DataTable`, `LessonTopBar` and `UsoolDivider` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-21
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.1, §3.2, §3.4; PRD §6.9 (stacked at AX1+)
+- **Prototype:** `PrayerMore`, `Life2`, `Lesson`
+- **Inputs:** none
+- **Deliverable:** three views
+- **Acceptance criteria:**
+  - [ ] `DataTable` switches to stacked rows at accessibility sizes
+  - [ ] `LessonTopBar` position comes from data ("3 / 4" for 1.3, deviation 6)
+  - [ ] One divider colour (`border.subtle`)
+- **Tests to write first:** snapshots at default and AX1/AX3
+- **Out of scope:** none
+- **Write:** `ios/Packages/UsoolUI/Sources/**`, tests, `docs/11` rows
 
-#### G1-39 · Opt-in analytics with typed events ⬜
-- **Owner** analytics-observability · **Reviewer** code-reviewer +sec +arch · **Gate** privacy · **Depends** G1-17 · **Est** 1d
-- **Skills** observability-and-instrumentation, security-and-hardening
-- **Context** BASE · docs/10 §6 · PRD §3 (PostHog), §8 · docs/13 SP-3, SP-4
-- **Prototype** none
-- **Inputs** `profile.analytics_opt_in`
-- **Deliverable** `track(event)` typed from the docs/10 §6 table only (no free-text properties possible); PostHog client created only after opt-in, `$ip` disabled, no person profiles, no session replay
-- **Acceptance criteria**
-  - [ ] Test: nothing is sent before opt-in; after opt-out the client is shut down
-  - [ ] Adding a string property not in the schema is a type error
-- **Tests** unit
-- **Out of scope** wiring events into screens (G3-28)
-- **Paths** write: `apps/mobile/src/platform/analytics/**` (**grant**)
+#### G1-43 · `PrayerStep`, `PrayerStructureTable` and `ImamCard` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-37, G1-42
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.4, §3.5, §3.6; PRD §6.8, §6.9, §6.13
+- **Prototype:** `Prayer`, `PrayerMore`, `Schools`
+- **Inputs:** none
+- **Deliverable:** three views
+- **Acceptance criteria:**
+  - [ ] `PrayerStep` posture label "Step n of 12 · Bowing" from data
+  - [ ] `PrayerStructureTable` stacks at AX sizes
+- **Tests to write first:** snapshots
+- **Out of scope:** large-steps mode (G3-10)
+- **Write:** `ios/Packages/UsoolUI/Sources/**`, tests, `docs/11` rows
 
-### Docs
+#### G1-44 · `NisabCard`, `ZakatCalculator` and `RecipientGrid` · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-22, G1-11
+- **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §3.6; PRD §6.12
+- **Prototype:** `Zakat`
+- **Inputs:** `Zakat.result`
+- **Deliverable:** three views; calculator takes a result closure (no domain import in `UsoolUI`)
+- **Acceptance criteria:**
+  - [ ] Decimal pad; three result states styled per prototype
+  - [ ] Currency formatted with `FormatStyle.Currency`
+- **Tests to write first:** snapshots per result state; input interaction test
+- **Out of scope:** live nisab (G3-13)
+- **Write:** `ios/Packages/UsoolUI/Sources/Tools/**`, tests, `docs/11` rows
 
-#### G1-40 · Docs sync for G1 ⬜
-- **Owner** docs-keeper · **Reviewer** code-reviewer · **Gate** none · **Depends** all G1 merges · **Est** 0.5d
-- **Skills** documentation-and-adrs, context-engineering
-- **Context** BASE
-- **Prototype** none
-- **Inputs** merged PRs
-- **Deliverable** backlog statuses, ADR index, ESSENTIALS key numbers, decision log rows, HUMAN-PENDING refresh
-- **Acceptance criteria**
-  - [ ] Every merged G1 task marked ✅ with its PR
-- **Tests** none
-- **Out of scope** code
-- **Paths** write: docs
+#### G1-45 · Lesson renderer: `article` and `guide` templates · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-36 to G1-42
+- **Skills:** frontend-ui-engineering, test-driven-development, incremental-implementation, performance-optimization
+- **Read:** PRD §6.5, §6.7; ARCHITECTURE §6.1
+- **Prototype:** `Lesson`, `Wudu`, `Belief1` to `Belief8`
+- **Inputs:** content store, block components
+- **Deliverable:** `LessonRenderer` dispatching every block type; `article` and `guide` templates
+- **Acceptance criteria:**
+  - [ ] Every article and guide lesson renders from JSON with no per-lesson layout code
+  - [ ] Lesson open < 300 ms in a signpost test on the simulator
+- **Tests to write first:** a smoke snapshot per article/guide lesson at default size; a block-coverage test (every block type has a view)
+- **Out of scope:** lesson screen wiring (G3-07)
+- **Write:** `ios/Packages/UsoolFeatures/Sources/Lesson/Renderer/**`, tests
 
-#### G1-41 · Review packets: remaining lessons, Stages 1 to 4 ⬜
-- **Owner** content-integrity · **Reviewer** code-reviewer · **Gate** content · **Depends** G1-34 · **Est** 1d
-- **Skills** source-driven-development, doubt-driven-development
-- **Context** as G1-34
-- **Prototype** frames for the non-Essential lessons in Stages 1 to 4
-- **Inputs** as G1-34
-- **Deliverable** packets for 1.1, 1.2, 1.4, 2.3 to 2.8, 3.1, 3.6, 3.8 to 3.13, 4.1 to 4.5
-- **Acceptance criteria**
-  - [ ] Same completeness rules as G1-34
-- **Tests** packet completeness check
-- **Out of scope** signing
-- **Paths** write: `docs/review-packets/**`
+#### G1-48 · Lesson renderer: `prayerSteps`, `schools`, `prayerTimes` and `zakat` templates · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-43, G1-44, G1-45
+- **Skills:** frontend-ui-engineering, test-driven-development
+- **Read:** PRD §6.8, §6.10, §6.12, §6.13
+- **Prototype:** `Prayer`, `Schools`, `Times`, `Zakat`
+- **Inputs:** components
+- **Deliverable:** four templates; `prayerTimes` and `zakat` render their static blocks and take an injected live-content slot (filled in G3-11, G3-13)
+- **Acceptance criteria:**
+  - [ ] All 49 lessons render (smoke snapshot each)
+- **Tests to write first:** smoke snapshots for 1.4, 3.5, 3.7, 3.9
+- **Out of scope:** live data
+- **Write:** `ios/Packages/UsoolFeatures/Sources/Lesson/Renderer/**`, tests
 
-#### G1-42 · Review packets: Stages 5 to 7, Words, Names, Heart, Schools compared ⬜
-- **Owner** content-integrity · **Reviewer** code-reviewer · **Gate** content · **Depends** G1-41 · **Est** 1d
-- **Skills** source-driven-development, doubt-driven-development
-- **Context** as G1-34
-- **Prototype** Prophet1–4, Quran1–2, Year1, Year3–4, Life1, Life3–4, Life6–8, Words, Names, NamesMore, Heart, SchoolsCompare, SchoolsCompare2
-- **Inputs** as G1-34
-- **Deliverable** remaining lesson packets plus `words.md`, `names.md`, `heart.md`, `schools-compared.md`
-- **Acceptance criteria**
-  - [ ] 49 lesson packets exist in total; every Name and Word has its Arabic and source listed
-- **Tests** packet completeness check
-- **Out of scope** signing
-- **Paths** write: `docs/review-packets/**`
-
-### Checkpoint G1
-- [ ] `pnpm verify:g1` prints `GATE G1: PASS (n/n)` and `verify:g0` still passes
-- [ ] All review packets handed to Josh for the scholar (H-04)
-
----
-
-## G2 · Components
-
-**Exit criteria (`pnpm verify:g2`):**
-
-| Check | Passes when |
-|---|---|
-| `earlier-gates` | `verify:g0` and `verify:g1` still PASS |
-| `frozen-gates` | `git diff --stat g0-complete -- tools/verify CONSTRAINTS.md` is empty |
-| `components-81` | Every component named in docs/11 §3 exists in `packages/ui` with `.tsx`, `.stories.tsx`, `.test.tsx` |
-| `contract` | Every component follows docs/11 §4 (typed variant unions, `testID`, label rule, pressed/disabled/focus, 44 pt) as checked by lint and a contract test |
-| `tokens-only` | No raw hex or magic numbers in `packages/ui` |
-| `stories-variants` | Every variant and state listed in docs/11 §3 has a named story |
-| `ui-coverage` | `packages/ui` ≥ 80% lines |
-| `axe` | Storybook web build: 0 serious or critical violations |
-| `visual-baselines` | A baseline exists for every story at 390 and 375 pt, 100% and 200% text |
-| `fidelity-approved` | Every component has a prototype vs Storybook side-by-side in `docs/fidelity/components/` and a design-system approval in its PR |
-| `tracker` | docs/11: Code, Story, Test ✅ with proof paths for all 81 rows; A11y ✅ or 🟡; summary table matches rows |
-| `prototype-issues` | docs/11 §6 issues 1 to 7 handled as described (each has a test or story proving it) |
-
-### G2 packet defaults (apply to G2-03 to G2-31 unless a task says otherwise)
-- **Reviewer** code-reviewer +fid +a11y · **Gate** none
-- **Skills** frontend-ui-engineering[a11y], test-driven-development, incremental-implementation, git-workflow-and-versioning
-- **Context** BASE · docs/11 §3 (the component's row), §4, §5 · docs/03 (tokens, interaction rules) · docs/13 §4.4 (incl. special cases)
-- **Deliverable per component** `packages/ui/src/<group>/<Name>/{<Name>.tsx,<Name>.stories.tsx,<Name>.test.tsx}`, exported from `packages/ui`, docs/11 row ticked with proof paths, side-by-side PNG in `docs/fidelity/components/`
-- **Tests** component: each variant renders; callbacks fire; disabled blocks; `accessibilityRole`/`Label`/`State` present; 200% text layout snapshot; Arabic elements tagged `ar` and RTL; visual baselines at 4 configs
-- **Out of scope** data fetching, navigation, screen layout, any copy not passed in as props
-- **Paths** write: `packages/ui/src/<group>/<Name>/**`, the component's docs/11 row, `docs/fidelity/components/<Name>.png`
-
-### Infrastructure
-
-#### G2-01 · Visual regression on Storybook web ⬜
-- **Owner** qa-automation · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-08 · **Est** 1d
-- **Skills** browser-testing-with-devtools, test-driven-development, constraint-driven-development
-- **Context** BASE · docs/13 §4.9 · CONSTRAINTS.md (visual regression)
-- **Prototype** none
-- **Inputs** Storybook web build
-- **Deliverable** Playwright capture of every story at 390 and 375 pt × 100% and 200% text; diff > 0.1% fails until approved; baseline approval flow documented; CI job
-- **Acceptance criteria**
-  - [ ] A deliberate 1 px change fails the job; approving the baseline makes it pass
-- **Tests** the job itself on the 10 primitives
-- **Out of scope** prototype screenshots (G0-33)
-- **Paths** write: `e2e/visual/**`, CI job (**grant**)
-
-#### G2-02 · axe checks on Storybook web ⬜
-- **Owner** accessibility · **Reviewer** code-reviewer · **Gate** none · **Depends** G0-08 · **Est** 0.5d
-- **Skills** frontend-ui-engineering[a11y], browser-testing-with-devtools
-- **Context** BASE · docs/13 §6 (automated) · docs/03 §8
-- **Prototype** none
-- **Inputs** Storybook web build
-- **Deliverable** axe-core run over every story in CI; serious and critical fail; report artefact
-- **Acceptance criteria**
-  - [ ] A story with an unlabelled IconButton fails the job
-- **Tests** the job itself
-- **Out of scope** manual screen-reader scripts (G4-01)
-- **Paths** write: `e2e/a11y/**` (**grant**), CI job (**grant**)
-
-### Group A (ui-builder-a): Foundations, Navigation, Learning, Arabic and content blocks
-
-#### G2-03 · Bring the 10 G0 primitives to the full G2 bar ⬜
-- **Owner** ui-builder-a · **Depends** G2-01, G2-02 · **Est** 1d · **Prototype** as G0-11 to G0-14 · **Inputs** primitives
-- **Components** Text, ArabicText, Button, IconButton, Card, Tag, ProgressBar, TabBar, ScreenHeader, LessonHeader
-- **Acceptance criteria**
-  - [ ] Every variant and state has a story, baselines at 4 configs, axe clean
-  - [ ] Focus ring (3 pt `ring.focus`) on every interactive primitive
-- **Paths** add: `packages/ui/src/primitives/**`, `packages/ui/src/navigation/**` (design-system's G0 grant ends; ui-builder-a owns these now)
-
-#### G2-04 · SegmentedProgress, Divider, Chip/ChipGroup ⬜
-- **Owner** ui-builder-a · **Depends** G2-03 · **Est** 1d · **Prototype** Quiz (05), lessons, Main (01), Path (03), SchoolsCompare (13) · **Inputs** primitives
-- **Acceptance criteria**
-  - [ ] Divider uses `border.subtle` only (docs/11 §6 issue 3)
-  - [ ] ChipGroup has radio semantics; selected chip takes its school colour from tokens
-
-#### G2-05 · OptionCard and TextArea ⬜
-- **Owner** ui-builder-a · **Depends** G2-03 · **Est** 0.5d · **Prototype** Main (01) · **Inputs** primitives
-- **Acceptance criteria**
-  - [ ] OptionCard selected state 2 pt green with radio role and checked state
-  - [ ] TextArea 3 to 5 lines, character limit prop (500 for intention), placeholder from props
-
-#### G2-06 · PhraseBlock ⬜
-- **Owner** ui-builder-a · **Reviewer** add +ci · **Depends** G2-03 · **Est** 1d · **Prototype** Wudu (06), Prayer (08), Belief1 (2.1), Life5 (7.5) · **Inputs** ArabicText
-- **Acceptance criteria**
-  - [ ] Arabic, transliteration, English, optional source line, in that reading order for screen readers (Arabic voice, then the others)
-  - [ ] `showArabic=false` hides Arabic and shows the "Show Arabic" reveal, which reveals in place (docs/13 §4.4)
-  - [ ] Text renders exactly the props it is given; no transformation of Arabic
-
-#### G2-07 · QuranBlock and QuoteBlock ⬜
-- **Owner** ui-builder-a · **Reviewer** add +ci · **Depends** G2-06 · **Est** 0.5d · **Prototype** Prayer (08), Belief2 (2.2), Quran3 (5.7), Year2 (6.2) · **Inputs** ArabicText
-- **Acceptance criteria**
-  - [ ] Multi-verse with ۝ separators and "Quran 62:9" style reference
-  - [ ] Hide-Arabic behaviour identical to PhraseBlock
-
-#### G2-08 · StepCard, ChecklistCard, Callout ⬜
-- **Owner** ui-builder-a · **Depends** G2-03 · **Est** 1d · **Prototype** Wudu (06), Worship4 (3.4), Year2 (6.2), Times (07), Prayer (08), Zakat (12) · **Inputs** primitives, Tag
-- **Acceptance criteria**
-  - [ ] StepCard: number badge, title, count, Essential/Recommended tag, body; announced as "Step 5 of 9, Face, three times, Essential"
-  - [ ] Callout tones note and aid (learning-aid disclaimer)
-
-#### G2-09 · KeyPoints, WordLinks, ReflectCard ⬜
-- **Owner** ui-builder-a · **Depends** G2-04, G2-05 · **Est** 1d · **Prototype** lesson frames (Key points, Words from this lesson, Reflect) · **Inputs** Chip, TextArea
-- **Acceptance criteria**
-  - [ ] WordLinks emits `onPressWord(setId, wordId)` (deep link target, not the top of Words)
-  - [ ] ReflectCard optional private note with "Only you can see this" style hint passed as a prop
-
-#### G2-10 · NextLessonButton, SectionHeading, LessonTopBar ⬜
-- **Owner** ui-builder-a · **Depends** G2-03 · **Est** 0.5d · **Prototype** Lesson (04), Life8 (7.8), lesson frames · **Inputs** Button, Text
-- **Acceptance criteria**
-  - [ ] LessonTopBar takes `position` and `count` numbers and renders "3 / 4"; no string input (docs/11 §6 issue 2)
-  - [ ] SectionHeading exposes header role at levels 2 and 3
-  - [ ] NextLessonButton variants: next lesson, check your understanding, end of path
-
-#### G2-11 · DataTable and PrayerStep ⬜
-- **Owner** ui-builder-a · **Depends** G2-06 · **Est** 1d · **Prototype** PrayerMore (08b), Life2 (7.2), Prayer (08) · **Inputs** PhraseBlock
-- **Acceptance criteria**
-  - [ ] DataTable becomes stacked rows at narrow width or ≥ 135% text
-  - [ ] PrayerStep: "Step n of 12 · Posture", title, instruction, PhraseBlock(s), school note
-
-#### G2-12 · NextPrayerCard and PrayerTick ⬜
-- **Owner** ui-builder-a · **Depends** G2-03 · **Est** 1d · **Prototype** Home (02) · **Inputs** Card, ArabicText
-- **Acceptance criteria**
-  - [ ] PrayerTick toggles, exposes checked state, label from props ("ʿAsr, 2:24 PM, prayed"); disabled for prayers not yet started with `onPressDisabled` for the toast (docs/11 §6 issue 4)
-  - [ ] NextPrayerCard renders entirely from props (no snapshot values inside; docs/11 §6 issue 7); Hanafi ʿAsr description variant; no-location variant
-
-#### G2-13 · ContinueCard, DimensionCard, DhikrCounter ⬜
-- **Owner** ui-builder-a · **Depends** G2-03 · **Est** 1d · **Prototype** Home (02) · **Inputs** Card, Tag, ProgressBar
-- **Acceptance criteria**
-  - [ ] DhikrCounter wraps 10 → 0 and calls an injected haptic callback (docs/13 §4.4)
-  - [ ] DimensionCard announces "Islam, Practice, 30 percent"
-
-#### G2-14 · StageAccordion and LessonRow ⬜
-- **Owner** ui-builder-a · **Depends** G2-03 · **Est** 1d · **Prototype** Path (03) · **Inputs** Tag
-- **Acceptance criteria**
-  - [ ] Badge states none / partial / complete; expanded by default, collapsible with expanded state announced
-  - [ ] LessonRow states done, now, not started; Essential tag
-
-#### G2-15 · QuizQuestion, AnswerOption, ResultCard ⬜
-- **Owner** ui-builder-a · **Depends** G2-04 · **Est** 1d · **Prototype** Quiz (05) · **Inputs** SegmentedProgress, Button
-- **Acceptance criteria**
-  - [ ] AnswerOption ≥ 56 pt, states idle, correct, wrong, disabled-after-answer; announces the result (docs/13 §4.4)
-  - [ ] Wrong state uses `feedback.wrong*` tokens and an icon plus text, never colour alone
-
-#### G2-16 · LessonCompleteToast and SettingsList ⬜
-- **Owner** ui-builder-a · **Depends** G2-03 · **Est** 1d · **Prototype** none (NEW) · **Inputs** primitives
-- **Acceptance criteria**
-  - [ ] LessonCompleteToast respects Reduce Motion (no slide)
-  - [ ] SettingsList: grouped rows with toggle, picker and navigation row types; switch role and state
-
-### Group B (ui-builder-b): Four schools, Prayer and tools, Words/Names/Heart, Circle and onboarding, System
-
-#### G2-17 · SchoolDiffCard and SchoolFooter ⬜
-- **Owner** ui-builder-b · **Reviewer** add +ci · **Depends** G2-03 · **Est** 1d · **Prototype** Worship2 (3.2), Worship4 (3.4), Year2 (6.2), Zakat (12), PrayerMore (08b) · **Inputs** Tag, Card
-- **Acceptance criteria**
-  - [ ] Grouped chips when schools agree ("Shafiʿi Hanbali"); user's school row highlighted with its colour and a "Your school" label; no highlight for `unsure`
-  - [ ] SchoolFooter text from props only
-
-#### G2-18 · ImamCard and SchoolFilter ⬜
-- **Owner** ui-builder-b · **Depends** G2-04 · **Est** 0.5d · **Prototype** Schools (1.4), SchoolsCompare (13), SchoolsCompare2 (13b) · **Inputs** ChipGroup
-- **Acceptance criteria**
-  - [ ] SchoolFilter All + four, default from props, radio semantics
-
-#### G2-19 · PrayerTimeCard and UnitBlocks ⬜
-- **Owner** ui-builder-b · **Depends** G2-03 · **Est** 1d · **Prototype** Times (07) · **Inputs** Card
-- **Acceptance criteria**
-  - [ ] Next variant outlined gold
-  - [ ] UnitBlocks has a text alternative ("4 units, recited silently")
-
-#### G2-20 · QiblahDial ⬜
-- **Owner** ui-builder-b · **Reviewer** add +doubt · **Depends** G2-03, G1-07 · **Est** 1d · **Prototype** Qibla · **Inputs** `qiblah.shortestRotation`
-- **Acceptance criteria**
-  - [ ] Rotates the short way (QB-15) via the domain function; aligned state (green ring + tint); no animation with Reduce Motion
-  - [ ] Live region text from props, throttled by the caller (documented in the story)
-
-#### G2-21 · QiblahMiniCard, QiblahStats, ManualDial ⬜
-- **Owner** ui-builder-b · **Depends** G2-03 · **Est** 1d · **Prototype** Times (07), Qibla · **Inputs** Card
-- **Acceptance criteria**
-  - [ ] ManualDial has the adjustable role with increment/decrement actions
-
-#### G2-22 · FastingCard, AvoidTimesList, PrayerStructureTable ⬜
-- **Owner** ui-builder-b · **Depends** G2-11 · **Est** 1d · **Prototype** Times (07), PrayerMore (08b) · **Inputs** DataTable
-- **Acceptance criteria**
-  - [ ] PrayerStructureTable stacks at ≥ 135% text (uses DataTable)
-
-#### G2-23 · NisabCard, ZakatCalculator, RecipientGrid ⬜
-- **Owner** ui-builder-b · **Depends** G2-03, G1-11 · **Est** 1d · **Prototype** Zakat (12) · **Inputs** `zakat.parseAmount`, `zakat.result`
-- **Acceptance criteria**
-  - [ ] ZakatCalculator input accepts digits and one decimal separator; three result states; default 8,000 from props
-  - [ ] NisabCard currency and updated date from props
-
-#### G2-24 · WordCard, WordSetHeader, NamesEntryCard, NameCard ⬜
-- **Owner** ui-builder-b · **Depends** G2-03 · **Est** 1d · **Prototype** Words (09), Names (09b), NamesMore (09c) · **Inputs** ArabicText
-- **Acceptance criteria**
-  - [ ] WordCard highlighted state (for deep-link arrival) that respects Reduce Motion
-  - [ ] Story renders all 99 NameCards in one FlashList (docs/11 §6 issue 6)
-
-#### G2-25 · HeartStateCard, ViceCard, VirtueCard ⬜
-- **Owner** ui-builder-b · **Depends** G2-06 · **Est** 1d · **Prototype** Heart (10), Heart3 (4.3), Heart4 (4.4) · **Inputs** PhraseBlock
-- **Acceptance criteria**
-  - [ ] HeartStateCard selectable, expands when selected, radio semantics across the four
-
-#### G2-26 · SplashDedication and WelcomeStep ⬜
-- **Owner** ui-builder-b · **Reviewer** add founder sign-off on the dedication rendering · **Depends** G2-03 · **Est** 1d · **Prototype** Splash (00), Main (01) · **Inputs** ArabicText, Button
-- **Acceptance criteria**
-  - [ ] Dedication text and Arabic from props; loading bar static under Reduce Motion
-  - [ ] WelcomeStep shell: "Step n of 3", Back, content slot
-
-#### G2-27 · TourOverlay and TourStartList ⬜
-- **Owner** ui-builder-b · **Depends** G2-03, G0-14 · **Est** 1d · **Prototype** TourBody, Tour (01b), TourMonths (01c), TourRefresh (01d) · **Inputs** TabBar
-- **Acceptance criteria**
-  - [ ] One component, three profiles via props; tab highlight; Back/Next/Skip; tapping a tab jumps to its stop
-  - [ ] Lesson count is a prop (docs/11 §6 issue 1)
-
-#### G2-28 · MentorCard, AskTeacherCard, NearYouList ⬜
-- **Owner** ui-builder-b · **Depends** G2-03 · **Est** 1d · **Prototype** Circle (11) · **Inputs** Card, Button
-- **Acceptance criteria**
-  - [ ] No placeholder strings in any story; MentorCard ships the "Find a mentor" state (docs/11 §6 issue 5)
-  - [ ] NearYouList rows: Friday prayer and new-Muslim circle, name · time
-
-#### G2-29 · PermissionPrompt and PlacePicker ⬜
-- **Owner** ui-builder-b · **Reviewer** add +sec · **Depends** G2-03 · **Est** 1d · **Prototype** none (NEW) · **Inputs** Button
-- **Acceptance criteria**
-  - [ ] PermissionPrompt variants location, motion, notifications; copy from props
-  - [ ] PlacePicker searches a list passed as props (no network inside)
-
-#### G2-30 · EmptyState, ErrorInline, OfflineBanner, Skeleton ⬜
-- **Owner** ui-builder-b · **Depends** G2-03 · **Est** 1d · **Prototype** none (NEW) · **Inputs** primitives
-- **Acceptance criteria**
-  - [ ] Skeleton line and card; static under Reduce Motion
-  - [ ] ErrorInline has a retry action with a label
-
-#### G2-31 · Toast, ConfirmSheet, ReportIssueSheet, ShareCard ⬜
-- **Owner** ui-builder-b · **Reviewer** add +sec (ReportIssueSheet) · **Depends** G2-05 · **Est** 1d · **Prototype** none (NEW) · **Inputs** TextArea, Button
-- **Acceptance criteria**
-  - [ ] ConfirmSheet destructive variant; focus moves into the sheet and back
-  - [ ] ReportIssueSheet emits `{lessonId, blockId, message}` only; 1000-char limit
-  - [ ] ShareCard renders a guide step as an image-ready view from props
-
-### Close-out
-
-#### G2-32 · Accessibility sweep of all 81 ⬜
-- **Owner** accessibility · **Reviewer** code-reviewer · **Gate** none · **Depends** G2-03 to G2-31 · **Est** 1d
-- **Skills** frontend-ui-engineering[a11y], browser-testing-with-devtools
-- **Context** BASE · docs/13 §4.4, §6 · docs/03 §8
-- **Prototype** none
-- **Inputs** Storybook
-- **Deliverable** checklist per component in its docs/11 row; fixes sent back to the owning builder as tasks
-- **Acceptance criteria**
-  - [ ] axe clean; 200% stories clean; Reduce Motion honoured; A11y column ✅ or 🟡 with the reason (device checks wait for G4)
-- **Tests** existing suites
-- **Out of scope** on-device VoiceOver (G4-01)
-- **Paths** write: docs/11 A11y column
-
-#### G2-33 · Tracker audit and docs/11 §6 close-out ⬜
-- **Owner** docs-keeper (with design-system for §6) · **Reviewer** code-reviewer · **Gate** none · **Depends** G2-32 · **Est** 0.5d
-- **Skills** documentation-and-adrs, context-engineering
-- **Context** BASE · docs/11 §1, §2, §6
-- **Prototype** none
-- **Inputs** merged PRs
-- **Deliverable** docs/11 summary table recomputed from rows; each §6 issue linked to the test or story that proves it; backlog statuses
-- **Acceptance criteria**
-  - [ ] Summary matches rows; no ✅ without a proof path
-- **Tests** none
-- **Out of scope** code
-- **Paths** write: docs/11, docs/backlog.md
-
-### Checkpoint G2
-- [ ] `pnpm verify:g2` prints `GATE G2: PASS (n/n)`; G0 and G1 still pass
-- [ ] docs/11 summary table printed
+#### G1-47 · Phase 2 proposed ADRs (Clerk sync, lesson finder) · ⬜
+- **Owner:** schema-architect · **Gate:** privacy · **Depends:** G0-06
+- **Skills:** documentation-and-adrs, api-and-interface-design
+- **Read:** ARCHITECTURE §6.3, §12
+- **Prototype:** n/a
+- **Inputs:** none
+- **Deliverable:** `docs/adr/018-clerk-sync.md`, `019-lesson-finder.md`, status Proposed
+- **Acceptance criteria:**
+  - [ ] Nothing built; no dependency added
+- **Tests to write first:** n/a (document)
+- **Out of scope:** any code
+- **Write:** `docs/adr/**`
 
 ---
 
-## G3 · Screens
+## G2 · Components (1 to 7 Jan 2027)
 
-**Exit criteria (`pnpm verify:g3`):**
+The remaining 48 of the 80 docs/11 components (10 built in G0, 22 in G1). Two or three `swiftui-builder` instances split by group (11 UI Kit §5): **A** Learning + Schools + Navigation, **B** Prayer & tools + Words/Names/Heart, **C** Circle & onboarding + System. Every component task: snapshot test first (light, default and AX3), view, `#Preview` per variant and state, accessibility modifiers, catalog entry, docs/11 row. Gates on every one: **fidelity, a11y**. Common fields for this phase:
 
-| Check | Passes when |
-|---|---|
-| `earlier-gates` | `verify:g0` to `verify:g2` still PASS |
-| `frozen-gates` | `git diff --stat g0-complete -- tools/verify CONSTRAINTS.md` is empty |
-| `typecheck` / `lint` / `test` | Exit 0 |
-| `routes` | Every route in PRD §4.2 exists; route files ≤ 40 lines with no logic (lint) |
-| `ui-only` | No style objects with colour, font, border or spacing literals in `apps/mobile` (screens compose `packages/ui`) |
-| `states` | Every screen with remote or location data has tests for loading, empty, error and offline using docs/09 §7 copy |
-| `ac-map` | Every AC ID in `docs/acceptance.md` maps to a test or Maestro step that passes |
-| `e2e-ios` | Maestro E2E-1 to E2E-8 pass on the iOS simulator (summary printed). iOS only (H-01) |
-| `deviations` | Each PRD §9 deviation 1 to 12 has a passing test |
-| `copy` | All UI strings from `en.json`; no em dash; no placeholder text in the app bundle |
-| `notifications` | NT suite passes and the debug screen's scheduled list (from the simulator) shows ≤ 60 correct entries |
-| `fidelity` | Every screen has an approved prototype vs app side-by-side in `docs/fidelity/screens/` |
-| `not-signed` | No ReviewRecord is marked signed by an agent |
+- **Owner:** swiftui-builder (instance in the table) · **Reviewer:** code-reviewer
+- **Skills:** frontend-ui-engineering, test-driven-development, incremental-implementation, design:accessibility-review
+- **Read:** 11 UI Kit §3 (the component's row) and §4; 03 Design System; the PRD §6 section named
+- **Inputs:** `UsoolDesign` tokens, the G0 and G1 components, copy keys from 09 §7; values in, closures out
+- **Deliverable:** the components named, each with its previews, tests, catalog entry and docs/11 row
+- **Tests to write first:** snapshots per variant and state at default and AX3, plus the interaction and accessibility tests named
+- **Out of scope:** screen wiring and data access (G3)
+- **Write:** `ios/Packages/UsoolUI/Sources/<Group>/**`, matching tests, `docs/11` rows, catalog entries
 
-### G3 packet defaults (screens tasks, unless a task says otherwise)
-- **Reviewer** code-reviewer +fid +a11y · **Gate** none
-- **Skills** frontend-ui-engineering[a11y], incremental-implementation, test-driven-development, git-workflow-and-versioning
-- **Context** BASE · the PRD §6 section named · docs/acceptance.md (that section's AC IDs) · docs/09 §7 copy · docs/11 (components used)
-- **Deliverable** thin route file in `apps/mobile/app/`, screen and hooks in `apps/mobile/src/features/<feature>/`, data through repositories and query hooks only, all states, a Maestro step for the main path (with qa-automation), side-by-side PNG in `docs/fidelity/screens/`
-- **Tests** integration tests with mocked repositories and platform wrappers; states; 200% text; each AC ID named in a test title
-- **Out of scope** new components (request one from ui-builder-a/b), domain logic changes (request from the owner), copy changes (content-writer)
-- **Paths** write: `apps/mobile/app/<routes>`, `apps/mobile/src/features/<feature>/**`
+| ID | Components | Instance | Depends | Prototype | PRD | Acceptance criteria (in addition to the contract) | Status |
+|---|---|---|---|---|---|---|---|
+| G2-01 | `SegmentedProgress`, `Chip` / `ChipGroup` | A | G0-22 | `Quiz`, `Main`, `Path`, `SchoolsCompare` | §6.1, §6.4 | Chips: `.isSelected`; group announces "1 of 5"; school-coloured selected state with text | ⬜ |
+| G2-02 | `OptionCard`, `TextArea` | A | G0-22 | `Main` | §6.1 | `OptionCard` selected = 2 pt green border + selected trait; `TextArea` 500-char limit, 3 to 5 lines, vertical axis | ⬜ |
+| G2-03 | `PrayerTick`, `NextPrayerCard` | B | G0-22 | `Home` | §6.3 | Tick toggles and exposes `.isSelected`; future tick disabled with hint; Hanafi ʿAsr description variant; no-location variant | ⬜ |
+| G2-04 | `ContinueCard`, `DimensionCard` | A | G0-22 | `Home` | §6.3, §5.4 | Percentages as input; `accessibilityValue` on bars; Essential tag optional | ⬜ |
+| G2-05 | `DhikrCounter`, `LessonCompleteToast` | A | G0-21 | `Home` | §6.3 | Counter wraps 10 → 0 with `.sensoryFeedback(.increase)`, `accessibilityValue` "n of 10"; toast respects Reduce Motion (QA §4.4) | ⬜ |
+| G2-06 | `StageAccordion`, `LessonRow` | A | G0-22 | `Path` | §6.4 | Badge states none / partial / complete with text; expanded by default; rows show tick / current ring / none | ⬜ |
+| G2-07 | `QuizQuestion`, `AnswerOption`, `ResultCard` | A | G2-01 | `Quiz` | §6.6 | Options ≥ 56 pt; locked after choice; VoiceOver announcement for correct / wrong (QA §4.4) | ⬜ |
+| G2-08 | `SchoolFilter`, `SettingsList` | A | G2-01 | `SchoolsCompare`, `SchoolsCompare2` | §6.13, §6.17 | Filter defaults to the user's school (input); `SettingsList` rows: toggle, picker, navigation, destructive | ⬜ |
+| G2-09 | `PrayerTimeCard`, `UnitBlocks` | B | G0-22 | `Times` | §6.10 | Next card outlined gold; unit blocks have a text alternative ("4 units, first two aloud") | ⬜ |
+| G2-10 | `QiblahDial` | B | G1-10 | `Qibla` | §6.11 | Rotation angle comes in as a value (short way computed in `UsoolDomain`); aligned state green ring + text; no animation with Reduce Motion; `.sensoryFeedback(.success)` on entering aligned | ⬜ |
+| G2-11 | `QiblahMiniCard`, `QiblahStats`, `ManualDial` | B | G2-10 | `Times`, `Qibla` | §6.10, §6.11 | `ManualDial` uses `.accessibilityAdjustableAction`; stats formatted from inputs | ⬜ |
+| G2-12 | `FastingCard`, `AvoidTimesList` | B | G0-22 | `Times` | §6.10 | Copy keys from 09 §7; time spans as inputs | ⬜ |
+| G2-13 | `WordCard`, `WordSetHeader`, `NamesEntryCard`, `NameCard` | B | G0-20 | `Words`, `Names`, `NamesMore` | §6.14 | `WordCard` supports a brief highlight state for deep links; Arabic tagged | ⬜ |
+| G2-14 | `HeartStateCard`, `ViceCard`, `VirtueCard` | B | G1-37 | `Heart`, `Heart3`, `Heart4` | §6.15 | `HeartStateCard` selectable (expands, selected trait) | ⬜ |
+| G2-15 | `SplashDedication` | C | G0-20, G0-21 | `Splash` | §6.0 | Gate also **founder**. Dedication from 09 §7.1 via the catalog; loading bar static with Reduce Motion; VoiceOver order Bismillah → dedication → Arabic → continue | ⬜ |
+| G2-16 | `WelcomeStep`, `TourOverlay`, `TourStartList` | C | G2-02, G0-23 | `Main`, `Tour`, `TourBody`, `TourMonths`, `TourRefresh` | §6.1, §6.2 | Tour takes profile data and `lessonCount` as inputs (never "52"); tab highlight; Back / Next / Skip | ⬜ |
+| G2-17 | `MentorCard` (find-a-mentor state), `NearYouList` | C | G0-22 | `Circle` | §6.16 | No placeholder strings possible (data required); empty states from 09 §7.7 | ⬜ |
+| G2-18 | `PermissionPrompt`, `PlacePicker` | C | G0-22, G1-15 | none (new) | §6.3, §6.11, §6.17 | Gate also **privacy**. Copy from 09 §7.5; `PlacePicker` uses `MKLocalSearchCompleter` through a protocol, results stay on the device | ⬜ |
+| G2-19 | `EmptyState`, `ErrorInline`, `OfflineBanner`, `Skeleton` | C | G0-22 | none (new) | §6.10 states | Copy from 09 §7.7; skeleton via `.redacted(reason: .placeholder)` | ⬜ |
+| G2-20 | `Toast`, `ConfirmSheet`, `ReportIssueSheet` | C | G0-21, G2-02 | none (new) | §6.5, §6.17 | Gate also **privacy** (report sheet sends lesson id, block id, text only). Undo toast 5 s; Reduce Motion | ⬜ |
+| G2-21 | `NotesLockGate` + `Authenticating` protocol | C | G1-41 | none (new) | §6.5, §6.17 | Gate also **privacy**. Locked / unlocking / unlocked / hidden when no passcode; live `LAContext` `.deviceOwnerAuthentication` in `UsoolPlatform`; unlock lasts until background; SP-9 unit test | ⬜ |
 
-### Shell and shared data
+### Platform services and the component audit
 
-#### G3-01 · Route map, tabs and deep links ⬜
-- **Owner** screens-learn · **Depends** G2 complete · **Est** 1d · **Prototype** Home (02) tab bar · **Inputs** TabBar
-- **Context** add PRD §4.1, §4.2 · ARCHITECTURE.md §4.1
-- **Deliverable** every route in PRD §4.2 as a thin file (placeholder screens render an EmptyState until their task lands); tab layout; `usool://` scheme and `https://usool.app/l/*`, `/p/*` link config (associated domains wait for H-13)
-- **Acceptance criteria**
-  - [ ] Every route reachable in a test; unknown lesson id shows an EmptyState
-  - [ ] Partner link `/p/{slug}` stores only the partner slug
+#### G2-22 · Accessibility audit of the full component catalog · ⬜
+- **Owner:** test-runner · **Gate:** a11y · **Depends:** G2-01 to G2-21
+- **Skills:** test-driven-development, constraint-driven-development, design:accessibility-review
+- **Read:** 11 UI Kit §1 (A11y column); QA §4.4, §6
+- **Prototype:** n/a
+- **Inputs:** catalog
+- **Deliverable:** catalog audit UI test at default, AX3 and AX5 with Reduce Motion on; A11y column ticks in docs/11 for every component that passes, with the checklist in the PR
+- **Acceptance criteria:**
+  - [ ] `performAccessibilityAudit()` 0 issues for all 80 components
+  - [ ] Any failure filed back to swiftui-builder as a failing test
+- **Tests to write first:** `CatalogAuditTests` extended to every catalog page and text size
+- **Out of scope:** screen audits (G3 journeys)
+- **Write:** `ios/UsoolUITests/**`, `docs/11` (A11y column only)
 
-#### G3-02 · Prayer times query hooks ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +sec +doubt · **Gate** privacy · **Depends** G1-01, G1-18, G1-25 · **Est** 1d · **Prototype** Times (07)
-- **Skills** test-driven-development, source-driven-development, performance-optimization
-- **Context** BASE · ARCHITECTURE.md §5.1 · PRD §6.3, §6.10 · docs/09 §8
-- **Inputs** cache repos, api-client, domain
-- **Deliverable** `usePrayerTimes(area, method, school)`: SQLite cache → Edge Function (both ʿAsr schools) → adhan for gaps; 30-day window rolled daily; at most one network call per day per area; drift > 5 min emits a Sentry warning with area key and method only
-- **Acceptance criteria**
-  - [ ] Offline first launch returns device times marked `source=device`
-  - [ ] Cache hit makes zero network calls
-- **Tests** integration with mocked client and clock
-- **Out of scope** UI
-- **Paths** write: `apps/mobile/src/features/prayer/data/**`
+#### G2-23 · Haptics, idle timer and network monitor in `UsoolPlatform` · ⬜
+- **Owner:** swiftui-builder · **Gate:** none · **Depends:** G0-03
+- **Skills:** test-driven-development, source-driven-development
+- **Read:** PRD §3 (keep awake, haptics); 11 UI Kit `OfflineBanner`
+- **Prototype:** n/a
+- **Inputs:** none
+- **Deliverable:** `IdleTimerControlling` (restores the previous value on exit), `NetworkMonitoring` (`NWPathMonitor`), haptic helpers; live + mock implementations
+- **Acceptance criteria:**
+  - [ ] Idle timer always restored, including when the view disappears unexpectedly
+- **Tests to write first:** mock-based tests for restore and network transitions
+- **Out of scope:** UI
+- **Write:** `ios/Packages/UsoolPlatform/Sources/{IdleTimer,Network,Haptics}/**`, tests
 
-#### G3-03 · Location permission flow and city picker data ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +sec +arch · **Gate** privacy · **Depends** G1-10, G2-29 · **Est** 1d · **Prototype** Home (02) no-location state
-- **Skills** source-driven-development, test-driven-development
-- **Context** BASE · docs/10 §2.2 · docs/09 §7.5 · PRD §6.3 first-run, §8 store compliance · ARCHITECTURE.md §10 (location denied)
-- **Inputs** platform wrappers, PermissionPrompt, PlacePicker
-- **Deliverable** in-context location flow (pre-prompt, then system dialog; never on launch); offline city list for PlacePicker (source and licence in an ADR line); profile `location_mode`, `place_name`, `lat`, `lon`, `timezone` written; iOS purpose strings from docs/09 §7.5
-- **Acceptance criteria**
-  - [ ] Declining shows the city picker and never re-asks automatically
-  - [ ] Toronto is never assumed silently in a production build
-- **Tests** integration with mocked permission results
-- **Out of scope** compass permission (G3-18)
-- **Paths** write: `apps/mobile/src/platform/location/**`, `apps/mobile/src/features/location/**`, `apps/mobile/app.config.ts` (purpose strings, **grant**)
+#### G2-24 · Opt-in analytics and scrubbed crash reporting · ⬜
+- **Owner:** swiftui-builder (schema-architect adds ADR lines for PostHog iOS and sentry-cocoa) · **Gate:** privacy · **Depends:** G0-03, G0-37; H-11 (keys)
+- **Skills:** test-driven-development, observability-and-instrumentation, security-and-hardening
+- **Read:** 10 Onboarding §6; ARCHITECTURE §7 (sensitive data), §9; PRD §8
+- **Prototype:** n/a
+- **Inputs:** event table
+- **Deliverable:** `AnalyticsEvent` enum with typed associated values (no `String` payloads); `Analytics` protocol with PostHog live implementation that starts opted out, never identifies, no person profiles, IP capture off, no session replay; `CrashReporting` with sentry-cocoa, `sendDefaultPii = false`, `beforeSend` strips intention and reflection text and coordinates; both disabled when keys are absent
+- **Acceptance criteria:**
+  - [ ] Nothing is sent before opt-in (mock transport test, SP-3)
+  - [ ] Every 10 Onboarding §6 event exists with exactly its properties (SP-4 schema)
+  - [ ] `beforeSend` test removes planted note text (SP-5)
+- **Tests to write first:** the three tests above
+- **Out of scope:** consent UI (G3-19)
+- **Write:** `ios/Packages/UsoolPlatform/Sources/{Analytics,Crash}/**`, tests
 
-### Learn screens (screens-learn)
+---
 
-#### G3-04 · Startup sequence and Opening ⬜
-- **Owner** screens-learn · **Reviewer** add founder (dedication) · **Gate** founder · **Depends** G3-01, G1-14, G1-35, G3-02 · **Est** 1d · **Prototype** Splash (00)
-- **Context** add PRD §6.0 · ARCHITECTURE.md §4.4 · docs/09 §7.1
-- **Deliverable** Opening rendered with no awaits before first paint; parallel startup steps; routing rule from `opening.routeAt`; shows again after > 30 min in background
-- **Acceptance criteria**
-  - [ ] All PRD §6.0 ACs (shown every cold launch, never twice within 30 min, dedication exact, VoiceOver order, tap after 0.5 s)
-  - [ ] Offline advances at 2 s; Reduce Motion static bar
+## G3 · Screens (5 to 14 Jan 2027)
 
-#### G3-05 · Welcome, one step per screen ⬜
-- **Owner** screens-learn · **Depends** G3-01, G1-17 · **Est** 1d · **Prototype** Main (01)
-- **Context** add PRD §6.1 · docs/09 §7.2 · docs/10 §2.1
-- **Deliverable** three Welcome steps, "What's this?" opens 1.4 in a sheet and returns, writes profile fields
-- **Acceptance criteria**
-  - [ ] All PRD §6.1 ACs; school note changes with the chip; intention ≤ 500 chars, stored on device only
+Every screen in PRD §6 as a feature module with an `@Observable` view model and its loading, empty, error and offline states, built only from components that are Code + Preview + Test ✅ (11 UI Kit §1 rule). Screen tasks carry **fidelity** and **a11y** gates; the fidelity snapshot goes side by side with the prototype frame in the PR. Common fields for swiftui-builder screen tasks:
 
-#### G3-06 · Quick tour ⬜
-- **Owner** screens-learn · **Depends** G3-05, G1-14 · **Est** 1d · **Prototype** Tour (01b), TourMonths (01c), TourRefresh (01d), TourBody
-- **Context** add PRD §6.2 · docs/09 §7.3 · docs/10 §3
-- **Deliverable** tour screen for three profiles over simulated tab previews; Skip; finish stop with start lessons and "Go to Today"; replay from Today "?"
-- **Acceptance criteria**
-  - [ ] All PRD §6.2 ACs; the lesson count comes from the content pack (49)
+- **Skills:** frontend-ui-engineering, test-driven-development, incremental-implementation, design:accessibility-review, performance-optimization
+- **Context:** PRD §6 section for the screen; 09 §7 copy keys; ARCHITECTURE §4.2
+- **Tests to write first:** view-model tests (Swift Testing, mocks for repositories and platform) for every AC; screen snapshot per state at iPhone 17 and iPhone SE (3rd gen), default and AX3
+- **Write:** `ios/Packages/UsoolFeatures/Sources/<Feature>/**`, matching tests
 
-#### G3-07 · Today: header, next prayer and prayer ticks ⬜
-- **Owner** screens-learn · **Depends** G3-02, G3-03, G1-17 · **Est** 1d · **Prototype** Home (02)
-- **Context** add PRD §6.3 · docs/09 §7.4
-- **Deliverable** header (greeting with Hijri, "?", Circle, Settings gear), NextPrayerCard wired, tappable ticks with 5 s undo, not-started toast, midnight reset
-- **Acceptance criteria**
-  - [ ] Times equal the Prayer tab's; ticks persist and reset at local midnight; renders ≤ 300 ms from cache (integration timing test)
+A task below that lists its own Skills, Tests or Write replaces these defaults.
 
-#### G3-08 · Today: Continue, dimensions, remembrance and moments ⬜
-- **Owner** screens-learn · **Depends** G3-07, G1-12 · **Est** 1d · **Prototype** Home (02)
-- **Context** add PRD §6.3 · docs/10 §3, §4, §5.3 · docs/09 §7.4
-- **Deliverable** ContinueCard, three DimensionCards, DhikrCounter with haptic, first-run no-location card, welcome-back line (> 7 days), Friday card, first prayer and Essentials-done moments (once each, via `kv`)
-- **Acceptance criteria**
-  - [ ] Counter resets at local midnight; moments never repeat; no guilt or streak language
+#### G3-01 · App shell: tab view, custom tab bar, navigation and mock injection · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-23, G1-36
+- **Skills:** frontend-ui-engineering, test-driven-development, source-driven-development
+- **Read:** ARCHITECTURE §4.1 (navigation), §4.4; PRD §4; QA §4.8 (launch arguments)
+- **Prototype:** `Home`, `Path`, `Times`, `Words`, `Heart`
+- **Inputs:** components, repositories, platform protocols
+- **Deliverable:** `UsoolApp`, `RootView`, `TabView` with the system bar hidden and `UsoolTabBar`, one `NavigationStack` per tab with typed paths, a dependency container, launch arguments that swap in a fixed clock, mock location (Toronto), scripted heading, recording notification centre, mock authenticator and the local API base URL
+- **Acceptance criteria:**
+  - [ ] App target files ≤ 60 lines each, no logic
+  - [ ] Every PRD §4.2 destination is a typed route
+- **Tests to write first:** a UI test that switches all five tabs under mocks; route enum tests
+- **Out of scope:** individual screens
+- **Write:** `ios/Usool/**`, `ios/Packages/UsoolFeatures/Sources/App/**`
 
-#### G3-09 · The Path ⬜
-- **Owner** screens-learn · **Depends** G3-01, G1-12 · **Est** 1d · **Prototype** Path (03)
-- **Context** add PRD §6.4 · docs/09 §1.1
-- **Deliverable** Path screen with filter chips (default by start point, persisted), StageAccordions, LessonRows
-- **Acceptance criteria**
-  - [ ] All PRD §6.4 ACs; state updates on return from a lesson; back restores scroll position
+#### G3-02 · Opening · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y, founder · **Depends:** G3-01, G2-15, G1-14
+- **Read:** PRD §6.0; ARCHITECTURE §4.4; QA OP-1, OP-2
+- **Prototype:** `Splash`
+- **Inputs:** `Opening.shouldShow` / `shouldRoute`, startup `TaskGroup`
+- **Deliverable:** Opening screen with the startup sequence and routing (first launch → Welcome, else Today); background > 30 min shows it again
+- **Acceptance criteria:**
+  - [ ] Shows on every cold launch and after > 30 min in background; never twice within 30 min
+  - [ ] Advances at max(2.0 s, data ready), cap 3.0 s; tap after 0.5 s
+  - [ ] First frame with no awaits before it; signpost for launch metrics
+- **Out of scope:** Welcome
 
-#### G3-10 · Lesson screen on real components ⬜
-- **Owner** screens-learn · **Depends** G1-37, G2 complete · **Est** 1d · **Prototype** Lesson (04) and lesson frames
-- **Context** add PRD §6.5 · docs/09 §2
-- **Deliverable** registry swapped to G2 block components; LessonTopBar (derived position, fixes "2 / 4"), LessonHeader, Show Arabic (setting + per-block reveal), user's school highlight in SchoolDiffCard, SchoolFooter
-- **Acceptance criteria**
-  - [ ] 49 lessons render with no per-lesson layout code; 200% text without overlap; Arabic read with Arabic voice
+#### G3-03 · Welcome (three steps) · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-01, G2-01, G2-02, G2-16, G1-16
+- **Read:** PRD §6.1; 09 §7.2
+- **Prototype:** `Main`
+- **Inputs:** Profile repository
+- **Deliverable:** one step per screen with "Step n of 3" and Back; "What's this?" opens 1.4 in a sheet
+- **Acceptance criteria:**
+  - [ ] Defaults `new` and `unsure`; Back keeps answers; writes `Profile` fields and `welcomeCompletedAt`
+  - [ ] "Begin the path" opens the tour for the chosen profile; Welcome never shows again unless reset
+- **Out of scope:** tour
 
-#### G3-11 · Lesson progress, completion, words, reflect and report ⬜
-- **Owner** screens-learn · **Reviewer** add +sec (report) · **Gate** privacy · **Depends** G3-10, G1-24 · **Est** 1d · **Prototype** lesson frames
-- **Context** add PRD §6.5, §5.2 · docs/09 §7.10
-- **Deliverable** `in_progress` + `last_block_id` on scroll, `completed` on final button, LessonCompleteToast, KeyPoints, WordLinks deep links, ReflectCard private note, NextLessonButton logic, ReportIssueSheet → `report-content`
-- **Acceptance criteria**
-  - [ ] Report sends lesson id, block id, content version, message, app version only (asserted on the request)
+#### G3-04 · Quick tour · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-03, G2-16
+- **Read:** PRD §6.2; 09 §7.3
+- **Prototype:** `Tour`, `TourBody`, `TourMonths`, `TourRefresh`
+- **Inputs:** `Tour.profile`, content tour data
+- **Deliverable:** tour with 8 stops per profile, skip, replay from "?" on Today
+- **Acceptance criteria:**
+  - [ ] Lesson count derived (49); each profile's intro, Continue preview, Path view and three start lessons
+  - [ ] Skip → Today and sets `tourCompletedAt`
+- **Out of scope:** none
 
-#### G3-12 · Check-in screen ⬜
-- **Owner** screens-learn · **Depends** G3-10, G1-13, G1-27 · **Est** 1d · **Prototype** Quiz (05)
-- **Context** add PRD §6.6
-- **Deliverable** check-in route driven by `checkin.reduce`, attempts saved, results, Try again
-- **Acceptance criteria**
-  - [ ] All PRD §6.6 ACs; verdicts announced to screen readers
+#### G3-05 · Today · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-01, G2-03, G2-04, G2-05, G1-01, G1-02, G1-13, G1-17, G1-18
+- **Read:** PRD §6.3; 10 Onboarding §4, §5.3
+- **Prototype:** `Home`
+- **Inputs:** schedule, progress, repositories
+- **Deliverable:** header (Hijri greeting, "?", Circle, Settings), NextPrayerCard with ticks and undo, Continue, dimensions, dhikr; first-run variants (no location, returning > 7 days, first Friday)
+- **Acceptance criteria:**
+  - [ ] Times equal the Prayer tab; ticks persist and reset at local midnight; future tick shows the toast
+  - [ ] Renders in ≤ 300 ms from cache (signpost)
+- **Out of scope:** "pray now" bridge (G3-10)
 
-### Practice screens (screens-practice)
+#### G3-06 · The Path · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-01, G2-06, G1-13
+- **Read:** PRD §6.4; 09 §1.1
+- **Prototype:** `Path`
+- **Inputs:** `PathView.build`, progress
+- **Deliverable:** Path with filter chips (default by start point, persisted), seven accordions
+- **Acceptance criteria:**
+  - [ ] Order and titles exactly as 09 §1.1; state updates on return from a lesson
+- **Out of scope:** none
 
-#### G3-13 · Wudu guide and guide mode ⬜
-- **Owner** screens-practice · **Depends** G3-10 · **Est** 1d · **Prototype** Wudu (06)
-- **Context** add PRD §6.7
-- **Deliverable** guide template screen for 3.3 (and 3.4); "Step through it" one-step-per-screen view with keep-awake
-- **Acceptance criteria**
-  - [ ] 9 steps with the right tags and counts; dua Arabic byte-equal to reviewed content; keep-awake restored on exit
+#### G3-07 · Lesson screen · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y, privacy · **Depends:** G1-45, G1-48, G2-20, G2-21, G1-16
+- **Read:** PRD §6.5
+- **Prototype:** `Lesson` and all lesson frames
+- **Inputs:** renderer, repositories, settings
+- **Deliverable:** top bar, header, blocks, key points, words, Reflect with private note behind `NotesLockGate`, school footer, primary button, "Report an issue"; progress saved on scroll; completion on the final button; Show Arabic setting
+- **Acceptance criteria:**
+  - [ ] All 49 lessons open; back returns to the same Path scroll position
+  - [ ] User's school highlighted in every `schoolDiff` (none when `unsure`)
+  - [ ] Report sends only lesson id, block id, content version, message, app version
+- **Out of scope:** check-in (G3-08)
 
-#### G3-14 · How to pray and the "pray now" bridge ⬜
-- **Owner** screens-practice · **Depends** G3-10, G3-02 · **Est** 1d · **Prototype** Prayer (08)
-- **Context** add PRD §6.8 · docs/10 §3.1
-- **Deliverable** prayerSteps template for 3.5; bridge shown at the end when a prayer is in its time
-- **Acceptance criteria**
-  - [ ] 12 steps in order with exact text; al-Fatihah and al-Ikhlas from the verified snapshot
+#### G3-08 · Check-in · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-07, G1-12, G1-16
+- **Read:** PRD §6.6; QA CI-1 to CI-4
+- **Prototype:** `Quiz`
+- **Inputs:** reducer, check-in content
+- **Deliverable:** check-in flow saving `CheckinAttempt`
+- **Acceptance criteria:**
+  - [ ] Behaviour equals the reducer; verdict announced to VoiceOver; Try again resets
+- **Out of scope:** none
 
-#### G3-15 · Large-steps mode ⬜
-- **Owner** screens-practice · **Depends** G3-14 · **Est** 1d · **Prototype** none (NEW)
-- **Context** add PRD §6.8 (large steps)
-- **Deliverable** `/lesson/3.5/large-steps`: one step per screen, transliteration 24 pt, Arabic optional, tap anywhere to advance, keep-awake, no tab bar; exit to Today offering "Mark {prayer} as prayed"
-- **Acceptance criteria**
-  - [ ] Keep-awake on during, restored after; mark-prayed offer only inside the prayer's time
+#### G3-09 · Wudu guide and guide mode · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-07, G2-23
+- **Read:** PRD §6.7
+- **Prototype:** `Wudu`
+- **Inputs:** lesson 3.3
+- **Deliverable:** "Step through it" one-step-per-screen mode with big type and idle timer disabled
+- **Acceptance criteria:**
+  - [ ] 9 steps with tags and counts; duʿaʾ text identical to the reviewed content
+  - [ ] Idle timer restored on exit
+- **Out of scope:** none
 
-#### G3-16 · Prayer reference ⬜
-- **Owner** screens-practice · **Depends** G3-10 · **Est** 0.5d · **Prototype** PrayerMore (08b)
-- **Context** add PRD §6.9
-- **Deliverable** 3.6 screen with PrayerStructureTable
-- **Acceptance criteria**
-  - [ ] Table becomes stacked rows at ≥ 135% text
+#### G3-10 · How to pray, Large steps and the "pray now" bridge · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-07, G3-05, G2-23
+- **Read:** PRD §6.8; 10 Onboarding §3.1
+- **Prototype:** `Prayer`
+- **Inputs:** lesson 3.5, schedule
+- **Deliverable:** walkthrough, `.largeSteps` full-screen cover (transliteration 24 pt, tap to advance, no tab bar), exit to Today offering "Mark {prayer} as prayed"
+- **Acceptance criteria:**
+  - [ ] 12 steps in order; al-Fatihah and al-Ikhlas from the verified source
+  - [ ] Screen stays awake in Large steps and restores the setting on exit
+- **Out of scope:** none
 
-#### G3-17 · Prayer tab ⬜
-- **Owner** screens-practice · **Depends** G3-02, G3-03 · **Est** 1d · **Prototype** Times (07)
-- **Context** add PRD §6.10 · docs/09 §8
-- **Deliverable** Prayer tab (also lesson 3.7) with times, QiblahMiniCard, FastingCard, avoid times, checklist, method footnote, "Mark this lesson as learned"
-- **Acceptance criteria**
-  - [ ] All four states (loading skeleton, no location, API error with cache, API error without cache); Toronto 29 Nov 2026 equals the prototype
+#### G3-11 · Prayer tab (lesson 3.7) · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-09, G2-11, G2-12, G1-06, G1-18
+- **Read:** PRD §6.10
+- **Prototype:** `Times`
+- **Inputs:** repository, schedule, qiblah
+- **Deliverable:** Prayer tab with all states (loading placeholders, no location, cached with "Updated", device-calculated note) and "Mark this lesson as learned"
+- **Acceptance criteria:**
+  - [ ] Toronto 29 Nov 2026 under mocks equals the prototype snapshot exactly
+- **Out of scope:** compass screen
 
-#### G3-18 · Compass heading, orientation and haptics ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +doubt +sec · **Gate** privacy · **Depends** G1-07, G1-10 · **Est** 1d · **Prototype** Qibla
-- **Skills** source-driven-development, performance-optimization, test-driven-development
-- **Context** BASE · PRD §6.11 · ARCHITECTURE.md §5.3 · docs/10 §2.2 (motion) · docs/09 §7.5, §7.7 (compass errors)
-- **Inputs** heading wrapper, qiblah domain
-- **Deliverable** `useQiblahHeading()`: `trueHeading` preferred, `magHeading` fallback with a note, low-pass α 0.25, orientation corrected, UI at ≤ 30 fps, screen-reader announcements at most every 2 s and only on ≥ 5° change, one light haptic per alignment; motion pre-prompt; failure states (denied, none after 3 s, unavailable)
-- **Acceptance criteria**
-  - [ ] Haptic fires once per alignment (test with a mocked heading stream)
-  - [ ] Listener stops when the screen loses focus
-- **Tests** hook tests with mocked streams
-- **Out of scope** screen layout
-- **Paths** write: `apps/mobile/src/platform/heading/**`, `apps/mobile/src/features/qiblah/data/**`
+#### G3-12 · Qiblah compass · ⬜
+- **Owner:** swiftui-builder (formulas-engineer reviews the heading wiring) · **Gate:** fidelity, a11y, doubt · **Depends:** G2-10, G2-11, G2-18, G1-15
+- **Read:** PRD §6.11; ARCHITECTURE §5.3
+- **Prototype:** `Qibla`
+- **Inputs:** heading and location services
+- **Deliverable:** compass with live heading, manual dial, failure copy, VoiceOver announcements throttled to one per 2 s and only on ≥ 5° change, haptic once per alignment
+- **Acceptance criteria:**
+  - [ ] Toronto → 54.6°, 10,496 km; short-way rotation; works with location off using the chosen city
+- **Out of scope:** none
 
-#### G3-19 · Qiblah screen ⬜
-- **Owner** screens-practice · **Depends** G3-18, G3-03 · **Est** 1d · **Prototype** Qibla
-- **Context** add PRD §6.11
-- **Deliverable** qiblah screen with QiblahDial, offset text, QiblahStats, buttons, manual dial, tips
-- **Acceptance criteria**
-  - [ ] Toronto → 54.6°, 10,496 km; works with location off using the chosen city; manual dial works with the sensor off
+#### G3-13 · Zakah lesson with live nisab · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-44, G1-48, G1-18
+- **Read:** PRD §6.12
+- **Prototype:** `Zakat`
+- **Inputs:** `/nisab` via repository, currency setting
+- **Deliverable:** nisab slot filled with live data, currency from region or CAD, "Updated {date}"
+- **Acceptance criteria:**
+  - [ ] PRD §6.12 AC values under mocks (8,000 / 20,000 / 1,000)
+- **Out of scope:** none
 
-#### G3-20 · Zakah ⬜
-- **Owner** screens-practice · **Depends** G3-10, G1-23 · **Est** 1d · **Prototype** Zakat (12)
-- **Context** add PRD §6.12 · docs/09 §7.7 (`error.nisabFailed`), §8
-- **Deliverable** zakat template for 3.9 with live nisab (12 h cache), currency from region or Settings, calculator, disclaimer
-- **Acceptance criteria**
-  - [ ] ZK values reproduce in the UI; nisab failure shows the last value and date
+#### G3-14 · Four schools (1.4) and Schools compared · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-08, G1-48
+- **Read:** PRD §6.13
+- **Prototype:** `Schools`, `SchoolsCompare`, `SchoolsCompare2`
+- **Inputs:** content
+- **Deliverable:** both compare pages with filter defaulting to the user's school
+- **Acceptance criteria:**
+  - [ ] Filter shows only rows including the chosen school; every issue appears in at least one lesson's `schoolDiff` (content test, backend-builder adds it to CT)
+- **Out of scope:** none
 
-#### G3-21 · Four schools and Schools compared ⬜
-- **Owner** screens-practice · **Depends** G3-10 · **Est** 1d · **Prototype** Schools (1.4), SchoolsCompare (13), SchoolsCompare2 (13b)
-- **Context** add PRD §6.13
-- **Deliverable** 1.4 with ImamCards; `/schools/compare/[1|2]` with SchoolFilter defaulting to the user's school
-- **Acceptance criteria**
-  - [ ] Filter shows only rows that include the chosen school; content test that every compared issue appears in some lesson's schoolDiff
+#### G3-15 · Words and the 99 Names · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-13
+- **Read:** PRD §6.14
+- **Prototype:** `Words`, `Names`, `NamesMore`
+- **Inputs:** content
+- **Deliverable:** Words tab (three sets) and Names as one lazy list with jump-to-number
+- **Acceptance criteria:**
+  - [ ] 58 words and 99 names in prototype order; deep link scrolls to and highlights a word
+  - [ ] No scroll hitches in the perf test (QA §8)
+- **Out of scope:** flashcards (Phase 2)
 
-#### G3-22 · Words and the 99 Names ⬜
-- **Owner** screens-practice · **Depends** G3-01 · **Est** 1d · **Prototype** Words (09), Names (09b), NamesMore (09c)
-- **Context** add PRD §6.14
-- **Deliverable** Words tab, `/words/[setId]#[wordId]` deep link with scroll-to and highlight, `/words/names` FlashList with jump-to-number (1 to 99)
-- **Acceptance criteria**
-  - [ ] All 58 words and 99 Names in prototype order and wording; deep link highlights the word
+#### G3-16 · Heart · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-14, G1-17
+- **Read:** PRD §6.15
+- **Prototype:** `Heart`
+- **Inputs:** content, `HeartCheckin` repository
+- **Deliverable:** Heart tab with the selectable state check-in
+- **Acceptance criteria:**
+  - [ ] No score or history shown; selection saved
+- **Out of scope:** journal (Phase 2)
 
-#### G3-23 · Heart ⬜
-- **Owner** screens-practice · **Depends** G3-01, G1-17 · **Est** 0.5d · **Prototype** Heart (10)
-- **Context** add PRD §6.15
-- **Deliverable** Heart tab with selectable state (saves `heart_checkin`), vices, virtues, link to Stage 4
-- **Acceptance criteria**
-  - [ ] No score and no history shown
+#### G3-17 · Circle · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y, privacy · **Depends:** G2-17, G2-18, G1-24, G1-18; H-12 (verified partners)
+- **Read:** PRD §6.16; 09 §7.8; ARCHITECTURE §5.5
+- **Prototype:** `Circle`
+- **Inputs:** `/directory` cache, device location
+- **Deliverable:** mentor section (partner set / find a mentor; no "Ask a teacher" section, H-15), Near you within 50 km sorted by distance computed on the device, "Tell us" mail compose
+- **Acceptance criteria:**
+  - [ ] Location never sent for this screen (SP-2 check in the network mock)
+  - [ ] No placeholder text possible; empty states from 09 §7
+- **Out of scope:** mentor matching (Phase 2)
 
-#### G3-24 · Circle ⬜
-- **Owner** screens-practice · **Reviewer** add +sec · **Gate** privacy · **Depends** G1-15, G1-20, G3-03 · **Est** 1d · **Prototype** Circle (11)
-- **Context** add PRD §6.16 · docs/09 §7.7, §7.8
-- **Deliverable** Circle with mentor section (partner from link or "Find a mentor"), Ask a teacher sheet filtered by school (opens in browser), Near you within 50 km, "Tell us" mailto, empty states
-- **Acceptance criteria**
-  - [ ] No placeholder text ever; only rows verified within 12 months; works with zero partners (H-12 may still be open)
-
-#### G3-25 · Settings: prayer times and reminders ⬜
-- **Owner** screens-practice · **Depends** G3-03, G3-27 · **Est** 1d · **Prototype** none (NEW)
-- **Context** add PRD §6.17 · docs/09 §7.9
-- **Deliverable** Location, calculation method, ʿAsr school override, per-prayer reminders, quiet hours
-- **Acceptance criteria**
+#### G3-18 · Settings: prayer times, learning and zakah · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-08, G2-18, G1-17
+- **Read:** PRD §6.17; 09 §7.9
+- **Prototype:** none (new)
+- **Inputs:** settings repository
+- **Deliverable:** location, method, ʿAsr school override, per-prayer notifications, quiet hours, school of law, starting point, Show Arabic, replay tour, currency
+- **Acceptance criteria:**
   - [ ] Every change applies immediately; notifications rescheduled within 1 s
+- **Out of scope:** privacy section (G3-19)
 
-#### G3-26 · Settings: learning, zakah, privacy and about ⬜
-- **Owner** screens-practice · **Reviewer** add +sec, founder (About) · **Gate** founder · **Depends** G3-25, G1-19, G1-39 · **Est** 1d · **Prototype** none (NEW)
-- **Context** add PRD §6.17 · docs/09 §7.9
-- **Deliverable** school (reopens Welcome step 2), starting point, Show Arabic, replay tour, currency, analytics toggle, Export my data (share sheet), Reset progress (ConfirmSheet), About (dedication, how content is checked, share, licences, version)
-- **Acceptance criteria**
-  - [ ] Reset clears everything except the analytics choice and shows Welcome next launch
-  - [ ] About's book attribution follows H-08 (Sandala decision); `{reviewer}` filled only once H-04 is answered
+#### G3-19 · Settings: privacy and about · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y, privacy · **Depends:** G3-18, G2-21, G2-24, G1-19
+- **Read:** PRD §6.17; 10 Onboarding §6 (consent copy)
+- **Prototype:** none (new)
+- **Inputs:** exporter, resetter, analytics, authenticator
+- **Deliverable:** analytics opt-in (off by default), notes lock (requires a successful check to turn on; hidden without a passcode; Touch ID wording where relevant), export via share sheet, reset with confirm, About (dedication identical to Opening, how content is checked, share, licences, version)
+- **Acceptance criteria:**
+  - [ ] Reset leaves only the analytics choice and shows Welcome next launch
+- **Out of scope:** none
 
-#### G3-27 · Notification scheduling, permission and debug screen ⬜
-- **Owner** prayer-sensors · **Reviewer** code-reviewer +doubt +sec · **Gate** privacy · **Depends** G1-06, G1-18, G3-02 · **Est** 1d · **Prototype** none
-- **Skills** test-driven-development, source-driven-development
-- **Context** BASE · PRD §7.2 · ARCHITECTURE.md §5.2 · docs/10 §2.2, §5.2 · docs/09 §7.5, §7.6
-- **Inputs** plan and diff, notifications wrapper
-- **Deliverable** scheduler that applies `diff` to the OS and `notification_schedule`; triggers (daily first open, location, method, school, prefs, timezone change); permission pre-prompt after the first marked prayer or finished wudu guide; tap opens Today; dev-only debug screen listing scheduled notifications
-- **Acceptance criteria**
-  - [ ] Unchanged prefs cause no OS calls (NT-3 end to end)
-  - [ ] Debug screen excluded from production builds
-- **Tests** integration with a mocked OS scheduler
-- **Out of scope** learning nudges and Friday reminder UI beyond the toggle (P2 unless Josh asks)
-- **Paths** write: `apps/mobile/src/platform/notifications/**`, `apps/mobile/src/features/notifications/**`
+#### G3-20 · Notification permission flow and scheduler wiring · ⬜
+- **Owner:** formulas-engineer · **Gate:** doubt, privacy · **Depends:** G1-09, G2-18, G3-05
+- **Skills:** test-driven-development, source-driven-development, doubt-driven-development
+- **Read:** PRD §7.2; 10 Onboarding §2.2, §5.2; ARCHITECTURE §5.2
+- **Prototype:** none
+- **Inputs:** scheduler, permission prompt
+- **Deliverable:** authorization only from the reminders prompt; scheduling on every trigger; notification tap routes to Today
+- **Acceptance criteria:**
+  - [ ] Never prompts at launch; ≤ 60 pending; text "{Prayer} has begun · {time}"
+- **Tests to write first:** integration tests with the recording centre for each trigger
+- **Out of scope:** none
+- **Write:** `ios/Packages/UsoolPlatform/Sources/Notifications/**`, `ios/Packages/UsoolFeatures/Sources/Notifications/**`
 
-#### G3-28 · Wire analytics events ⬜
-- **Owner** analytics-observability · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G1-39 and the screens it touches · **Est** 1d · **Prototype** none
-- **Skills** observability-and-instrumentation, security-and-hardening
-- **Context** BASE · docs/10 §6
-- **Inputs** typed `track()`
-- **Deliverable** every event in docs/10 §6 fired from the right place; tour finish opt-in line
-- **Acceptance criteria**
-  - [ ] Event map test: each docs/10 §6 event has exactly one call site; nothing fires before opt-in
-- **Tests** integration
-- **Out of scope** dashboards (G4-17)
-- **Paths** write: call sites in features (**grant**, one line each), `apps/mobile/src/platform/analytics/**`
+#### G3-21 · Deep links, universal links and correction-pack refresh · ⬜
+- **Owner:** swiftui-builder · **Gate:** fidelity, doubt (correction pack) · **Depends:** G3-01, G1-36, G1-24; H-13 (domain)
+- **Read:** PRD §4.2 (deep links); ARCHITECTURE §5.4
+- **Prototype:** n/a
+- **Inputs:** router, `/config`
+- **Deliverable:** `usool://lesson/<id>`, `usool://words/<set>/<word>`, universal links `/l/`, `/p/` (partner sets Circle partner only); `/config` read on launch and newer verified pack downloaded from Supabase Storage
+- **Acceptance criteria:**
+  - [ ] E2E-8 routes; partner link stores no identity
+- **Out of scope:** AASA hosting (H-13)
 
-### End-to-end, audits and beta
+### E2E, fidelity and beta (test-runner unless noted)
 
-#### G3-29 · Maestro setup, E2E-1 and E2E-7 ⬜
-- **Owner** qa-automation · **Reviewer** code-reviewer · **Gate** none · **Depends** G3-04 to G3-09, H-02 (Maestro) · **Est** 1d · **Prototype** Splash, Main, Tour, Home, Path
-- **Skills** test-driven-development, debugging-and-error-recovery, ci-cd-and-automation
-- **Context** BASE · docs/13 §4.8
-- **Inputs** dev build, mocked location (Toronto) and clock
-- **Deliverable** `e2e/` Maestro config, test build profile with mock hooks (location, time, heading), E2E-1 and E2E-7; CI smoke job
-- **Acceptance criteria**
-  - [ ] Both pass on the iOS simulator three runs in a row (no flakes)
-- **Tests** Maestro
-- **Out of scope** other journeys
-- **Paths** write: `e2e/**`
+Common fields: **Skills** test-driven-development, ci-cd-and-automation, debugging-and-error-recovery · **Read** QA §4.8, §4.9; the PRD §6 sections of the screens visited · **Prototype** the frames of the screens visited · **Inputs** the G3-01 launch-argument mocks and `mock_upstream` · **Deliverable** the journeys or lanes named · **Tests to write first** the journey itself, failing until its screens exist · **Out of scope** fixing screens (a failure goes back to the owner as a failing test) · **Write** `ios/UsoolUITests/**`, snapshot baselines, `ios/fastlane/**` · Every journey calls `performAccessibilityAudit()` on each new screen.
 
-#### G3-30 · E2E-2 and E2E-3 ⬜
-- **Owner** qa-automation · **Depends** G3-29, G3-12 to G3-15 · **Est** 1d · other fields as G3-29
-- **Acceptance criteria**
-  - [ ] E2E-2 (learn and do, mock time inside ʿAsr) and E2E-3 (check-in) pass three runs in a row
-
-#### G3-31 · E2E-4 and E2E-5 ⬜
-- **Owner** qa-automation · **Depends** G3-29, G3-19, G3-17, G3-22 · **Est** 1d · other fields as G3-29
-- **Acceptance criteria**
-  - [ ] E2E-4 (mocked heading 0→60°) and E2E-5 (airplane mode relaunch) pass three runs in a row
-
-#### G3-32 · E2E-6 and E2E-8 ⬜
-- **Owner** qa-automation · **Depends** G3-29, G3-25, G3-26, G3-22 · **Est** 1d · other fields as G3-29
-- **Acceptance criteria**
-  - [ ] E2E-6 (settings) and E2E-8 (deep links) pass three runs in a row on the iOS simulator
-
-#### G3-33 · AC-to-test map audit ⬜
-- **Owner** spec-steward · **Reviewer** code-reviewer · **Gate** none · **Depends** G3-01 to G3-32 · **Est** 0.5d · **Prototype** all screen frames
-- **Skills** spec-driven-development
-- **Context** BASE · docs/acceptance.md · PRD §6
-- **Inputs** test reports
-- **Deliverable** `docs/acceptance.md` with every AC ID linked to its passing test or Maestro step; gaps sent back as tasks
-- **Acceptance criteria**
-  - [ ] Zero unmapped ACs
-- **Tests** the `ac-map` check
-- **Out of scope** writing tests
-- **Paths** write: `docs/acceptance.md`
-
-#### G3-34 · PRD §9 deviations audit ⬜
-- **Owner** spec-steward · **Reviewer** code-reviewer · **Gate** none · **Depends** G3-33 · **Est** 0.5d · **Prototype** all screen frames
-- **Skills** spec-driven-development
-- **Context** BASE · PRD §9 · docs/fidelity/screens
-- **Inputs** fidelity screenshots
-- **Deliverable** each deviation 1 to 12 linked to its proving test; any other prototype difference found filed as a bug or as a proposed deviation for Josh (HUMAN-PENDING)
-- **Acceptance criteria**
-  - [ ] 12/12 proven; unlisted differences either fixed or in HUMAN-PENDING
-- **Tests** the `deviations` check
-- **Out of scope** fixing
-- **Paths** write: `docs/acceptance.md`
-
-#### G3-35 · Copy sweep ⬜
-- **Owner** qa-automation · **Reviewer** code-reviewer · **Gate** none · **Depends** G3-26 · **Est** 0.5d · **Prototype** none
-- **Skills** constraint-driven-development
-- **Context** BASE · CLAUDE.md §6 · docs/09 §3
-- **Inputs** app bundle
-- **Deliverable** bundle scan for em dashes, placeholders (`[`, `TBD`, `Lorem`, `TODO`) and inline strings; issues routed to owners
-- **Acceptance criteria**
-  - [ ] Clean scan
-- **Tests** the `copy` check
-- **Out of scope** wording changes
-- **Paths** write: `tools/constraints/**` (scan only, no threshold changes)
-
-#### G3-36 · Screen fidelity review ⬜
-- **Owner** design-system · **Reviewer** code-reviewer · **Gate** none · **Depends** all screens · **Est** 1d · **Prototype** all 64 frames
-- **Skills** frontend-ui-engineering[a11y]
-- **Context** BASE · docs/13 §4.9, §10 (Fidelity) · PRD §9
-- **Inputs** app screenshots at 390 and 375 pt
-- **Deliverable** approved side-by-side for every screen in `docs/fidelity/screens/`; diffs filed as P2/P3 bugs; baselines approved
-- **Acceptance criteria**
-  - [ ] Every screen approved or has an open bug
-- **Tests** the `fidelity` check
-- **Out of scope** fixing
-- **Paths** write: `docs/fidelity/**`
-
-#### G3-37 · Closed beta build on TestFlight ⬜
-- **Owner** release-devops · **Reviewer** code-reviewer +sec · **Gate** founder · **Depends** H-09, H-10, H-11 and whatever is merged by 3 Jan · **Est** 1d · **Prototype** none
-- **Skills** ci-cd-and-automation, shipping-and-launch
-- **Context** BASE · ARCHITECTURE.md §8 · docs/13 §12.1, §13 · docs/02 §4 (beta 5 Jan)
-- **Inputs** Apple Developer account, App Store Connect app record, EAS project (all Josh)
-- **Deliverable** `eas.json` preview/staging profiles (production in G4-11), staging build uploaded to TestFlight internal testing, beta notes
-- **Acceptance criteria**
-  - [ ] Build installs on a device from TestFlight; no secrets in the IPA (SP-1 quick scan)
-  - [ ] Beta only goes to testers once the 12 Essentials are scholar-signed (QA §12.1) or Josh decides otherwise in writing
-- **Tests** SP-1 scan
-- **Out of scope** store submission
-- **Paths** write: `eas.json`, `.github/**`
-
-#### G3-38 · Docs sync for G3 ⬜
-- **Owner** docs-keeper · **Reviewer** code-reviewer · **Gate** none · **Depends** all G3 merges · **Est** 0.5d · **Prototype** none
-- **Skills** documentation-and-adrs, context-engineering
-- **Context** BASE
-- **Inputs** merged PRs
-- **Deliverable** backlog statuses, docs/11 tracker, CLAUDE.md commands (`pnpm e2e`), decision log, HUMAN-PENDING refresh
-- **Acceptance criteria**
-  - [ ] Every merged G3 task ✅ with its PR
-- **Tests** none
-- **Out of scope** code
-- **Paths** write: docs
-
-### Checkpoint G3
-- [ ] `pnpm verify:g3` prints `GATE G3: PASS (n/n)`; G0 to G2 still pass
+| ID | Task | Depends | Acceptance criteria | Gate | Status |
+|---|---|---|---|---|---|
+| G3-22 | E2E-1 (first run) and E2E-7 (returning user); nightly full-journey workflow on iPhone 17 and iPhone SE (3rd gen) | G3-02 to G3-06 | Opening 2 to 3 s; Path defaults to Essentials; Continue = Wudu; second launch skips Welcome | a11y | ⬜ |
+| G3-23 | E2E-2 (learn and do) and E2E-3 (check-in) | G3-07 to G3-10 | Lessons completed; ʿAsr tick filled; "May God accept it from you."; CI-1 to CI-4 behaviour | a11y | ⬜ |
+| G3-24 | E2E-4 (qiblah) and E2E-5 (offline) | G3-11, G3-12 | "Turn right" → "You're facing the qiblah" at 50° to 59°; offline relaunch renders everything; device note only where cache is missing | a11y | ⬜ |
+| G3-25 | E2E-6 (settings) and E2E-8 (deep links) | G3-18 to G3-21 | Hanafi ʿAsr updates Today; Fajr reminder removed in the recorded schedule; notes "Locked" after background; reset → Welcome; deep links land and highlight | a11y | ⬜ |
+| G3-26 | Prototype fidelity baselines for every screen (iPhone 17 and SE, default and AX3), reference image exported per frame; orchestrator approves side by side | G3-02 to G3-19 | Every PRD §6 screen has an approved baseline; any difference not in PRD §9 is filed as a bug | fidelity | ⬜ |
+| G3-27 | fastlane lanes and the first TestFlight build (internal, then external groups per partner) | G3-22; H-05 (Apple enrolment), H-10 (App Store Connect record) | `fastlane beta` uploads a build from CI on a tag; no secrets in the repo (API key via CI secret) | privacy | ⬜ |
+| G3-28 | Staging configuration for beta builds (owner: backend-builder): app points at the staging API; staging seeded with verified partners only | G1-27, G3-27; H-12 | Beta build hits staging; no example partner rows in staging | privacy | ⬜ |
 
 ---
 
-## G4 · Hardening and launch readiness
+## G4 · Hardening and launch readiness (15 to 22 Jan 2027)
 
-**Exit criteria (`pnpm verify:g4`):**
+Common fields: **Read** QA §2, §5 to §12; CONSTRAINTS.md · **Inputs** the G3 build and its baselines · **Out of scope** new features; anything a fix needs goes back to the component or screen owner as a failing test · A regression > 10% on any budget blocks the PR (QA §8).
 
-| Check | Passes when |
-|---|---|
-| `earlier-gates` | `verify:g0` to `verify:g3` still PASS |
-| `frozen-gates` | `git diff --stat g0-complete -- tools/verify CONSTRAINTS.md` is empty |
-| `a11y-automated` | axe clean; RN accessibility prop tests pass |
-| `a11y-scripts` | `docs/a11y-scripts.md` has A11Y-1 to A11Y-6; every automatable step has a passing automated test |
-| `text-and-motion` | Every screen has a passing 200% text test and a Reduce Motion test |
-| `perf` | `docs/perf-report.md` records every budget in CONSTRAINTS.md, measured on release builds on the iPhone SE (3rd gen) simulator profile, the budget device for the iOS-only MVP, all within budget |
-| `bundle-size` | JS bundle ≤ 6 MB, download ≤ 60 MB |
-| `security` | SP-1 to SP-8 pass or are documented with evidence |
-| `privacy-docs` | `docs/threat-model.md` and `docs/privacy.md` complete (no TODO) |
-| `review-packets` | `docs/review-packets/` has 49 lesson packets plus check-ins, Words and Names, each listing every Arabic block, reference and ruling with its source |
-| `release` | EAS preview, staging and production profiles exist; staging build succeeded; store metadata files exist; `docs/runbook-release.md` has a tested rollback |
-| `launch-readiness` | Every docs/13 §12.2 item in `docs/LAUNCH-READINESS.md` is DONE, or HUMAN-PENDING with owner and date; nothing else open |
-| `bugs` | Open P0 = 0 and P1 = 0 |
-| `not-signed` | No ReviewRecord signed by an agent |
+| ID | Task | Owner | Skills | Gate | Depends | Deliverable | Acceptance criteria | Tests to write first | Write | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| G4-01 | AX5 pass on every screen | test-runner, then swiftui-builder for fixes | test-driven-development, design:accessibility-review, frontend-ui-engineering | a11y | G3-26 | AX5 snapshots of every screen state (QA §4.9) and a fix list | No truncation, overlap or horizontal scroll at AX5 on iPhone SE (3rd gen); Arabic wraps correctly | AX5 snapshot tests per screen | `ios/UsoolUITests/**`, baselines; fixes in owners' paths | ⬜ |
+| G4-02 | VoiceOver, Reduce Motion, Bold Text and Dark appearance runs | test-runner | design:accessibility-review, debugging-and-error-recovery | a11y | G3-22 to G3-25 | `docs/a11y-scripts.md` (A11Y-1 to A11Y-6) with simulator evidence; manual run on a real iPhone booked with Josh (H-18) | Reduce Motion: Opening bar static, dial without animation, no toast slide; Dark appearance keeps the app light with no broken colours | UI tests with Reduce Motion and Bold Text launch settings | `docs/a11y-scripts.md`, `ios/UsoolUITests/**` | ⬜ |
+| G4-03 | Launch and Today performance | test-runner (fixes: swiftui-builder) | performance-optimization, test-driven-development | none | G3-02, G3-05 | Performance test plan: `XCTApplicationLaunchMetric`, Opening → Today signpost, warm start; median of 5 on the oldest available device or simulator | Launch to Opening ≤ 0.8 s; Opening → Today ≤ 3.0 s; lesson open ≤ 300 ms | Perf tests with baselines from CONSTRAINTS.md | `ios/UsoolUITests/Performance/**` | ⬜ |
+| G4-04 | Scroll, memory, energy and reschedule performance | test-runner (fixes: swiftui-builder) | performance-optimization | none | G3-15, G3-12, G3-20 | Scroll hitch tests (99 Names, Words, 5.4, Schools compared), `XCTMemoryMetric` 10-minute run, qiblah energy note, reschedule timing | Hitch ratio < 5 ms/s; memory growth ≤ 20%; reschedule < 1 s | Perf tests | `ios/UsoolUITests/Performance/**` | ⬜ |
+| G4-05 | Bundle secrets scan and Info.plist checks (SP-1, SP-8, ST-3) | test-runner | security-and-hardening, ci-cd-and-automation | privacy | G3-27 | CI job that unzips the release `.ipa` and scans strings for the key pattern and `api_key=`; Info.plist check for When In Use only, no background location, purpose strings matching 09 §7.5 | 0 findings; download size ≤ 40 MB | Fixture `.ipa` with a planted fake key fails the job | `.github/**`, `tools/security/**` | ⬜ |
+| G4-06 | API abuse testing (SP-6) | backend-builder | security-and-hardening, test-driven-development | privacy | G1-25 | Schemathesis run against `openapi.json` in CI; fuzz findings fixed | No 500s; oversize bodies 413; rate limits hold | Schemathesis test module | `api/tests/**` | ⬜ |
+| G4-07 | Final privacy review, privacy label and `PrivacyInfo.xcprivacy` (SP-2 to SP-5, SP-7, SP-9) | code-reviewer (manifest file: swiftui-builder) | security-and-hardening, code-review-and-quality | privacy | G2-24, G3-19 | Proxy-run checklist for SP-2 to SP-5 (run by Josh or test-runner on a device, H-18); final `docs/privacy.md`; `PrivacyInfo.xcprivacy` with required-reason APIs | Declarations match observed behaviour line by line; nothing sent to PostHog before opt-in | n/a (review) plus the G2-24 tests re-run | `docs/privacy.md`, `ios/Usool/PrivacyInfo.xcprivacy` | ⬜ |
+| G4-08 | Device matrix regression (simulators) | test-runner | test-driven-development, debugging-and-error-recovery | a11y | G3-22 to G3-25 | E2E-1 to E2E-8 on iPhone 17, iPhone 15, iPhone SE (3rd gen) and the oldest available iOS 26 simulator | All green; any failure filed with a failing test | Matrix workflow | `.github/**`, `ios/UsoolUITests/**` | ⬜ |
+| G4-09 | Fidelity review of every screen | orchestrator | doubt-driven-development | fidelity | G3-26 | Side-by-side review document listing every difference from the prototype | Every difference is either in PRD §9 or filed as a bug with an owner | n/a (review) | `docs/fidelity-review.md` | ⬜ |
+| G4-10 | Content freeze and review status report | code-reviewer | source-driven-development, code-review-and-quality | content | G1-34 | Report of every ReviewRecord (pending / approved / stale) and open questions for Josh | CT-9 green; launch gate needs 49/49 lessons, 58 words, 99 names, 12 check-ins approved by Josh (H-03b) | n/a (review) | `docs/review-packets/status.md`, `content/reviews/**` | ⬜ |
+| G4-11 | Launch checklist and rollback runbook | test-runner | shipping-and-launch, ci-cd-and-automation | none | G3-27 | `docs/launch-checklist.md` (QA §12.2) and `docs/rollback.md` (previous build, bundled content pack, previous API image) | Rollback rehearsed once on staging with evidence | n/a (runbook) plus a rehearsal log | `docs/**` | ⬜ |
+| G4-12 | App Store metadata via fastlane | test-runner | shipping-and-launch | founder | G3-27; H-14 (store copy) | `ios/fastlane/metadata/**` from 12 Growth §3.2 with Josh's approved wording; screenshot lane | Josh approves every public string | Metadata lint (character limits) | `ios/fastlane/**` | ⬜ |
+| G4-13 | Production API readiness and alerts | backend-builder | observability-and-instrumentation, security-and-hardening | privacy | G1-27, G1-28; H-06, H-09 | Production deploy (manual promotion), Sentry alerts (error rate > 2% over 15 min, p95 > 1.5 s), synthetic `/health/upstream` every 15 min, content report daily digest | Alerts fire in a staged test; no secrets in logs | Alert rule tests where the host supports them | `api/**`, deploy workflow via test-runner | ⬜ |
+| G4-14 | Constraint and gate sweep | test-runner | constraint-driven-development | none | all G4 tasks | `make verify-g4` run with full output attached | `GATE G4: PASS` | n/a (the gate) | none | ⬜ |
+| G4-15 | Launch-readiness report and go/no-go recommendation | orchestrator | shipping-and-launch, doubt-driven-development | founder | G4-01 to G4-14 | `docs/launch-readiness.md`: every PRD §10 release criterion and Roadmap launch-gate item with evidence or the human item still open | A clear go / no-go / beta-only-through-Ramadan recommendation for Josh | n/a (report) | `docs/launch-readiness.md` | ⬜ |
 
-### G4-01 · Screen-reader scripts and automation ⬜
-- **Owner** accessibility · **Reviewer** code-reviewer · **Gate** none · **Depends** G3 complete · **Est** 1d
-- **Skills** frontend-ui-engineering[a11y], browser-testing-with-devtools
-- **Context** BASE · docs/13 §6 · PRD §2 (WCAG 2.2 AA)
-- **Prototype** none
-- **Inputs** app, Maestro
-- **Deliverable** `docs/a11y-scripts.md` with A11Y-1 to A11Y-6 step by step for VoiceOver; every step that can be automated (focus order, labels, announcements) automated in component or Maestro tests; the rest marked for the human device run (H-19)
-- **Acceptance criteria**
-  - [ ] Each script step is marked automated (with test name) or manual
-- **Tests** new a11y tests
-- **Out of scope** physical-device runs
-- **Paths** write: `docs/a11y-scripts.md` (**grant**), tests anywhere
+---
 
-### G4-02 · 200% text and Reduce Motion on every screen ⬜
-- **Owner** accessibility · **Reviewer** code-reviewer · **Gate** none · **Depends** G3 complete · **Est** 1d
-- **Skills** frontend-ui-engineering[a11y]
-- **Context** BASE · docs/13 §6 · CLAUDE.md §5
-- **Prototype** none
-- **Inputs** screens
-- **Deliverable** one 200% text test and one Reduce Motion test per screen; fixes routed to owners
-- **Acceptance criteria**
-  - [ ] No truncation, overlap or horizontal scroll at 200%; Opening bar, dial and toasts static with Reduce Motion
-- **Tests** integration
-- **Out of scope** visual baselines
-- **Paths** write: tests
+## Coverage check
 
-### G4-03 · Startup performance on release builds ⬜
-- **Owner** performance · **Reviewer** code-reviewer · **Gate** none · **Depends** G3 complete · **Est** 1d
-- **Skills** performance-optimization, observability-and-instrumentation
-- **Context** BASE · docs/13 §2, §8 · ARCHITECTURE.md §4.4
-- **Prototype** none
-- **Inputs** release builds
-- **Deliverable** `docs/perf-report.md` section: cold start → Opening painted, Opening → Today interactive, warm start; 5 runs each, medians; iPhone SE (3rd gen) simulator profile (budget device for the iOS-only MVP)
-- **Acceptance criteria**
-  - [ ] ≤ 1.0 s and ≤ 3.0 s, or a fix task opened and completed
-- **Tests** perf scripts in `tools/perf/` (**grant**)
-- **Out of scope** physical device numbers (H-19)
-- **Paths** write: `docs/perf-report.md`, `tools/perf/**`
+Every PRD §6 screen and every QA case id has an owning task. `verify_g4` fails if a case id below has no passing test.
 
-### G4-04 · Lesson, scroll, memory and reschedule performance ⬜
-- **Owner** performance · **Reviewer** code-reviewer · **Gate** none · **Depends** G4-03 · **Est** 1d
-- **Skills** performance-optimization
-- **Context** BASE · docs/13 §8
-- **Prototype** none
-- **Inputs** release builds
-- **Deliverable** lesson open (5.4 and the walkthrough), scroll fps (99 Names, Words, 5.4, Schools compared), memory after 10 minutes, notification rescheduling time; battery method written for the device run
-- **Acceptance criteria**
-  - [ ] Lesson open ≤ 300 ms; ≥ 55 fps p90; memory growth ≤ 20%; reschedule < 1 s
-- **Tests** perf scripts
-- **Out of scope** battery on hardware (H-19)
-- **Paths** write: `docs/perf-report.md`, `tools/perf/**`
-
-### G4-05 · Bundle and app size budget ⬜
-- **Owner** performance · **Reviewer** code-reviewer +arch · **Gate** none · **Depends** G3 complete · **Est** 0.5d
-- **Skills** performance-optimization, ci-cd-and-automation
-- **Context** BASE · docs/13 §2 · PRD §2 (app size)
-- **Prototype** none
-- **Inputs** builds
-- **Deliverable** CI bundle-size job reading the budget from CONSTRAINTS.md; size report
-- **Acceptance criteria**
-  - [ ] JS ≤ 6 MB, download ≤ 60 MB
-- **Tests** CI job
-- **Out of scope** changing budgets
-- **Paths** write: CI job (**grant**), `docs/perf-report.md`
-
-### G4-06 · SP-1 and SP-8: build artefact scans ⬜
-- **Owner** security-privacy · **Reviewer** code-reviewer · **Gate** privacy · **Depends** G4-11 · **Est** 0.5d
-- **Skills** security-and-hardening, doubt-driven-development
-- **Context** BASE · docs/13 §7
-- **Prototype** none
-- **Inputs** staging IPA
-- **Deliverable** scan of the unzipped builds and JS bundle for secrets; Info.plist and entitlements inspection (location when in use only, no background location); evidence in `docs/threat-model.md`
-- **Acceptance criteria**
-  - [ ] SP-1 and SP-8 pass with evidence
-- **Tests** scripted scans
-- **Out of scope** fixes (routed to owners)
-- **Paths** write: `docs/threat-model.md`, `tools/security/**` (**grant**)
-
-### G4-07 · SP-2, SP-3, SP-5: traffic and crash payloads ⬜
-- **Owner** security-privacy · **Reviewer** code-reviewer · **Gate** privacy · **Depends** G3 complete · **Est** 1d
-- **Skills** security-and-hardening, doubt-driven-development
-- **Context** BASE · docs/13 §7 · ARCHITECTURE.md §7
-- **Prototype** none
-- **Inputs** E2E journeys on the simulator through an intercepting proxy
-- **Deliverable** captured request log for E2E-1 to E2E-8 checked for coordinates beyond 2 dp, identifiers, intention or reflection text; fresh install sends nothing to PostHog; a test crash on a screen with notes produces a scrubbed Sentry event
-- **Acceptance criteria**
-  - [ ] All three pass with the logs attached (no personal data in the logs)
-- **Tests** scripted
-- **Out of scope** physical-device proxy run (H-19)
-- **Paths** write: `docs/threat-model.md`, `tools/security/**`
-
-### G4-08 · SP-4 and SP-6: analytics schema and Edge Function abuse ⬜
-- **Owner** security-privacy · **Reviewer** code-reviewer · **Gate** privacy · **Depends** G3-28 · **Est** 0.5d
-- **Skills** security-and-hardening
-- **Context** BASE · docs/13 §7 · docs/10 §6
-- **Prototype** none
-- **Inputs** PostHog test project (H-11), local Supabase
-- **Deliverable** opted-in events compared to the docs/10 §6 schema (no `$ip`, no person profile); fuzzing of every Edge Function input, oversize bodies, rate limit
-- **Acceptance criteria**
-  - [ ] SP-4 and SP-6 pass with evidence
-- **Tests** fuzz suite in `supabase/` (with backend-edge)
-- **Out of scope** production project
-- **Paths** write: `docs/threat-model.md`, `tools/security/**`
-
-### G4-09 · Threat model and store privacy declarations, final (SP-7) ⬜
-- **Owner** security-privacy · **Reviewer** code-reviewer · **Gate** privacy, founder · **Depends** G4-06, G4-07, G4-08 · **Est** 1d
-- **Skills** security-and-hardening, code-review-and-quality
-- **Context** BASE · docs/13 §7 · PRD §8 · docs/12 §3.5 ("Data Not Collected" goal)
-- **Prototype** none
-- **Inputs** SP evidence
-- **Deliverable** final `docs/threat-model.md`, `docs/privacy.md` (App Store privacy label), privacy policy text for Josh to host (H-14)
-- **Acceptance criteria**
-  - [ ] SP-7: declarations match observed behaviour row by row
-- **Tests** none (document)
-- **Out of scope** submitting forms
-- **Paths** write: `docs/threat-model.md`, `docs/privacy.md`
-
-### G4-10 · Review packets, final ⬜
-- **Owner** content-integrity · **Reviewer** code-reviewer · **Gate** content · **Depends** G3 complete · **Est** 1d
-- **Skills** source-driven-development, doubt-driven-development, documentation-and-adrs
-- **Context** BASE · docs/09 §6 · docs/13 §9
-- **Prototype** all lesson frames
-- **Inputs** frozen content pack, app screenshots at 100% and 200% text
-- **Deliverable** packets regenerated with **app** screenshots for the 49 lessons, 12 check-ins, Words and Names; scholar responses so far recorded as notes; Arabic on-device proofread sheet and recitation check sheet for the human reviewers (QA §9.3, §9.4)
-- **Acceptance criteria**
-  - [ ] Every Arabic block, reference and ruling listed with its source; nothing marked signed
-- **Tests** packet completeness check
-- **Out of scope** signing
-- **Paths** write: `docs/review-packets/**`
-
-### G4-11 · EAS build profiles and a staging build ⬜
-- **Owner** release-devops · **Reviewer** code-reviewer +sec · **Gate** none · **Depends** G3-37, H-09, H-10 · **Est** 1d
-- **Skills** ci-cd-and-automation, shipping-and-launch
-- **Context** BASE · ARCHITECTURE.md §8
-- **Prototype** none
-- **Inputs** Expo and Apple accounts (Josh)
-- **Deliverable** `eas.json` preview, staging, production profiles; runtime version policy for EAS Update; staging build succeeds; tag-to-build workflow
-- **Acceptance criteria**
-  - [ ] Staging build succeeds (log line in the PR); production profile builds locally without submitting
-- **Tests** build
-- **Out of scope** store submission (never automated)
-- **Paths** write: `eas.json`, `.github/**`
-
-### G4-12 · Store listing metadata ⬜
-- **Owner** release-devops · **Reviewer** code-reviewer · **Gate** founder · **Depends** G4-11 · **Est** 0.5d
-- **Skills** shipping-and-launch
-- **Context** BASE · docs/12 §3.2, §3.5 · docs/09 §7.9
-- **Prototype** none
-- **Inputs** docs/12 §3.2 text
-- **Deliverable** listing text in EAS metadata (or fastlane) files, screenshot plan from the reference devices, featuring nomination draft for Josh (due 15 Jan, H-16)
-- **Acceptance criteria**
-  - [ ] Text verbatim from docs/12 §3.2; book wording follows H-08
-- **Tests** none
-- **Out of scope** uploading
-- **Paths** write: `store/**` (**grant**)
-
-### G4-13 · Release runbook with a tested rollback ⬜
-- **Owner** release-devops · **Reviewer** code-reviewer · **Gate** none · **Depends** G4-11 · **Est** 0.5d
-- **Skills** shipping-and-launch, ci-cd-and-automation
-- **Context** BASE · ARCHITECTURE.md §8 · docs/13 §12.2 (rollback)
-- **Prototype** none
-- **Inputs** staging channel
-- **Deliverable** `docs/runbook-release.md`: build, submit (by Josh), EAS Update publish, rollback, content OTA within 24 h of scholar approval; rollback rehearsed on the staging channel with the log attached
-- **Acceptance criteria**
-  - [ ] Rollback rehearsal log shows the previous update restored
-- **Tests** rehearsal
-- **Out of scope** production
-- **Paths** write: `docs/runbook-release.md`
-
-### G4-14 · Alerts, synthetic check and nightly live parity ⬜
-- **Owner** analytics-observability (with backend-edge) · **Reviewer** code-reviewer +sec · **Gate** privacy · **Depends** G1-22, H-05, H-11 · **Est** 1d
-- **Skills** observability-and-instrumentation, security-and-hardening
-- **Context** BASE · ARCHITECTURE.md §9 · docs/13 §2 (nightly parity), §14
-- **Prototype** none
-- **Inputs** staging Supabase, Sentry
-- **Deliverable** alerts (crash-free < 99.5%, EF error rate > 2% over 15 min, p95 > 1.5 s, 3 synthetic failures, drift > 10/day); synthetic Toronto check every 15 min; nightly live parity job against staging; PostHog funnel and North Star dashboards
-- **Acceptance criteria**
-  - [ ] Each alert fires in a test trigger; no coordinates in any payload
-- **Tests** triggered alerts
-- **Out of scope** paging rota
-- **Paths** write: `supabase/**` (with backend-edge), `.github/workflows/nightly.yml` (**grant**)
-
-### G4-15 · Full regression and bug triage ⬜
-- **Owner** qa-automation · **Reviewer** code-reviewer · **Gate** none · **Depends** G4-01 to G4-05 · **Est** 1d
-- **Skills** test-driven-development, debugging-and-error-recovery, constraint-driven-development
-- **Context** BASE · docs/13 §5, §11, §12
-- **Prototype** none
-- **Inputs** release candidate
-- **Deliverable** all suites and E2E-1 to E2E-8 on every simulator profile available; bug board in GitHub Issues on `12secondcars/usool` with severity per docs/13 §11
-- **Acceptance criteria**
-  - [ ] Every failure filed with case ID and severity; P0/P1 routed to `debugger` and owners the same day
-- **Tests** full run
-- **Out of scope** physical device matrix (H-19)
-- **Paths** write: `e2e/**`, bug board
-
-### G4-16 · Final visual fidelity review ⬜
-- **Owner** design-system · **Reviewer** code-reviewer · **Gate** founder (Josh signs the fidelity review, QA §12.2) · **Depends** G4-15 · **Est** 0.5d
-- **Skills** frontend-ui-engineering[a11y]
-- **Context** BASE · docs/13 §10 · PRD §9
-- **Prototype** all 64 frames
-- **Inputs** release candidate screenshots
-- **Deliverable** final side-by-side set for Josh's sign-off
-- **Acceptance criteria**
-  - [ ] Every screen matches except PRD §9 deviations, or has an open P2/P3 bug
-- **Tests** visual regression
-- **Out of scope** fixes
-- **Paths** write: `docs/fidelity/**`
-
-### G4-17 · Doubt review of the high-stakes modules ⬜
-- **Owner** code-reviewer (fresh context) · **Reviewer** orchestrator · **Gate** none · **Depends** G3 complete · **Est** 1d
-- **Skills** doubt-driven-development, code-review-and-quality, code-simplification
-- **Context** BASE · ARCHITECTURE.md §5, §7, §10 · docs/13 §4.3
-- **Prototype** none
-- **Inputs** prayer selection, notifications plan and scheduler, qiblah maths and heading, OTA content verification, migrations
-- **Deliverable** review report per module with findings filed as bugs
-- **Acceptance criteria**
-  - [ ] Each module reviewed against its spec and tests; every finding has a severity
-- **Tests** none
-- **Out of scope** writing fixes
-- **Paths** write: review report in `docs/reviews/` (**grant**)
-
-### G4-18 · Fix P0 and P1 bugs ⬜
-- **Owner** debugger with the owning agent · **Reviewer** code-reviewer (+doubt for high-stakes modules) · **Gate** as the touched area requires · **Depends** G4-15, G4-17 · **Est** split into ≤ 1 day tasks as bugs are filed
-- **Skills** debugging-and-error-recovery, test-driven-development
-- **Context** BASE · docs/13 §11
-- **Prototype** per bug
-- **Inputs** bug board
-- **Deliverable** failing test, root-cause fix, cause written in the PR
-- **Acceptance criteria**
-  - [ ] Open P0 = 0 and P1 = 0
-- **Tests** regression test per bug
-- **Out of scope** P2/P3 unless trivial
-- **Paths** write: the owning agent's paths
-
-### G4-19 · LAUNCH-READINESS.md ⬜
-- **Owner** orchestrator (written by docs-keeper) · **Reviewer** code-reviewer · **Gate** founder · **Depends** G4-01 to G4-18 · **Est** 0.5d
-- **Skills** shipping-and-launch, documentation-and-adrs
-- **Context** BASE · docs/13 §12.2 · PRD §10 · docs/02 §4 (launch gate) · HUMAN-PENDING
-- **Prototype** none
-- **Inputs** all evidence
-- **Deliverable** `docs/LAUNCH-READINESS.md`: each §12.2 item and PRD §10 criterion as DONE (with evidence link) or HUMAN-PENDING (owner, date); go/no-go recommendation to Josh
-- **Acceptance criteria**
-  - [ ] Nothing open except HUMAN-PENDING items
-- **Tests** the `launch-readiness` check
-- **Out of scope** submitting to stores
-- **Paths** write: `docs/LAUNCH-READINESS.md`
-
-### G4-20 · Final docs sync ⬜
-- **Owner** docs-keeper · **Reviewer** code-reviewer · **Gate** none · **Depends** G4-19 · **Est** 0.5d
-- **Skills** documentation-and-adrs, context-engineering
-- **Context** BASE
-- **Prototype** none
-- **Inputs** merged PRs
-- **Deliverable** backlog, docs/11, ESSENTIALS, CLAUDE.md, decision log, HUMAN-PENDING all current
-- **Acceptance criteria**
-  - [ ] No doc claims something the code doesn't do
-- **Tests** none
-- **Out of scope** code
-- **Paths** write: docs
-
-### Checkpoint G4
-- [ ] `pnpm verify:g4` prints `GATE G4: PASS (n/n)`; G0 to G3 still pass
-- [ ] `docs/LAUNCH-READINESS.md` printed in full for Josh
+| Area | Case ids / screens | Tasks |
+|---|---|---|
+| Static | ST-1, ST-2, ST-3, ST-4, ST-5 | G0-03, G0-05, G0-13, G4-05, G0-15 |
+| Content | CT-1 to CT-3, CT-10 · CT-4 to CT-8 · CT-9, CT-12 · CT-11 · CT-13 | G0-30 · G0-31 · G0-32 · G0-33 · G0-11, G1-36 |
+| Prayer | PR-1, PR-3, PR-4 · PR-2 · PR-9 · PR-5, PR-7 · PR-8 · PR-6 · parity §4.5 | G1-01 · G1-02 · G1-03 · G1-04 · G1-05 · G1-06 · G1-07 |
+| Notifications | NT-1, NT-2, NT-5 · NT-3, NT-4 | G1-08 · G1-09 |
+| Qiblah, zakat, check-in, progress, opening | QB-1 to QB-15 · ZK-1 to ZK-5 · CI-1 to CI-4 · PG-1 to PG-4 · PG-5, OP-1, OP-2 | G1-10 · G1-11 · G1-12 · G1-13 · G1-14 |
+| API | API-1 to API-3 · API-4 · API-5, API-6 · API-7, API-9 · API-8 | G1-22 · G1-21 · G1-25 · G1-24 · G0-08 |
+| Local data | DB-1 · DB-2, DB-3 · DB-4, DB-5 | G0-09 · G1-46 · G1-19 |
+| E2E | E2E-1, E2E-7 · E2E-2, E2E-3 · E2E-4, E2E-5 · E2E-6, E2E-8 | G3-22 · G3-23 · G3-24 · G3-25 |
+| Security and privacy | SP-1, SP-8 · SP-2 to SP-5, SP-7, SP-9 · SP-6 | G4-05 · G4-07 (with G2-24, G2-21) · G4-06 |
+| Accessibility | A11Y-1 to A11Y-6 | G4-02 |
+| Screens (PRD §6.0 to §6.17) | Opening, Welcome, Tour, Today, Path, Lesson, Check-in, Wudu, How to pray, Prayer reference, Prayer tab, Qiblah, Zakah, Schools, Words + Names, Heart, Circle, Settings | G3-02, G3-03, G3-04, G3-05, G3-06, G3-07, G3-08, G3-09, G3-10, G1-48 + G3-07 (3.6 renders as a lesson), G3-11, G3-12, G3-13, G3-14, G3-15, G3-16, G3-17, G3-18 + G3-19 |
+| Components | All 80 in docs/11 | G0-20 to G0-24 (10) · G1-37 to G1-44 (22) · G2-01 to G2-21 (48) |

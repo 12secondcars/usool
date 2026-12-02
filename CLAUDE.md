@@ -40,7 +40,7 @@ Dependencies go one way: `app → UsoolFeatures → UsoolUI | UsoolDomain | Usoo
 - **Never** invent a ruling, hadith, reference, scholar or school position. If content is missing, leave a `TODO(content)` and tell the orchestrator.
 - **Never** use a language model (Foundation Models or any other) to generate, summarise or rephrase religious content shown to users.
 - Rulings are always attributed: "in the Maliki school". Where schools differ, show all four (`schoolDiff` block) and end with the standard footer.
-- Any change under `content/` that touches meaning needs the **content gate**: `code-reviewer` checks it against sources and builds the review packet, the human scholar approves, the ReviewRecord is updated. CI blocks merges with stale ReviewRecords.
+- Any change under `content/` that touches meaning needs the **content gate**: `code-reviewer` checks it against the pinned sources (09 §6.1) and builds the review packet, Josh approves, the ReviewRecord is updated. There is no separate scholar review (decision log, 1 Dec 2026). CI blocks merges with stale ReviewRecords.
 - Lesson text lives in `content/`, never in Swift.
 
 ### 2. Privacy
