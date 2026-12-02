@@ -440,7 +440,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Write:** `tools/extract_prototype/**`, `content/lessons/2.1.md`
 
 #### G0-27 · Extract all 47 prototype lessons and generate `prototype/txt/` · ⬜
-- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-26 (H-15 doesn't block: extract verbatim and list every "Ask a teacher" occurrence in the report)
+- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-26
 - **Skills:** test-driven-development, incremental-implementation
 - **Read:** 09 §1.1; ARCHITECTURE §6.2
 - **Prototype:** every lesson frame in the §0 frame map
@@ -451,12 +451,13 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
   - [ ] Unmapped report is empty or every entry has a hand-fix commit reviewed by code-reviewer
   - [ ] No Arabic, Quran text, ruling or reference changed (CT-11 parity for all 47)
   - [ ] Lesson 1.3 header data says lesson 3 of 4 (deviation 6)
+  - [ ] Lesson 3.13 has no "Ask a teacher" link block (H-15, dropped 1 Dec 2026), recorded in `content/parity-allowlist.yaml`; its prose is unchanged
 - **Tests to write first:** parameterised parity test over all 47 frames (CT-11), written before the batch run
 - **Out of scope:** lessons 1.1 and 1.2 (G1-29), check-ins (G1-30)
 - **Write:** `tools/extract_prototype/**`, `content/lessons/**`, `content/stages.yaml`, `prototype/txt/**`
 
 #### G0-28 · Extract the inline data: Path, quiz, tour, schools compared, words, names, heart · ⬜
-- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-26 (H-15 doesn't block: extract the tour tips verbatim; G3-04 applies the decision)
+- **Owner:** backend-builder · **Gate:** content · **Depends:** G0-26
 - **Skills:** test-driven-development, incremental-implementation
 - **Read:** ARCHITECTURE §6.2 step 3; 09 §1.2, §7.3
 - **Prototype:** `Path`, `Quiz`, `TourBody`, `SchoolsCompare`, `SchoolsCompare2`, `Words`, `Names`, `NamesMore`, `Heart`, `Home`, `Times`
@@ -464,7 +465,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Deliverable:** `content/words.yaml` (58), `content/names.yaml` (99), `content/tour.yaml` (3 × 8, lesson count as `{lessonCount}`), `content/heart.yaml` (4 + 7 + 7), `content/schools-compared.yaml` (parts 1 and 2), `content/quiz-1.3.yaml` (prototype check-in), `content/fixtures/toronto-2026-11-29.yaml` (Today/Times snapshot for tests only)
 - **Acceptance criteria:**
   - [ ] Counts: 58 words (16/25/17), 99 names, 3 × 8 tour stops, 4/7/7 heart items
-  - [ ] Text verbatim from the prototype, except the 09 §7.3 tour changes
+  - [ ] Text verbatim from the prototype, except the 09 §7.3 tour changes (lesson count, the added Settings tip, and the two dropped "Ask a teacher" tips)
   - [ ] Snapshot data stored as a test fixture, never as app content
 - **Tests to write first:** count and parity tests per file
 - **Out of scope:** check-ins for the 12 Essentials (G1-30)
@@ -1563,11 +1564,11 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
 - **Out of scope:** journal (Phase 2)
 
 #### G3-17 · Circle · ⬜
-- **Owner:** swiftui-builder · **Gate:** fidelity, a11y, privacy · **Depends:** G2-17, G2-18, G1-24, G1-18; H-12 (verified partners, H-15 decision)
+- **Owner:** swiftui-builder · **Gate:** fidelity, a11y, privacy · **Depends:** G2-17, G2-18, G1-24, G1-18; H-12 (verified partners)
 - **Read:** PRD §6.16; 09 §7.8; ARCHITECTURE §5.5
 - **Prototype:** `Circle`
 - **Inputs:** `/directory` cache, device location
-- **Deliverable:** mentor section (partner set / find a mentor), Near you within 50 km sorted by distance computed on the device, "Tell us" mail compose
+- **Deliverable:** mentor section (partner set / find a mentor; no "Ask a teacher" section, H-15), Near you within 50 km sorted by distance computed on the device, "Tell us" mail compose
 - **Acceptance criteria:**
   - [ ] Location never sent for this screen (SP-2 check in the network mock)
   - [ ] No placeholder text possible; empty states from 09 §7
