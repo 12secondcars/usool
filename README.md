@@ -50,7 +50,7 @@ usool/
 ## Decisions that need you (Josh) first
 
 1. Write to Sandala and Dr. Asad Tarsin for permission (Market §6, Roadmap launch gate).
-2. Confirm the scholar reviewer(s) and which schools they cover (PRD §11).
+2. ~~Confirm the scholar reviewer(s)~~ Removed on 1 Dec 2026: Josh approves content after `code-reviewer`'s source check.
 3. Check islamicapi.com's terms allow server-side caching (PRD §11).
 4. Enrol in the Apple Developer Program and create the App Store Connect record (needed for TestFlight on 5 Jan).
 5. Pick the API host (ADR 014: Railway preferred, Fly.io as fallback).

@@ -50,7 +50,7 @@ These five forces shape every decision below. When a choice is unclear, rank opt
                                         └─────────────────────────────┘
    Sentry (sentry-cocoa, sentry-sdk[fastapi])  ·  PostHog iOS SDK (opt-in, anonymous)
 
- Build time only:  islamicapi.com asma-ul-husna + dua ──▶ content tools (Python) ──▶ scholar review ──▶ content pack
+ Build time only:  islamicapi.com asma-ul-husna + dua ──▶ content tools (Python) ──▶ source check + Josh's approval ──▶ content pack
                    quranenc.com Uthmani text          ──▶
 
  Phase 2 (designed, not built): Clerk iOS SDK sign-in ──▶ FastAPI /me/* (Clerk JWT) ──▶ Supabase RLS keyed on the Clerk user id
@@ -225,7 +225,7 @@ content/ (YAML + MD, human-edited, PR-reviewed)
 
 The Swift `Codable` models in `UsoolContent` are tested against `content-schema.json` and the real pack, so a schema change on either side fails CI.
 
-**Correction pack rule:** the app downloads a newer pack only if `minAppVersion ≤ appVersion`, the SHA-256 matches the manifest, and the schema version is supported. Otherwise it keeps the bundled pack. Scholar-approved corrections ship within 24 hours this way. Code changes always go through App Review.
+**Correction pack rule:** the app downloads a newer pack only if `minAppVersion ≤ appVersion`, the SHA-256 matches the manifest, and the schema version is supported. Otherwise it keeps the bundled pack. Approved corrections ship within 24 hours this way. Code changes always go through App Review.
 
 ### 5.5 Circle directory
 
@@ -241,7 +241,7 @@ The Swift `Codable` models in `UsoolContent` are tested against `content-schema.
 
 ### 6.1 Why content is data
 
-- Scholars review text, not code. A YAML diff is readable by a reviewer.
+- Reviewers check text, not code. A YAML diff is readable by `code-reviewer` and by Josh, who approves content.
 - One renderer, six templates (`article`, `guide`, `prayerSteps`, `prayerTimes`, `zakat`, `schools`) instead of 49 hand-built screens.
 - The same pack can feed a later website with identical, reviewed wording.
 

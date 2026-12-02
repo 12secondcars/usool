@@ -110,7 +110,7 @@ New Muslims don't browse the App Store for "Islam apps". They find help at three
 
 The app's content is already the best script library we'll ever have.
 
-- **Website (usool.app or similar):** one page per guide (wudu, how to pray, ghusl, Friday prayer) rendered from the same content pack as the app, with "Get the app" buttons. Each page targets one search ("how to make wudu step by step", "how to pray for beginners", "what to say in prayer"). These pages carry the same scholar-reviewed text, so they build trust and search ranking at once, and they serve Android users until the Android app ships. The site also hosts the universal-links file (`apple-app-site-association`).
+- **Website (usool.app or similar):** one page per guide (wudu, how to pray, ghusl, Friday prayer) rendered from the same content pack as the app, with "Get the app" buttons. Each page targets one search ("how to make wudu step by step", "how to pray for beginners", "what to say in prayer"). These pages carry the same source-checked, approved text, so they build trust and search ranking at once, and they serve Android users until the Android app ships. The site also hosts the universal-links file (`apple-app-site-association`).
 - **Video series, 30 to 60 s each, vertical:** "Wudu in 60 seconds", "What you say in each position of the prayer", "Why Muslims pray with hands at their sides or folded" (the four-schools hook performs because people argue about it), "Your first Jumuʿah: what happens". Filmed by convert presenters where possible; convert-led programs are consistently described as the most credible.
 - **Posting rhythm:** 3 a week from January, aimed at Ramadan.
 - **No faces of minors, no filming inside prayer halls during prayer** without the masjid's permission.
@@ -120,7 +120,7 @@ The app's content is already the best script library we'll ever have.
 - Submit a **Featuring Nomination** in App Store Connect for the app launch. Apple asks for at least two weeks' notice and recommends up to three months for wider consideration. For a ≈29 Jan 2027 launch, submit **by 15 Jan 2027 at the latest**, ideally the week the build is approved for TestFlight.
 - Submit a second nomination for **Ramadan** as "New Content" (Ramadan mode in Phase 2), with an **In-App Event** "Your first Ramadan" attached.
 - Craft signals Apple editors look for: native SwiftUI built for iOS 26, full accessibility (Dynamic Type to the largest sizes, VoiceOver), clean design, localisation, no ads, no purchases, and a privacy label as close to "Data Not Collected" as we can honestly get (analytics off by default; crash data is the likely remaining declaration).
-- "Your story" field: built as Sadaqah, for new Muslims, by a Toronto product manager, reviewed by scholars of all four schools. That story is distinctive.
+- "Your story" field: built as Sadaqah, for new Muslims, by a Toronto product manager, source-checked against published rulings of all four schools. That story is distinctive.
 - **Later (Android phase):** Google Play promotional content for Ramadan and ʿId, Play store listing experiments, and Play editorial programmes.
 
 ### 3.6 Media and podcasts

@@ -102,10 +102,10 @@ Dates assume work starts **Mon 1 Dec 2026** with the agent team in AGENTS.md. Is
 
 | Phase | Window | Goal | Exit criteria |
 |---|---|---|---|
-| **0 · Foundations** | 1 to 14 Dec 2026 | Repo, tokens, content pipeline, scholar and permission requests out | Xcode project and FastAPI skeleton build in CI; design tokens and 10 primitives with previews and snapshot tests; all 47 prototype lessons extracted to JSON and passing schema validation; Supabase tables with RLS; letter sent to Sandala and Dr. Tarsin; scholar reviewer(s) confirmed; Apple Developer enrolment started |
-| **1 · MVP build** | 15 Dec 2026 to 22 Jan 2027 | Every "Must" in §3.1 | All Must features pass the QA plan's P0 and P1 suites; scholar sign-off on all 49 lessons; App Store listing ready |
+| **0 · Foundations** | 1 to 14 Dec 2026 | Repo, tokens, content pipeline, permission requests out | Xcode project and FastAPI skeleton build in CI; design tokens and 10 primitives with previews and snapshot tests; all 47 prototype lessons extracted to JSON and passing schema validation; Supabase tables with RLS; letter sent to Sandala and Dr. Tarsin; Apple Developer enrolment started |
+| **1 · MVP build** | 15 Dec 2026 to 22 Jan 2027 | Every "Must" in §3.1 | All Must features pass the QA plan's P0 and P1 suites; Josh's content approval on all 49 lessons; App Store listing ready |
 | **1b · Closed beta** | from 5 Jan 2027 | 30 to 50 testers on TestFlight: new Muslims from 3+ GTA convert programs, plus 5 born-Muslim reviewers | Activation ≥ 50% in beta (definition in §5); no P0 bugs open; 8 moderated usability sessions done |
-| **Launch gate** | 22 Jan 2027 | Go / no-go | Permission from Sandala received **or** marketing reworded per Market §6; scholar sign-off complete; privacy review complete. If any gate fails, ship beta-only through Ramadan and launch publicly after ʿId al-Fitr |
+| **Launch gate** | 22 Jan 2027 | Go / no-go | Permission from Sandala received **or** marketing reworded per Market §6; content approval complete; privacy review complete. If any gate fails, ship beta-only through Ramadan and launch publicly after ʿId al-Fitr |
 | **1c · Public launch** | ≈ 29 Jan 2027 | Live on the App Store before Ramadan (expected to begin ≈ 8 Feb 2027) | App Review passed (allow up to a week); featuring nomination submitted (Apple asks for at least two weeks' notice); launch partners announce |
 | **2 · Ramadan & depth** | Feb to May 2027 | Make the first Ramadan great; deepen learning | Ramadan mode (suhur/iftar on Today, fasting lessons surfaced, 30-night plan); flashcard review with spaced repetition; check-ins for all 49 lessons; **optional account + sync with Clerk** (Sign in with Apple and email, Supabase RLS keyed on the Clerk user); **lesson finder** with Apple Foundation Models, returning only reviewed lesson and word ids, keyword search on other devices; guides switch fully to the user's school; Circle v1 with partner-vetted mentor requests; French (Canada) |
 | **3 · Community & reach** | Jun to Dec 2027 | Make the path social without making it unsafe; reach more people | **Android app** (native Kotlin and Jetpack Compose, same API and content pack); masjid partner dashboard (coordinators see anonymous cohort progress, by consent); Spanish; audio pronunciation for every Arabic phrase (licensed); home-screen widgets; Hajj season content (ʿId al-Adha ≈ 16 May 2027 sits in Phase 2, so keep Stage 6 lesson 6.4 surfaced then) |
@@ -114,13 +114,13 @@ Dates assume work starts **Mon 1 Dec 2026** with the agent team in AGENTS.md. Is
 
 ```
 Sandala permission ──────────────────────────────┐
-Scholar reviewer confirmed ─▶ review 49 lessons ──┼─▶ Launch gate (22 Jan) ─▶ App Review ─▶ Launch (≈29 Jan)
+Source check ─▶ Josh approves 49 lessons ───────┼─▶ Launch gate (22 Jan) ─▶ App Review ─▶ Launch (≈29 Jan)
 Content extraction ─▶ schema ─▶ lesson renderer ──┘
 API host + key ─▶ /prayer-times ─▶ notifications ─▶ Today card
 Apple Developer enrolment ─▶ App Store Connect record ─▶ TestFlight beta (5 Jan)
 ```
 
-The human dependencies (permission, scholar review and Apple enrolment) are the long poles, not the engineering. Start them on day one.
+The human dependencies (permission, content approval and Apple enrolment) are the long poles, not the engineering. Start them on day one.
 
 ---
 
@@ -208,14 +208,16 @@ Check current pricing for each before budgeting; these change.
 | 1 Dec 2026 | **Native iPhone app first: SwiftUI, iOS 26+.** Android in Phase 3 | Founder's chosen stack; native sensors, notifications and accessibility; one platform done well before two. iOS 26 excludes iPhone XS and XR, which is accepted |
 | 1 Dec 2026 | **FastAPI + Pydantic backend** replaces Supabase Edge Functions; Supabase keeps Postgres (RLS on every table) and Storage | Founder's chosen stack; typed validation of every upstream response; easy pytest coverage |
 | 1 Dec 2026 | **No StoreKit, no subscriptions, no in-app purchases** | Sadaqah; nothing for sale |
-| 1 Dec 2026 | **No AI chat at launch**; any on-device AI only routes to reviewed content (Phase 2) | A model can't guarantee religious accuracy; scholar review is the trust model |
+| 1 Dec 2026 | **No AI chat at launch**; any on-device AI only routes to reviewed content (Phase 2) | A model can't guarantee religious accuracy; reviewed, source-checked content is the trust model |
 | 1 Dec 2026 | **Fonts stay Plus Jakarta Sans + Amiri** | Match the prototype; Amiri covers Quranic Arabic |
 | 1 Dec 2026 | **Six Claude Code subagents, test-first** (schema-architect, backend-builder, swiftui-builder, formulas-engineer, test-runner, code-reviewer) | Founder's chosen process; fewer hand-offs than 22 agents |
 | 1 Dec 2026 | Accounts stay optional and arrive in Phase 2 via Clerk | Privacy-first: the app is fully usable without an account |
 | 1 Dec 2026 | **"Ask a teacher" removed from Circle** (prototype and build) | Founder decision; Circle keeps the mentor section and Near you |
 | 1 Dec 2026 | **"Ask a teacher" leftovers dropped** (Josh, H-15): the Circle "Ask a teacher" section, the tour's Circle-stop tip "Ask a teacher about what is allowed. Answers follow your school of law", the finish-stop tip "Not sure about something? Ask a teacher from your circle" and lesson 3.13's "Ask a teacher" button. Lesson prose that advises asking a teacher (1.1, 3.13, 7.3, 7.4, school footers) stays | The feature was removed; the leftovers promised something the app doesn't do. The lesson 3.13 and tour changes go through the content gate with parity-allowlist entries |
+| 1 Dec 2026 | **No separate scholar review** (Josh, H-02). The content gate is now `code-reviewer`'s source check against the pinned sources (09 §6.1) plus Josh's approval; ReviewRecords record Josh as approver. Automated checks (CT-4 byte-exact Quran, CT-6 four schools, CT-8 style) and the rule that no agent or model writes religious text are unchanged | Founder decision. The prototype content was already source-checked (09 §6.2); marketing no longer says "reviewed by scholars" |
+| 1 Dec 2026 | **Fonts downloaded** from github.com/google/fonts at `3be84ec` (Josh, H-16): Plus Jakarta Sans variable (upright, italic), Amiri Regular and Bold, OFL licences; in `ios/Usool/Resources/Fonts/` | Needed for G0-18 and every snapshot |
 | 1 Dec 2026 | *Conservative reading (H-23):* prototype frames are read from `prototype/<Frame>.dc.html`; `prototype/txt/` is generated by the extractor (G0-27) | The kit names `prototype/project/` and `prototype/txt/`, which don't exist in the repo |
-| 1 Dec 2026 | *Conservative reading (H-23):* ReviewRecords carry `status: pending \| signed`. CI always fails a stale hash; `pending` is allowed until the launch gate, where every record must be `signed` | The build has to run before sign-off, and nothing may be marked reviewed without the scholar |
+| 1 Dec 2026 | *Conservative reading (H-23):* ReviewRecords carry `status: pending \| approved`. CI always fails a stale hash; `pending` is allowed until the launch gate, where every record must be `approved` | The build has to run before sign-off, and nothing may be marked approved without Josh |
 | 1 Dec 2026 | *Conservative reading (H-23):* the 11 UI Kit "week 2" components are built in G1 with the lesson renderer; G2 builds the remaining 48 | The renderer needs them, and 11 UI Kit §5 already schedules them for 15 to 21 Dec |
 | 1 Dec 2026 | *Conservative reading (H-17):* packets substitute `frontend-ui-engineering` + `design:accessibility-review` for the `accessibility-engineering` skill | That skill isn't in the installed agent-skills set |
-| 1 Dec 2026 | *Conservative reading (H-04):* ISNA in North America, Muslim World League elsewhere, Adhan Swift's recommended high-latitude rule, until Josh and the scholar decide | PRD §11 Q3, Q4 open |
+| 1 Dec 2026 | *Conservative reading (H-04):* ISNA in North America, Muslim World League elsewhere, Adhan Swift's recommended high-latitude rule, until Josh decides | PRD §11 Q3, Q4 open |

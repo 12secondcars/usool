@@ -12,7 +12,7 @@
 - **The /goal checker only reads the conversation.** It doesn't run commands or open files itself, so every goal ends with a command (`make verify-gN`) whose printed output proves the phase is done. The goal is met only when that output appears with `GATE GN: PASS`.
 - **G0 builds the verify scripts. Every later goal forbids touching them,** so agents can't make a gate pass by weakening it.
 - **Tests come first in every task.** Each report names the failing test written before the code.
-- **Some gates are human:** scholar sign-off, Sandala permission, Apple Developer account, partner data. Goals never wait on these. They produce the review packets and list everything outstanding in `docs/HUMAN-PENDING.md` for you.
+- **Some gates are human:** Josh's content approval, Sandala permission, Apple Developer account, partner data. Goals never wait on these. They produce the review packets and list everything outstanding in `docs/HUMAN-PENDING.md` for you.
 
 ---
 
@@ -62,7 +62,7 @@ THEN DO THIS SETUP, and stop for my review when it's done:
 1. Make sure .claude/agents/ contains the six subagent definitions from AGENTS.md Appendix A (schema-architect, backend-builder, swiftui-builder, formulas-engineer, test-runner, code-reviewer). Create any that are missing, word for word.
 2. Confirm the agent-skills plugin is installed (list the skills you can see), and that xcodebuild, swiftlint, uv, gitleaks and supabase are on the PATH (print their versions). If any is missing, tell me and stop.
 3. Write docs/backlog.md: every task for phases G0 to G4 (defined below), each ≤ 1 day, with owner subagent, skills, inputs, deliverable, acceptance criteria, the tests to write first, and dependencies, using the task packet in AGENTS.md §3.1. Group by phase.
-4. Write docs/HUMAN-PENDING.md listing what only Josh or a scholar can do (README "Decisions that need you", PRD §11 open questions, Roadmap launch gate), each with the date it's needed by.
+4. Write docs/HUMAN-PENDING.md listing what only Josh can do (README "Decisions that need you", PRD §11 open questions, Roadmap launch gate), each with the date it's needed by.
 5. Reply with: the phase plan in 10 lines, the first 10 tasks of G0 you'll dispatch, and any contradiction you found between the docs and the prototype. Ask me at most 3 questions.
 
 PHASES (each will be run later with its own /goal):
@@ -79,7 +79,7 @@ HOW YOU RUN EVERY PHASE (keep these rules for the whole build):
 - Every PR goes through code-reviewer. Anything in api/, supabase/, location, notifications, analytics, storage, permissions or new dependencies also gets the privacy gate. Prayer selection, notifications plan, qiblah maths, correction-pack checks, migrations and RLS get a fresh-context doubt review.
 - Merge in dependency order, rebase open branches after each merge, keep main green. Commit small and often.
 - If a subagent is blocked after one retry, have test-runner reproduce it as a failing test and send it back to the owner. If a spec question comes up, write it in docs/HUMAN-PENDING.md, pick the most conservative reading, note it in the decision log (Roadmap §7) and keep going.
-- Religious content: no agent writes or edits Arabic, Quran text, hadith references or rulings, and no language model generates religious text. Nothing is marked scholar-reviewed; ReviewRecords stay "pending" until I add the scholar's sign-off.
+- Religious content: no agent writes or edits Arabic, Quran text, hadith references or rulings, and no language model generates religious text. Nothing is marked approved; ReviewRecords stay "pending" until I approve the content (there is no separate scholar review).
 - Not in this build, whatever a doc or dependency suggests: StoreKit or any payment, AI chat, Clerk sign-in (Phase 2), Foundation Models (Phase 2), Android.
 - Never weaken a test, skip a test, re-record a snapshot to hide a change, lower a threshold, add swiftlint:disable or type: ignore, or edit tools/verify/** or CONSTRAINTS.md after G0, to make something pass. Fix the cause or report it.
 - Never read .env files, .p8 keys or print secrets. The islamicapi.com key lives only in the API server's environment.
@@ -109,7 +109,7 @@ Work through the G0 tasks in docs/backlog.md as orchestrator, delegating to suba
 8. ADRs 011 to 016 are in docs/adr/, with 001 and 009 marked superseded.
 9. docs/HUMAN-PENDING.md is current.
 
-Constraints: no feature screens yet; no content wording changes beyond extraction; nothing marked scholar-reviewed; no secrets read or printed; no StoreKit, Clerk or Foundation Models code.
+Constraints: no feature screens yet; no content wording changes beyond extraction; nothing marked approved; no secrets read or printed; no StoreKit, Clerk or Foundation Models code.
 
 Finish by tagging the final G0 commit on main as `g0-complete`, printing `git log --oneline | head -20`, then the full output of `make verify-g0`. If after 60 turns the gate still fails, stop and print a status report with every failing check and its cause.
 ```
@@ -124,7 +124,7 @@ As orchestrator, work through the G1 tasks in docs/backlog.md with the owner sub
 2. Device prayer times match the recorded API fixtures within 2 minutes for every city and date in docs/13 §4.5, and Toronto 29 Nov 2026 matches the prototype exactly.
 3. UsoolData has the SwiftData V1 schema from PRD §5.2, repositories, export and reset, with DB-1 to DB-5 passing.
 4. api/ serves prayer-times, fasting, nisab, directory, report-content, config and health with Pydantic models for every request, response and upstream payload, slowapi limits, and API-1 to API-9 passing in `make test-api` against the mock upstream. gitleaks finds nothing; no key in the repo or the app bundle.
-5. content/ holds all 49 lessons (1.1 and 1.2 from docs/09 §4, verbatim), 12 check-ins from docs/09 §5, words, names and copy; CT-1 to CT-12 pass except CT-9, which must report every lesson as "pending scholar review" rather than fail silently. The Swift Codable models decode the real pack and match content-schema.json.
+5. content/ holds all 49 lessons (1.1 and 1.2 from docs/09 §4, verbatim), 12 check-ins from docs/09 §5, words, names and copy; CT-1 to CT-12 pass except CT-9, which must report every lesson as "pending approval" rather than fail silently. The Swift Codable models decode the real pack and match content-schema.json.
 6. The lesson renderer renders all 49 lessons from the content pack in snapshot tests with no per-lesson layout code.
 
 Constraints: do not edit tools/verify/** or CONSTRAINTS.md (prove it by printing `git diff --stat g0-complete -- tools/verify CONSTRAINTS.md` with empty output); no skipped tests or new suppressions; no religious text written by agents; nothing marked scholar-reviewed.
@@ -177,11 +177,11 @@ As orchestrator, run the hardening work in docs/13 with test-runner, swiftui-bui
 1. Accessibility: performAccessibilityAudit() passes on every screen; the A11Y-1 to A11Y-6 VoiceOver scripts in docs/13 §6 are written in docs/a11y-scripts.md with every automatable step automated; AX5 Dynamic Type and Reduce Motion pass on every screen in tests.
 2. Performance: the budgets in CONSTRAINTS.md are measured on release builds on the oldest supported iPhone simulator profile and iPhone 17, with results in docs/perf-report.md.
 3. Security and privacy: SP-1 to SP-9 pass or are documented with evidence; docs/threat-model.md, docs/privacy.md (App Store privacy label answers) and PrivacyInfo.xcprivacy are complete and consistent with the SDKs in use.
-4. Content: code-reviewer has produced a scholar review packet for each of the 49 lessons, the 12 check-ins, the words and the Names in docs/review-packets/, with every Arabic block, reference and ruling listed with its source.
+4. Content: code-reviewer has produced a review packet for each of the 49 lessons, the 12 check-ins, the words and the Names in docs/review-packets/, with every Arabic block, reference and ruling listed with its source.
 5. Release: fastlane lanes for TestFlight exist and a staging build uploads (or, if Josh hasn't set up App Store Connect yet, the lane runs to the archive step and the upload is listed in HUMAN-PENDING); the store listing text from docs/12 §3.2 is in fastlane metadata; the API runs in staging; a tested rollback procedure is in docs/runbook-release.md.
 6. docs/LAUNCH-READINESS.md lists every launch-gate item from docs/13 §12.2 as DONE, or HUMAN-PENDING with owner and date, and nothing else is open. The P0 and P1 bug count is 0.
 
-Constraints: do not edit tools/verify/** or CONSTRAINTS.md (prove it by printing `git diff --stat g0-complete -- tools/verify CONSTRAINTS.md` with empty output); nothing marked scholar-reviewed; no secrets printed; do not submit for App Review.
+Constraints: do not edit tools/verify/** or CONSTRAINTS.md (prove it by printing `git diff --stat g0-complete -- tools/verify CONSTRAINTS.md` with empty output); nothing marked approved; no secrets printed; do not submit for App Review.
 
 Finish by printing every verify output and docs/LAUNCH-READINESS.md. If the gate still fails after 80 turns, stop and print a status report.
 ```
@@ -200,9 +200,9 @@ You are the Usool orchestrator. Re-read CLAUDE.md, ARCHITECTURE-ESSENTIALS.md, A
 Print the failing checks from the last verify run. For each, give the root cause in one line and whether it's an agent problem, a spec problem or a human dependency. Have test-runner turn agent problems into failing tests for the owner, log spec and human items in docs/HUMAN-PENDING.md, then tell me which goal to re-run.
 ```
 
-**When the scholar signs off a lesson** (you, not an agent, record it):
+**When you approve a lesson** (you, not an agent, record it):
 ```text
-The scholar reviewer <name, schools> signed off lessons <ids> on <date> with these changes: <changes or "none">. Apply the changes exactly as given, have code-reviewer re-check them and write the ReviewRecords with that name and date, then rerun the content checks and print CT-9.
+I approved lessons <ids> on <date> with these changes: <changes or "none">. Apply the changes exactly as given, have code-reviewer re-check them and write the ReviewRecords with my name and that date, then rerun the content checks and print CT-9.
 ```
 
 **Checking a goal while it runs:** type `/goal` on its own to see turns, time, tokens and the checker's latest reason. `/goal clear` stops it.
@@ -215,4 +215,4 @@ The scholar reviewer <name, schools> signed off lessons <ids> on <date> with the
 - **Locked gates.** Freezing `tools/verify/**` and `CONSTRAINTS.md` after G0, and printing the empty diff as proof, removes the temptation to edit a test or a threshold to get to green.
 - **Boundaries that compile.** Swift packages make a wrong import a build error, so parallel agents can't quietly tangle the layers.
 - **One phase per goal, with turn caps.** Smaller conditions are judged more reliably, and a stuck phase stops with a report.
-- **Humans stay in the loop where it matters.** Scholar review, publisher permission and App Store submission are never automated.
+- **Humans stay in the loop where it matters.** Content approval, publisher permission and App Store submission are never automated.

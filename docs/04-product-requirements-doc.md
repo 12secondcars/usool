@@ -379,7 +379,7 @@ All routes are public (no account), validated with Pydantic, rate-limited per IP
 | `GET /config` | none | none | `min_supported_version`, `content_version`, kill switches | 6 h on the device |
 | `GET /health` | optional upstream probe at `/health/upstream` | none | Liveness for the host and the synthetic check | n/a |
 
-Bundled at build time (not called at runtime): Asma ul Husna (99 Names) and the duʿaʾs used in lessons, so they go through scholar review once and work offline.
+Bundled at build time (not called at runtime): Asma ul Husna (99 Names) and the duʿaʾs used in lessons, so they go through the content gate once and work offline.
 
 ### 7.2 Notifications
 
@@ -427,7 +427,7 @@ Any other difference from the prototype is a bug. The tab bar is drawn to match 
 
 1. Every AC in §6 passes on all four reference devices (simulators in CI, plus one real iPhone).
 2. 13 QA Plan P0 and P1 suites green; no open P0/P1 bugs.
-3. All 49 lessons, 58 words, 99 Names, 12 check-ins carry a `ReviewRecord` signed by the scholar reviewer(s).
+3. All 49 lessons, 58 words, 99 Names, 12 check-ins carry a `ReviewRecord` approved by Josh after `code-reviewer`'s source check.
 4. Accessibility audit (VoiceOver + AX5 text + Reduce Motion) signed off.
 5. Privacy review signed off; App Store privacy label and privacy manifest match §8.
 6. Sandala permission received, or marketing reworded (Roadmap launch gate).
@@ -437,9 +437,9 @@ Any other difference from the prototype is a bug. The tab bar is drawn to match 
 
 | # | Question | Owner | Needed by |
 |---|---|---|---|
-| 1 | Which scholar(s) sign off content, and for which schools? | Josh | 14 Dec 2026 |
+| 1 | ~~Which scholar(s) sign off content?~~ Closed 1 Dec 2026: no separate scholar review; Josh approves | Josh | Closed |
 | 2 | Does islamicapi.com's plan allow server-side caching for many users? Check terms | Josh | 14 Dec 2026 |
-| 3 | Default calculation method outside North America (MWL?) | formulas-engineer + scholar | 22 Dec 2026 |
+| 3 | Default calculation method outside North America (MWL?) | formulas-engineer + Josh | 22 Dec 2026 |
 | 4 | High-latitude rule for northern Canada (Adhan Swift supports several; API behaviour to confirm) | formulas-engineer | 22 Dec 2026 |
 | 5 | Apple Developer Program enrolment and App Store Connect record | Josh | 22 Dec 2026 (TestFlight beta 5 Jan) |
 | 6 | API host (ADR 014) | Josh | 14 Dec 2026 |

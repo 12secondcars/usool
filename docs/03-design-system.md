@@ -185,7 +185,7 @@ Use `RoundedRectangle(cornerRadius:style: .continuous)` for all cards.
 - **Logo:** two overlapping squares (one rotated 45°) forming an eight-pointed star, gold stroke, with a green dot in the centre. Wordmark "Usool" in Plus Jakarta Sans 800, −0.02em. App icon generated from the same mark on black.
 - **Opening pattern:** a faint eight-point geometric pattern at 14% opacity on black.
 - **No photographs of people, no depictions of prophets, no images of the Kaʿbah as decoration.** The qiblah compass uses a simple cube glyph for the Kaʿbah.
-- No illustrations of people praying in the MVP; positions are taught with words. Phase 2 may add simple line diagrams of the positions, reviewed by scholars before they ship.
+- No illustrations of people praying in the MVP; positions are taught with words. Phase 2 may add simple line diagrams of the positions, approved through the content gate before they ship.
 
 ---
 

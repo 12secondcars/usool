@@ -1,9 +1,9 @@
-# HUMAN-PENDING · what only Josh or a scholar can do
+# HUMAN-PENDING · what only Josh can do
 
 **Owner:** orchestrator · **Status:** v2.0 (SwiftUI + FastAPI) · **Written:** 1 Dec 2026 · **Replaces:** the v1.0 Expo list
 **Reads with:** README "Decisions that need you", PRD §10 and §11, Roadmap §4 and §4.1 (launch gate, critical path), QA §9, §10, §12, `docs/backlog.md`
 
-Agents never wait on these. While an item is open, work continues on the conservative default shown, and the item stays here until Josh (or the scholar) closes it. "Needed by" is the latest date the item can close without moving a Roadmap date. Agents never see secret values: wherever a key is involved, Josh puts it in place himself.
+Agents never wait on these. While an item is open, work continues on the conservative default shown, and the item stays here until Josh closes it. "Needed by" is the latest date the item can close without moving a Roadmap date. Agents never see secret values: wherever a key is involved, Josh puts it in place himself.
 
 Status: ⬜ open · 🟡 in progress · ✅ done (with date)
 
@@ -17,15 +17,15 @@ Status: ⬜ open · 🟡 in progress · ✅ done (with date)
 | H-05 | **Enrol in the Apple Developer Program** and choose the bundle id and team (put them in `ios/Config/*.xcconfig` yourself) | Josh | Start now; done by 22 Dec 2026 | G0-02 signing settings, G3-27 TestFlight (beta 5 Jan) | Simulator builds only; placeholder bundle id | ⬜ |
 | H-15 | **"Ask a teacher" leftovers in the prototype.** Josh's answer (1 Dec 2026): **drop** the Circle "Ask a teacher" section, the tour's two "Ask a teacher" tips and lesson 3.13's "Ask a teacher" button. Lesson prose that advises asking a teacher stays | Josh | Done | n/a | Applied in 09 §7.3, the backlog (G0-27, G0-28, G3-17) and Roadmap §7 | ✅ 1 Dec 2026 |
 | H-15b | **Tour tip "Message or meet up with your mentor"** (Circle stop) promises in-app messaging, which the MVP doesn't have. Drop it, or reword it (for example to finding a mentor through a partner masjid)? | Josh | 15 Dec 2026 | G2-16, G3-04 (tour) | Extracted verbatim and flagged; not shipped until decided | ⬜ |
-| H-16 | **Approve two downloads:** Plus Jakarta Sans and Amiri font files (Google Fonts, SIL OFL), and the quranenc.com Uthmani text for the surahs the lessons quote (G0-29 script) | Josh | 5 Dec 2026 | G0-18 tokens and fonts, G0-29 Quran snapshot, CT-4 | System font in snapshots is not allowed, so G0-20 to G0-24 wait on fonts; CT-4 stays red | ⬜ |
+| H-16 | **Approve two downloads:** Plus Jakarta Sans and Amiri font files (Google Fonts, SIL OFL), and the quranenc.com Uthmani text for the surahs the lessons quote (G0-29 script) | Josh | 5 Dec 2026 (Quran only) | G0-18 tokens and fonts, G0-29 Quran snapshot, CT-4 | System font in snapshots is not allowed, so G0-20 to G0-24 wait on fonts; CT-4 stays red | Fonts ✅ 1 Dec 2026 (in `ios/Usool/Resources/Fonts/`, see `SOURCES.md`); Quran snapshot still open (G0-29 script) |
 | H-17 | **`accessibility-engineering` skill.** `swiftui-builder`'s definition names it, but it isn't in the installed agent-skills set. Name the skill you meant, or accept the substitute | Josh | 3 Dec 2026 | Nothing (substitute in use) | Packets use `frontend-ui-engineering` + `design:accessibility-review` | ⬜ |
-| H-23 | **Confirm the conservative readings** logged on 1 Dec 2026 in Roadmap §7: prototype paths and generated `prototype/txt/`; ReviewRecord `status: pending \| signed`; UI Kit week-2 components built in G1 | Josh | 8 Dec 2026 | Nothing (defaults in use) | As logged | ⬜ |
+| H-23 | **Confirm the conservative readings** logged on 1 Dec 2026 in Roadmap §7: prototype paths and generated `prototype/txt/`; ReviewRecord `status: pending \| approved`; UI Kit week-2 components built in G1 | Josh | 8 Dec 2026 | Nothing (defaults in use) | As logged | ⬜ |
 
 ## B. Before G0 closes (needed by 14 Dec 2026)
 
 | ID | Item | Who | Needed by | Blocks | Meanwhile | Status |
 |---|---|---|---|---|---|---|
-| H-02 | **Confirm the scholar reviewer(s)** and which schools each covers (one per school, or one trained across all four who signs with sources, QA §9 item 2) | Josh | 14 Dec 2026 (PRD §11 Q1) | G1-33 packets going out; every ReviewRecord | Packets are prepared; every record stays `pending` | ⬜ |
+| H-02 | ~~Confirm the scholar reviewer(s)~~ **Removed by Josh on 1 Dec 2026:** there is no separate scholar review. Content is source-checked by `code-reviewer` against 09 §6.1 and approved by Josh (H-03a, H-03b) | Josh | Closed | n/a | n/a | ✅ 1 Dec 2026 |
 | H-06 | **Pick the API host** (ADR 014: Railway preferred, Fly.io fallback) | Josh | 14 Dec 2026 (PRD §11 Q6) | G1-27 staging, G3-28, G4-13 | API runs locally and in CI against `mock_upstream` | ⬜ |
 | H-07 | **Check islamicapi.com's terms** allow server-side caching for many users | Josh | 14 Dec 2026 (PRD §11 Q2) | Cache TTLs in G1-22, G1-23 | Cache as designed (400 days, 12 h); revisit if the terms say otherwise | ⬜ |
 | H-12a | **Shortlist 15 GTA masjids and convert programs**, ISNA Canada first (Growth §3.1, Dec wk 1) | Josh | 7 Dec 2026 | Partner pipeline, H-12b | n/a | ⬜ |
@@ -36,11 +36,11 @@ Status: ⬜ open · 🟡 in progress · ✅ done (with date)
 
 | ID | Item | Who | Needed by | Blocks | Meanwhile | Status |
 |---|---|---|---|---|---|---|
-| H-04 | **Default calculation method outside North America** (Muslim World League?) and the **high-latitude rule** for northern Canada, with the scholar | Josh + scholar (formulas-engineer prepares the options) | 22 Dec 2026 (PRD §11 Q3, Q4) | G1-05, G1-07 final expectations | ISNA in North America, MWL elsewhere; Adhan Swift's recommended high-latitude rule for the method | ⬜ |
+| H-04 | **Default calculation method outside North America** (Muslim World League?) and the **high-latitude rule** for northern Canada | Josh (formulas-engineer prepares the options) | 22 Dec 2026 (PRD §11 Q3, Q4) | G1-05, G1-07 final expectations | ISNA in North America, MWL elsewhere; Adhan Swift's recommended high-latitude rule for the method | ⬜ |
 | H-08 | **Run the fixture recorder with the islamicapi.com key** in your own shell (`api/tests/fixtures/record.py`): prayer times for the QA §4.5 city and date set, asma-ul-husna and the duʿaʾ entries. Commit the output; the script strips the key | Josh | 17 Dec 2026 | G1-07 parity, G1-20 mock, G1-31 source check | Domain tests use the Toronto prototype snapshot only | ⬜ |
 | H-09 | **Create the Supabase staging and production projects** and put `ISLAMICAPI_KEY` and the database credentials into the API host's environment | Josh | 22 Dec 2026 | G1-27, G3-28, G4-13 | Local `supabase start` only | ⬜ |
 | H-10 | **Create the App Store Connect record** and an App Store Connect API key for fastlane (stored as a CI secret by you) | Josh | 22 Dec 2026 | G3-27 TestFlight beta (5 Jan) | No TestFlight | ⬜ |
-| H-03a | **Scholar reviews the 12 Essential lessons and their check-ins** (packets from G1-33, sent by 22 Dec) | Scholar, recorded by Josh | 5 Jan 2027 (QA §12.1, beta) | Beta exit criteria | Beta testers see pending content; the beta note says so | ⬜ |
+| H-03a | **Approve the 12 Essential lessons and their check-ins** from code-reviewer's review packets (G1-33, ready by 22 Dec): mark each row ✓ / change / question (09 §6.3) | Josh | 5 Jan 2027 (QA §12.1, beta) | Beta exit criteria | Beta testers see pending content; the beta note says so | ⬜ |
 
 ## D. Before beta and during G2 and G3 (needed by 8 Jan 2027)
 
@@ -56,7 +56,7 @@ Status: ⬜ open · 🟡 in progress · ✅ done (with date)
 
 | ID | Item | Who | Needed by | Blocks | Meanwhile | Status |
 |---|---|---|---|---|---|---|
-| H-03b | **Scholar sign-off on all 49 lessons, 58 words, 99 Names, 12 check-ins, the Heart page and both Schools compared pages**; four-school rows checked per school | Scholar, recorded by Josh | 22 Jan 2027 | Launch gate (CT-9 at launch, PRD §10 item 3) | Beta only | ⬜ |
+| H-03b | **Approve all 49 lessons, 58 words, 99 Names, 12 check-ins, the Heart page and both Schools compared pages** from the review packets | Josh | 22 Jan 2027 | Launch gate (CT-9 at launch, PRD §10 item 3) | Beta only | ⬜ |
 | H-19a | **Arabic proofread on device** by a fluent reader (Amiri shaping, vowel marks, line breaks at default and AX5, two iPhone widths) and **recitation check** of al-Fatihah, al-Ikhlas, the tashahhud and the Abrahamic prayer by a teacher (QA §9 items 3, 4) | Josh arranges | 22 Jan 2027 (start 2 Jan) | Launch gate | n/a | ⬜ |
 | H-19b | **8 moderated usability sessions** with new Muslims and **3 coordinator sessions** (Onboarding §8) | Josh | 22 Jan 2027 | Launch gate (QA §12.2) | n/a | ⬜ |
 | H-19c | **Prayer-time sanity check:** app times against two Toronto masjids' timetables for one week (QA §9 item 5) | Josh | 15 Jan 2027 | G4-15 report | n/a | ⬜ |
