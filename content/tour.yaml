@@ -1,0 +1,147 @@
+# Extracted from prototype/TourBody.dc.html (PROFILES and S) by tools/extract_prototype (G0-26/27/28).
+# Text is verbatim from the prototype. Changes go through the content gate (CLAUDE.md rule 1).
+profiles:
+- id: new
+  introKicker: Quick tour · for new Muslims
+  introTag: Start with the essentials.
+  introBody: You've taken the biggest step already. Here is what each part of Usool is for and where to find it, so you can focus on the essentials.
+  contKicker: Continue · Stage 3 Worship
+  contTitle: 'Wudu: the ritual washing'
+  contPct: 27
+  ess: true
+  stageNum: '3'
+  stageTitle: Stage 3 · Worship
+  stagePct: 30
+  firstDone: true
+  row1: Cleanliness and purity
+  row2: 'Wudu: the ritual washing'
+  essTag: true
+  pathTip: Essentials first shows what to learn in your first weeks
+  finishBody: Start with wudu, then the prayer. Everything else can wait until those feel natural.
+  startLabel: Your first three lessons
+  starts:
+  - route: lesson:3.3
+    title: 'Wudu: the ritual washing'
+  - route: lesson:3.5
+    title: How to pray, step by step
+  - route: lesson:5.7
+    title: Short surahs for your prayer
+- id: months
+  introKicker: Quick tour · a few months in
+  introTag: Fill the gaps, at your pace.
+  introBody: You already know some of the basics. This tour shows where everything lives so you can fill the gaps in belief and worship.
+  contKicker: Continue · Stage 2 Belief
+  contTitle: The oneness of God
+  contPct: 40
+  ess: false
+  stageNum: '2'
+  stageTitle: Stage 2 · Belief
+  stagePct: 15
+  firstDone: true
+  row1: The testimony of faith
+  row2: The oneness of God
+  essTag: false
+  pathTip: Skip what you already know. Tap any lesson to open it
+  finishBody: Strengthen the foundations under what you already practise. Pick any of these to start.
+  startLabel: Good places to fill gaps
+  starts:
+  - route: lesson:2.2
+    title: The oneness of God
+  - route: lesson:3.1
+    title: The five rulings
+  - route: lesson:3.6
+    title: 'Check your prayer: full reference'
+- id: refresh
+  introKicker: Quick tour · rebuilding your basics
+  introTag: Every stage, in order.
+  introBody: You want to go through everything properly, from the start. Here is how Usool is laid out so you can work stage by stage.
+  contKicker: Continue · Stage 1 Foundations
+  contTitle: The three dimensions
+  contPct: 15
+  ess: false
+  stageNum: '1'
+  stageTitle: Stage 1 · Foundations
+  stagePct: 5
+  firstDone: false
+  row1: The three dimensions
+  row2: The four schools of law
+  essTag: false
+  pathTip: Work through the stages in order, from the top down
+  finishBody: Begin at Stage 1 and take each lesson in order. Steady beats fast.
+  startLabel: Where Stage 1 begins
+  starts:
+  - route: lesson:1.3
+    title: The three dimensions
+  - route: lesson:1.4
+    title: The four schools of law
+  - route: lesson:2.1
+    title: The testimony of faith
+stops:
+- key: intro
+  tab: ''
+  kicker: '{profile.introKicker}'
+  title: Here's how Usool works
+  body: '{profile.introBody}'
+  tips:
+  - Tap Next, or tap any tab below to jump to it
+  - Skip any time. You can replay the tour from Today
+- key: today
+  tab: today
+  kicker: Tab 1 of 5 · bottom bar
+  title: Today is your home
+  body: The app opens here. It shows what matters right now.
+  tips:
+  - The black card shows the next prayer. Tick each one off as you pray it
+  - Continue takes you back to the lesson you were on
+  - Tap the counter to keep count of your daily remembrance
+- key: path
+  tab: path
+  kicker: Tab 2 of 5 · bottom bar
+  title: The Path is your course
+  body: 'Seven stages and {lessonCount} lessons, in the order of Being Muslim: A Practical Guide.'
+  tips:
+  - '{profile.pathTip}'
+  - A green tick marks a lesson you have finished
+  - Where the four schools differ, the lesson shows all four
+- key: prayer
+  tab: prayer
+  kicker: Tab 3 of 5 · bottom bar
+  title: Everything for the five prayers
+  body: Today's prayer times for where you are, with the next one outlined in gold.
+  tips:
+  - How to pray walks you through a whole prayer, word by word
+  - The qiblah card points you towards the Kaʿbah
+  - Suhur and iftar times are here too, for days you fast
+- key: words
+  tab: words
+  kicker: Tab 4 of 5 · bottom bar
+  title: Learn the words you'll hear
+  body: Arabic terms come up all the time. Flashcards help them stick.
+  tips:
+  - 'Three sets: belief, worship and the heart'
+  - Each card has the Arabic, how to say it and what it means
+  - All 99 Names of God are here, with their meanings
+- key: heart
+  tab: heart
+  kicker: Tab 5 of 5 · bottom bar
+  title: Check in with your heart
+  body: Pick how you are right now and Usool gives you the inner response the book teaches for it.
+  tips:
+  - 'Four states: you did good, slipped up, life is easy, or it is hard'
+  - You get a short remembrance to say
+  - There is no score. It is only for you
+- key: circle
+  tab: ''
+  kicker: Top right of Today
+  title: You don't have to do this alone
+  body: Tap the people icon at the top of Today to reach your circle.
+  tips:
+  - Find Friday prayer and new Muslim circles near you
+- key: finish
+  tab: ''
+  kicker: All set
+  title: You're ready to begin
+  body: '{profile.finishBody}'
+  tips:
+  - Replay this tour any time with the ? button on Today
+  - Settings has prayer reminders, your school of law and privacy options.

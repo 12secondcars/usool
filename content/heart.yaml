@@ -1,0 +1,109 @@
+# Extracted from prototype/Heart.dc.html by tools/extract_prototype (G0-26/27/28).
+# Text is verbatim from the prototype. Changes go through the content gate (CLAUDE.md rule 1).
+kicker: Stage 4 · Ihsan · The heart
+title: Refining the heart
+intro: 'The path of refinement has two halves: removing the vices that cover your good nature, and growing the virtues it already holds, until your character resembles the Prophet’s ﷺ.'
+statesKicker: Imam al-Mursi
+statesTitle: The four states of the heart
+statesIntro: Every moment of your life is one of these four. Each is from God, and each asks for a response, not of the body but of the heart.
+states:
+- when: When you obey
+  title: Awareness of God’s favor
+  text: It was God who guided you to that good deed. Let it make you grateful to Him rather than pleased with yourself.
+  ar: ٱلْحَمْدُ لِلَّهِ
+  translit: Alhamdulillah
+  en: Praise belongs to God.
+- when: When you slip
+  title: Repentance
+  text: Feel the remorse, ask forgiveness, and start again. Every child of Adam makes mistakes, and the best of them are those who repent.
+  ar: أَسْتَغْفِرُ ٱللَّهَ
+  translit: Astaghfirullah
+  en: I seek God’s forgiveness.
+- when: When life is easy
+  title: Gratitude
+  text: Every gift has a Giver. Thank Him with your heart and your words, and by using His gifts in obedience to Him.
+  ar: ٱلشُّكْرُ لِلَّهِ
+  translit: Ash-shukru lillah
+  en: Thanks belong to God.
+- when: When life is hard
+  title: Patience
+  text: You will be asked about how you responded, not about what happened to you. Bear it patiently and lean on God.
+  ar: لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ
+  translit: La hawla wa la quwwata illa billah
+  en: There is no strength and no power except by God.
+vices:
+  kicker: Seven to remove
+  title: Destructive vices
+  intro: 'These come from the ego (nafs). Left to grow, they ruin the soul. You are not a prisoner of your temperament: “that’s just how I am” is not an excuse.'
+  items:
+  - name: Rage
+    text: Anger so strong it takes over. Anger itself is natural and can drive you to stand against injustice; rage is losing control of it. Asked for advice, the Prophet ﷺ simply said, “Do not become angry.”
+    remedy: '**Remedy:** When anger rises, stop, seek refuge in God, and wait before acting.'
+  - name: Resentful envy
+    gloss: hasad
+    text: Wanting what someone has and wishing they lose it. It quietly questions how God shares out His blessings.
+    remedy: '**Remedy:** Remember God gives each person what is best for them, and thank Him for what you have.'
+  - name: Suspicion
+    text: Assuming the worst about what others do. It divides people and reflects your own inner state more than theirs.
+    remedy: '**Remedy:** Look for the best explanation. A scholar advised: make seventy excuses for your brother.'
+  - name: Arrogance and vanity
+    text: Arrogance is feeling above others; vanity is admiring yourself. Both forget that true rank is piety, known only to God, and that everything you have came from Him.
+    remedy: '**Remedy:** Focus on your own faults, and answer every success with gratitude to the Giver.'
+  - name: Showing off
+    gloss: riyaʼ
+    text: Doing good to be seen and praised. The Prophet ﷺ called it the minor form of shirk.
+    remedy: '**Remedy:** Don’t stop the good deed. Keep doing it and turn your intention back to God.'
+  - name: Heedlessness
+    text: Being so absorbed in the passing and the trivial that you forget what matters most. The world pulls at the soul like gravity.
+    remedy: '**Remedy:** Remember your purpose often, through prayer and dhikr.'
+  - name: Avoiding the thought of death
+    text: Shying away from your own mortality, which lets your priorities drift.
+    remedy: '**Remedy:** Remember death often. It clarifies what matters and turns you back toward God.'
+virtues:
+  kicker: Seven to grow
+  title: Saving virtues
+  intro: These belong to your primary nature (fitrah). As the vices are cleared away, they come through on their own.
+  items:
+  - name: Repentance
+    gloss: tawbah
+    text: 'There is no need for sacrifice or confession to anyone: you turn to God directly. Four conditions: **(1)** feel remorse; **(2)** stop the sin now; **(3)** resolve never to return to it; **(4)** if you wronged someone, put it right. If you fall again, repent again, as many times as it takes. “One who repents from sin is like one who never sinned.”'
+  - name: Conscientiousness
+    gloss: taqwa
+    text: 'Mindfulness of God that shapes everything. It shows in four ways: doing what He commands, avoiding what He forbids, growing virtues inside, and removing vices inside. Faith rises and falls; taqwa is how you keep it rising.'
+  - name: Detachment
+    gloss: zuhd
+    text: 'Not monkish withdrawal and not indulgence: keeping wealth in your hands, not in your heart. The world is a bridge to the next life, not the destination.'
+  - name: Hope and fear
+    text: Fear God’s justice for your sins, and hope just as much in His mercy. Too much of either is an imbalance.
+  - name: Reliance on God
+    gloss: tawakkul
+    text: 'Do your part, then trust God with the outcome. A man asked whether to tie his camel or trust God. The Prophet ﷺ said: “Tie the camel, and rely upon God.”'
+  - name: Gratitude and contentment
+    gloss: shukr · rida
+    text: God promises more to those who are thankful (Quran 14:7). The greatest blessing is faith itself. Be content with His decree, except with your own sins. In worldly things, look to those with less; in faith, look to those with more.
+  - name: Patience
+    gloss: sabr
+    text: Grace in hardship and steady obedience, without complaint. God burdens no soul beyond what it can bear (2:286), and with hardship comes ease (94:5–6).
+character:
+  kicker: The visible fruit
+  title: Noble character
+  intro: “I was sent only to perfect noble character,” said the Prophet ﷺ. Every culture already knows much of what good character is; Islam refines it.
+  items:
+  - name: Courteous conduct
+    gloss: adab
+    text: Love combined with humility, so that you are a source of ease and comfort to everyone around you.
+  - name: Benevolence
+    text: '“None of you truly believes until he loves for his brother what he loves for himself.” Ask: how would I feel if this were done to me?'
+  - name: Altruism
+    text: 'Going further: putting others first, even when you need the thing yourself.'
+  - name: Virtuous speech
+    text: “Whoever believes in God and the Last Day, let him say something good or stay silent.” Being true isn’t enough; ask whether it helps.
+  - name: Honesty and sincerity
+    text: Being who you show yourself to be, and doing things for God alone, with no element of showing off.
+  - name: Trustworthiness
+    text: Keeping agreements, secrets and promises. Before his prophethood, the Prophet ﷺ was known as “the Trustworthy One.”
+link:
+  type: link
+  id: heart-link
+  label: Study the heart, lesson by lesson
+  to: lesson:4.1

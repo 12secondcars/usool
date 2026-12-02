@@ -1,0 +1,499 @@
+# Extracted from prototype/Names.dc.html and NamesMore.dc.html by tools/extract_prototype (G0-26/27/28).
+# Text is verbatim from the prototype. Changes go through the content gate (CLAUDE.md rule 1).
+source: 'Names, translations and meanings: islamicapi.com, 29 Nov 2026.'
+names:
+- n: 1
+  translit: Ar-Rahmaan
+  ar: الرَّحْمَنُ
+  en: The Most Merciful
+  meaning: Shows vast mercy to everyone, and especially to believers in the next life.
+- n: 2
+  translit: Ar-Raheem
+  ar: الرَّحِيمُ
+  en: The Most Compassionate
+  meaning: Grants abundant mercy specifically to those who believe.
+- n: 3
+  translit: Al-Malik
+  ar: الْمَلِكُ
+  en: The King
+  meaning: Holds complete sovereignty and ownership over all creation.
+- n: 4
+  translit: Al-Quddus
+  ar: الْقُدُّوسُ
+  en: The Most Holy
+  meaning: Perfectly pure, free from any flaw or imperfection.
+- n: 5
+  translit: As-Salaam
+  ar: السَّلَامُ
+  en: The Source of Peace
+  meaning: Grants peace and calm to all of creation.
+- n: 6
+  translit: Al-Mu'min
+  ar: الْمُؤْمِنُ
+  en: The Guardian of Faith
+  meaning: Grants safety and security, guarding creation from harm.
+- n: 7
+  translit: Al-Muhaymin
+  ar: الْمُهَيْمِنُ
+  en: The Guardian
+  meaning: Watches over and witnesses every word and deed.
+- n: 8
+  translit: Al-Azeez
+  ar: الْعَزِيزُ
+  en: The Almighty
+  meaning: Mighty and unbeaten, never overcome by anything.
+- n: 9
+  translit: Al-Jabbaar
+  ar: الْجَبَّارُ
+  en: The Compeller
+  meaning: Nothing happens in His dominion except by His will.
+- n: 10
+  translit: Al-Mutakabbir
+  ar: الْمُتَكَبِّرُ
+  en: The Supreme
+  meaning: Supremely great, standing above all of creation.
+- n: 11
+  translit: Al-Khaaliq
+  ar: الْخَالِقُ
+  en: The Creator
+  meaning: Brings everything from nonexistence into existence.
+- n: 12
+  translit: Al-Baari
+  ar: الْبَارِئُ
+  en: The Maker of Order
+  meaning: Creates with precision, giving each creation its proper form.
+- n: 13
+  translit: Al-Musawwir
+  ar: الْمُصَوِّرُ
+  en: The Shaper of Beauty
+  meaning: Forms each creature in its own distinct shape.
+- n: 14
+  translit: Al-Ghaffaar
+  ar: الْغَفَّارُ
+  en: The Forgiving
+  meaning: Forgives the sins of His servants again and again.
+- n: 15
+  translit: Al-Qahhaar
+  ar: الْقَهَّارُ
+  en: The Subduer
+  meaning: Holds absolute power and control over all things.
+- n: 16
+  translit: Al-Wahhaab
+  ar: الْوَهَّابُ
+  en: The Bestower
+  meaning: Gives generously and abundantly, expecting nothing in return.
+- n: 17
+  translit: Ar-Razzaaq
+  ar: الرَّزَّاقُ
+  en: The Provider
+  meaning: Provides every creature with what it needs.
+- n: 18
+  translit: Al-Fattaah
+  ar: الْفَتَّاحُ
+  en: The Opener
+  meaning: Opens closed doors in both worldly and spiritual matters.
+- n: 19
+  translit: Al-'Aleem
+  ar: الْعَلِيمُ
+  en: The All-Knowing
+  meaning: Nothing is hidden from His complete knowledge.
+- n: 20
+  translit: Al-Qaabid
+  ar: الْقَابِضُ
+  en: The Constrictor
+  meaning: Restricts provision according to His wisdom.
+- n: 21
+  translit: Al-Baasit
+  ar: الْبَاسِطُ
+  en: The Expander
+  meaning: Widens provision and blessings for whomever He wills.
+- n: 22
+  translit: Al-Khaafid
+  ar: الْخَافِضُ
+  en: The Abaser
+  meaning: Lowers whomever He wills by His decree.
+- n: 23
+  translit: Ar-Raafi'
+  ar: الرَّافِعُ
+  en: The Exalter
+  meaning: Raises whomever He wills by His favor.
+- n: 24
+  translit: Al-Mu'iz
+  ar: الْمُعِزُّ
+  en: The Bestower of Honour
+  meaning: Grants honor to whomever He chooses.
+- n: 25
+  translit: Al-Mudhil
+  ar: الْمُذِلُّ
+  en: The Humiliator
+  meaning: Humbles whomever He chooses, and none can restore them.
+- n: 26
+  translit: As-Samee'
+  ar: السَّمِيعُ
+  en: The All-Hearing
+  meaning: Hears everything, without ears or any instrument.
+- n: 27
+  translit: Al-Baseer
+  ar: الْبَصِيرُ
+  en: The All-Seeing
+  meaning: Sees everything, without eyes or any instrument.
+- n: 28
+  translit: Al-Hakam
+  ar: الْحَكَمُ
+  en: The Judge
+  meaning: Decides between His creatures with complete authority.
+- n: 29
+  translit: Al-'Adl
+  ar: الْعَدْلُ
+  en: The Just
+  meaning: Acts with perfect justice in all that He does.
+- n: 30
+  translit: Al-Lateef
+  ar: اللَّطِيفُ
+  en: The Subtle One
+  meaning: Gentle and kind to His servants, bestowing favor on them.
+- n: 31
+  translit: Al-Khabeer
+  ar: الْخَبِيرُ
+  en: The All-Aware
+  meaning: Knows the inner reality of all things.
+- n: 32
+  translit: Al-Haleem
+  ar: الْحَلِيمُ
+  en: The Forbearing
+  meaning: Delays punishment for those who deserve it, and may forgive them.
+- n: 33
+  translit: Al-'Azeem
+  ar: الْعَظِيمُ
+  en: The Magnificent
+  meaning: Deserves complete exaltation, glory and majesty.
+- n: 34
+  translit: Al-Ghafoor
+  ar: الْغَفُورُ
+  en: The Great Forgiver
+  meaning: Forgives abundantly.
+- n: 35
+  translit: Ash-Shakoor
+  ar: الشَّكُورُ
+  en: The Rewarder of Thankfulness
+  meaning: Generously rewards even small acts of obedience.
+- n: 36
+  translit: Al-'Aliyy
+  ar: الْعَلِيُّ
+  en: The Most High
+  meaning: Exalted and free from the attributes of creation.
+- n: 37
+  translit: Al-Kabeer
+  ar: الْكَبِيرُ
+  en: The Most Great
+  meaning: Greater than everything in status and dignity.
+- n: 38
+  translit: Al-Hafeez
+  ar: الْحَفِيظُ
+  en: The Preserver
+  meaning: Protects whatever and whoever He chooses.
+- n: 39
+  translit: Al-Muqeet
+  ar: الْمُقِيتُ
+  en: The Nourisher
+  meaning: Sustains and nourishes, with power over all things.
+- n: 40
+  translit: Al-Haseeb
+  ar: الْحَسِيبُ
+  en: The Reckoner
+  meaning: Takes account of all, and is sufficient for His servants.
+- n: 41
+  translit: Al-Jaleel
+  ar: الْجَلِيلُ
+  en: The Majestic
+  meaning: Possesses great power and exalted, majestic status.
+- n: 42
+  translit: Al-Kareem
+  ar: الْكَرِيمُ
+  en: The Generous
+  meaning: Noble and generous, free from any baseness.
+- n: 43
+  translit: Ar-Raqeeb
+  ar: الرَّقِيبُ
+  en: The Watchful One
+  meaning: Watchful, with nothing absent from His awareness.
+- n: 44
+  translit: Al-Mujeeb
+  ar: الْمُجِيبُ
+  en: The Responder to Prayer
+  meaning: Answers those in need who ask, and rescues those who call.
+- n: 45
+  translit: Al-Waasi'
+  ar: الْوَاسِعُ
+  en: The All-Encompassing
+  meaning: His knowledge and generosity encompass everything.
+- n: 46
+  translit: Al-Hakeem
+  ar: الْحَكِيمُ
+  en: The Perfectly Wise
+  meaning: Perfectly wise, always right in His actions.
+- n: 47
+  translit: Al-Wadood
+  ar: الْوَدُودُ
+  en: The Loving One
+  meaning: Loves His faithful servants, who love Him in return.
+- n: 48
+  translit: Al-Majeed
+  ar: الْمَجِيدُ
+  en: The Most Glorious One
+  meaning: Possesses perfect power, high status and generosity.
+- n: 49
+  translit: Al-Baa'ith
+  ar: الْبَاعِثُ
+  en: The Resurrector
+  meaning: Raises the dead for reward or punishment.
+- n: 50
+  translit: Ash-Shaheed
+  ar: الشَّهِيدُ
+  en: The Witness
+  meaning: Witnesses all, with nothing hidden from Him.
+- n: 51
+  translit: Al-Haqq
+  ar: الْحَقُّ
+  en: The Truth
+  meaning: The One whose existence is real and certain.
+- n: 52
+  translit: Al-Wakeel
+  ar: الْوَكِيلُ
+  en: The Trustee
+  meaning: The One relied upon to handle every matter.
+- n: 53
+  translit: Al-Qawiyy
+  ar: الْقَوِيُّ
+  en: The Possessor of All Strength
+  meaning: The One whose power is complete and perfect.
+- n: 54
+  translit: Al-Mateen
+  ar: الْمَتِينُ
+  en: The Forceful
+  meaning: The One whose firm strength never weakens or tires.
+- n: 55
+  translit: Al-Waliyy
+  ar: الْوَلِيُّ
+  en: The Protector
+  meaning: The Friend who supports and manages His servants' affairs.
+- n: 56
+  translit: Al-Hameed
+  ar: الْحَمِيدُ
+  en: The Praiseworthy
+  meaning: The One who deserves all praise.
+- n: 57
+  translit: Al-Muhsi
+  ar: الْمُحْصِي
+  en: The Reckoner
+  meaning: The One who knows and counts everything precisely.
+- n: 58
+  translit: Al-Mubdi
+  ar: الْمُبْدِئُ
+  en: The Originator
+  meaning: The One who began the creation of all things.
+- n: 59
+  translit: Al-Mu'eed
+  ar: الْمُعِيدُ
+  en: The Restorer
+  meaning: The One who brings creatures back after death.
+- n: 60
+  translit: Al-Muhyi
+  ar: الْمُحْيِي
+  en: The Giver of Life
+  meaning: The One who grants life, even from lifeless origins.
+- n: 61
+  translit: Al-Mumeet
+  ar: الْمُمِيتُ
+  en: The Bringer of Death
+  meaning: The One who causes living beings to die.
+- n: 62
+  translit: Al-Hayy
+  ar: الْحَيُّ
+  en: The Ever-Living
+  meaning: The One whose life has no beginning and no end.
+- n: 63
+  translit: Al-Qayyoom
+  ar: الْقَيُّومُ
+  en: The Self-Sustaining
+  meaning: The One who endures forever and sustains all things.
+- n: 64
+  translit: Al-Waajid
+  ar: الْوَاجِدُ
+  en: The Finder
+  meaning: The One who lacks nothing and is always rich.
+- n: 65
+  translit: Al-Maajid
+  ar: الْمَاجِدُ
+  en: The Most Glorious
+  meaning: The One of boundless glory and high status.
+- n: 66
+  translit: Al-Waahid
+  ar: الْوَاحِدُ
+  en: The Only One
+  meaning: The One who has no partner.
+- n: 67
+  translit: Al-Ahad
+  ar: الْأَحَدُ
+  en: The Unique
+  meaning: The One who is unique in His essence and attributes.
+- n: 68
+  translit: As-Samad
+  ar: الصَّمَدُ
+  en: The Eternal
+  meaning: The Master whom all depend on and turn to in need.
+- n: 69
+  translit: Al-Qaadir
+  ar: الْقَادِرُ
+  en: The Capable
+  meaning: The One who is endowed with power.
+- n: 70
+  translit: Al-Muqtadir
+  ar: الْمُقْتَدِرُ
+  en: The Creator of All Power
+  meaning: The One whose perfect power nothing can hold back.
+- n: 71
+  translit: Al-Muqaddim
+  ar: الْمُقَدِّمُ
+  en: The Expediter
+  meaning: Brings forward whatever He wills, in its right place.
+- n: 72
+  translit: Al-Mu'akhkhir
+  ar: الْمُؤَخِّرُ
+  en: The Delayer
+  meaning: Holds back whatever He wills, in its right place.
+- n: 73
+  translit: Al-Awwal
+  ar: الْأَوَّلُ
+  en: The First
+  meaning: The One whose existence has no beginning.
+- n: 74
+  translit: Al-Aakhir
+  ar: الْآخِرُ
+  en: The Last
+  meaning: The One whose existence has no end.
+- n: 75
+  translit: Az-Zaahir
+  ar: الظَّاهِرُ
+  en: The Manifest
+  meaning: Nothing is above Him, and His existence is evident in all things.
+- n: 76
+  translit: Al-Baatin
+  ar: الْبَاطِنُ
+  en: The Hidden
+  meaning: Nothing is below Him; hidden from sight, beyond any place.
+- n: 77
+  translit: Al-Waali
+  ar: الْوَالِي
+  en: The Governor
+  meaning: The One who owns all things and manages them.
+- n: 78
+  translit: Al-Muta'ali
+  ar: الْمُتَعَالِي
+  en: The Self-Exalted
+  meaning: The One who is far above the attributes of creation.
+- n: 79
+  translit: Al-Barr
+  ar: الْبَرُّ
+  en: The Source of All Goodness
+  meaning: Kind to His creatures, and generous in providing for them.
+- n: 80
+  translit: At-Tawwaab
+  ar: التَّوَّابُ
+  en: The Acceptor of Repentance
+  meaning: Grants repentance and accepts those who return to Him.
+- n: 81
+  translit: Al-Muntaqim
+  ar: الْمُنْتَقِمُ
+  en: The Avenger
+  meaning: Defeats His enemies and brings justice for wrongdoing.
+- n: 82
+  translit: Al-'Afuww
+  ar: الْعَفُوُّ
+  en: The Pardoner
+  meaning: The One whose forgiveness is vast and wide.
+- n: 83
+  translit: Ar-Ra'oof
+  ar: الرَّؤُوفُ
+  en: The Most Kind
+  meaning: The One of tender mercy toward His creatures.
+- n: 84
+  translit: Maalik-ul-Mulk
+  ar: مَالِكُ الْمُلْكِ
+  en: Master of the Kingdom
+  meaning: Controls all dominion and grants it to whomever He wills.
+- n: 85
+  translit: Dhul-Jalaali wal-Ikraam
+  ar: ذُو الْجَلَالِ وَالْإِكْرَامِ
+  en: Lord of Majesty and Bounty
+  meaning: Deserving of exaltation, and generous to those who ask.
+- n: 86
+  translit: Al-Muqsit
+  ar: الْمُقْسِطُ
+  en: The Equitable
+  meaning: The One who judges with perfect fairness.
+- n: 87
+  translit: Al-Jaami'
+  ar: الْجَامِعُ
+  en: The Gatherer
+  meaning: Gathers all creation together on the Day of Judgment.
+- n: 88
+  translit: Al-Ghaniyy
+  ar: الْغَنِيُّ
+  en: The Self-Sufficient
+  meaning: The One who needs nothing from His creation.
+- n: 89
+  translit: Al-Mughni
+  ar: الْمُغْنِي
+  en: The Enricher
+  meaning: The One who meets the needs of all creatures.
+- n: 90
+  translit: Al-Maani'
+  ar: الْمَانِعُ
+  en: The Preventer of Harm
+  meaning: Holds back harm, and protects and supports the righteous.
+- n: 91
+  translit: Ad-Daarr
+  ar: الضَّارُّ
+  en: The Distresser
+  meaning: Allows harm to reach whomever He wills, by His wisdom.
+- n: 92
+  translit: An-Naafi'
+  ar: النَّافِعُ
+  en: The Benefactor
+  meaning: Gives benefit to whomever He chooses.
+- n: 93
+  translit: An-Noor
+  ar: النُّورُ
+  en: The Light
+  meaning: The One whose light guides people.
+- n: 94
+  translit: Al-Haadi
+  ar: الْهَادِي
+  en: The Guide
+  meaning: The One who guides to the truth.
+- n: 95
+  translit: Al-Badee'
+  ar: الْبَدِيعُ
+  en: The Incomparable Originator
+  meaning: Created everything without any prior example.
+- n: 96
+  translit: Al-Baaqi
+  ar: الْبَاقِي
+  en: The Everlasting One
+  meaning: The One for whom non-existence is impossible.
+- n: 97
+  translit: Al-Waarith
+  ar: الْوَارِثُ
+  en: The Inheritor
+  meaning: Remains forever, after all else has passed away.
+- n: 98
+  translit: Ar-Rasheed
+  ar: الرَّشِيدُ
+  en: The Most Righteous Guide
+  meaning: Directs all things wisely to their right ends.
+- n: 99
+  translit: As-Saboor
+  ar: الصَّبُورُ
+  en: The Patient One
+  meaning: The One who does not hasten to punish wrongdoers.
