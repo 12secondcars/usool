@@ -1,0 +1,39 @@
+[project]
+name = "usool-tools"
+version = "0.1.0"
+description = "Usool content extraction, content pack build and phase-gate verify scripts"
+requires-python = ">=3.13"
+dependencies = [
+  "pydantic>=2.10,<3",
+  "pyyaml>=6.0,<7",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "types-PyYAML>=6.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["verify/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM"]
+ignore = ["S101", "S603", "S607"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+exclude = ["verify/fixtures/"]
+
+[tool.pytest.ini_options]
+testpaths = ["build_content/tests", "extract_prototype/tests", "verify/tests"]
+addopts = "--cov=build_content --cov=extract_prototype --cov=verify --cov-report=term-missing --cov-fail-under=85"

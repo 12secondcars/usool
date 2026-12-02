@@ -1,0 +1,91 @@
+# Usool · every command in CLAUDE.md "Commands". `make help` lists them.
+SHELL := /bin/bash
+.SHELLFLAGS := -eo pipefail -c
+.DEFAULT_GOAL := help
+export PATH := /opt/homebrew/bin:$(HOME)/.local/bin:$(PATH)
+
+SIM ?= iPhone 17
+DEST := platform=iOS Simulator,name=$(SIM)
+PROJECT := ios/Usool.xcodeproj
+BUILD := build
+XCPRETTY := $(shell command -v xcbeautify >/dev/null 2>&1 && echo "xcbeautify --quieter" || echo cat)
+TOOLS := cd tools && uv run --quiet
+
+.PHONY: help setup ios test-ios test-domain test-ui snapshots api test-api lint lint-swift lint-python \
+        content-extract content content-check content-schema openapi secrets-scan \
+        verify-g0 verify-g1 verify-g2 verify-g3 verify-g4
+
+help: ## List every target
+	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-16s %s\n", $$1, $$2}'
+
+setup: ## brew bundle, uv sync (api/ and tools/), supabase start
+	brew bundle --file=Brewfile
+	cd api && uv sync
+	cd tools && uv sync
+	supabase start
+
+ios: ## Build the app for the iPhone 17 simulator
+	xcodebuild build -project $(PROJECT) -scheme Usool -destination '$(DEST)' -derivedDataPath $(BUILD)/DerivedData | $(XCPRETTY)
+
+test-ios: ## Unit + snapshot tests for the app and every package (coverage in build/coverage)
+	rm -rf $(BUILD)/TestResults.xcresult
+	xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool -destination '$(DEST)' \
+	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/TestResults.xcresult -enableCodeCoverage YES | $(XCPRETTY)
+	mkdir -p $(BUILD)/coverage
+	xcrun xccov view --report --json $(BUILD)/TestResults.xcresult > $(BUILD)/coverage/coverage.json
+
+test-domain: ## swift test in UsoolDomain (no simulator)
+	cd ios/Packages/UsoolDomain && swift test
+
+test-ui: ## XCUITest journeys
+	rm -rf $(BUILD)/UITestResults.xcresult
+	xcodebuild test -project $(PROJECT) -scheme UsoolUITests -testPlan UsoolUITests -destination '$(DEST)' \
+	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/UITestResults.xcresult | $(XCPRETTY)
+
+snapshots: ## Snapshot tests; RECORD=1 records new baselines (design-approved only)
+	TEST_RUNNER_SNAPSHOT_RECORD=$(RECORD) xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool \
+	  -destination '$(DEST)' -derivedDataPath $(BUILD)/DerivedData -only-testing:UsoolUIComponentTests | $(XCPRETTY)
+
+api: ## Run the API locally with reload (mock upstream)
+	cd api && USOOL_UPSTREAM=mock uv run uvicorn app.main:app --reload
+
+test-api: ## pytest for api/ with coverage
+	cd api && uv run pytest
+
+lint: lint-swift lint-python ## swiftlint --strict, ruff, mypy --strict
+
+lint-swift:
+	swiftlint lint --strict --quiet
+
+lint-python:
+	cd api && uv run ruff check . && uv run mypy --strict app tests
+	$(TOOLS) ruff check . && cd tools && uv run --quiet mypy --strict .
+
+content-extract: ## One-off: prototype dc.html → content/ (don't rerun without asking)
+	$(TOOLS) python -m extract_prototype
+
+content: ## Validate content/, build the hashed pack + JSON Schema, copy into the app
+	$(TOOLS) python -m build_content build
+
+content-check: ## Content validation only (counts, links, parity, style, reviews)
+	$(TOOLS) python -m build_content check
+
+content-schema: ## Export content/content-schema.json from the Pydantic models
+	$(TOOLS) python -m build_content schema
+
+openapi: ## Export api/openapi.json
+	cd api && uv run python -m app.export_openapi
+
+secrets-scan: ## gitleaks on the working tree and history
+	gitleaks git --redact --verbose --exit-code 1 .
+
+verify-g0: ## Phase gate G0 (frozen after g0-complete)
+	$(TOOLS) python -m verify.verify_g0
+verify-g1: ## Phase gate G1
+	$(TOOLS) python -m verify.verify_g1
+verify-g2: ## Phase gate G2
+	$(TOOLS) python -m verify.verify_g2
+verify-g3: ## Phase gate G3
+	$(TOOLS) python -m verify.verify_g3
+verify-g4: ## Phase gate G4
+	$(TOOLS) python -m verify.verify_g4
