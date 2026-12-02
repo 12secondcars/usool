@@ -1,28 +1,26 @@
 Usool – Find the qiblah
-[->Times.dc.html] 
- Prayer
- Qiblah compass
+Prayer
+Qiblah compass
 Find the qiblah
 Hold your phone flat and turn until the Kaʿbah sits under the green pointer. Then lay your mat along that line.
- NESW
- {{ offText }}
- {{ offSub }}
+{{ offText }}
+{{ offSub }}
 {{ statusText }}
- {{ liveText }}
- Qiblah
- {{ bearingText }}
- from north
- Makkah
- {{ distText }}
- away
- From
- {{ placeText }}
- {{ placeSub }}
- Turn on compass
- {{ locateLabel }}
+{{ liveText }}
+Qiblah
+{{ bearingText }}
+from north
+Makkah
+{{ distText }}
+away
+From
+{{ placeText }}
+{{ placeSub }}
+Turn on compass
+{{ locateLabel }}
 {{ note }}
- No compass here? Turn the dial to try it
- Getting an accurate reading
+No compass here? Turn the dial to try it
+Getting an accurate reading
 Lay the phone flat, screen up, and keep it away from metal, magnets and speakers.
 If the dial jumps around, move the phone in a slow figure-eight to recalibrate it.
 Point the top of the phone where the Kaʿbah sits, then line your mat up with the phone.

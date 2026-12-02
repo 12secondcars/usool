@@ -1,19 +1,18 @@
 Usool – The Path
- {{ doneCount }} of {{ total }} lessons complete
+{{ doneCount }} of {{ total }} lessons complete
 Your path
 Seven stages, in the order of Being Muslim: A Practical Guide. Essential lessons come first so you can pray within your first weeks.
 {{ f.label }}
 {{ f.label }}
- {{ s.num }}
- {{ s.dim }}
- {{ s.title }}
- {{ s.done }} of {{ s.count }} done
+{{ s.num }}
+{{ s.dim }}
+{{ s.title }}
+{{ s.done }} of {{ s.count }} done
 {{ s.about }}
-[->{{ l.href }}] 
- {{ l.t }}
- Essential
-[->Home.dc.html] Today
-[->Path.dc.html] Path
-[->Times.dc.html] Prayer
-[->Words.dc.html] Words
-[->Heart.dc.html] Heart
+{{ l.t }}
+Essential
+Today
+Path
+Prayer
+Words
+Heart

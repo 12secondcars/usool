@@ -1,14 +1,13 @@
 Usool – The four schools compared
-[->Schools.dc.html] 
- Reference
- The four schools
+Reference
+The four schools
 Where the four schools differ
 Every difference this course points out, in two parts. This one covers purity and prayer. Choose your school to see only its rulings.
 {{ b.label }}
- {{ summary }}
+{{ summary }}
 {{ g.title }}
- {{ it.t }}
- {{ c.n }}
- {{ r.x }}
+{{ it.t }}
+{{ c.n }}
+{{ r.x }}
 Checked against answers from scholars of each school (SeekersGuidance, IslamQA.org’s school-by-school sections, Egypt’s Dar al-Iftaʾ, Jordan’s Iftaa Department, IslamWeb) and the classical manuals they cite. Where your local scholars differ, follow them, and ask a teacher of your school about your own situation.
-[->SchoolsCompare2.dc.html] Part 2: travel, fasting, zakah and daily life
+Part 2: travel, fasting, zakah and daily life
