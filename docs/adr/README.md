@@ -1,0 +1,23 @@
+# Architecture decision records
+
+Decisions are listed in `ARCHITECTURE.md` §11. Each ADR has Status, Date, Context, Decision, Consequences and Alternatives considered. Superseded ADRs are kept for history. New ADRs follow the `documentation-and-adrs` template.
+
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| [001](001-expo-react-native.md) | Expo + React Native + TypeScript for iOS and Android | Superseded by 011 | 29 Nov 2026 |
+| [002](002-content-as-data-packs.md) | Content as validated data packs, bundled; downloads for corrections only | Accepted (tooling now Python, see 015) | 29 Nov 2026 |
+| [003](003-islamicapi-server-side-only.md) | islamicapi.com only from our server; key never in the client | Accepted (server now FastAPI, see 013) | 29 Nov 2026 |
+| [004](004-on-device-prayer-time-fallback.md) | On-device calculation as the offline fallback for prayer times | Accepted (library now Adhan Swift) | 29 Nov 2026 |
+| [005](005-qiblah-on-device.md) | Qiblah computed on the device | Accepted | 29 Nov 2026 |
+| [006](006-no-accounts-mvp.md) | No accounts in the MVP; on-device storage is the source of truth | Accepted (store now SwiftData) | 29 Nov 2026 |
+| [007](007-local-notifications-12-day-window.md) | Local notifications only, rolling 12-day window | Accepted | 29 Nov 2026 |
+| [008](008-opt-in-anonymous-analytics.md) | Analytics opt-in, anonymous, PostHog | Accepted | 29 Nov 2026 |
+| [009](009-monorepo-lint-boundaries.md) | Monorepo with lint-enforced module boundaries | Superseded by 012 | 29 Nov 2026 |
+| [010](010-design-tokens-only.md) | Design tokens as the only source of colour and spacing values | Accepted | 29 Nov 2026 |
+| [011](011-native-ios-swiftui.md) | Native iOS only: SwiftUI, Swift 6, iOS 26+. Android later | Accepted (1 Dec 2026) | 1 Dec 2026 |
+| [012](012-local-swift-packages.md) | Module boundaries as local Swift packages | Accepted (1 Dec 2026) | 1 Dec 2026 |
+| [013](013-fastapi-backend.md) | FastAPI + Pydantic v2 + slowapi replaces Supabase Edge Functions; Supabase keeps Postgres (RLS on every table) and Storage | Accepted (1 Dec 2026) | 1 Dec 2026 |
+| [014](014-api-hosting.md) | API hosting: one stateless container on a managed host (Railway preferred, Fly.io as fallback) | Proposed | 1 Dec 2026 |
+| [015](015-python-content-tools.md) | Content tools in Python with Pydantic; JSON Schema is the contract with Swift | Accepted (1 Dec 2026) | 1 Dec 2026 |
+| [016](016-free-forever-no-storekit-no-ai-chat.md) | Free forever: no StoreKit, no in-app purchases, no subscriptions; no AI chat at launch | Accepted (1 Dec 2026) | 1 Dec 2026 |
+| [017](017-pinned-versions.md) | Pinned versions | Accepted (1 Dec 2026) | 1 Dec 2026 |
