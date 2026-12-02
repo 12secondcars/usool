@@ -26,6 +26,8 @@ grant usage on schema public to usool_api;
 alter default privileges in schema public revoke all on tables from anon, authenticated;
 alter default privileges in schema public revoke all on sequences from anon, authenticated;
 alter default privileges in schema public revoke all on functions from anon, authenticated;
+-- PostgreSQL grants EXECUTE on new functions to PUBLIC by default, and PostgREST exposes them as RPC.
+alter default privileges revoke execute on functions from public;  -- global: per-schema defaults only add to it
 
 -- ---------------------------------------------------------------------------------------------------------
 -- cache_prayer_times: response cache for islamicapi.com, reached through /prayer-times

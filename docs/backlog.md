@@ -511,6 +511,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
   - [ ] Any mismatch reports lesson id, block id and the first differing character position
   - [ ] Validators never rewrite content
 - **Tests to write first:** fixtures for each failure (a vowel mark changed, a missing ﷺ, an em dash, a `[MENTOR NAME]`)
+- **G0 review note (code-reviewer, 1 Dec 2026):** four Quran passages were extracted as `phrase` blocks (3.5 al-Fatihah and al-Ikhlas, 2.2 al-Ikhlas, 6.3 al-Qadr), so CT-4 and the ReviewRecord source rows miss them. Before the snapshot lands (H-16), make them `quran` blocks with refs (content gate) or teach CT-4 and `reviews.py` to find Quran text in phrases, then add the Uthmani source row to those records
 - **Out of scope:** review records (G0-32)
 - **Write:** `tools/build_content/**` except `schema.py`
 

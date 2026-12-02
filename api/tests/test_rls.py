@@ -238,3 +238,62 @@ def test_server_role_has_no_more_than_the_routes_need(admin: psycopg.Connection[
         admin.execute("set local role usool_api")
         with pytest.raises(pg_errors.InsufficientPrivilege):
             admin.execute(statement)
+
+
+@pytest.mark.parametrize("role", ["anon", "authenticated"])
+@pytest.mark.parametrize("table", TABLES)
+def test_data_api_roles_hold_no_column_privileges(admin: psycopg.Connection[Any], role: str, table: str) -> None:
+    row = admin.execute(
+        "select has_any_column_privilege(%s, %s, 'select, insert, update, references')",
+        (role, f"public.{table}"),
+    ).fetchone()
+    assert row == (False,)
+
+
+def test_server_role_grants_are_exactly_what_the_routes_need(admin: psycopg.Connection[Any]) -> None:
+    rows = admin.execute(
+        "select table_name, privilege_type from information_schema.role_table_grants"
+        " where grantee = 'usool_api' and table_schema = 'public'"
+    ).fetchall()
+    expected = {
+        ("cache_prayer_times", "SELECT"), ("cache_prayer_times", "INSERT"), ("cache_prayer_times", "UPDATE"),
+        ("cache_api", "SELECT"), ("cache_api", "INSERT"), ("cache_api", "UPDATE"),
+        ("partner_orgs", "SELECT"), ("app_config", "SELECT"), ("content_reports", "INSERT"),
+    }  # fmt: skip
+    assert set(rows) == expected
+    columns = admin.execute(
+        "select count(*) from information_schema.column_privileges"
+        " where grantee in ('usool_api', 'anon', 'authenticated') and table_schema = 'public'"
+        " and (grantee <> 'usool_api' or (table_name, privilege_type) not in"
+        " (select table_name, privilege_type from information_schema.role_table_grants where grantee = 'usool_api'))"
+    ).fetchone()
+    assert columns == (0,)
+
+
+def test_public_schema_has_no_views_or_anon_callable_functions(admin: psycopg.Connection[Any]) -> None:
+    views = admin.execute(
+        "select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace"
+        " where n.nspname = 'public' and c.relkind in ('v', 'm')"
+    ).fetchall()
+    assert views == []
+    callable_by_anon = admin.execute(
+        "select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace"
+        " where n.nspname = 'public' and (has_function_privilege('anon', p.oid, 'execute')"
+        " or has_function_privilege('authenticated', p.oid, 'execute'))"
+    ).fetchall()
+    assert callable_by_anon == []
+
+
+def test_functions_created_later_are_not_executable_by_the_data_api_roles(admin: psycopg.Connection[Any]) -> None:
+    with admin.transaction(force_rollback=True):
+        admin.execute("create function public.probe_later() returns int language sql as 'select 1'")
+        row = admin.execute(
+            "select has_function_privilege('anon', 'public.probe_later()', 'execute'),"
+            " has_function_privilege('authenticated', 'public.probe_later()', 'execute')"
+        ).fetchone()
+    assert row == (False, False)
+
+
+def test_authenticator_cannot_become_the_server_role(admin: psycopg.Connection[Any]) -> None:
+    row = admin.execute("select pg_has_role('authenticator', 'usool_api', 'member')").fetchone()
+    assert row == (False,)
