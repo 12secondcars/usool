@@ -1,24 +1,25 @@
 # 04 · Product Requirements Document (PRD)
 
-**Product:** Usool · **Version:** MVP (Phase 1) · **Status:** v1.0, ready for build · **Last updated:** 29 Nov 2026
-**Owner:** Josh Kapur (product) · **Build:** agent team in AGENTS.md, orchestrated by Claude Fable 5.2
+**Product:** Usool · **Version:** MVP (Phase 1) · **Status:** v2.0, ready for build · **Last updated:** 1 Dec 2026
+**Owner:** Josh Kapur (product) · **Build:** the orchestrator and six subagents in AGENTS.md
 **Source of truth for look and behaviour:** the Claude Design prototype (64 frames). Build "as close as possible" to it; every deviation is listed in §9.
 **Reads with:** ARCHITECTURE.md, 03 Design System, 09 Content Spec, 11 UI Kit, 13 QA Plan
+**v2.0 change:** native iPhone app in SwiftUI (iOS 26+) with a FastAPI backend, in place of Expo for iOS and Android. Free, no payments, no AI chat. Screen behaviour in §6 is unchanged.
 
 ---
 
 ## 1. Summary
 
-Usool is a free, ad-free mobile app (iOS and Android) that turns *Being Muslim: A Practical Guide* into a 7-stage, 49-lesson path for new Muslims, with the practice tools (wudu guide, prayer walkthrough, prayer times, qiblah compass, zakah calculator) built into the lessons, and the four Sunni schools shown wherever they differ.
+Usool is a free, ad-free iPhone app that turns *Being Muslim: A Practical Guide* into a 7-stage, 49-lesson path for new Muslims, with the practice tools (wudu guide, prayer walkthrough, prayer times, qiblah compass, zakah calculator) built into the lessons, and the four Sunni schools shown wherever they differ.
 
 ### 1.1 Goals (MVP)
 1. A new Muslim can learn and perform wudu and the prayer correctly using only the app.
 2. All 49 lessons, the Words, the 99 Names and the Heart content are available offline.
 3. Today's prayer times, the qiblah and the nisab are accurate for the user's location and school.
-4. Zero ads, no account required, no personal data leaves the phone without consent.
+4. Zero ads, no payments, no account required, no personal data leaves the phone without consent.
 
 ### 1.2 Non-goals (MVP)
-Accounts and sync · in-app chat · audio recitation · full Quran reader · community feed · dark mode · languages other than English · tablets (works, not optimised) · web app for end users.
+Android (later, see Roadmap §5) · accounts and sync (Phase 2, optional, via Clerk) · in-app purchases, subscriptions or tips inside the app · AI chat or any AI-generated text · in-app chat with people · audio recitation · full Quran reader · community feed · dark mode · languages other than English · iPad layouts (runs, not optimised) · web app for end users.
 
 ---
 
@@ -26,13 +27,13 @@ Accounts and sync · in-app chat · audio recitation · full Quran reader · com
 
 | Item | Requirement |
 |---|---|
-| Platforms | iOS 16+ and Android 9 (API 28)+; phones in portrait |
-| Reference devices | iPhone 15 (390 pt), iPhone SE 3 (375 pt), Pixel 7, a low-end Android (≈3 GB RAM, e.g. Samsung Galaxy A14) |
-| Offline | Everything except live prayer-time refresh and nisab refresh works offline. 30 days of prayer times cached |
-| Performance | Cold start to Opening < 1.0 s; Opening to interactive Today ≤ 3.0 s on the low-end Android; lesson open < 300 ms; 60 fps scroll on reference devices |
-| App size | < 60 MB download |
-| Accessibility | WCAG 2.2 AA; Dynamic Type / font scale to 200%; VoiceOver and TalkBack complete |
-| Privacy | No account; analytics opt-in; precise location never leaves the device |
+| Platform | iPhone, iOS 26 or later, portrait. (iOS 26 runs on iPhone 11 and later and iPhone SE 2nd generation and later) |
+| Reference devices | iPhone 17 (402 pt), iPhone 15 (393 pt, closest to the prototype's 390 pt frames), iPhone SE 3rd generation (375 pt), iPhone 11 (oldest supported, used for performance budgets) |
+| Offline | Everything except live prayer-time refresh, nisab refresh, the Circle directory refresh and content reports works offline. 30 days of prayer times cached |
+| Performance | Launch to first frame of Opening < 0.8 s; Opening to interactive Today ≤ 3.0 s on iPhone 11; lesson open < 300 ms; no dropped frames while scrolling on reference devices |
+| App size | < 40 MB download |
+| Accessibility | WCAG 2.2 AA; Dynamic Type up to the largest accessibility size (AX5); VoiceOver complete; Reduce Motion respected |
+| Privacy | No account; analytics opt-in; precise location never leaves the device; optional Face ID lock on private notes |
 
 ---
 
@@ -40,63 +41,70 @@ Accounts and sync · in-app chat · audio recitation · full Quran reader · com
 
 | Layer | Choice | Why |
 |---|---|---|
-| App framework | **React Native with Expo** (current stable SDK at project start), **TypeScript** strict | One codebase for iOS and Android; first-class access to location, heading, haptics, notifications, fonts, keep-awake; OTA updates via EAS |
-| Navigation | **Expo Router** (file-based, typed routes) | Deep links for lessons, Words entries and partner QR links come for free |
-| UI | `packages/ui` built on RN primitives + `@usool/design-tokens` (no UI framework) | The design system is small and custom; a framework would fight it |
-| Lists | **FlashList** for long lists (99 Names, Words) | Smooth on low-end Android |
-| Local data | **expo-sqlite** + **Drizzle ORM** (migrations in repo) | Durable, queryable progress and caches; easy sync later |
-| App state | **Zustand** (UI state) + **TanStack Query** (remote data, with SQLite persistence) | Small, predictable; offline-friendly caching |
-| Content | JSON content packs generated from `/content` (YAML + Markdown source) and validated with **Zod** at build time; bundled in the binary | Offline by default; content is reviewable text in git |
-| Prayer times | **islamicapi.com** through a Supabase Edge Function; **adhan** (adhan-js) on device as offline fallback | Founder's account; the key never ships; prayer reminders still work with no network |
-| Qiblah | On-device great-circle bearing + `expo-location` heading (true north) | No network; same maths as the prototype |
-| Notifications | **expo-notifications**, local only | No push server; no tokens to store |
-| Backend | **Supabase**: Postgres, Edge Functions (Deno), Storage | Cache API responses, store partner directory, receive anonymous content reports; Phase 2 auth and sync |
-| Analytics | **PostHog**, opt-in, no IP capture, no person profiles in MVP | Funnel and activation metrics without identity |
-| Crash reporting | **Sentry** (React Native), PII scrubbing on | Crash-free rate target |
-| Build & release | **EAS Build / Submit / Update**, GitHub Actions CI | Store builds and OTA content fixes |
-| Testing | Jest + React Native Testing Library; **Maestro** for E2E; Storybook (RN + web) with Playwright visual snapshots | See 13 QA Plan |
-| Fonts | Plus Jakarta Sans, Amiri (bundled, OFL) | Matches prototype |
+| App | **SwiftUI**, **Swift 6** (strict concurrency), deployment target **iOS 26** | Native feel and performance, first-class access to location, heading, haptics, notifications and biometrics; no cross-platform layer to fight |
+| Navigation | `TabView` (iOS 18+ `Tab` API) with the system bar hidden and a **custom tab bar** from `UsoolUI`; one `NavigationStack` per tab with typed paths | Matches the prototype's tab bar exactly; deep links push typed destinations |
+| UI | `UsoolUI` package built on SwiftUI + `UsoolDesign` tokens (no third-party UI framework) | The design system is small and custom |
+| Lists | `LazyVStack` / `List` with stable ids | Smooth for 99 Names and 58 Words on older iPhones |
+| Local data | **SwiftData** with `VersionedSchema` and a `SchemaMigrationPlan` | Durable, queryable progress and caches; migrations in code and tested |
+| App state | `@Observable` view models per feature; `@AppStorage` for small settings behind a repository | Small, predictable, testable |
+| Content | JSON content pack generated from `content/` (YAML + Markdown) and validated with **Pydantic** at build time; bundled in the app; decoded with `Codable` | Offline by default; content is reviewable text in git |
+| Prayer times | **islamicapi.com** through the FastAPI server; **Adhan Swift** (Batoul Apps) on the device as the offline fallback | The key never ships; reminders still work with no network |
+| Hijri date | From the API; offline fallback `Calendar(identifier: .islamicUmmAlQura)` | No extra library |
+| Qiblah | On-device great-circle bearing + `CLLocationManager` heading (true north when available) | No network; same maths as the prototype |
+| Notifications | **UserNotifications**, local only | No push server; no device tokens to store |
+| Haptics | SwiftUI `.sensoryFeedback` | System haptics, respects user settings |
+| Keep awake | `UIApplication.shared.isIdleTimerDisabled` in guide and large-steps modes, restored on exit | |
+| Biometrics | **LocalAuthentication**, optional Face ID lock on intention and reflection notes (passcode fallback) | Notes are the most personal data in the app |
+| Backend | **FastAPI** + uvicorn, **Pydantic v2** for every request, response and upstream payload, **slowapi** rate limits, httpx, SQLAlchemy 2 async | Small, typed, easy to test with pytest |
+| Database | **Supabase Postgres**, RLS enabled on every table; **Supabase Storage** for content correction packs | Managed Postgres; nothing user-identifying stored in the MVP |
+| Analytics | **PostHog iOS SDK**, opted out until the user says yes, never identified, no person profiles, IP capture off | Funnel and activation metrics without identity |
+| Crash reporting | **sentry-cocoa** (app) and **sentry-sdk[fastapi]** (API), PII off, notes scrubbed | Crash-free rate target |
+| Build and release | Xcode 26, GitHub Actions (macOS runners for iOS), **fastlane** to TestFlight and the App Store | |
+| Testing | **Swift Testing** for logic, snapshot tests for components, **XCUITest** for journeys and accessibility audits, **pytest** for the API and content tools, all written test-first | See 13 QA Plan |
+| Fonts | Plus Jakarta Sans, Amiri (bundled, OFL) | Match the prototype; Amiri covers Quranic Arabic |
+| Phase 2 | **Clerk iOS SDK** (Sign in with Apple and email, tokens in the Keychain) for optional sync; Clerk as a Supabase third-party auth provider; Svix-verified Clerk webhooks; **Foundation Models** lesson finder with `@Generable` output limited to lesson and word ids | Designed now (ARCHITECTURE §12), not built in the MVP |
+| Not used | StoreKit (the app is free), Vision OCR, any server-side LLM | Don't fit Usool's purpose (ADR 016) |
 
-Versions: pin exact versions in `package.json` at project start, using the versions the official docs recommend for the chosen Expo SDK (source-driven-development skill). Don't upgrade during the MVP without an ADR.
+Versions: pin exact versions in `Package.resolved` and `uv.lock` at project start, using the versions the official docs recommend (source-driven-development skill). Don't upgrade during the MVP without an ADR.
 
 ---
 
 ## 4. Information architecture
 
-### 4.1 Tabs (bottom bar, always visible on tab screens)
+### 4.1 Tabs (custom bottom bar, always visible on tab screens)
 
-| Tab | Route | Prototype frame |
+| Tab | Destination | Prototype frame |
 |---|---|---|
-| Today | `/(tabs)/today` | 02 Today |
-| Path | `/(tabs)/path` | 03 The Path |
-| Prayer | `/(tabs)/prayer` | 07 Five daily prayers |
-| Words | `/(tabs)/words` | 09 Words |
-| Heart | `/(tabs)/heart` | 10 The heart |
+| Today | `Tab.today` | 02 Today |
+| Path | `Tab.path` | 03 The Path |
+| Prayer | `Tab.prayer` | 07 Five daily prayers |
+| Words | `Tab.words` | 09 Words |
+| Heart | `Tab.heart` | 10 The heart |
 
-### 4.2 Full route map
+### 4.2 Full destination map
 
-| Route | Screen | Frame |
+| Destination | Screen | Frame |
 |---|---|---|
-| `/` | Opening (dedication) | 00 Opening |
-| `/welcome` | Welcome, 3 steps | 01 Welcome |
-| `/tour?profile=new\|months\|refresh` | Quick tour | 01b/c/d + Tour component |
-| `/lesson/[id]` | Lesson (generic renderer) | 04 and all 2.x–7.x |
-| `/lesson/[id]/check-in` | Check-in | 05 Check-in |
-| `/lesson/3.3` | Wudu guide (guide renderer) | 06 Wudu |
-| `/lesson/3.5` | How to pray | 08 How to pray |
-| `/lesson/3.5/large-steps` | Large-steps prayer mode **NEW** | n/a |
-| `/lesson/3.6` | Prayer reference | 08b |
-| `/lesson/3.7` | Opens the Prayer tab with lesson footer | 07 |
-| `/lesson/3.9` | Zakah | 12 Zakah |
-| `/lesson/1.4` | Four schools | 1.4 |
-| `/qiblah` | Qiblah compass | Qiblah compass |
-| `/words/names` | 99 Names (one list) | 09b + 09c |
-| `/words/[setId]#[wordId]` | Deep link to a word | 09 |
-| `/schools/compare/[1\|2]` | Schools compared | 13, 13b |
-| `/circle` | Your circle | 11 Circle |
-| `/settings/*` | Settings **NEW** | n/a |
+| `.opening` (root, before tabs) | Opening (dedication) | 00 Opening |
+| `.welcome` | Welcome, 3 steps | 01 Welcome |
+| `.tour(profile: .new \| .months \| .refresh)` | Quick tour | 01b/c/d + Tour component |
+| `.lesson(id)` | Lesson (generic renderer) | 04 and all 2.x to 7.x |
+| `.checkIn(lessonId)` | Check-in | 05 Check-in |
+| `.lesson("3.3")` | Wudu guide (guide renderer) | 06 Wudu |
+| `.lesson("3.5")` | How to pray | 08 How to pray |
+| `.largeSteps` | Large-steps prayer mode **NEW** (full-screen cover) | n/a |
+| `.lesson("3.6")` | Prayer reference | 08b |
+| `.lesson("3.7")` | Opens the Prayer tab with lesson footer | 07 |
+| `.lesson("3.9")` | Zakah | 12 Zakah |
+| `.lesson("1.4")` | Four schools | 1.4 |
+| `.qiblah` | Qiblah compass | Qiblah compass |
+| `.names` | 99 Names (one list) | 09b + 09c |
+| `.word(setId, wordId)` | Deep link to a word | 09 |
+| `.schoolsCompare(part: 1 \| 2)` | Schools compared | 13, 13b |
+| `.circle` | Your circle | 11 Circle |
+| `.settings(section?)` | Settings **NEW** | n/a |
 
-Deep links: `usool://lesson/3.3`, `https://usool.app/l/3.3` (universal / app links). Partner links: `https://usool.app/p/{partnerSlug}` (sets the Circle partner and attribution campaign only).
+Deep links: `usool://lesson/3.3` and universal links `https://usool.app/l/3.3` (Associated Domains). Partner links: `https://usool.app/p/{partnerSlug}` (sets the Circle partner and attribution campaign only). Notification taps route to Today.
 
 ---
 
@@ -104,99 +112,105 @@ Deep links: `usool://lesson/3.3`, `https://usool.app/l/3.3` (universal / app lin
 
 ### 5.1 Content model (bundled, read-only)
 
-Defined in `packages/content/schema.ts` with Zod. Full field rules in 09 Content Spec §2.
+Defined once as Pydantic models in `tools/build_content/schema.py`, exported as `content-schema.json`, and mirrored by `Codable` types in `UsoolContent` (a CI test decodes the real pack and checks it against the schema). Full field rules in 09 Content Spec §2.
 
-```ts
-type SchoolId = 'hanafi' | 'maliki' | 'shafii' | 'hanbali';
-type StartPoint = 'new' | 'months' | 'refresh';
+```swift
+enum SchoolId: String, Codable { case hanafi, maliki, shafii, hanbali }
+enum StartPoint: String, Codable { case new, months, refresh }
 
-interface Stage {
-  id: '1'|'2'|'3'|'4'|'5'|'6'|'7';
-  num: number;
-  dimLabel: string;            // "Iman · Belief"
-  title: string;               // "What Muslims believe"
-  about: string;
-  dimension: 'islam' | 'iman' | 'ihsan';   // for Today's three bars
-  lessonIds: string[];         // ordered
+struct Stage: Codable, Identifiable {
+  let id: String              // "1"..."7"
+  let num: Int
+  let dimLabel: String        // "Iman · Belief"
+  let title: String           // "What Muslims believe"
+  let about: String
+  let dimension: Dimension    // .islam | .iman | .ihsan, for Today's three bars
+  let lessonIds: [String]     // ordered
 }
 
-interface Lesson {
-  id: string;                  // "3.3"
-  stageId: Stage['id'];
-  order: number;               // 1-based within stage
-  slug: string;                // "wudu"
-  title: string;
-  pathTitle?: string;          // title used on the Path if different
-  minutes: number;
-  essential: boolean;
-  template: 'article' | 'guide' | 'prayerSteps' | 'prayerTimes' | 'zakat' | 'schools';
-  intro?: string;
-  blocks: Block[];
-  keyPoints?: string[];
-  wordIds?: string[];
-  reflect?: string;
-  checkInId?: string;
-  next?: { lessonId: string; label: string };
-  followsSchool: SchoolId | 'all';   // "This page follows the Maliki school"
-  review: ReviewRecord;              // who verified, when, against what
-  contentVersion: string;
+struct Lesson: Codable, Identifiable {
+  let id: String              // "3.3"
+  let stageId: String
+  let order: Int              // 1-based within stage
+  let slug: String            // "wudu"
+  let title: String
+  let pathTitle: String?      // title used on the Path if different
+  let minutes: Int
+  let essential: Bool
+  let template: Template      // .article | .guide | .prayerSteps | .prayerTimes | .zakat | .schools
+  let intro: String?
+  let blocks: [Block]
+  let keyPoints: [String]?
+  let wordIds: [String]?
+  let reflect: String?
+  let checkInId: String?
+  let next: NextLink?         // { lessonId, label }
+  let followsSchool: String   // a SchoolId raw value or "all"
+  let review: ReviewRecord    // who verified, when, against what
+  let contentVersion: String
 }
 
-type Block =
-  | { type: 'heading'; id: string; level: 2 | 3; text: string }
-  | { type: 'paragraph'; id: string; text: string }                 // inline **bold** and *italic* only
-  | { type: 'list'; id: string; style: 'bullet' | 'check'; items: string[] }
-  | { type: 'phrase'; id: string; ar: string; translit: string; en: string; source?: string; apiRef?: string }
-  | { type: 'quran'; id: string; ref: string; ar: string; translit?: string; en: string }
-  | { type: 'quote'; id: string; text: string; ref: string }
-  | { type: 'steps'; id: string; steps: Step[] }
-  | { type: 'checklist'; id: string; title: string; items: string[] }
-  | { type: 'table'; id: string; columns: string[]; rows: string[][]; note?: string }
-  | { type: 'schoolDiff'; id: string; topic: string; rows: { schools: SchoolId[]; text: string }[] }
-  | { type: 'callout'; id: string; tone: 'note' | 'aid'; text: string }
-  | { type: 'imams'; id: string }
-  | { type: 'nisab' } | { type: 'zakatCalculator' } | { type: 'recipients'; items: string[] }
-  | { type: 'link'; id: string; label: string; to: string };
+enum Block: Codable {          // decoded from {"type": ...}
+  case heading(id: String, level: Int, text: String)
+  case paragraph(id: String, text: String)                // inline **bold** and *italic* only
+  case list(id: String, style: ListStyle, items: [String]) // .bullet | .check
+  case phrase(id: String, ar: String, translit: String, en: String, source: String?, apiRef: String?)
+  case quran(id: String, ref: String, ar: String, translit: String?, en: String)
+  case quote(id: String, text: String, ref: String)
+  case steps(id: String, steps: [Step])
+  case checklist(id: String, title: String, items: [String])
+  case table(id: String, columns: [String], rows: [[String]], note: String?)
+  case schoolDiff(id: String, topic: String, rows: [SchoolDiffRow])   // { schools: [SchoolId], text }
+  case callout(id: String, tone: CalloutTone, text: String)           // .note | .aid
+  case imams(id: String)
+  case nisab, zakatCalculator
+  case recipients(items: [String])
+  case link(id: String, label: String, to: String)
+}
 
-interface Step { n: number; title: string; count?: string; tag?: 'essential' | 'recommended'; body: string; posture?: 'standing'|'bowing'|'prostration'|'sitting'; phrase?: Extract<Block,{type:'phrase'}> ; note?: string }
-
-interface Word { id: string; set: 'iman' | 'islam' | 'ihsan'; translit: string; en: string; ar: string; definition: string }
-interface DivineName { n: number; translit: string; ar: string; en: string; meaning: string }
-interface CheckIn { id: string; lessonId: string; questions: { topic: string; prompt: string; options: string[]; answer: number; why: string }[]; passMessage: string; next?: { label: string; to: string } }
-interface TourProfile { id: StartPoint; /* fields exactly as prototype PROFILES */ }
-interface ReviewRecord { sources: string[]; reviewedBy: string[]; reviewedAt: string; notes?: string }
+struct Step: Codable { let n: Int; let title: String; let count: String?; let tag: StepTag?   // .essential | .recommended
+                       let body: String; let posture: Posture?; let phrase: Phrase?; let note: String? }
+struct Word: Codable { let id, translit, en, ar, definition: String; let set: Dimension }
+struct DivineName: Codable { let n: Int; let translit, ar, en, meaning: String }
+struct CheckIn: Codable { let id, lessonId: String; let questions: [Question]; let passMessage: String; let next: NextLink? }
+struct TourProfile: Codable { let id: StartPoint /* fields exactly as the prototype's PROFILES */ }
+struct ReviewRecord: Codable { let sources: [String]; let reviewedBy: [String]; let reviewedAt: String; let notes: String? }
 ```
 
 Counts the build must match (CI test): 7 stages · 49 lessons · 12 essential lessons · 58 words (16 iman, 25 islam, 17 ihsan) · 99 Names · 3 tour profiles × 8 stops.
 
-### 5.2 Local database (SQLite on device, Drizzle)
+### 5.2 Local data (SwiftData on the device)
 
-| Table | Columns | Notes |
+`UsoolSchemaV1` holds ten models. Small settings live in `@AppStorage` behind the `Settings` repository.
+
+| Model | Properties | Notes |
 |---|---|---|
-| `profile` (one row) | `start_point`, `school` (5 values incl. `unsure`), `intention` (text, nullable), `welcome_completed_at`, `tour_completed_at`, `show_arabic` (bool, default true), `location_mode` (`device`/`city`/`none`), `place_name`, `lat`, `lon` (full precision, never sent), `timezone`, `calc_method` (int, default 2 = ISNA), `analytics_opt_in` (bool, default false), `created_at` | |
-| `lesson_progress` | `lesson_id` PK, `status` (`not_started`/`in_progress`/`completed`), `started_at`, `completed_at`, `last_block_id`, `content_version` | |
-| `checkin_attempt` | `id`, `lesson_id`, `attempt_no`, `score`, `total`, `answers` (json), `created_at` | |
-| `reflection_note` | `lesson_id` PK, `text`, `updated_at` | Private; never synced in MVP |
-| `prayer_log` | `date` (local YYYY-MM-DD), `prayer` (`fajr`…`isha`), `marked_at`; PK (`date`,`prayer`) | Unmarking deletes the row |
-| `dhikr_log` | `date`, `kind` (`salawat`), `count`; PK (`date`,`kind`) | |
-| `heart_checkin` | `id`, `state` (`obey`/`slip`/`ease`/`hardship`), `created_at` | |
-| `prayer_times_cache` | `date`, `area_key`, `method`, `school`, `payload` (json), `source` (`api`/`device`), `fetched_at`; PK (`date`,`area_key`,`method`,`school`) | `area_key` = lat/lon rounded to 2 dp |
-| `remote_cache` | `key` PK, `payload`, `fetched_at`, `expires_at` | Nisab |
-| `notification_schedule` | `id`, `prayer`, `fire_at`, `os_id` | Rebuilt on change |
-| `kv` | `key` PK, `value` | Flags: `first_prayer_celebrated`, `essentials_card_shown`, etc. |
+| `Profile` (one) | `startPoint`, `school` (5 values incl. `unsure`), `intention` (String?), `welcomeCompletedAt`, `tourCompletedAt`, `locationMode` (`device`/`city`/`none`), `placeName`, `latitude`, `longitude` (full precision, never sent), `timeZoneId`, `calcMethod` (Int, default 2 = ISNA), `createdAt` | |
+| `LessonProgress` | `lessonId` (unique), `status` (`notStarted`/`inProgress`/`completed`), `startedAt`, `completedAt`, `lastBlockId`, `contentVersion` | |
+| `CheckinAttempt` | `lessonId`, `attemptNo`, `score`, `total`, `answers` ([Int]), `createdAt` | |
+| `ReflectionNote` | `lessonId` (unique), `text`, `updatedAt` | Private; behind the Face ID lock when it's on; never synced in the MVP |
+| `PrayerLogEntry` | `date` (local `YYYY-MM-DD`), `prayer` (`fajr`…`isha`), `markedAt`; unique on (`date`, `prayer`) | Unmarking deletes the entry |
+| `DhikrLog` | `date`, `kind` (`salawat`), `count`; unique on (`date`, `kind`) | |
+| `HeartCheckin` | `state` (`obey`/`slip`/`ease`/`hardship`), `createdAt` | |
+| `PrayerTimesCache` | `date`, `areaKey`, `method`, `school`, `payload` (Data, JSON), `source` (`api`/`device`), `fetchedAt`; unique on (`date`, `areaKey`, `method`, `school`) | `areaKey` = lat/lon rounded to 2 dp |
+| `RemoteCache` | `key` (unique), `payload`, `fetchedAt`, `expiresAt` | Nisab, directory, config |
+| `NotificationSchedule` | `prayer`, `fireAt`, `requestId` | Rebuilt on change |
+
+`@AppStorage` keys: `showArabic` (default true), `analyticsOptIn` (default false), `notesLockEnabled` (default false), `firstPrayerCelebrated`, `essentialsCardShown`, `pathFilter`, `currency`, per-prayer notification switches, quiet hours.
 
 ### 5.3 Server (Supabase Postgres)
 
-| Table | Purpose | Access |
-|---|---|---|
-| `cache_prayer_times` (`area_key`, `date`, `method`, `school`, `payload` jsonb, `fetched_at`) | Response cache for islamicapi.com | Edge Functions only (service role) |
-| `cache_api` (`endpoint`, `params_hash`, `payload`, `fetched_at`, `ttl_s`) | Nisab and any other cached call | Edge Functions only |
-| `partner_orgs` (`id`, `slug`, `name`, `type` masjid/org/circle, `city`, `lat`, `lon`, `jumuah` jsonb, `new_muslim_circle` jsonb, `contact_url`, `schools` text[], `verified_at`, `active`) | Circle → Near you | Public read of `active = true` rows (RLS) |
-| `teacher_services` (`id`, `name`, `school` text[], `url`, `description`) | Ask a teacher hand-off | Public read |
-| `content_reports` (`id`, `lesson_id`, `block_id`, `content_version`, `message` ≤ 1000 chars, `app_version`, `created_at`) | "Report an issue with this lesson" | Insert via Edge Function with rate limit; no user id, no IP stored |
-| `app_config` (`key`, `value`) | `min_supported_version`, `content_version`, kill switches | Public read |
+RLS is enabled on every table. In the MVP there are no policies for the `anon` or `authenticated` roles, so the only way in is the FastAPI server's own database role.
 
-No table stores who a user is in the MVP.
+| Table | Purpose | Reached through |
+|---|---|---|
+| `cache_prayer_times` (`area_key`, `date`, `method`, `school`, `payload` jsonb, `fetched_at`) | Response cache for islamicapi.com | `/prayer-times` |
+| `cache_api` (`endpoint`, `params_hash`, `payload`, `fetched_at`, `ttl_s`) | Nisab, fasting and other cached calls | `/nisab`, `/fasting` |
+| `partner_orgs` (`id`, `slug`, `name`, `type` masjid/org/circle, `city`, `lat`, `lon`, `jumuah` jsonb, `new_muslim_circle` jsonb, `contact_url`, `schools` text[], `verified_at`, `active`) | Circle → Near you | `/directory` (active rows verified within 12 months) |
+| `content_reports` (`id`, `lesson_id`, `block_id`, `content_version`, `message` ≤ 1000 chars, `app_version`, `created_at`) | "Report an issue with this lesson" | `POST /report-content` (rate-limited; no user id, no IP stored) |
+| `app_config` (`key`, `value`) | `min_supported_version`, `content_version`, kill switches | `/config` |
+
+No table stores who a user is in the MVP. Phase 2 sync tables are in ARCHITECTURE §12.
 
 ### 5.4 Derived values
 
@@ -205,7 +219,7 @@ No table stores who a user is in the MVP.
 | Path "x of 49 lessons complete" | Count of `completed` lessons |
 | Stage badge | Complete: all done (green). Partial: ≥ 1 done (gold tint). None: muted |
 | Today: three dimensions | **Islam** = completed lessons in Stages 3, 6, 7 ÷ 25. **Iman** = Stages 1, 2, 5 ÷ 19. **Ihsan** = Stage 4 ÷ 5. Rounded to whole %. (Prototype values 30/55/10 are illustrative) |
-| Continue card | First `in_progress` lesson; else the next not-started lesson in the user's order (Essentials order for `new`, Path order otherwise) |
+| Continue card | First `inProgress` lesson; else the next not-started lesson in the user's order (Essentials order for `new`, Path order otherwise) |
 | Next prayer | First prayer whose start is after now; after ʿIshaʾ, tomorrow's Fajr |
 | ʿAsr shown | Standard ʿAsr for Maliki/Shafiʿi/Hanbali/unsure; Hanafi ʿAsr for Hanafi users, with the other shown in the description |
 
@@ -213,156 +227,163 @@ No table stores who a user is in the MVP.
 
 ## 6. Screen-by-screen UX
 
-Each screen lists: purpose · layout top to bottom · data · states · interactions · acceptance criteria (AC). Copy is in 09 Content Spec; this section names it.
+Each screen lists: purpose · layout top to bottom · data · states · interactions · acceptance criteria (AC). Copy is in 09 Content Spec; this section names it. Sizes are in points.
 
-### 6.0 Opening (`/`) · frame 00
+### 6.0 Opening (`.opening`) · frame 00
 
 **Purpose:** dedication, every launch.
 **Layout:** black background with 14% geometric pattern → Bismillah (Amiri 28, gold) → logo (64 pt) + "Usool" (30/800 white) → 48 × 2 gold rule → dedication (21/600 white, "Sadaqah" in gold 800) → صَدَقَةٌ جَارِيَةٌ (Amiri 24, `#D4D4D4`) → 120 × 3 loading bar (green on `#1F1F1F`) → primary button "Bismillah, let's begin" → link "First time here? Start with Welcome" (first launch only).
-**Behaviour:** In the app the buttons are optional: the screen advances by itself when (a) at least 2.0 s have passed and (b) the first data load finished (prayer times from cache or network), capped at 3.0 s. First launch → Welcome; every other launch → Today. Tapping anywhere advances immediately (after 0.5 s minimum so the dedication is seen).
+**Behaviour:** In the app the buttons are optional: the screen advances by itself when (a) at least 2.0 s have passed and (b) the first data load finished (prayer times from cache or network), capped at 3.0 s. First launch → Welcome; every other launch → Today. Tapping anywhere advances immediately (after 0.5 s minimum so the dedication is seen). The launch screen is solid black so there's no flash before Opening.
 **States:** offline → advance at 2 s. Reduce Motion → static bar.
 **AC:** shows on 100% of cold launches and on returning from background after > 30 min; never shows twice in a row within 30 min; dedication text matches Content Spec exactly; VoiceOver reads Bismillah, dedication and the Arabic, then focuses the continue control.
 
-### 6.1 Welcome (`/welcome`) · frame 01
+### 6.1 Welcome (`.welcome`) · frame 01
 
 Three steps on one scrolling screen in the prototype; in the app, **one step per screen** with "Step n of 3" and Back, because each answer changes what follows.
 
 1. **Starting point:** header Bismillah + "In God's name, the Most Merciful" → "Welcome. We'll take this one step at a time." → body → three `OptionCard`s (copy from prototype). Default `new`.
 2. **School of law:** five chips (Hanafi blue, Maliki green, Shafiʿi gold, Hanbali black, Not sure yet). "What's this?" opens lesson 1.4 in a sheet. Note under the chips changes with the choice (Content Spec §7.2). Default `unsure`.
 3. **Intention:** "Before you begin, set your intention. The Prophet ﷺ taught that actions are judged by their intentions. Why are you learning this?" + text area (optional, 500 chars) → primary "Begin the path".
-**Data written:** `profile.start_point`, `profile.school`, `profile.intention`, `welcome_completed_at`.
+**Data written:** `Profile.startPoint`, `Profile.school`, `Profile.intention`, `welcomeCompletedAt`.
 **AC:** cannot leave step 1 or 2 without a selection (defaults count); Back preserves answers; "Begin the path" opens the tour for the chosen profile; Welcome never shows again unless the user resets progress.
 
-### 6.2 Quick tour (`/tour`) · frames 01b, 01c, 01d + Tour component
+### 6.2 Quick tour (`.tour`) · frames 01b, 01c, 01d + Tour component
 
-**Layout:** a simulated, non-interactive preview of each tab with a highlight on the tab bar, plus a bottom card: kicker, title, body, 2–3 tips, Back / Next. "Skip tour" top right. 8 stops, copy per profile from the prototype's `PROFILES` (Content Spec §7.3).
+**Layout:** a simulated, non-interactive preview of each tab with a highlight on the tab bar, plus a bottom card: kicker, title, body, 2 or 3 tips, Back / Next. "Skip tour" top right. 8 stops, copy per profile from the prototype's `PROFILES` (Content Spec §7.3).
 **Last stop:** "You're ready to begin" + profile's three start lessons as links + "Go to Today".
-**AC:** each profile shows its own intro, Continue preview, Path view and first three lessons; tapping a tab in the preview jumps to that stop; Skip → Today and sets `tour_completed_at`; replay from "?" on Today starts at stop 1 with the current profile; the lesson count shown is derived (49), not hard-coded.
+**AC:** each profile shows its own intro, Continue preview, Path view and first three lessons; tapping a tab in the preview jumps to that stop; Skip → Today and sets `tourCompletedAt`; replay from "?" on Today starts at stop 1 with the current profile; the lesson count shown is derived (49), not hard-coded.
 
-### 6.3 Today (`/(tabs)/today`) · frame 02
+### 6.3 Today (`Tab.today`) · frame 02
 
 **Layout:**
-1. Header: "Assalamu alaykum · {Hijri day month}" (13/600 muted) + "Today" (26/800) · right: "?" (replay tour) and people icon (Circle).
+1. Header: "Assalamu alaykum · {Hijri day month}" (13/600 muted) + "Today" (26/800) · right: "?" (replay tour), people icon (Circle) and gear (Settings).
 2. **NextPrayerCard** (black): "NEXT PRAYER" · "{Name} · {time}" · Arabic name in gold · description (units, aloud/silent, time rule incl. Hanafi ʿAsr note) · five `PrayerTick`s with name and time · white button "Open the prayer walkthrough" (→ 3.5).
 3. **ContinueCard**: kicker "Continue · Stage {n} {title}", Essential tag if essential, lesson title, meta "Lesson {o} of {m} · {steps or min}", progress bar (scroll progress of that lesson).
 4. "The three dimensions": three `DimensionCard`s (Islam/Practice, Iman/Faith, Ihsan/Refinement) with gold bars (§5.4); tap → lesson 1.3.
-5. **Daily remembrance**: "Send blessings on the Prophet ﷺ, ten times" + `DhikrCounter` (0–10, tap to add, wraps after 10).
+5. **Daily remembrance**: "Send blessings on the Prophet ﷺ, ten times" + `DhikrCounter` (0 to 10, tap to add, wraps after 10).
 6. Tab bar.
 **First-run variants:** no location → NextPrayerCard shows "Add your location to see today's prayer times" + "Use my location" / "Choose a city". Returning after > 7 days → welcome-back line (Onboarding §5.3). First Friday → Friday lesson card above Continue.
 **Interactions:** tapping a `PrayerTick` toggles prayed for today (only for prayers whose time has started; future ones show a toast "ʿIshaʾ starts at 6:08 PM"). Undo snackbar for 5 s.
 **AC:** times match the Prayer tab exactly; ticks persist across restarts and reset at local midnight; Hijri date matches the API (or the device calculation offline); counter resets at local midnight; the screen renders in ≤ 300 ms from cache.
 
-### 6.4 The Path (`/(tabs)/path`) · frame 03
+### 6.4 The Path (`Tab.path`) · frame 03
 
 **Layout:** "{done} of 49 lessons complete" → "Your path" → intro "Seven stages, in the order of Being Muslim: A Practical Guide. Essential lessons come first so you can pray within your first weeks." → filter chips "All lessons" / "Essentials first" → 7 `StageAccordion`s (all expanded by default, as in the prototype; collapsible) each with badge, dim label, title, "x of y done", about, and `LessonRow`s (tick / current ring / none, Essential tag).
 **Essentials first:** shows only the 12 essential lessons within their stages (stages with none are hidden).
 **Default filter:** `new` → Essentials first; others → All lessons.
 **AC:** lesson order and titles exactly as Content Spec §1; tapping a row opens it; state updates immediately when returning from a lesson; filter choice persists.
 
-### 6.5 Lesson (`/lesson/[id]`, template `article`) · frame 04 and all lesson frames
+### 6.5 Lesson (`.lesson(id)`, template `article`) · frame 04 and all lesson frames
 
 **Layout:** top bar (back to Path, "{order} / {count}") → `LessonHeader` (kicker "Stage {n} · {stage} · Lesson {o} of {m}", title, "{min} min read · Essential") → blocks in order → Key points → Words from this lesson (chips → Words deep link) → Reflect (prompt + optional private note **NEW**) → school footer if `followsSchool` → primary button: "Check your understanding" if the lesson has a check-in, else "Next: {title}" → small link "Report an issue with this lesson".
 **User's school:** in every `schoolDiff` block, the user's school row is highlighted with its school colour fill and a "Your school" label; if `unsure`, no highlight.
 **Show Arabic off:** `phrase` and `quran` blocks hide the Arabic line; transliteration and English remain. A small "Show Arabic" link on each block reveals it in place.
-**Completion:** marked `completed` when the user taps the final primary button. `in_progress` + `last_block_id` saved on scroll.
-**AC:** all 49 lessons render from JSON with no layout code per lesson (except templates listed in 5.1); text scales to 200% without overlap; Arabic reads with Arabic voice; back returns to the same Path scroll position.
+**Notes lock on:** the private note shows "Locked" with an unlock button until Face ID (or the passcode) succeeds; unlocking lasts until the app goes to the background.
+**Completion:** marked `completed` when the user taps the final primary button. `inProgress` + `lastBlockId` saved on scroll.
+**AC:** all 49 lessons render from JSON with no layout code per lesson (except the templates in §5.1); text scales to AX5 without clipping or overlap; Arabic is read by VoiceOver with an Arabic voice; back returns to the same Path scroll position.
 
-### 6.6 Check-in (`/lesson/[id]/check-in`) · frame 05
+### 6.6 Check-in (`.checkIn(lessonId)`) · frame 05
 
 **Layout:** back → counter "1 / 3" → segmented progress → topic kicker → prompt → options (≥ 56 pt) → after answer: verdict + why → "Next question" / "See results". Before answering: "Choose an answer. There's no penalty for getting it wrong." Results: "{score} of 3", pass message, next CTA, "Try again".
 **Rules:** one answer per question, locked after choice; score saved per attempt; no pass mark gates progress.
-**AC:** matches prototype behaviour exactly (state machine in 13 QA §4.3); correct/wrong announced to screen readers; Try again resets.
+**AC:** matches prototype behaviour exactly (state machine in 13 QA §4.3); correct/wrong announced to VoiceOver; Try again resets.
 
-### 6.7 Wudu guide (`/lesson/3.3`, template `guide`) · frame 06
+### 6.7 Wudu guide (`.lesson("3.3")`, template `guide`) · frame 06
 
 **Layout:** header "Stage 3 · Worship · Lesson 3 of 13" + "Wudu: the ritual washing" → "How to make wudu" + intro → "Before you start" checklist → 9 `StepCard`s (Intention once Essential · Hands 3× Recommended · Mouth 3× Recommended · Nose 3× Recommended · Face 3× Essential · Arms 3× Essential · Head once Essential · Ears once Recommended · Feet 3× Essential) → "When you finish" + dua after wudu `PhraseBlock` (source: Sahih Muslim 234, text bundled from islamicapi.com dua 170) → "The essentials" (Maliki validity list) → "Make wudu again after any of these" → four-school differences → footer → "Next: Ghusl".
-**Guide mode (NEW, optional):** "Step through it" button opens a one-step-per-screen view with big type and keep-awake, for use at the sink.
+**Guide mode (NEW, optional):** "Step through it" button opens a one-step-per-screen view with big type and the idle timer disabled, for use at the sink.
 **AC:** 9 steps with the right tags and counts; essentials list matches Content Spec; dua Arabic matches the reviewed text byte for byte.
 
-### 6.8 How to pray (`/lesson/3.5`, template `prayerSteps`) · frame 08
+### 6.8 How to pray (`.lesson("3.5")`, template `prayerSteps`) · frame 08
 
 **Layout:** header + "The prayer, step by step" + intro → "Before you begin" checklist (with link to the qiblah compass) → 12 `PrayerStep`s: 1 Enter the prayer (Allahu akbar) · 2 Recite al-Fatihah · 3 Add a short surah (al-Ikhlas) · 4 Bow (rukuʿ) · 5 Rise from bowing · 6 Prostrate (sujud) · 7 Sit between prostrations · 8 Prostrate again · 9 Stand for the second unit · 10 Sit for the tashahhud · 11 The Abrahamic prayer · 12 Close with the greeting of peace → link to Prayer reference (3.6) → "Next".
 Each step: posture label ("Step 4 of 12 · Bowing"), instruction, `PhraseBlock`(s), Maliki notes where relevant.
-**Large-steps mode (NEW):** `/lesson/3.5/large-steps`: one step per screen, Arabic optional, transliteration at 24 pt, tap anywhere to advance, keep-awake, no tab bar. Exit returns to Today and, if a prayer is in its time, offers "Mark {prayer} as prayed".
+**Large-steps mode (NEW):** `.largeSteps` as a full-screen cover: one step per screen, Arabic optional, transliteration at 24 pt, tap anywhere to advance, idle timer disabled, no tab bar. Exit returns to Today and, if a prayer is in its time, offers "Mark {prayer} as prayed".
 **"Pray now" bridge:** see Onboarding §3.1.
 **AC:** 12 steps in order with exact text; al-Fatihah and al-Ikhlas Arabic match the verified Uthmani source; large-steps mode keeps the screen awake and restores the setting on exit.
 
-### 6.9 Prayer reference (`/lesson/3.6`) · frame 08b
+### 6.9 Prayer reference (`.lesson("3.6")`) · frame 08b
 
 Structure table (5 prayers × units, first two aloud/silent, sittings) + aloud/silent explanation → Qunut (Maliki, recommended) → adhan and iqamah (Hanafi/Hanbali form shown, noted) → essentials ("What the prayer cannot be without") → what breaks the prayer → praying in congregation → the inner prayer (al-Ghazali) → four-school differences → footer.
-**AC:** content matches Content Spec; table becomes stacked rows at ≥ 135% text.
+**AC:** content matches Content Spec; the table becomes stacked rows at accessibility text sizes (AX1 and above).
 
-### 6.10 Prayer tab (`/(tabs)/prayer`, also lesson 3.7) · frame 07
+### 6.10 Prayer tab (`Tab.prayer`, also lesson 3.7) · frame 07
 
 **Layout:** "{Place} · {weekday d Mon yyyy}" → "Prayer" → Hijri date → link "How to pray" → five `PrayerTimeCard`s (next outlined gold) with unit blocks legend → `QiblahMiniCard` (bearing, "from north, NE", distance, "Open the compass") → `FastingCard` "If fasting today" (suhur ends = Fajr, iftar = Maghrib, length, "Mondays and Thursdays are blessed days to fast.") → "Times to avoid voluntary prayer" (sunrise, before noon, sunset spans) → "Before every prayer" checklist → method footnote ("Times: ISNA method. ʿAsr at one shadow-length (Maliki, Shafiʿi, Hanbali); Hanafi ʿAsr {time}.") → lesson footer "Mark this lesson as learned" (completes 3.7).
-**Data:** `prayer-times` Edge Function (§7.1), cached; offline fallback via adhan.
-**States:** loading → skeleton cards; no location → place prompt; API error with cache → cached times + "Updated {date}"; API error without cache → device-calculated times + small "Calculated on your phone" note.
+**Data:** `/prayer-times` (§7.1), cached; offline fallback via Adhan Swift.
+**States:** loading → placeholder cards (`.redacted(reason: .placeholder)`); no location → place prompt; API error with cache → cached times + "Updated {date}"; API error without cache → device-calculated times + small "Calculated on your phone" note.
 **AC:** times for Toronto on 29 Nov 2026 equal the prototype snapshot (Fajr 6:04, Zuhr 12:06, ʿAsr 2:24, Maghrib 4:43, ʿIshaʾ 6:08; Hanafi ʿAsr 3:01; sunrise 7:29); device fallback within ±2 min of API for the QA city set.
 
-### 6.11 Qiblah (`/qiblah`) · Qiblah frame
+### 6.11 Qiblah (`.qiblah`) · Qiblah frame
 
 **Layout:** back → "Qiblah compass" kicker → "Find the qiblah" → instruction → 300 pt `QiblahDial` (rotating rose with N E S W, Kaʿbah marker at the bearing, green pointer at top) → offset text ("Turn right 12°" / "You're facing the qiblah") → stats: Qiblah {bearing}° from north · Makkah {distance} km away · From {place} → buttons "Turn on compass", "Use my location" → note line → manual dial "No compass here? Turn the dial to try it" → "Getting an accurate reading" tips.
-**Maths:** bearing = great-circle initial bearing to the Kaʿbah (21.4225 N, 39.8262 E); distance = haversine, R = 6371 km. Heading from `Location.watchHeadingAsync` (`trueHeading` when available, else `magHeading` + note). Adjust for screen orientation. Aligned when |difference| ≤ 5°; light haptic on entering aligned state.
-**Copy for failures:** from the prototype (motion denied, no compass reading after 3 s, compass unavailable).
+**Maths:** bearing = great-circle initial bearing to the Kaʿbah (21.4225 N, 39.8262 E); distance = haversine, R = 6371 km. Heading from `CLLocationManager` heading updates (`trueHeading` when it's valid, else `magneticHeading` + note). `headingOrientation` follows the interface orientation. Aligned when |difference| ≤ 5°; `.sensoryFeedback(.success)` on entering the aligned state.
+**Copy for failures:** from the prototype (heading unavailable, no compass reading after 3 s, compass not supported).
 **AC:** Toronto → 54.6°, 10,496 km (prototype values); dial always rotates the short way; haptic fires once per alignment; works with location off (uses chosen city).
 
-### 6.12 Zakah (`/lesson/3.9`, template `zakat`) · frame 12
+### 6.12 Zakah (`.lesson("3.9")`, template `zakat`) · frame 12
 
 Intro (2.5%, nisab, lunar year) → `NisabCard` (gold 85 g and silver 595 g in the user's currency, per gram, "Updated {date}") → note on gold and silver → "Try it with a number" `ZakatCalculator` (default 8,000) with three results: above both (due 2.5%), between silver and gold (owed if measuring by silver; scholars differ), below both ($0.00, sadaqah note) → "Who can receive it" (8 categories) → four schools (jewelry worn) → link to Schools compared part 2 → Circle link → disclaimer "This is a learning aid, not a ruling…".
-**Currency:** device region currency if supported by the API, else CAD; changeable in Settings.
-**AC:** with gold 14,223.36 and silver 1,192.01 CAD: 8,000 → "Above silver, below gold", $200.00; 20,000 → "Above both", $500.00; 1,000 → "Below the nisab", $0.00. Input accepts digits and one decimal separator only.
+**Currency:** the device region's currency if the API supports it, else CAD; changeable in Settings. Amounts formatted with `FormatStyle.Currency`.
+**AC:** with gold 14,223.36 and silver 1,192.01 CAD: 8,000 → "Above silver, below gold", $200.00; 20,000 → "Above both", $500.00; 1,000 → "Below the nisab", $0.00. Input accepts digits and one decimal separator only (decimal pad keyboard).
 
-### 6.13 Four schools (`/lesson/1.4`) and Schools compared (`/schools/compare/1|2`) · frames 1.4, 13, 13b
+### 6.13 Four schools (`.lesson("1.4")`) and Schools compared (`.schoolsCompare`) · frames 1.4, 13, 13b
 
 1.4: article with imams (`ImamCard` × 4: dates, city, summary, regions) and the Amman Message (2005).
 13/13b: intro → `SchoolFilter` (All + four; defaults to user's school) → summary line → grouped issues (Part 1: purity and prayer; Part 2: travel, fasting, zakah and daily life) each with rows for one or more schools → sources note → link to the other part.
 **AC:** filter shows only rows that include the chosen school; every issue in these pages appears in at least one lesson's `schoolDiff` block (content test).
 
-### 6.14 Words (`/(tabs)/words`) and 99 Names (`/words/names`) · frames 09, 09b, 09c
+### 6.14 Words (`Tab.words`) and 99 Names (`.names`) · frames 09, 09b, 09c
 
 Words: "58 words from the book, in three sets" → "Words" → intro → `NamesEntryCard` → three sets (Belief · Iman · 16 words; Worship · Islam · 25; The heart · Ihsan · 17) of `WordCard`s.
-99 Names: header (Stage 2 · Belief) → أَسْمَاءُ ٱللَّهِ ٱلْحُسْنَىٰ → "The 99 Names of God" → intro → 99 `NameCard`s in one virtualised list (number, transliteration, Arabic, English, meaning). Jump-to-number control **NEW** (1–99).
+99 Names: header (Stage 2 · Belief) → أَسْمَاءُ ٱللَّهِ ٱلْحُسْنَىٰ → "The 99 Names of God" → intro → 99 `NameCard`s in one lazy list (number, transliteration, Arabic, English, meaning). Jump-to-number control **NEW** (1 to 99, using `ScrollViewReader`).
 **Phase 2:** flashcard review mode.
 **AC:** all 58 words and 99 Names present, in prototype order and wording; deep links from lessons scroll to and briefly highlight the word.
 
-### 6.15 Heart (`/(tabs)/heart`) · frame 10
+### 6.15 Heart (`Tab.heart`) · frame 10
 
-"Stage 4 · Ihsan · The heart" → "Refining the heart" → intro + Imam al-Mursi attribution → **"How is your heart right now?"** selector (NEW on this screen; shown in the tour): four `HeartStateCard`s (When you obey / slip / life is easy / hard), selecting one expands it and saves a `heart_checkin` → "Seven to remove: Destructive vices" (7 `ViceCard`s with remedies) → "Seven to grow: Saving virtues" (7 `VirtueCard`s) → link to Stage 4 lessons.
-**AC:** no score, no history shown in MVP (stored for the user only, Phase 2 may show a private journal); content exactly as prototype.
+"Stage 4 · Ihsan · The heart" → "Refining the heart" → intro + Imam al-Mursi attribution → **"How is your heart right now?"** selector (NEW on this screen; shown in the tour): four `HeartStateCard`s (When you obey / slip / life is easy / hard), selecting one expands it and saves a `HeartCheckin` → "Seven to remove: Destructive vices" (7 `ViceCard`s with remedies) → "Seven to grow: Saving virtues" (7 `VirtueCard`s) → link to Stage 4 lessons.
+**AC:** no score, no history shown in MVP (stored for the user only; Phase 2 may show a private journal); content exactly as prototype.
 
-### 6.16 Circle (`/circle`) · frame 11
+### 6.16 Circle (`.circle`) · frame 11
 
-**Layout:** back → "Your circle" → intro ("Books and apps inform you. Good friends carry you…") → **Mentor section (MVP):** if a partner is set (from a partner link or chosen), "Ask {partner} for a mentor" with their contact link; else "Find a mentor through a masjid near you" → list. **Ask a teacher:** explanation + "Send to a teacher" → sheet of `teacher_services` filtered by the user's school (opens in browser). **Near you:** partner orgs within 50 km sorted by distance: Friday prayer time(s) and new-Muslim circle rows; "Don't see your masjid? Tell us" (mailto).
+**Layout:** back → "Your circle" → intro ("Books and apps inform you. Good friends carry you…") → **Mentor section (MVP):** if a partner is set (from a partner link or chosen), "Ask {partner} for a mentor" with their contact link; else "Find a mentor through a masjid near you" → list. **Near you:** partner orgs within 50 km sorted by distance, computed on the device from `/directory`: Friday prayer time(s) and new-Muslim circle rows; "Don't see your masjid? Tell us" (mail compose).
 **States:** no location → "Choose a city to see masjids near you"; no partners nearby → empty state (Content Spec §7).
-**AC:** no placeholder text ever ships; all listed orgs have `verified_at` within 12 months.
+**AC:** no placeholder text ever ships; all listed orgs have `verified_at` within 12 months; the user's location is never sent to the server for this screen.
 
-### 6.17 Settings (`/settings`) · NEW
+### 6.17 Settings (`.settings`) · NEW
 
-Reached from Today header (gear) and the tour finish. Sections:
+Reached from the Today header (gear) and the tour finish. Sections:
 - **Prayer times:** Location (Use my location / city), Calculation method (ISNA default; Muslim World League; Umm al-Qura; Egyptian; Karachi; others the API supports), School for ʿAsr (follows your school; override), Notifications per prayer, Quiet hours.
-- **Learning:** School of law (re-opens step 2 of Welcome), Starting point, Show Arabic, Text size note (uses system setting), Replay the tour.
+- **Learning:** School of law (re-opens step 2 of Welcome), Starting point, Show Arabic, Text size note (uses the system Dynamic Type setting), Replay the tour.
 - **Zakah:** Currency.
-- **Privacy:** Share anonymous usage (off by default), Export my data (JSON via share sheet), Reset progress (confirm).
-- **About:** the dedication (same words as Opening), How content is checked (sources and reviewers), "Share Usool with a new Muslim", "Share the reward" donation link (when the charity is set up), Licences, Version.
-**AC:** every change applies immediately (notifications rescheduled within 1 s); Reset clears all local tables except `kv.analytics_opt_in` choice and shows Welcome next launch.
+- **Privacy:** Share anonymous usage (off by default), Lock my notes with Face ID (off by default; label says Touch ID or Passcode on devices without Face ID; hidden if no passcode is set), Export my data (JSON via the share sheet), Reset progress (confirm).
+- **About:** the dedication (same words as Opening), How content is checked (sources and reviewers), "Share Usool with a new Muslim", Licences, Version.
+**AC:** every change applies immediately (notifications rescheduled within 1 s); turning on the notes lock requires a successful Face ID or passcode check first; Reset deletes all SwiftData models and settings except the analytics choice and shows Welcome next launch.
 
 ---
 
 ## 7. Integrations
 
-### 7.1 islamicapi.com (server-side only)
+### 7.1 Usool API (FastAPI) and islamicapi.com (server-side only)
 
-| Function | Upstream | Inputs from app | Server behaviour | Cache TTL |
+All routes are public (no account), validated with Pydantic, rate-limited per IP with slowapi (60 requests a minute; IP held in memory only), and never log coordinates.
+
+| Route | Upstream | Inputs from app | Server behaviour | Cache TTL |
 |---|---|---|---|---|
-| `GET /prayer-times` | `/api/v1/prayer-time/` (`lat`, `lon`, `method`, `school`, `date`, `api_key`) | `lat`, `lon` (already rounded to 2 dp on device), `from`, `days` (≤ 30), `method`, `school` (1 standard, 2 Hanafi) | Validates input, fans out per date, normalises to `{date, fajr, sunrise, zuhr, asr, maghrib, isha, hijri, qiblaBearing?, avoid: {...}}` | 400 days (times for a past date never change) |
-| `GET /fasting` | `/api/v1/fasting/` | `lat`, `lon`, `method` | Normalises suhur/iftar/length | 400 days |
-| `GET /nisab` | `/api/v1/zakat-nisab/` (`standard=common`, `currency`, `unit=g`) | `currency` | Returns gold/silver totals and per gram, `updated_at` | 12 h |
+| `GET /prayer-times` | `/api/v1/prayer-time/` (`lat`, `lon`, `method`, `school`, `date`, `api_key`) | `lat`, `lon` (already rounded to 2 dp on the device), `from`, `days` (≤ 30), `method`, `school` (1 standard, 2 Hanafi) | Validates input, fans out per date, parses each upstream response with a Pydantic model, normalises to `{date, fajr, sunrise, zuhr, asr, maghrib, isha, hijri, avoid: {...}}`; an unexpected upstream shape returns 502 | 400 days (times for a past date never change) |
+| `GET /fasting` | `/api/v1/fasting/` | `lat`, `lon`, `method` | Normalises suhur, iftar, length | 400 days |
+| `GET /nisab` | `/api/v1/zakat-nisab/` (`standard=common`, `currency`, `unit=g`) | `currency` | Returns gold and silver totals and per gram, `updated_at` | 12 h |
+| `GET /directory` | none | none | Active partner orgs verified within 12 months | 24 h on the device |
+| `POST /report-content` | none | `lessonId`, `blockId`, `contentVersion`, `message` (≤ 1000), `appVersion` | Inserts into `content_reports`; 5 a minute per IP | n/a |
+| `GET /config` | none | none | `min_supported_version`, `content_version`, kill switches | 6 h on the device |
+| `GET /health` | optional upstream probe at `/health/upstream` | none | Liveness for the host and the synthetic check | n/a |
 
 Bundled at build time (not called at runtime): Asma ul Husna (99 Names) and the duʿaʾs used in lessons, so they go through scholar review once and work offline.
 
 ### 7.2 Notifications
 
-On any change to location, method, school, notification prefs, or once a day at first open: cancel all scheduled prayer notifications and schedule the next **12 days × 5 prayers = 60** (under iOS's limit of 64 pending local notifications), skipping disabled prayers and quiet hours. Text: "{Prayer} has begun · {time}". Tapping opens Today.
+On any change to location, method, school, notification prefs, the time zone, or once a day at first open: remove all pending prayer notifications and schedule the next **12 days × 5 prayers = 60** (under iOS's limit of 64 pending local notifications) with `UNCalendarNotificationTrigger`, skipping disabled prayers and quiet hours. Text: "{Prayer} has begun · {time}". Tapping opens Today. Authorization is requested only from the reminders prompt (Onboarding §2.2), never at launch.
 
 ---
 
@@ -370,13 +391,13 @@ On any change to location, method, school, notification prefs, or once a day at 
 
 | Area | Requirement |
 |---|---|
-| Security | No secrets in the app bundle (CI scan). Edge Functions validate and rate-limit (60 req/min per IP, IP not stored). RLS on every table |
-| Privacy | Precise coordinates stay on device; server sees 2-dp rounded area only. No user identifiers in MVP. Analytics opt-in, `$ip` disabled, no session replay. App Store privacy label and Play Data safety prepared from this table |
-| Reliability | Crash-free sessions ≥ 99.5%; all core flows work in airplane mode after first launch |
-| Content integrity | Content packs carry a version and SHA-256; app refuses an OTA content pack whose hash doesn't match the manifest |
-| Observability | Sentry for crashes and Edge Function errors; Supabase logs; alert if `prayer-times` error rate > 2% over 15 min |
-| Internationalisation | All UI strings in `i18n/en.json` from day one (no inline strings), so French can follow |
-| Store compliance | Location "when in use" only; purpose strings match §2.2 of the Onboarding plan; no background location |
+| Security | No secrets in the app bundle (gitleaks in CI). The API validates every input and every upstream response with Pydantic and rate-limits per IP (IP not stored). RLS enabled on every Supabase table |
+| Privacy | Precise coordinates stay on the device; the server sees a 2-dp rounded area for prayer times only. No user identifiers in the MVP. PostHog opted out until the user opts in, never identified, IP capture off, no session replay. Optional Face ID lock on notes. App Store privacy label and `PrivacyInfo.xcprivacy` prepared from this table |
+| Reliability | Crash-free sessions ≥ 99.5%; all core flows work in Airplane Mode after first launch |
+| Content integrity | Content packs carry a version and SHA-256; the app refuses a correction pack whose hash doesn't match the manifest |
+| Observability | Sentry for app crashes and API errors; alert if `/prayer-times` error rate > 2% over 15 min |
+| Internationalisation | All UI strings in `Localizable.xcstrings` from day one (no inline strings), so French can follow |
+| Store compliance | Location "When In Use" only; purpose strings for location and Face ID match Content Spec §7.5; no background location; no tracking (no ATT prompt needed) |
 
 ---
 
@@ -396,20 +417,21 @@ On any change to location, method, school, notification prefs, or once a day at 
 | 10 | No Settings | Settings screen | Required for location, notifications, privacy |
 | 11 | Lessons 1.1 and 1.2 missing | Built from Content Spec §4 | Complete the Path |
 | 12 | No hide-Arabic control | "Show Arabic" setting + per-block reveal | User control for week-one learners |
+| 13 | Notes always visible | Optional Face ID lock on intention and reflection notes | Notes are the most personal data in the app |
 
-Any other difference from the prototype is a bug.
+Any other difference from the prototype is a bug. The tab bar is drawn to match the prototype, not the iOS 26 system style.
 
 ---
 
 ## 10. Release criteria (MVP)
 
-1. Every AC in §6 passes on all four reference devices.
+1. Every AC in §6 passes on all four reference devices (simulators in CI, plus one real iPhone).
 2. 13 QA Plan P0 and P1 suites green; no open P0/P1 bugs.
 3. All 49 lessons, 58 words, 99 Names, 12 check-ins carry a `ReviewRecord` signed by the scholar reviewer(s).
-4. Accessibility audit (VoiceOver + TalkBack + 200% text) signed off.
-5. Privacy review signed off; store privacy declarations match §8.
+4. Accessibility audit (VoiceOver + AX5 text + Reduce Motion) signed off.
+5. Privacy review signed off; App Store privacy label and privacy manifest match §8.
 6. Sandala permission received, or marketing reworded (Roadmap launch gate).
-7. Founder walkthrough on a real phone at a real prayer time: Opening → Welcome → wudu → prayer → mark prayed.
+7. Founder walkthrough on a real iPhone at a real prayer time: Opening → Welcome → wudu → prayer → mark prayed.
 
 ## 11. Open questions
 
@@ -417,6 +439,8 @@ Any other difference from the prototype is a bug.
 |---|---|---|---|
 | 1 | Which scholar(s) sign off content, and for which schools? | Josh | 14 Dec 2026 |
 | 2 | Does islamicapi.com's plan allow server-side caching for many users? Check terms | Josh | 14 Dec 2026 |
-| 3 | Default calculation method outside North America (MWL?) | Prayer agent + scholar | 22 Dec 2026 |
-| 4 | High-latitude rule for northern Canada (adhan supports several; API behaviour to confirm) | Prayer agent | 22 Dec 2026 |
-| 5 | Registered charity for "Share the reward" | Josh | Phase 2 |
+| 3 | Default calculation method outside North America (MWL?) | formulas-engineer + scholar | 22 Dec 2026 |
+| 4 | High-latitude rule for northern Canada (Adhan Swift supports several; API behaviour to confirm) | formulas-engineer | 22 Dec 2026 |
+| 5 | Apple Developer Program enrolment and App Store Connect record | Josh | 22 Dec 2026 (TestFlight beta 5 Jan) |
+| 6 | API host (ADR 014) | Josh | 14 Dec 2026 |
+| 7 | Registered charity for a "Share the reward" donation link (outside the app, no in-app payments) | Josh | Phase 2 |

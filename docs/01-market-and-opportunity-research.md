@@ -3,7 +3,8 @@
 **Product:** Usool (roots), a structured path through the basics of Islam for new Muslims
 **Built as:** Sadaqah on behalf of the Rehman family
 **Prototype:** Claude Design canvas "Usool: A Structured Path for New Muslims" (64 frames, snapshot 29 Nov 2026)
-**Owner:** Josh Kapur · **Status:** v1.0 · **Last updated:** 29 Nov 2026
+**Owner:** Josh Kapur · **Status:** v1.1 · **Last updated:** 1 Dec 2026
+**v1.1 change:** research unchanged. Risks (§6) and open questions (§8) updated for the iPhone-first launch and the FastAPI backend.
 
 ---
 
@@ -100,6 +101,7 @@ The lesson that does *not* transfer: Hallow monetises through subscriptions. Uso
 - Prayer-time accuracy and the qiblah compass. Table stakes; Muslim Pro and Pillars are excellent. Ours must be correct, not novel.
 - Quran reading and recitation. Users already have Quran apps. Teach the short surahs needed for prayer, then link out.
 - Community feeds. Moderation-heavy, risky for vulnerable new Muslims, and not what the research asks for (it asks for *personal* support).
+- AI chat. Answers about worship have to be right and attributed to a school; a chatbot can't promise that, and the research asks for human support, not a bot.
 
 ---
 
@@ -120,11 +122,12 @@ The lesson that does *not* transfer: Hallow monetises through subscriptions. Uso
 | Risk | Severity | Mitigation |
 |---|---|---|
 | **Copyright / permission.** The course follows *Being Muslim* closely (structure, order, and some framing). Publisher: Sandala. | **High** | Before public launch, write to Sandala and Dr. Tarsin to request permission or a formal partnership. All lesson text must be original wording; never reproduce passages. If permission is refused, keep the topic order (topics are not copyrightable) but remove the book's name from marketing and rewrite any closely mirrored framing. Track in the Roadmap as a launch gate |
-| **Religious accuracy.** A wrong ruling or a misvowelled verse in a beginner app is a serious harm | High | Scholar review gate for every lesson (Content Spec §6). Quran Arabic only from the Uthmani text of quranenc.com. Content is versioned and every block carries its sources |
+| **Religious accuracy.** A wrong ruling or a misvowelled verse in a beginner app is a serious harm | High | Scholar review gate for every lesson (Content Spec §6). Quran Arabic only from the Uthmani text of quranenc.com. Content is versioned and every block carries its sources. No AI-generated religious text |
 | **Madhhab bias.** Defaulting to Maliki could feel strange to most North American converts, who are likely to meet Hanafi or Shafiʿi masjids | Medium | Welcome asks the school; lessons point to the user's school ruling; Hanafi ʿAsr time is computed separately. Phase 2: let the step-by-step guides switch fully to the user's school |
 | **Safeguarding in Circle.** Mentor matching exposes vulnerable people to strangers. Convert-care programs warn that a mentor should be a friend and guide, never a prospective spouse | High | Phase 1 ships Circle as a directory of vetted organisations only. Phase 2 mentor matching only through partner masjids that vet mentors, same-gender by default, no in-app DMs at launch |
-| **Sensitive data.** Religious affiliation is special-category personal data under GDPR and sensitive under Canadian privacy law (PIPEDA) | High | No account required. Progress stored on the device. Analytics opt-in, anonymous, no IP or precise location stored. See Architecture §7 |
-| **API key exposure.** islamicapi.com key is a URL parameter | Medium | Only ever called from a Supabase Edge Function; never shipped in the app |
+| **Sensitive data.** Religious affiliation is special-category personal data under GDPR and sensitive under Canadian privacy law (PIPEDA) | High | No account required. Progress stored on the device. Analytics opt-in, anonymous, no IP or precise location stored. Optional Face ID lock on private notes. See Architecture §7 |
+| **API key exposure.** islamicapi.com key is a URL parameter | Medium | Only ever called from the Usool API (FastAPI) on the server; never shipped in the app; gitleaks in CI |
+| **iPhone-only launch.** Some new Muslims, especially students and newcomers, use Android | Medium | Web guides with the same reviewed text serve everyone from day one; Android app in Roadmap Phase 3; ask partners what share of their new Muslims use iPhones (§8) |
 | **Low discovery.** Generic "Muslim app" searches are owned by Muslim Pro | Medium | Own the long-tail ("new Muslim", "revert", "how to pray for beginners", "how to make wudu"), plus partnerships at the moment of shahadah. See Growth doc |
 
 ---
@@ -136,6 +139,7 @@ Exact convert numbers are not collected by any census, so treat these as order-o
 - **US:** if roughly 20,000 people convert a year (Ta'leef estimate) and converts are about 23% of US Muslim adults, the reachable audience is the annual new cohort plus the stock of converts in their first few years, roughly 50,000 to 100,000 people who need exactly this app at any given time.
 - **Canada:** no published convert share. If Canada looked like the US, a 1.78M Muslim population would include a few hundred thousand converts, but Canada's Muslim population is more immigrant-driven, so assume much lower. **Action:** ask ISNA Canada and two GTA convert-care programs for their annual shahadah counts to calibrate.
 - **Secondary audience:** returning and "rebuilding" Muslims (Sana) are likely several times larger than converts and are already served badly by video-first platforms.
+- **Platform:** the iPhone-first launch reaches only the share of this audience on iOS 26-capable iPhones. Treat the numbers above as the ceiling until Android ships.
 
 Success here is not measured in market share. A good outcome for year one is a few thousand new Muslims who learned to pray with Usool and stayed.
 
@@ -148,6 +152,7 @@ Success here is not measured in market share. A good outcome for year one is a f
 3. How much Arabic do new Muslims want on screen in week one? *The MVP adds a "Show Arabic" setting (on by default) for phrase blocks; measure how many turn it off, and when.*
 4. Is the "Heart" tab used, or is it a nice idea? *Track weekly heart check-ins.*
 5. Does Sandala grant permission, and on what terms?
+6. What share of the new Muslims in partner programs use iPhones? *Ask the same 5 programs; it decides how early Android moves up.*
 
 ---
 
