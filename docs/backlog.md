@@ -465,7 +465,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Deliverable:** `content/words.yaml` (58), `content/names.yaml` (99), `content/tour.yaml` (3 × 8, lesson count as `{lessonCount}`), `content/heart.yaml` (4 + 7 + 7), `content/schools-compared.yaml` (parts 1 and 2), `content/quiz-1.3.yaml` (prototype check-in), `content/fixtures/toronto-2026-11-29.yaml` (Today/Times snapshot for tests only)
 - **Acceptance criteria:**
   - [ ] Counts: 58 words (16/25/17), 99 names, 3 × 8 tour stops, 4/7/7 heart items
-  - [ ] Text verbatim from the prototype, except the 09 §7.3 tour changes (lesson count, the added Settings tip, and the two dropped "Ask a teacher" tips)
+  - [ ] Text verbatim from the prototype, except the 09 §7.3 tour changes (lesson count, the added Settings tip, and the three dropped tips: two "Ask a teacher" and "Message or meet up with your mentor")
   - [ ] Snapshot data stored as a test fixture, never as app content
 - **Tests to write first:** count and parity tests per file
 - **Out of scope:** check-ins for the 12 Essentials (G1-30)

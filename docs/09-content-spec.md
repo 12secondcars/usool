@@ -464,7 +464,7 @@ All UI strings live in `ios/Usool/Resources/Localizable.xcstrings` (a String Cat
 - `cta`: Begin the path
 
 ### 7.3 Tour (`tour.*`)
-Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one change: stop "path" body becomes **"Seven stages and {lessonCount} lessons, in the order of Being Muslim: A Practical Guide."** where `{lessonCount}` is derived (49). Add one line to the finish stop's tips: **"Settings has prayer reminders, your school of law and privacy options."** Drop two tips (Ask a teacher removed, decision log 1 Dec 2026): the Circle stop's "Ask a teacher about what is allowed. Answers follow your school of law" and the finish stop's "Not sure about something? Ask a teacher from your circle". Lesson 3.13 also loses its "Ask a teacher" link button; its prose stays.
+Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one change: stop "path" body becomes **"Seven stages and {lessonCount} lessons, in the order of Being Muslim: A Practical Guide."** where `{lessonCount}` is derived (49). Add one line to the finish stop's tips: **"Settings has prayer reminders, your school of law and privacy options."** Drop three tips (decision log 1 Dec 2026): the Circle stop's "Message or meet up with your mentor" and "Ask a teacher about what is allowed. Answers follow your school of law", and the finish stop's "Not sure about something? Ask a teacher from your circle". Lesson 3.13 also loses its "Ask a teacher" link button; its prose stays.
 
 ### 7.4 Today (`today.*`)
 - `greeting`: Assalamu alaykum · {hijriDay} {hijriMonth}
