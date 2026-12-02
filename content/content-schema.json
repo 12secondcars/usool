@@ -1,0 +1,2870 @@
+{
+  "$defs": {
+    "Allowlist": {
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/AllowlistEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entries"
+      ],
+      "title": "Allowlist",
+      "type": "object"
+    },
+    "AllowlistEntry": {
+      "additionalProperties": false,
+      "description": "A known difference between a lesson and its prototype frame (CT-11).",
+      "properties": {
+        "content": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Content",
+          "type": "array"
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decision"
+        },
+        "kind": {
+          "enum": [
+            "removed",
+            "replaced",
+            "relocated"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "lessonId": {
+          "pattern": "^[1-7]\\.[0-9]{1,2}$",
+          "title": "Lessonid",
+          "type": "string"
+        },
+        "prototype": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Prototype",
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "reviewRecord": {
+          "title": "Reviewrecord",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lessonId",
+        "kind",
+        "prototype",
+        "reason",
+        "reviewRecord"
+      ],
+      "title": "AllowlistEntry",
+      "type": "object"
+    },
+    "Callout": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "tone": {
+          "enum": [
+            "note",
+            "aid"
+          ],
+          "title": "Tone",
+          "type": "string"
+        },
+        "type": {
+          "const": "callout",
+          "default": "callout",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "tone",
+        "text"
+      ],
+      "title": "Callout",
+      "type": "object"
+    },
+    "CheckIn": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "lessonId": {
+          "pattern": "^[1-7]\\.[0-9]{1,2}$",
+          "title": "Lessonid",
+          "type": "string"
+        },
+        "next": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NextLink"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "passMessage": {
+          "minLength": 1,
+          "title": "Passmessage",
+          "type": "string"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "minItems": 1,
+          "title": "Questions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "lessonId",
+        "questions",
+        "passMessage"
+      ],
+      "title": "CheckIn",
+      "type": "object"
+    },
+    "Checklist": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "type": {
+          "const": "checklist",
+          "default": "checklist",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "items"
+      ],
+      "title": "Checklist",
+      "type": "object"
+    },
+    "CompareGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/CompareIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "issues"
+      ],
+      "title": "CompareGroup",
+      "type": "object"
+    },
+    "CompareIssue": {
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/SchoolDiffRow"
+          },
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "topic": {
+          "minLength": 1,
+          "title": "Topic",
+          "type": "string"
+        }
+      },
+      "required": [
+        "topic",
+        "rows"
+      ],
+      "title": "CompareIssue",
+      "type": "object"
+    },
+    "ComparePart": {
+      "additionalProperties": false,
+      "properties": {
+        "footer": {
+          "minLength": 1,
+          "title": "Footer",
+          "type": "string"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/CompareGroup"
+          },
+          "title": "Groups",
+          "type": "array"
+        },
+        "intro": {
+          "minLength": 1,
+          "title": "Intro",
+          "type": "string"
+        },
+        "kicker": {
+          "minLength": 1,
+          "title": "Kicker",
+          "type": "string"
+        },
+        "link": {
+          "$ref": "#/$defs/Link"
+        },
+        "part": {
+          "minimum": 1,
+          "title": "Part",
+          "type": "integer"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "part",
+        "kicker",
+        "title",
+        "intro",
+        "groups",
+        "footer",
+        "link"
+      ],
+      "title": "ComparePart",
+      "type": "object"
+    },
+    "ContentPack": {
+      "additionalProperties": false,
+      "properties": {
+        "checkIns": {
+          "items": {
+            "$ref": "#/$defs/CheckIn"
+          },
+          "title": "Checkins",
+          "type": "array"
+        },
+        "heart": {
+          "$ref": "#/$defs/HeartFile"
+        },
+        "imams": {
+          "items": {
+            "$ref": "#/$defs/Imam"
+          },
+          "title": "Imams",
+          "type": "array"
+        },
+        "lessons": {
+          "items": {
+            "$ref": "#/$defs/Lesson"
+          },
+          "title": "Lessons",
+          "type": "array"
+        },
+        "names": {
+          "items": {
+            "$ref": "#/$defs/DivineName"
+          },
+          "title": "Names",
+          "type": "array"
+        },
+        "schemaVersion": {
+          "minLength": 1,
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "schoolsCompared": {
+          "$ref": "#/$defs/SchoolsComparedFile"
+        },
+        "stages": {
+          "items": {
+            "$ref": "#/$defs/Stage"
+          },
+          "title": "Stages",
+          "type": "array"
+        },
+        "tour": {
+          "$ref": "#/$defs/TourFile"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/Word"
+          },
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "version",
+        "schemaVersion",
+        "stages",
+        "lessons",
+        "words",
+        "names",
+        "checkIns",
+        "tour",
+        "heart",
+        "schoolsCompared",
+        "imams"
+      ],
+      "title": "ContentPack",
+      "type": "object"
+    },
+    "DivineName": {
+      "additionalProperties": false,
+      "properties": {
+        "ar": {
+          "minLength": 1,
+          "title": "Ar",
+          "type": "string"
+        },
+        "en": {
+          "minLength": 1,
+          "title": "En",
+          "type": "string"
+        },
+        "meaning": {
+          "minLength": 1,
+          "title": "Meaning",
+          "type": "string"
+        },
+        "n": {
+          "maximum": 99,
+          "minimum": 1,
+          "title": "N",
+          "type": "integer"
+        },
+        "translit": {
+          "minLength": 1,
+          "title": "Translit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "translit",
+        "ar",
+        "en",
+        "meaning"
+      ],
+      "title": "DivineName",
+      "type": "object"
+    },
+    "Heading": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "kicker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kicker"
+        },
+        "level": {
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Level",
+          "type": "integer"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "const": "heading",
+          "default": "heading",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "level",
+        "text"
+      ],
+      "title": "Heading",
+      "type": "object"
+    },
+    "HeartFile": {
+      "additionalProperties": false,
+      "properties": {
+        "character": {
+          "$ref": "#/$defs/HeartSection"
+        },
+        "intro": {
+          "minLength": 1,
+          "title": "Intro",
+          "type": "string"
+        },
+        "kicker": {
+          "minLength": 1,
+          "title": "Kicker",
+          "type": "string"
+        },
+        "link": {
+          "$ref": "#/$defs/Link"
+        },
+        "states": {
+          "items": {
+            "$ref": "#/$defs/HeartState"
+          },
+          "title": "States",
+          "type": "array"
+        },
+        "statesIntro": {
+          "minLength": 1,
+          "title": "Statesintro",
+          "type": "string"
+        },
+        "statesKicker": {
+          "minLength": 1,
+          "title": "Stateskicker",
+          "type": "string"
+        },
+        "statesTitle": {
+          "minLength": 1,
+          "title": "Statestitle",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "vices": {
+          "$ref": "#/$defs/HeartSection"
+        },
+        "virtues": {
+          "$ref": "#/$defs/HeartSection"
+        }
+      },
+      "required": [
+        "kicker",
+        "title",
+        "intro",
+        "statesKicker",
+        "statesTitle",
+        "statesIntro",
+        "states",
+        "vices",
+        "virtues",
+        "character",
+        "link"
+      ],
+      "title": "HeartFile",
+      "type": "object"
+    },
+    "HeartItem": {
+      "additionalProperties": false,
+      "properties": {
+        "gloss": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gloss"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "remedy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remedy"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "text"
+      ],
+      "title": "HeartItem",
+      "type": "object"
+    },
+    "HeartSection": {
+      "additionalProperties": false,
+      "properties": {
+        "intro": {
+          "minLength": 1,
+          "title": "Intro",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/HeartItem"
+          },
+          "title": "Items",
+          "type": "array"
+        },
+        "kicker": {
+          "minLength": 1,
+          "title": "Kicker",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kicker",
+        "title",
+        "intro",
+        "items"
+      ],
+      "title": "HeartSection",
+      "type": "object"
+    },
+    "HeartState": {
+      "additionalProperties": false,
+      "properties": {
+        "ar": {
+          "minLength": 1,
+          "title": "Ar",
+          "type": "string"
+        },
+        "en": {
+          "minLength": 1,
+          "title": "En",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "translit": {
+          "minLength": 1,
+          "title": "Translit",
+          "type": "string"
+        },
+        "when": {
+          "minLength": 1,
+          "title": "When",
+          "type": "string"
+        }
+      },
+      "required": [
+        "when",
+        "title",
+        "text",
+        "ar",
+        "translit",
+        "en"
+      ],
+      "title": "HeartState",
+      "type": "object"
+    },
+    "Imam": {
+      "additionalProperties": false,
+      "properties": {
+        "ar": {
+          "minLength": 1,
+          "title": "Ar",
+          "type": "string"
+        },
+        "dates": {
+          "minLength": 1,
+          "title": "Dates",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "school": {
+          "enum": [
+            "hanafi",
+            "maliki",
+            "shafii",
+            "hanbali"
+          ],
+          "title": "School",
+          "type": "string"
+        },
+        "schoolName": {
+          "minLength": 1,
+          "title": "Schoolname",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "school",
+        "schoolName",
+        "ar",
+        "name",
+        "dates",
+        "text"
+      ],
+      "title": "Imam",
+      "type": "object"
+    },
+    "Imams": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "imams",
+          "default": "imams",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Imams",
+      "type": "object"
+    },
+    "ImamsFile": {
+      "additionalProperties": false,
+      "properties": {
+        "imams": {
+          "items": {
+            "$ref": "#/$defs/Imam"
+          },
+          "title": "Imams",
+          "type": "array"
+        }
+      },
+      "required": [
+        "imams"
+      ],
+      "title": "ImamsFile",
+      "type": "object"
+    },
+    "Lesson": {
+      "additionalProperties": false,
+      "properties": {
+        "blocks": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "callout": "#/$defs/Callout",
+                "checklist": "#/$defs/Checklist",
+                "heading": "#/$defs/Heading",
+                "imams": "#/$defs/Imams",
+                "link": "#/$defs/Link",
+                "list": "#/$defs/ListBlock",
+                "nisab": "#/$defs/Nisab",
+                "paragraph": "#/$defs/Paragraph",
+                "phrase": "#/$defs/PhraseBlock",
+                "quote": "#/$defs/Quote",
+                "quran": "#/$defs/Quran",
+                "recipients": "#/$defs/Recipients",
+                "schoolDiff": "#/$defs/SchoolDiff",
+                "steps": "#/$defs/Steps",
+                "table": "#/$defs/Table",
+                "terms": "#/$defs/Terms",
+                "zakatCalculator": "#/$defs/ZakatCalculator"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Heading"
+              },
+              {
+                "$ref": "#/$defs/Paragraph"
+              },
+              {
+                "$ref": "#/$defs/ListBlock"
+              },
+              {
+                "$ref": "#/$defs/PhraseBlock"
+              },
+              {
+                "$ref": "#/$defs/Quran"
+              },
+              {
+                "$ref": "#/$defs/Quote"
+              },
+              {
+                "$ref": "#/$defs/Steps"
+              },
+              {
+                "$ref": "#/$defs/Checklist"
+              },
+              {
+                "$ref": "#/$defs/Table"
+              },
+              {
+                "$ref": "#/$defs/SchoolDiff"
+              },
+              {
+                "$ref": "#/$defs/Callout"
+              },
+              {
+                "$ref": "#/$defs/Imams"
+              },
+              {
+                "$ref": "#/$defs/Nisab"
+              },
+              {
+                "$ref": "#/$defs/ZakatCalculator"
+              },
+              {
+                "$ref": "#/$defs/Recipients"
+              },
+              {
+                "$ref": "#/$defs/Link"
+              },
+              {
+                "$ref": "#/$defs/Terms"
+              }
+            ]
+          },
+          "title": "Blocks",
+          "type": "array"
+        },
+        "checkInId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checkinid"
+        },
+        "contentVersion": {
+          "minLength": 1,
+          "title": "Contentversion",
+          "type": "string"
+        },
+        "essential": {
+          "title": "Essential",
+          "type": "boolean"
+        },
+        "followsSchool": {
+          "enum": [
+            "hanafi",
+            "maliki",
+            "shafii",
+            "hanbali",
+            "all"
+          ],
+          "title": "Followsschool",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[1-7]\\.[0-9]{1,2}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "intro": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Intro"
+        },
+        "keyPoints": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keypoints"
+        },
+        "minutes": {
+          "minimum": 1,
+          "title": "Minutes",
+          "type": "integer"
+        },
+        "next": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NextLink"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "order": {
+          "minimum": 1,
+          "title": "Order",
+          "type": "integer"
+        },
+        "pathTitle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pathtitle"
+        },
+        "reflect": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reflect"
+        },
+        "review": {
+          "$ref": "#/$defs/ReviewRecord"
+        },
+        "slug": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Slug",
+          "type": "string"
+        },
+        "stageId": {
+          "pattern": "^[1-7]$",
+          "title": "Stageid",
+          "type": "string"
+        },
+        "template": {
+          "enum": [
+            "article",
+            "guide",
+            "prayerSteps",
+            "prayerTimes",
+            "zakat",
+            "schools"
+          ],
+          "title": "Template",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "wordChips": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/WordChip"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wordchips"
+        },
+        "wordIds": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wordids"
+        }
+      },
+      "required": [
+        "id",
+        "stageId",
+        "order",
+        "slug",
+        "title",
+        "minutes",
+        "essential",
+        "template",
+        "blocks",
+        "followsSchool",
+        "review",
+        "contentVersion"
+      ],
+      "title": "Lesson",
+      "type": "object"
+    },
+    "LessonFields": {
+      "additionalProperties": false,
+      "description": "Everything a lesson file states (front matter + body). The pack's Lesson adds review and version.",
+      "properties": {
+        "blocks": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "callout": "#/$defs/Callout",
+                "checklist": "#/$defs/Checklist",
+                "heading": "#/$defs/Heading",
+                "imams": "#/$defs/Imams",
+                "link": "#/$defs/Link",
+                "list": "#/$defs/ListBlock",
+                "nisab": "#/$defs/Nisab",
+                "paragraph": "#/$defs/Paragraph",
+                "phrase": "#/$defs/PhraseBlock",
+                "quote": "#/$defs/Quote",
+                "quran": "#/$defs/Quran",
+                "recipients": "#/$defs/Recipients",
+                "schoolDiff": "#/$defs/SchoolDiff",
+                "steps": "#/$defs/Steps",
+                "table": "#/$defs/Table",
+                "terms": "#/$defs/Terms",
+                "zakatCalculator": "#/$defs/ZakatCalculator"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Heading"
+              },
+              {
+                "$ref": "#/$defs/Paragraph"
+              },
+              {
+                "$ref": "#/$defs/ListBlock"
+              },
+              {
+                "$ref": "#/$defs/PhraseBlock"
+              },
+              {
+                "$ref": "#/$defs/Quran"
+              },
+              {
+                "$ref": "#/$defs/Quote"
+              },
+              {
+                "$ref": "#/$defs/Steps"
+              },
+              {
+                "$ref": "#/$defs/Checklist"
+              },
+              {
+                "$ref": "#/$defs/Table"
+              },
+              {
+                "$ref": "#/$defs/SchoolDiff"
+              },
+              {
+                "$ref": "#/$defs/Callout"
+              },
+              {
+                "$ref": "#/$defs/Imams"
+              },
+              {
+                "$ref": "#/$defs/Nisab"
+              },
+              {
+                "$ref": "#/$defs/ZakatCalculator"
+              },
+              {
+                "$ref": "#/$defs/Recipients"
+              },
+              {
+                "$ref": "#/$defs/Link"
+              },
+              {
+                "$ref": "#/$defs/Terms"
+              }
+            ]
+          },
+          "title": "Blocks",
+          "type": "array"
+        },
+        "checkInId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checkinid"
+        },
+        "essential": {
+          "title": "Essential",
+          "type": "boolean"
+        },
+        "followsSchool": {
+          "enum": [
+            "hanafi",
+            "maliki",
+            "shafii",
+            "hanbali",
+            "all"
+          ],
+          "title": "Followsschool",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[1-7]\\.[0-9]{1,2}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "intro": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Intro"
+        },
+        "keyPoints": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keypoints"
+        },
+        "minutes": {
+          "minimum": 1,
+          "title": "Minutes",
+          "type": "integer"
+        },
+        "next": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NextLink"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "order": {
+          "minimum": 1,
+          "title": "Order",
+          "type": "integer"
+        },
+        "pathTitle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pathtitle"
+        },
+        "reflect": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reflect"
+        },
+        "slug": {
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "title": "Slug",
+          "type": "string"
+        },
+        "stageId": {
+          "pattern": "^[1-7]$",
+          "title": "Stageid",
+          "type": "string"
+        },
+        "template": {
+          "enum": [
+            "article",
+            "guide",
+            "prayerSteps",
+            "prayerTimes",
+            "zakat",
+            "schools"
+          ],
+          "title": "Template",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "wordChips": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/WordChip"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wordchips"
+        },
+        "wordIds": {
+          "anyOf": [
+            {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wordids"
+        }
+      },
+      "required": [
+        "id",
+        "stageId",
+        "order",
+        "slug",
+        "title",
+        "minutes",
+        "essential",
+        "template",
+        "blocks",
+        "followsSchool"
+      ],
+      "title": "LessonFields",
+      "type": "object"
+    },
+    "Link": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "to": {
+          "minLength": 1,
+          "title": "To",
+          "type": "string"
+        },
+        "type": {
+          "const": "link",
+          "default": "link",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "to"
+      ],
+      "title": "Link",
+      "type": "object"
+    },
+    "ListBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        },
+        "style": {
+          "enum": [
+            "bullet",
+            "check",
+            "numbered"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "type": {
+          "const": "list",
+          "default": "list",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "style",
+        "items"
+      ],
+      "title": "ListBlock",
+      "type": "object"
+    },
+    "Manifest": {
+      "additionalProperties": false,
+      "properties": {
+        "lessonCount": {
+          "minimum": 0,
+          "title": "Lessoncount",
+          "type": "integer"
+        },
+        "minAppVersion": {
+          "minLength": 1,
+          "title": "Minappversion",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "minLength": 1,
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "version": {
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "sha256",
+        "schemaVersion",
+        "lessonCount",
+        "minAppVersion"
+      ],
+      "title": "Manifest",
+      "type": "object"
+    },
+    "NamesFile": {
+      "additionalProperties": false,
+      "properties": {
+        "names": {
+          "items": {
+            "$ref": "#/$defs/DivineName"
+          },
+          "title": "Names",
+          "type": "array"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "names"
+      ],
+      "title": "NamesFile",
+      "type": "object"
+    },
+    "NextLink": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "lessonId": {
+          "anyOf": [
+            {
+              "pattern": "^[1-7]\\.[0-9]{1,2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lessonid"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "NextLink",
+      "type": "object"
+    },
+    "Nisab": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "nisab",
+          "default": "nisab",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "Nisab",
+      "type": "object"
+    },
+    "Paragraph": {
+      "additionalProperties": false,
+      "description": "Inline **bold** and *italic* only (09 §2.1).",
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "const": "paragraph",
+          "default": "paragraph",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "Paragraph",
+      "type": "object"
+    },
+    "PendingLesson": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[1-7]\\.[0-9]{1,2}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "reason"
+      ],
+      "title": "PendingLesson",
+      "type": "object"
+    },
+    "Phrase": {
+      "additionalProperties": false,
+      "description": "Arabic + transliteration + English. Used as a block and inside steps.",
+      "properties": {
+        "apiRef": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Apiref"
+        },
+        "ar": {
+          "minLength": 1,
+          "title": "Ar",
+          "type": "string"
+        },
+        "en": {
+          "title": "En",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "translit": {
+          "title": "Translit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ar",
+        "translit",
+        "en"
+      ],
+      "title": "Phrase",
+      "type": "object"
+    },
+    "PhraseBlock": {
+      "additionalProperties": false,
+      "properties": {
+        "apiRef": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Apiref"
+        },
+        "ar": {
+          "minLength": 1,
+          "title": "Ar",
+          "type": "string"
+        },
+        "en": {
+          "title": "En",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "translit": {
+          "title": "Translit",
+          "type": "string"
+        },
+        "type": {
+          "const": "phrase",
+          "default": "phrase",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ar",
+        "translit",
+        "en",
+        "id"
+      ],
+      "title": "PhraseBlock",
+      "type": "object"
+    },
+    "Question": {
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "minimum": 0,
+          "title": "Answer",
+          "type": "integer"
+        },
+        "options": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Options",
+          "type": "array"
+        },
+        "prompt": {
+          "minLength": 1,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "topic": {
+          "minLength": 1,
+          "title": "Topic",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        }
+      },
+      "required": [
+        "topic",
+        "prompt",
+        "options",
+        "answer",
+        "why"
+      ],
+      "title": "Question",
+      "type": "object"
+    },
+    "Quote": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "ref": {
+          "title": "Ref",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "const": "quote",
+          "default": "quote",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "ref"
+      ],
+      "title": "Quote",
+      "type": "object"
+    },
+    "Quran": {
+      "additionalProperties": false,
+      "properties": {
+        "ar": {
+          "minLength": 1,
+          "title": "Ar",
+          "type": "string"
+        },
+        "en": {
+          "title": "En",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "intro": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Intro"
+        },
+        "ref": {
+          "minLength": 1,
+          "title": "Ref",
+          "type": "string"
+        },
+        "subtitle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtitle"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "translit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Translit"
+        },
+        "type": {
+          "const": "quran",
+          "default": "quran",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "ref",
+        "ar",
+        "en"
+      ],
+      "title": "Quran",
+      "type": "object"
+    },
+    "Recipients": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "type": {
+          "const": "recipients",
+          "default": "recipients",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "items"
+      ],
+      "title": "Recipients",
+      "type": "object"
+    },
+    "ReviewRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "contentHash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Contenthash",
+          "type": "string"
+        },
+        "lessonId": {
+          "pattern": "^[1-7]\\.[0-9]{1,2}$",
+          "title": "Lessonid",
+          "type": "string"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "reviewedAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reviewedat"
+        },
+        "reviewedBy": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reviewedby",
+          "type": "array"
+        },
+        "schoolsCovered": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "hanafi",
+                  "maliki",
+                  "shafii",
+                  "hanbali"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Schoolscovered"
+        },
+        "sourceCheckedBy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sourcecheckedby"
+        },
+        "sources": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "approved"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lessonId",
+        "contentHash",
+        "status",
+        "sources",
+        "reviewedBy"
+      ],
+      "title": "ReviewRecord",
+      "type": "object"
+    },
+    "SchoolDiff": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/SchoolDiffRow"
+          },
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "topic": {
+          "minLength": 1,
+          "title": "Topic",
+          "type": "string"
+        },
+        "type": {
+          "const": "schoolDiff",
+          "default": "schoolDiff",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "topic",
+        "rows"
+      ],
+      "title": "SchoolDiff",
+      "type": "object"
+    },
+    "SchoolDiffRow": {
+      "additionalProperties": false,
+      "properties": {
+        "schools": {
+          "items": {
+            "enum": [
+              "hanafi",
+              "maliki",
+              "shafii",
+              "hanbali"
+            ],
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Schools",
+          "type": "array"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schools",
+        "text"
+      ],
+      "title": "SchoolDiffRow",
+      "type": "object"
+    },
+    "SchoolsComparedFile": {
+      "additionalProperties": false,
+      "properties": {
+        "parts": {
+          "items": {
+            "$ref": "#/$defs/ComparePart"
+          },
+          "title": "Parts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "parts"
+      ],
+      "title": "SchoolsComparedFile",
+      "type": "object"
+    },
+    "Stage": {
+      "additionalProperties": false,
+      "properties": {
+        "about": {
+          "minLength": 1,
+          "title": "About",
+          "type": "string"
+        },
+        "dimLabel": {
+          "minLength": 1,
+          "title": "Dimlabel",
+          "type": "string"
+        },
+        "dimension": {
+          "anyOf": [
+            {
+              "enum": [
+                "islam",
+                "iman",
+                "ihsan"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dimension"
+        },
+        "id": {
+          "pattern": "^[1-7]$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kicker": {
+          "minLength": 1,
+          "title": "Kicker",
+          "type": "string"
+        },
+        "lessonIds": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Lessonids",
+          "type": "array"
+        },
+        "num": {
+          "maximum": 7,
+          "minimum": 1,
+          "title": "Num",
+          "type": "integer"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "num",
+        "dimLabel",
+        "title",
+        "kicker",
+        "about",
+        "dimension",
+        "lessonIds"
+      ],
+      "title": "Stage",
+      "type": "object"
+    },
+    "StagesFile": {
+      "additionalProperties": false,
+      "properties": {
+        "pending": {
+          "items": {
+            "$ref": "#/$defs/PendingLesson"
+          },
+          "title": "Pending",
+          "type": "array"
+        },
+        "stages": {
+          "items": {
+            "$ref": "#/$defs/Stage"
+          },
+          "title": "Stages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stages",
+        "pending"
+      ],
+      "title": "StagesFile",
+      "type": "object"
+    },
+    "Step": {
+      "additionalProperties": false,
+      "properties": {
+        "body": {
+          "title": "Body",
+          "type": "string"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "n": {
+          "minimum": 1,
+          "title": "N",
+          "type": "integer"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "phrase": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Phrase"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "phrases": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Phrase"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phrases"
+        },
+        "posture": {
+          "anyOf": [
+            {
+              "enum": [
+                "standing",
+                "bowing",
+                "prostration",
+                "sitting"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Posture"
+        },
+        "tag": {
+          "anyOf": [
+            {
+              "enum": [
+                "essential",
+                "recommended"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tag"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "n",
+        "title",
+        "body"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "Steps": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "type": {
+          "const": "steps",
+          "default": "steps",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "steps"
+      ],
+      "title": "Steps",
+      "type": "object"
+    },
+    "Table": {
+      "additionalProperties": false,
+      "properties": {
+        "columns": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Columns",
+          "type": "array"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "type": {
+          "const": "table",
+          "default": "table",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "columns",
+        "rows"
+      ],
+      "title": "Table",
+      "type": "object"
+    },
+    "Term": {
+      "additionalProperties": false,
+      "properties": {
+        "ar": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ar"
+        },
+        "gloss": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gloss"
+        },
+        "term": {
+          "minLength": 1,
+          "title": "Term",
+          "type": "string"
+        },
+        "text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Text"
+        }
+      },
+      "required": [
+        "term"
+      ],
+      "title": "Term",
+      "type": "object"
+    },
+    "Terms": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/Term"
+          },
+          "minItems": 1,
+          "title": "Items",
+          "type": "array"
+        },
+        "numbered": {
+          "default": false,
+          "title": "Numbered",
+          "type": "boolean"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "type": {
+          "const": "terms",
+          "default": "terms",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "items"
+      ],
+      "title": "Terms",
+      "type": "object"
+    },
+    "TourFile": {
+      "additionalProperties": false,
+      "properties": {
+        "profiles": {
+          "items": {
+            "$ref": "#/$defs/TourProfile"
+          },
+          "title": "Profiles",
+          "type": "array"
+        },
+        "stops": {
+          "items": {
+            "$ref": "#/$defs/TourStop"
+          },
+          "title": "Stops",
+          "type": "array"
+        }
+      },
+      "required": [
+        "profiles",
+        "stops"
+      ],
+      "title": "TourFile",
+      "type": "object"
+    },
+    "TourProfile": {
+      "additionalProperties": false,
+      "description": "Fields exactly as the prototype's PROFILES (TourBody), plus its id.",
+      "properties": {
+        "contKicker": {
+          "minLength": 1,
+          "title": "Contkicker",
+          "type": "string"
+        },
+        "contPct": {
+          "title": "Contpct",
+          "type": "integer"
+        },
+        "contTitle": {
+          "minLength": 1,
+          "title": "Conttitle",
+          "type": "string"
+        },
+        "ess": {
+          "title": "Ess",
+          "type": "boolean"
+        },
+        "essTag": {
+          "title": "Esstag",
+          "type": "boolean"
+        },
+        "finishBody": {
+          "minLength": 1,
+          "title": "Finishbody",
+          "type": "string"
+        },
+        "firstDone": {
+          "title": "Firstdone",
+          "type": "boolean"
+        },
+        "id": {
+          "enum": [
+            "new",
+            "months",
+            "refresh"
+          ],
+          "title": "Id",
+          "type": "string"
+        },
+        "introBody": {
+          "minLength": 1,
+          "title": "Introbody",
+          "type": "string"
+        },
+        "introKicker": {
+          "minLength": 1,
+          "title": "Introkicker",
+          "type": "string"
+        },
+        "introTag": {
+          "minLength": 1,
+          "title": "Introtag",
+          "type": "string"
+        },
+        "pathTip": {
+          "minLength": 1,
+          "title": "Pathtip",
+          "type": "string"
+        },
+        "row1": {
+          "minLength": 1,
+          "title": "Row1",
+          "type": "string"
+        },
+        "row2": {
+          "minLength": 1,
+          "title": "Row2",
+          "type": "string"
+        },
+        "stageNum": {
+          "minLength": 1,
+          "title": "Stagenum",
+          "type": "string"
+        },
+        "stagePct": {
+          "title": "Stagepct",
+          "type": "integer"
+        },
+        "stageTitle": {
+          "minLength": 1,
+          "title": "Stagetitle",
+          "type": "string"
+        },
+        "startLabel": {
+          "minLength": 1,
+          "title": "Startlabel",
+          "type": "string"
+        },
+        "starts": {
+          "items": {
+            "$ref": "#/$defs/TourStart"
+          },
+          "minItems": 1,
+          "title": "Starts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "introKicker",
+        "introTag",
+        "introBody",
+        "contKicker",
+        "contTitle",
+        "contPct",
+        "ess",
+        "stageNum",
+        "stageTitle",
+        "stagePct",
+        "firstDone",
+        "row1",
+        "row2",
+        "essTag",
+        "pathTip",
+        "finishBody",
+        "startLabel",
+        "starts"
+      ],
+      "title": "TourProfile",
+      "type": "object"
+    },
+    "TourStart": {
+      "additionalProperties": false,
+      "properties": {
+        "route": {
+          "minLength": 1,
+          "title": "Route",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "route",
+        "title"
+      ],
+      "title": "TourStart",
+      "type": "object"
+    },
+    "TourStop": {
+      "additionalProperties": false,
+      "description": "A tour stop. ``{profile.<field>}`` in a string means the profile's value; ``{lessonCount}`` is derived.",
+      "properties": {
+        "body": {
+          "minLength": 1,
+          "title": "Body",
+          "type": "string"
+        },
+        "key": {
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "kicker": {
+          "minLength": 1,
+          "title": "Kicker",
+          "type": "string"
+        },
+        "tab": {
+          "title": "Tab",
+          "type": "string"
+        },
+        "tips": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Tips",
+          "type": "array"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "tab",
+        "kicker",
+        "title",
+        "body",
+        "tips"
+      ],
+      "title": "TourStop",
+      "type": "object"
+    },
+    "Word": {
+      "additionalProperties": false,
+      "properties": {
+        "ar": {
+          "minLength": 1,
+          "title": "Ar",
+          "type": "string"
+        },
+        "definition": {
+          "minLength": 1,
+          "title": "Definition",
+          "type": "string"
+        },
+        "en": {
+          "minLength": 1,
+          "title": "En",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z0-9-]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "set": {
+          "enum": [
+            "islam",
+            "iman",
+            "ihsan"
+          ],
+          "title": "Set",
+          "type": "string"
+        },
+        "translit": {
+          "minLength": 1,
+          "title": "Translit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "translit",
+        "en",
+        "ar",
+        "definition",
+        "set"
+      ],
+      "title": "Word",
+      "type": "object"
+    },
+    "WordChip": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "wordId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Wordid"
+        }
+      },
+      "required": [
+        "wordId",
+        "label"
+      ],
+      "title": "WordChip",
+      "type": "object"
+    },
+    "WordsFile": {
+      "additionalProperties": false,
+      "properties": {
+        "words": {
+          "items": {
+            "$ref": "#/$defs/Word"
+          },
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "words"
+      ],
+      "title": "WordsFile",
+      "type": "object"
+    },
+    "ZakatCalculator": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "zakatCalculator",
+          "default": "zakatCalculator",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ZakatCalculator",
+      "type": "object"
+    }
+  },
+  "$id": "https://usool.app/content-schema.json",
+  "$ref": "#/$defs/ContentPack",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": "1.0.0",
+  "title": "Usool content"
+}

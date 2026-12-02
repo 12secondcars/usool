@@ -1,18 +1,18 @@
 Usool – Welcome
- Usool
- Step 1 of 3
+Usool
+Step 1 of 3
 بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
 In God's name, the Most Merciful
 Welcome. We'll take this one step at a time.
 You're in this for the long run. Learn at a pace that suits you, keep God at the center, and don't try to change everything at once.
 Where are you starting from?
- {{ opt.label }}
- {{ opt.sub }}
- {{ opt.label }}
- {{ opt.sub }}
+{{ opt.label }}
+{{ opt.sub }}
+{{ opt.label }}
+{{ opt.sub }}
 Which school of law do you follow?
-[->Schools.dc.html] What’s this?
+What’s this?
 {{ s.label }}
 {{ schoolNote }}
 Before you begin, set your intention. The Prophet ﷺ taught that actions are judged by their intentions. Why are you learning this?
-[->{{ tourHref }}] Begin the path
+Begin the path

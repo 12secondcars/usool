@@ -1,59 +1,63 @@
 Usool – Quick tour (shared component)
- Usool
- Quick tour · {{ stepLabel }}
-[->Home.dc.html] Skip tour
- Usool
- {{ introTag }}
- Next prayer
- ʿAsr · 2:24 PM
- العصر
- 2 of 5 prayed
- {{ contKicker }}
- {{ contTitle }}
- All lessons
- Essentials first
- {{ stageNum }}
- {{ stageTitle }}
- {{ row1 }}
- {{ row2 }}
- Essential
- Zuhr · Midday
- 12:06 PM
- ʿAsr · Afternoon
- Next
- 2:24 PM
- Maghrib · Sunset
- 4:43 PM
- How to pray
- Qiblah 54.6° NE
- تَوْحِيد
- tawḥīd
- The oneness of God
- Belief
- Worship
- The heart
- 99 Names
- How is your heart right now?
- I did goodSee it as a gift from God
- I slipped upTurn back and seek forgiveness
- Life is easyBe grateful
- It’s hardBe patient and content
- Today
- [AB]
- Your mentor[MENTOR NAME]
- Ask a teacher
- Near you
- {{ startLabel }}
-[->{{ r.href }}] 
- {{ r.num }}
- {{ r.title }}
- {{ kicker }}
+Usool
+Quick tour · {{ stepLabel }}
+Skip tour
+Usool
+{{ introTag }}
+Next prayer
+ʿAsr · 2:24 PM
+العصر
+2 of 5 prayed
+{{ contKicker }}
+{{ contTitle }}
+All lessons
+Essentials first
+{{ stageNum }}
+{{ stageTitle }}
+{{ row1 }}
+{{ row2 }}
+Essential
+Zuhr · Midday
+12:06 PM
+ʿAsr · Afternoon
+Next
+2:24 PM
+Maghrib · Sunset
+4:43 PM
+How to pray
+Qiblah 54.6° NE
+تَوْحِيد
+tawḥīd
+The oneness of God
+Belief
+Worship
+The heart
+99 Names
+How is your heart right now?
+I did good
+See it as a gift from God
+I slipped up
+Turn back and seek forgiveness
+Life is easy
+Be grateful
+It’s hard
+Be patient and content
+Today
+[AB]
+Your mentor
+[MENTOR NAME]
+Ask a teacher
+Near you
+{{ startLabel }}
+{{ r.num }}
+{{ r.title }}
+{{ kicker }}
 {{ title }}
 {{ body }}
- {{ t.text }}
+{{ t.text }}
 Back
 {{ nextLabel }}
-[->Home.dc.html] Go to Today
+Go to Today
 Today
 Path
 Prayer

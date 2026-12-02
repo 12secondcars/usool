@@ -1,0 +1,10 @@
+lessonId: '3.5'
+contentHash: sha256:2a5af5528a47d8cf6db6a2dcdbc73d68a69e118ad53ee1f1da9eabeb97906386
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Maliki rulings: Aisha Bewley''s translation of the Maliki Risala; Mukhtasar Ibn ʿAbd al-Hakam (ʿId takbir); SeekersGuidance Maliki answers'
+- 'Duʿaʾ text: islamicapi.com dua entries, each checked against its cited hadith'
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh.

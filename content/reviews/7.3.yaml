@@ -1,0 +1,18 @@
+lessonId: '7.3'
+contentHash: sha256:b4211a351410b51796c0ad1722ae3501b86dcf4f8be9ed4450eea796bc8ce3fc
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
+- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+- 'Hadith references: collection and number (sunnah.com numbering)'
+- 'Maliki rulings: Aisha Bewley''s translation of the Maliki Risala; Mukhtasar Ibn ʿAbd al-Hakam (ʿId takbir); SeekersGuidance Maliki answers'
+- 'Four-school differences: SeekersGuidance, IslamQA.org school sections, Egypt''s Dar al-Iftaʾ, Jordan''s Iftaa Department, IslamWeb, and the classical manuals they cite'
+schoolsCovered:
+- hanafi
+- maliki
+- shafii
+- hanbali
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: (24:31).'

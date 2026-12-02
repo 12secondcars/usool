@@ -1,0 +1,173 @@
+# Extracted from prototype/Home, Times and Zakat (script snapshots) by tools/extract_prototype (G0-26/27/28).
+# Text is verbatim from the prototype. Changes go through the content gate (CLAUDE.md rule 1).
+note: 'Test fixture only, never app content: the prototype''s Today and Prayer snapshot (QA fixtures).'
+prayerTimes:
+  source: Snapshot from islamicapi.com /prayer-time, Toronto (43.6532, -79.3832), 2026-11-29, method 2 (ISNA), school 1.
+  prayers:
+  - name: Fajr
+    en: Dawn
+    ar: الفجر
+    time: 6:04 AM
+    units: 2
+    aloud: true
+    window: From first light on the eastern horizon until sunrise (7:29 AM).
+  - name: Zuhr
+    en: Midday
+    ar: الظهر
+    time: 12:06 PM
+    units: 4
+    aloud: false
+    window: From when the sun passes its highest point until ʿAsr begins.
+  - name: ʿAsr
+    en: Afternoon
+    ar: العصر
+    time: 2:24 PM
+    units: 4
+    aloud: false
+    next: true
+    window: 'From when a shadow equals its object’s length until the sun touches the horizon. Hanafi ʿAsr begins at twice the length: 3:01 PM today.'
+  - name: Maghrib
+    en: Sunset
+    ar: المغرب
+    time: 4:43 PM
+    units: 3
+    aloud: true
+    window: Once the sun has fully set. Pray it soon after its time begins.
+  - name: ʿIshaʾ
+    en: Night
+    ar: العشاء
+    time: 6:08 PM
+    units: 4
+    aloud: true
+    window: From when the red twilight fades until first light.
+  avoid:
+  - label: Sunrise
+    span: 7:29–7:44
+  - label: Before noon
+    span: 11:56–12:06
+  - label: Sunset
+    span: 4:28–4:43
+  frameText:
+  - Toronto · Sun 29 Nov 2026
+  - Prayer
+  - 19 Jumada al-Thani 1448 AH
+  - How to pray
+  - Quran aloud
+  - Quran silent
+  - One block = one prayer-unit
+  - Qiblah
+  - 54.6°
+  - from north, NE
+  - The Kaʿbah is 10,496 km away
+  - Open the compass
+  - If fasting today
+  - Suhur ends
+  - 6:04 AM
+  - Iftar
+  - 4:43 PM
+  - Length
+  - 10h 39m
+  - Mondays and Thursdays are blessed days to fast.
+  - Times to avoid voluntary prayer
+  - Sunrise
+  - 7:29–7:44
+  - Before noon
+  - 11:56–12:06
+  - Sunset
+  - 4:28–4:43
+  - Before every prayer
+  - Body, clothes and place free of impurity
+  - In a state of purity (wudu, or ghusl if needed)
+  - Facing the Kaʿbah in Mecca (the qiblah)
+  - 'Covered: men navel to knee; women all but face and hands (Hanafis also allow the feet)'
+  - 'Times: ISNA method. ʿAsr at one shadow-length (Maliki, Shafiʿi, Hanbali); Hanafi ʿAsr 3:01 PM.'
+  - Today
+  - Path
+  - Prayer
+  - Words
+  - Heart
+today:
+  names:
+  - Fajr
+  - Zuhr
+  - ʿAsr
+  - Maghrib
+  - ʿIshaʾ
+  times:
+  - '6:04'
+  - '12:06'
+  - '2:24'
+  - '4:43'
+  - '6:08'
+  done: 2
+  dims:
+  - name: Islam
+    sub: Practice
+    pct: 30
+  - name: Iman
+    sub: Faith
+    pct: 55
+  - name: Ihsan
+    sub: Refinement
+    pct: 10
+  frameText:
+  - Assalamu alaykum · 19 Jumada al-Thani
+  - Today
+  - Next prayer
+  - ʿAsr · 2:24 PM
+  - العصر
+  - '4 prayer-units, recited silently. Its time begins when an object''s shadow equals its own length (twice its length for Hanafis: 3:01 PM).'
+  - Open the prayer walkthrough
+  - Continue · Stage 3 Worship
+  - Essential
+  - 'Wudu: the ritual washing'
+  - Lesson 3 of 13 · 9 steps · about 6 min
+  - The three dimensions
+  - Daily remembrance
+  - Send blessings on the Prophet ﷺ, ten times
+  - Today
+  - Path
+  - Prayer
+  - Words
+  - Heart
+nisab:
+  source: Snapshot from islamicapi.com /zakat-nisab, standard=common (85 g gold, 595 g silver), currency=cad, 2026-11-29.
+  gold: 14223.36
+  silver: 1192.01
+  rate: 0.025
+  frameText:
+  - Stage 3 · Worship · Lesson 9
+  - Purifying alms (zakah)
+  - 'Zakah is the third pillar: a yearly duty of 2.5% (one-fortieth) on savings that stayed above a minimum, the nisab, for a full lunar year. It isn''t charged on income you spend, only on wealth that sat unused.'
+  - Nisab today · CAD
+  - Updated 29 Nov 2026
+  - Gold · 85 g
+  - $14,223
+  - $167.33 per gram
+  - Silver · 595 g
+  - $1,192
+  - $2.00 per gram
+  - The Prophet ﷺ set the nisab in gold and silver, so its value moves with their market price.
+  - Try it with a number
+  - Cash, bank balances, stocks and funds you held all year (CAD)
+  - Who can receive it
+  - The destitute
+  - The poor
+  - Zakah workers
+  - Hearts being brought close
+  - Freeing captives
+  - People in debt
+  - In God's cause
+  - Stranded travelers
+  - The four schools
+  - Where the schools differ on zakah
+  - Gold and silver jewelry you wear
+  - Hanafi
+  - Zakah is due on it, once it reaches the nisab.
+  - Maliki
+  - Shafiʿi
+  - Hanbali
+  - No zakah on jewelry worn in a normal amount. Gold kept as savings is always zakatable.
+  - The calculator above works the same in every school. All four are sound. Follow your own school consistently, and ask a teacher of that school when something is unclear.
+  - See every difference side by side
+  - This is a learning aid, not a ruling. Gold vs silver, debts and business assets all change the answer, so ask a teacher about your own zakah.

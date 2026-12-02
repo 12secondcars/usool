@@ -1,0 +1,11 @@
+lessonId: '5.5'
+contentHash: sha256:60d87148cff5bc344deb9b65401acb83aa0b2a3392c9f8af1c1f0fd0f2938d35
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
+- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+- 'Hadith references: collection and number (sunnah.com numbering)'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: (2:190); (2:38); (38:87); (47:24); Quran 39:23.'

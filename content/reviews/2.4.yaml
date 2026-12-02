@@ -1,0 +1,10 @@
+lessonId: '2.4'
+contentHash: sha256:da4ed6eb98ba0c60895cc8124a56c906a85b7604083e65d563733048e3bad140
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Duʿaʾ text: islamicapi.com dua entries, each checked against its cited hadith'
+- '99 Names: islamicapi.com asma-ul-husna, source-checked by code-reviewer and approved by Josh'
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh.

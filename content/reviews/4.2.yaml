@@ -1,0 +1,10 @@
+lessonId: '4.2'
+contentHash: sha256:a6b3b54b4992f6ebe0750f553691d35133363d9ac648f120fce2909e431cd116
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
+- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: Quran 26:89; Quran 68:4.'

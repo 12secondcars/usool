@@ -1,0 +1,35 @@
+# Extracted from prototype/Schools.dc.html by tools/extract_prototype (G0-26/27/28).
+# Text is verbatim from the prototype. Changes go through the content gate (CLAUDE.md rule 1).
+imams:
+- school: hanafi
+  ar: أبو حنيفة
+  name: Abu Hanifa al-Nuʿman ibn Thabit
+  dates: 80–150 AH (699–767 CE) · Kufa, Iraq
+  text: |-
+    The earliest of the four, and the only one who met Companions of the Prophet ﷺ. His school is known for disciplined reasoning: analogy and juristic preference (istihsan).
+    **Followed today in** Turkey, the Balkans, Central and South Asia, and much of the Middle East.
+  schoolName: Hanafi
+- school: maliki
+  ar: مالك بن أنس
+  name: Malik ibn Anas
+  dates: 93–179 AH (711–795 CE) · Medina
+  text: |-
+    The imam of the Prophet’s city. He compiled al-Muwatta, one of the earliest books of hadith, and gave great weight to the practice of the people of Medina.
+    **Followed today in** North, West and Central Africa.
+  schoolName: Maliki
+- school: shafii
+  ar: الشافعي
+  name: Muhammad ibn Idris al-Shafiʿi
+  dates: 150–204 AH (767–820 CE) · Iraq, then Egypt
+  text: |-
+    A student of Malik. In Egypt he wrote al-Risala, the founding work on the method of Islamic law.
+    **Followed today in** East Africa, Egypt, Yemen, among the Kurds, and in Malaysia and Indonesia.
+  schoolName: Shafiʿi
+- school: hanbali
+  ar: أحمد بن حنبل
+  name: Ahmad ibn Hanbal
+  dates: 164–241 AH (780–855 CE) · Baghdad, Iraq
+  text: |-
+    A student of al-Shafiʿi and one of the great masters of hadith, whose school stays especially close to the wording of the texts.
+    **Followed today in** Saudi Arabia and the Gulf.
+  schoolName: Hanbali

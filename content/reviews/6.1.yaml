@@ -1,0 +1,10 @@
+lessonId: '6.1'
+contentHash: sha256:787a2b8745b30266cd05b5ae99159c850959b0a9d51335bc1131752b326cf180
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
+- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: (9:36); Quran 14:5.'

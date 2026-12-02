@@ -30,3 +30,6 @@ __pycache__/
 xcuserdata/
 .swiftpm/
 .build/
+
+# Content pack build output (make content)
+content/build/

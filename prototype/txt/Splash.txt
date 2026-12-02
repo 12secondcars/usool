@@ -1,6 +1,6 @@
 Usool – Opening
 بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
- Usool
+Usool
 This app is built as a form of Sadaqah on behalf of the Rehman family, please keep them in your dua.
-[->Home.dc.html] Bismillah, let’s begin
-[->Main.dc.html] First time here? Start with Welcome
+Bismillah, let’s begin
+First time here? Start with Welcome
