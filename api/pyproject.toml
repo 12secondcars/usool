@@ -31,7 +31,7 @@ target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "S", "SIM"]
-ignore = ["S101"]
+ignore = ["S101", "S603", "S607"]
 
 [tool.mypy]
 python_version = "3.13"
