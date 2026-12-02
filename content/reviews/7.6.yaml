@@ -1,0 +1,14 @@
+lessonId: '7.6'
+contentHash: sha256:475653f32bc4ef0e24965ccbcf479e8ac6725f2b84d8cef2bc956c303485be0b
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Four-school differences: SeekersGuidance, IslamQA.org school sections, Egypt''s Dar al-Iftaʾ, Jordan''s Iftaa Department, IslamWeb, and the classical manuals they cite'
+schoolsCovered:
+- hanafi
+- maliki
+- shafii
+- hanbali
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh.

@@ -1,0 +1,10 @@
+lessonId: '7.1'
+contentHash: sha256:f72aaef583538deb0d55fd253eb39d75630cb43631ac266bbbbcae86215eccab
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
+- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: Quran 20:50.'

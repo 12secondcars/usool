@@ -1,0 +1,9 @@
+lessonId: '1.3'
+contentHash: sha256:7fe1c55e36944245371f2483613ec6a1e0dae6f0d0d25900e24791836d25815d
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Hadith references: collection and number (sunnah.com numbering)'
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh.

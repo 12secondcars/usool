@@ -1,0 +1,10 @@
+lessonId: '4.1'
+contentHash: sha256:60607f22c45efc5a435923ecc5f97e970fd8f45b60abcf3bbfccf0f4c21857dd
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
+- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: Quran 3:164.'

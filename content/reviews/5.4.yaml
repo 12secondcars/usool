@@ -1,0 +1,10 @@
+lessonId: '5.4'
+contentHash: sha256:73194fc5e84971652350451df3f8dab43380f2375359d978e9272e283bc1189b
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
+- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: (12:92); (48:1).'

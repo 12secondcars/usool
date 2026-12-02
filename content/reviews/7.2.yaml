@@ -1,0 +1,16 @@
+lessonId: '7.2'
+contentHash: sha256:f004b428101110cf4f6cc6c3b2ddbf5ac0ddfd11de413f197d15547a97c0b099
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
+- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+- 'Four-school differences: SeekersGuidance, IslamQA.org school sections, Egypt''s Dar al-Iftaʾ, Jordan''s Iftaa Department, IslamWeb, and the classical manuals they cite'
+schoolsCovered:
+- hanafi
+- maliki
+- shafii
+- hanbali
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: (2:219).'

@@ -1,0 +1,13 @@
+lessonId: '1.4'
+contentHash: sha256:d20d5b80269573fe4d8d095119ed32048d5153125628f8aa0d2114adfd46a4ba
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
+- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+- 'Hadith references: collection and number (sunnah.com numbering)'
+- 'Maliki rulings: Aisha Bewley''s translation of the Maliki Risala; Mukhtasar Ibn ʿAbd al-Hakam (ʿId takbir); SeekersGuidance Maliki answers'
+- 'Imams'' dates and regions: Encyclopaedia Britannica, Wikipedia (cross-checked)'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: Quran 5:6.'
