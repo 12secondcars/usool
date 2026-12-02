@@ -4,10 +4,12 @@ on:
   pull_request:
     paths:
       - "api/**"
+      - "supabase/**"
   push:
     branches: [main]
     paths:
       - "api/**"
+      - "supabase/**"
 
 permissions:
   contents: read
@@ -28,6 +30,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.1
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase (API-8 needs the real stack)
+        working-directory: .
+        run: supabase start
       - name: Install dependencies
         run: uv sync --locked
       - name: ruff
