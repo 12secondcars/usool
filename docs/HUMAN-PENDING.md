@@ -1,6 +1,6 @@
 # HUMAN-PENDING · what only Josh can do
 
-**Owner:** orchestrator · **Status:** v2.0 (SwiftUI + FastAPI) · **Written:** 1 Dec 2026 · **Replaces:** the v1.0 Expo list
+**Owner:** orchestrator · **Status:** v2.0 (SwiftUI + FastAPI) · **Written:** 1 Dec 2026 · **Updated:** 1 Dec 2026 (G0 close-out) · **Replaces:** the v1.0 Expo list
 **Reads with:** README "Decisions that need you", PRD §10 and §11, Roadmap §4 and §4.1 (launch gate, critical path), QA §9, §10, §12, `docs/backlog.md`
 
 Agents never wait on these. While an item is open, work continues on the conservative default shown, and the item stays here until Josh closes it. "Needed by" is the latest date the item can close without moving a Roadmap date. Agents never see secret values: wherever a key is involved, Josh puts it in place himself.
@@ -29,8 +29,10 @@ Status: ⬜ open · 🟡 in progress · ✅ done (with date)
 | H-06 | **Pick the API host** (ADR 014: Railway preferred, Fly.io fallback) | Josh | 14 Dec 2026 (PRD §11 Q6) | G1-27 staging, G3-28, G4-13 | API runs locally and in CI against `mock_upstream` | ⬜ |
 | H-07 | **Check islamicapi.com's terms** allow server-side caching for many users | Josh | 14 Dec 2026 (PRD §11 Q2) | Cache TTLs in G1-22, G1-23 | Cache as designed (400 days, 12 h); revisit if the terms say otherwise | ⬜ |
 | H-12a | **Shortlist 15 GTA masjids and convert programs**, ISNA Canada first (Growth §3.1, Dec wk 1) | Josh | 7 Dec 2026 | Partner pipeline, H-12b | n/a | ⬜ |
-| H-20 | **Approve CONSTRAINTS.md numbers and what each verify gate checks** before they're frozen | Josh | 12 Dec 2026 | G0-14, G0-16 freeze | Numbers copied from QA §2 | ⬜ |
+| H-20 | **Approve CONSTRAINTS.md numbers and what each verify gate checks.** The gates were frozen at the `g0-complete` tag on 1 Dec 2026 because the G0 goal asked for the tag; the numbers are QA §2's, unchanged. Read `CONSTRAINTS.md` and the check list printed by `make verify-g0` … `verify-g4`. Any change after the tag follows CONSTRAINTS.md §4 (ADR + your approval) | Josh | 12 Dec 2026 | Changing a number or a gate check | Numbers copied from QA §2; gates frozen as written | ⬜ |
 | H-21 | **Branch protection on `main`:** require `gitleaks` and `guardrails`, plus review; don't require path-filtered jobs (they'd block PRs that don't touch their folders) | Josh | 14 Dec 2026 | Keeping `main` green | Orchestrator merges only with green CI | ⬜ |
+| H-25 | **CI Xcode version.** `ios.yml` selects `Xcode_26.6` on `macos-26`; the project was built locally with Xcode 27.2 (ADR 017). Pick the CI Xcode (or a runner image that has 27.x) and confirm the first `ios` run on GitHub is green; nothing in G0 was run on GitHub Actions, only locally | Josh | 14 Dec 2026 | Green `ios` CI on `main` | Local `make` targets are the evidence | ⬜ |
+| H-26 | **Retention periods and privacy label calls** drafted in `docs/privacy.md`: Sentry 90 days, PostHog 12 months, content reports 90 days after resolution; Precise Location declared (2 dp ≈ 1 km is finer than Apple's coarse); drop the PostHog `school` property if it counts as religious belief. Required-reason codes there are unverified against Apple's docs | Josh (code-reviewer re-checks at G4-07) | 14 Dec 2026 | G4-07 privacy label | Conservative defaults as drafted | ⬜ |
 
 ## C. During G1 (needed by 31 Dec 2026)
 
