@@ -176,7 +176,7 @@ def extract(frame: Frame, lesson_id: str) -> Extraction:
     return ex
 
 
-def _top(ex: Extraction, el: Node) -> None:  # noqa: C901 (one dispatch table, read top to bottom)
+def _top(ex: Extraction, el: Node) -> None:
     lines = lines_of(el)
     first = lines[0] if lines else ""
     if ex.header is None and any(_KICKER.match(line) for line in lines):
@@ -525,7 +525,7 @@ def _is_translit(node: Node) -> bool:
     return style.get("font-style") == "italic" or style.get("color", "").upper() == "#003D00"
 
 
-def _card(ex: Extraction, el: Node, title: str | None = None) -> None:  # noqa: C901
+def _card(ex: Extraction, el: Node, title: str | None = None) -> None:
     """Decompose a card into blocks, keeping its text in order."""
     if el.tag in ("ul", "ol"):
         _list(ex, el, title)

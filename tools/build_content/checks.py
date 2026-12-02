@@ -55,7 +55,7 @@ def ct1_schema(content: Content) -> CheckResult:
 # --- CT-2 ------------------------------------------------------------------------------------------------
 
 
-def ct2_counts(content: Content, phase: str = expected.PHASE) -> CheckResult:  # noqa: C901
+def ct2_counts(content: Content, phase: str = expected.PHASE) -> CheckResult:
     want = expected.BY_PHASE[phase]
     problems: list[str] = []
     stages = content.stages.stages if content.stages else []

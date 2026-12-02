@@ -36,7 +36,7 @@ def _phrase(p: Phrase | dict[str, Any]) -> list[str]:
     return _lines(data.get("title"), data["ar"], data.get("translit"), data["en"], data.get("source"))
 
 
-def render_block(block: Any, imams: Sequence[Imam]) -> list[str]:  # noqa: C901 (one case per block type)
+def render_block(block: Any, imams: Sequence[Imam]) -> list[str]:
     kind = block.type
     if kind == "heading":
         return _lines(block.kicker, block.text)

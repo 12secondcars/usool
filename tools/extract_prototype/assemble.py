@@ -63,7 +63,7 @@ def _prayer_tab(ex: Extraction, frame: Frame) -> None:
             )
 
 
-def assemble(prototype: Path) -> Assembled:  # noqa: C901
+def assemble(prototype: Path) -> Assembled:
     result = Assembled()
     stages = path_stages(_frame(prototype, "Path"))
     word_list = words(_frame(prototype, "Words"))

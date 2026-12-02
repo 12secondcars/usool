@@ -366,17 +366,17 @@ def content_extracted(repo: Path) -> Problems:
     tiers: dict[str, int] = {}
     for word in words:
         if isinstance(word, dict):
-            tier = str(word.get("tier", word.get("group", word.get("level", "?"))))
+            tier = str(word.get("set", word.get("tier", "?")))
             tiers[tier] = tiers.get(tier, 0) + 1
     if len(words) != 58 or sorted(tiers.values()) != [16, 17, 25]:
         problems.append(f"words: {len(words)} with groups {tiers}, expected 58 as 16/25/17")
     names = _items(_yaml(repo, "content/names.yaml"), "names")
     if len(names) != 99:
         problems.append(f"names: {len(names)}, expected 99")
-    profiles = _items(_yaml(repo, "content/tour.yaml"), "profiles")
-    stops = [len(_items(p, "stops")) for p in profiles if isinstance(p, dict)]
-    if stops != [8, 8, 8]:
-        problems.append(f"tour: stops per profile {stops}, expected 3 × 8")
+    tour = _yaml(repo, "content/tour.yaml")
+    profiles, stops = _items(tour, "profiles"), _items(tour, "stops")
+    if len(profiles) != 3 or len(stops) != 8:
+        problems.append(f"tour: {len(profiles)} profiles × {len(stops)} stops, expected 3 × 8")
     problems += missing(repo, ["content/quiz-1.3.yaml", "content/schools-compared.yaml", "content/stages.yaml"])
     compared = _yaml(repo, "content/schools-compared.yaml")
     if isinstance(compared, dict) and len(_items(compared, "parts")) != 2:
