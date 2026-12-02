@@ -151,6 +151,10 @@ def supabase_up(repo: Path) -> Problems:
             for row in json.loads(line).get("migrations", []):
                 if row.get("local") and row.get("local") == row.get("remote"):
                     applied.add(str(row["local"]))
+        else:  # table output: `local | remote | time`
+            match = re.match(r"\s*`?(\d{14})`?\s*\|\s*`?(\d{14})`?\s*\|", line)
+            if match and match.group(1) == match.group(2):
+                applied.add(match.group(1))
     files = sorted((repo / "supabase/migrations").glob("*.sql"))
     problems = [] if files else ["no migrations in supabase/migrations"]
     for migration in files:
@@ -461,7 +465,12 @@ def adrs(repo: Path) -> Problems:
             problems.append(f"missing docs/adr/{number}-*.md")
             continue
         text = files[0].read_text(encoding="utf-8")
-        line = next((ln for ln in text.splitlines() if re.search(r"status", ln, re.I)), "")
+        lines = text.splitlines()
+        heading = next((i for i, ln in enumerate(lines) if re.fullmatch(r"#+\s*Status\s*", ln.strip(), re.I)), None)
+        if heading is not None:
+            line = next((ln for ln in lines[heading + 1 :] if ln.strip()), "")
+        else:
+            line = next((ln for ln in lines if re.search(r"status", ln, re.I)), "")
         if status not in line.lower():
             problems.append(f"ADR {number}: status line {line.strip()!r} should say {status}")
     if (repo / "docs/adr/README.md").exists() is False:
