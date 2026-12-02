@@ -52,7 +52,7 @@ snapshots: ## Snapshot tests; RECORD=1 records new baselines (design-approved on
 api: ## Run the API locally with reload (mock upstream)
 	cd api && USOOL_UPSTREAM=mock uv run uvicorn app.main:app --reload
 
-test-api: ## pytest for api/ with coverage
+test-api: ## pytest for api/ with coverage (needs `supabase start` for the RLS tests)
 	cd api && uv run pytest
 
 lint: lint-swift lint-python ## swiftlint --strict, ruff, mypy --strict
@@ -61,8 +61,8 @@ lint-swift:
 	swiftlint lint --strict --quiet
 
 lint-python:
-	cd api && uv run ruff check . && uv run mypy --strict app tests
-	$(TOOLS) ruff check . && cd tools && uv run --quiet mypy --strict .
+	cd api && uv run ruff check . && uv run mypy --strict app tests mock_upstream
+	cd tools && uv run --quiet ruff check . && uv run --quiet mypy --strict .
 
 content-extract: ## One-off: prototype dc.html → content/ (don't rerun without asking)
 	$(TOOLS) python -m extract_prototype
