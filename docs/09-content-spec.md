@@ -1,8 +1,9 @@
 # 09 · Content Spec
 
-**Product:** Usool · **Status:** v1.0 · **Last updated:** 29 Nov 2026
-**Owner:** content-writer (new text), content-pipeline (structure), content-integrity (verification), human scholar (sign-off)
+**Product:** Usool · **Status:** v2.0 · **Last updated:** 1 Dec 2026
+**Owner:** backend-builder (extraction and structure), code-reviewer (verification and review packets), human scholar (sign-off). New religious text is written only on Josh's request and always passes the content gate.
 **Rule zero:** this document and the prototype together are the real, finished content the app ships with. Nothing in the app may say "Lorem ipsum", "[MENTOR NAME]", "TBD" or any other placeholder. The CI content linter fails the build if it finds one.
+**v2.0 change:** lesson text, check-ins and copy are unchanged. Tooling is now Python (`tools/extract_prototype`, `tools/build_content`), UI strings live in a String Catalog, and the permission and compass copy follows iOS (§7.5, §7.7). The Face ID notes lock adds a few strings (§7.5, §7.9).
 
 ---
 
@@ -10,10 +11,10 @@
 
 | Source | What | Status |
 |---|---|---|
-| **The prototype** (64 frames) | 47 of 49 lessons, all 58 Words, all 99 Names, the Heart page, Schools compared (2 parts), 3 tour profiles, Opening, Welcome, Today, Prayer, Qiblah, Zakah, Circle copy | Written and source-checked on 29 Nov 2026 (§6.2). **Awaiting human scholar sign-off.** Extracted verbatim by `tools/extract-prototype` |
+| **The prototype** (64 frames) | 47 of 49 lessons, all 58 Words, all 99 Names, the Heart page, Schools compared (2 parts), 3 tour profiles, Opening, Welcome, Today, Prayer, Qiblah, Zakah, Circle copy | Written and source-checked on 29 Nov 2026 (§6.2). **Awaiting human scholar sign-off.** Extracted verbatim by `tools/extract_prototype` |
 | **This document** | Lessons 1.1 and 1.2 (§4), check-ins for all 12 Essential lessons (§5), all system copy the prototype doesn't have: permissions, notifications, empty states, errors, Settings, Circle real states (§7) | Finished here. **Awaiting source check and scholar sign-off** |
 | **islamicapi.com (build time)** | 99 Names transliteration, Arabic and meanings; duʿaʾ text (e.g. dua 170, after wudu) | Snapshotted into `content/`, then reviewed like any other text |
-| **islamicapi.com (runtime)** | Prayer times, Hijri date, suhur/iftar, nisab | Live data, display rules in §8 |
+| **islamicapi.com (runtime, through the Usool API)** | Prayer times, Hijri date, suhur/iftar, nisab | Live data, display rules in §8 |
 | **quranenc.com** | Uthmani Arabic for every Quran passage | Pinned snapshot; byte-exact comparison in CI |
 
 ---
@@ -106,7 +107,7 @@ E = Essential (12 total). Check-in: ✅ exists in prototype · 🆕 written in �
 
 ### 2.1 Authoring files
 
-One Markdown file per lesson in `content/lessons/`, with YAML front matter for structured fields and fenced blocks for structured content. `tools/build-content` turns this into the JSON shape in PRD §5.1.
+One Markdown file per lesson in `content/lessons/`, with YAML front matter for structured fields and fenced blocks for structured content. `tools/build_content` (Python) validates it with Pydantic and turns it into the JSON shape in PRD §5.1, which the app decodes with `Codable`.
 
 ```markdown
 ---
@@ -181,7 +182,7 @@ Fajr · Zuhr · ʿAsr · Maghrib · ʿIshaʾ · wudu · ghusl · salah (in Words
 Transliteration: ʿ for ʿayn, ʾ for hamza, no macrons, hyphens to show joined words in recited phrases (Bismillahir-Rahmanir-Rahim). Word cards keep the prototype's simpler forms (Mala'ikah, Rak'ah, Du'a'), which the linter allows only on `Word` entries.
 
 ### 3.4 Numbers, dates, money
-Times: `6:04 AM`. Dates: `Sun 29 Nov 2026`. Hijri: `19 Jumada al-Thani 1448 AH`. Money: `$14,223` (cards), `$200.00` (calculator results), currency code shown once per screen. Degrees: `54.6°`. Distances: `10,496 km`.
+Times: `6:04 AM`. Dates: `Sun 29 Nov 2026`. Hijri: `19 Jumada al-Thani 1448 AH`. Money: `$14,223` (cards), `$200.00` (calculator results), currency code shown once per screen. Degrees: `54.6°`. Distances: `10,496 km`. In Swift, format with `Date.FormatStyle`, `FormatStyle.Currency` and `Measurement` so they follow the device's 12/24-hour and region settings.
 
 ---
 
@@ -400,10 +401,10 @@ This was a source check, **not** a scholar sign-off. Every lesson still needs §
 
 ### 6.3 Review process (per lesson)
 
-1. content-integrity builds a **review packet**: rendered screenshots of the lesson, a table of every Arabic block, reference and ruling with its source, and any open questions.
+1. `code-reviewer` builds a **review packet** (`tools/build_content --review-packet <lessonId>` plus its own source check): rendered snapshots of the lesson from the app, a table of every Arabic block, reference and ruling with its source, and any open questions.
 2. The scholar reviewer marks each row ✓ / change / question.
-3. content-writer makes changes; content-integrity re-checks.
-4. The scholar signs off; content-integrity writes the ReviewRecord.
+3. Changes are applied exactly as the scholar gives them; `code-reviewer` re-checks.
+4. The scholar signs off; Josh records it, and `code-reviewer` writes the ReviewRecord.
 5. Any later change to that lesson makes the ReviewRecord stale and CI blocks the merge until it's re-reviewed.
 
 ```yaml
@@ -431,7 +432,7 @@ notes: "Ear-wiping marked recommended per Maliki."
 
 ## 7. System copy (finished)
 
-All strings live in `apps/mobile/src/i18n/en.json` under the keys shown.
+All UI strings live in `ios/Usool/Resources/Localizable.xcstrings` (a String Catalog) under the keys shown. Lesson text, check-ins and tour copy live in the content pack, not the catalog. Info.plist purpose strings live in `InfoPlist.xcstrings`.
 
 ### 7.1 Opening (`opening.*`), verbatim, founder-approved
 - `bismillah`: بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
@@ -439,7 +440,7 @@ All strings live in `apps/mobile/src/i18n/en.json` under the keys shown.
 - `sadaqahJariyah`: صَدَقَةٌ جَارِيَةٌ
 - `begin`: Bismillah, let's begin
 - `firstTime`: First time here? **Start with Welcome**
-- `loadingLabel` (screen reader): Loading Usool
+- `loadingLabel` (VoiceOver): Loading Usool
 
 ### 7.2 Welcome (`welcome.*`), verbatim from prototype
 - `stepLabel`: Step {n} of 3
@@ -492,8 +493,14 @@ Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one
 - `notifications.title`: A gentle reminder at each prayer?
 - `notifications.body`: Get a quiet notification when each prayer time begins. You can choose which prayers in Settings, and turn them off any time.
 - `notifications.allow`: Turn on reminders · `notifications.later`: Not now
-- `motion.body`: Your phone's compass shows which way to turn. Hold it flat and away from metal.
-- iOS motion purpose string (`NSMotionUsageDescription`): Usool uses your phone's compass to point you toward the qiblah.
+- `compass.body`: Your phone's compass shows which way to turn. Hold it flat and away from metal.
+- `faceID.settingLabel`: Lock my notes with Face ID · (on devices without Face ID) Lock my notes with Touch ID · (no biometrics, passcode only) Lock my notes with your passcode
+- `faceID.settingFooter`: Your intention and reflection notes will ask for Face ID or your passcode before they open.
+- `faceID.reason` (shown in the system prompt): Unlock your private notes.
+- iOS purpose string (`NSFaceIDUsageDescription`): Usool uses Face ID to keep your private notes locked.
+- `notes.locked`: Locked · `notes.unlock`: Unlock
+
+The compass on iOS needs no separate permission, so v1.0's motion purpose string is not used.
 
 ### 7.6 Notifications (`notifications.*`)
 - `prayerBegun.title`: {prayer} has begun · `prayerBegun.body`: {time} · Tap to see today's prayers.
@@ -505,28 +512,28 @@ Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one
 | Key | Title | Body | Action |
 |---|---|---|---|
 | `empty.noLocation` | Add your location | Add your location to see today's prayer times and the qiblah. | Use my location · Choose a city |
-| `empty.circleNoPartners` | No partner masjids near you yet | We're adding masjids and new-Muslim circles as they join. You can still find Friday prayer near you, and ask a teacher your questions. | Find Friday prayer near me (opens maps search "mosque") · Tell us about your masjid |
+| `empty.circleNoPartners` | No partner masjids near you yet | We're adding masjids and new-Muslim circles as they join. You can still find Friday prayer near you. | Find Friday prayer near me (opens a Maps search for "mosque") · Tell us about your masjid |
 | `empty.circleNoLocation` | Find people near you | Choose a city to see masjids and new-Muslim circles near you. | Choose a city |
 | `empty.mentor` | Find a mentor | A mentor is a friend and guide who has walked this path. Partner masjids match new Muslims with mentors they know and trust. | Ask {partner} for a mentor · See masjids near you |
 | `empty.pathDone` | You've reached the end of the path | (use prototype 7.8 end text) | Back to Today |
 | `error.timesOffline` | n/a (inline) | Calculated on your phone. We'll update from the internet when you're back online. | n/a |
 | `error.timesFailed` | Couldn't load prayer times | Check your connection and try again. Times calculated on your phone are shown for now. | Try again |
 | `error.nisabFailed` | Couldn't update the nisab | Showing the last value we had, from {date}. | Try again |
-| `error.compassNone` | (prototype) | This device didn't share a compass reading. On a phone, allow motion access when asked. You can also turn the dial below to see how it works. | n/a |
-| `error.compassDenied` | (prototype) | Motion access was turned off, so the compass can't read your direction. You can allow it in your phone's settings. | Open Settings |
-| `error.compassUnavailable` | (prototype) | The compass isn't available here. Try opening Usool on your phone. | n/a |
+| `error.compassNone` | (prototype) | This device didn't share a compass reading. Move away from metal and try again, or turn the dial below to see how it works. | n/a |
+| `error.compassMagnetic` | n/a (inline) | Location is off, so the compass is using magnetic north, which can be a few degrees off. Turn on location for true north. | Open Settings |
+| `error.compassUnavailable` | (prototype) | This iPhone can't read a compass heading right now. Use the dial below and the bearing in degrees. | n/a |
 | `banner.offline` | n/a | You're offline. Lessons and guides still work. | n/a |
+
+v1.0's `error.compassDenied` (motion access turned off) doesn't happen on iOS and is replaced by `error.compassMagnetic`.
 
 ### 7.8 Circle (`circle.*`)
 - Intro (verbatim): Books and apps inform you. Good friends carry you. Keep your old friends too: Islam doesn't replace who you are, it brings out the best of you.
-- `askTeacher.title`: Ask a teacher · body (verbatim): Questions about what's allowed go to a qualified scholar, not a search engine. Answers follow the school of law you picked when you joined. · `askTeacher.cta`: Send to a teacher
-- `askTeacher.sheetTitle`: Teachers who answer {School} questions · `askTeacher.unsure`: Teachers from all four schools
 - `nearYou.title`: Near you · `nearYou.jumuah`: Friday prayer (Jumuʿah) · `nearYou.circle`: New Muslims circle · row: {name} · {time}
 - `tellUs`: Don't see your masjid? Tell us
-- Partner data (names, times, venues) comes only from `partner_orgs` rows that Josh has verified. **No partner is listed until it has confirmed its details in writing.**
+- Partner data (names, times, venues) comes only from `partner_orgs` rows that Josh has verified, served by `/directory`. **No partner is listed until it has confirmed its details in writing.**
 
 ### 7.9 Settings (`settings.*`)
-Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr time: Follows your school / Standard / Hanafi · Reminders: Fajr, Zuhr, ʿAsr, Maghrib, ʿIshaʾ · Quiet hours) · **Learning** (School of law · Where you're starting from · Show Arabic · Replay the tour) · **Zakah** (Currency) · **Privacy** (Share anonymous usage · Export my data · Reset progress) · **About** (Why Usool exists · How content is checked · Share Usool with a new Muslim · Licences · Version {v}).
+Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr time: Follows your school / Standard / Hanafi · Reminders: Fajr, Zuhr, ʿAsr, Maghrib, ʿIshaʾ · Quiet hours) · **Learning** (School of law · Where you're starting from · Show Arabic · Replay the tour) · **Zakah** (Currency) · **Privacy** (Share anonymous usage · Lock my notes with Face ID · Export my data · Reset progress) · **About** (Why Usool exists · How content is checked · Share Usool with a new Muslim · Licences · Version {v}).
 - `about.why`: Usool is built as a form of Sadaqah on behalf of the Rehman family. Please keep them in your duʿa. It is free, with no ads, and always will be.
 - `about.content`: Lessons follow the order of Being Muslim: A Practical Guide by Asad Tarsin. Step-by-step guides follow the Maliki school, as the book does, and show the Hanafi, Shafiʿi and Hanbali rulings wherever they differ. Every lesson is checked against classical sources and reviewed by {reviewer}. Found something that looks wrong? Use "Report an issue" at the end of any lesson. *(Book attribution wording final only after the Sandala permission decision; see Roadmap launch gate.)*
 - `privacy.analytics`: Share anonymous usage · Helps us see which lessons work. No personal details, no location, nothing you write.
@@ -546,9 +553,9 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 
 | Field | Source | Display | Fallback |
 |---|---|---|---|
-| Prayer times | `/prayer-times` | `h:mm AM` in device locale's 12/24h setting | Device-calculated (adhan) + note |
+| Prayer times | `/prayer-times` | `h:mm AM` in the device's 12/24-hour setting | Device-calculated (Adhan Swift) + note |
 | Sunrise, avoid windows | `/prayer-times` | `7:29–7:44` | Device-calculated |
-| Hijri date | `/prayer-times` | `19 Jumada al-Thani 1448 AH` | Device calculation (Umm al-Qura) with "approximately" in a11y label |
+| Hijri date | `/prayer-times` | `19 Jumada al-Thani 1448 AH` | Device calculation (`Calendar(identifier: .islamicUmmAlQura)`) with "approximately" in the VoiceOver label |
 | Suhur ends / iftar / length | `/fasting` (or Fajr/Maghrib) | `6:04 AM`, `4:43 PM`, `10h 39m` | From prayer times |
 | Nisab gold / silver | `/nisab` | `$14,223`, `$167.33 per gram` | Last cached value + date |
 | Qiblah bearing / distance | Device | `54.6°`, `10,496 km` | Always available |
@@ -556,4 +563,4 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 ---
 
 ## 9. Not shipping in the MVP
-Audio recitation · positional diagrams · check-ins for non-Essential lessons (Phase 2) · French and Spanish · Ramadan mode copy (Phase 2, written in Feb) · mentor messaging copy.
+Audio recitation · positional diagrams · check-ins for non-Essential lessons (Phase 2) · French and Spanish · Ramadan mode copy (Phase 2, written in Feb) · mentor messaging copy · any AI-generated text.

@@ -1,7 +1,8 @@
 # 10 · Onboarding & Activation Plan
 
-**Product:** Usool · **Status:** v1.0 · **Last updated:** 29 Nov 2026
+**Product:** Usool · **Status:** v2.0 · **Last updated:** 1 Dec 2026
 **Reads with:** 02 Roadmap §5 (metrics), 04 PRD (screens 00, 01, Tour, 02), 09 Content Spec (copy)
+**v2.0 change:** iPhone only (SwiftUI). The flow is unchanged; permission rows now follow iOS behaviour (no separate motion permission for the compass, a Face ID prompt for the optional notes lock), and analytics use the PostHog iOS SDK, opted out until the user says yes.
 
 ---
 
@@ -44,7 +45,7 @@ Targets: 80% finish Welcome, 45% activated in 72 h, median time to first prayer 
 | **00 Opening** | Bismillah in gold, Usool logo, "This app is built as a form of Sadaqah on behalf of the Rehman family, please keep them in your dua.", صَدَقَةٌ جَارِيَةٌ, green loading bar | None. Auto-advances when the first data load finishes or after 2 s, whichever is later, max 3 s. Tap anywhere continues | The reason the app exists; sets a sincere, unhurried tone | Reduce Motion: static bar. No network: advances after 2 s |
 | **01 Welcome · 1** | "Welcome. We'll take this one step at a time." + "Where are you starting from?" with three options | Required (defaults to "I just took my shahadah") | Personalises the tour, the Continue card and the Essentials filter | n/a |
 | **01 Welcome · 2** | "Which school of law do you follow?" Hanafi · Maliki · Shafiʿi · Hanbali · Not sure yet, with the note for the choice | Required (defaults to "Not sure yet") | Rulings and ʿAsr time follow it | "What's this?" opens 1.4 as a sheet and returns here |
-| **01 Welcome · 3** | "Before you begin, set your intention…" with a text field | Optional | The intention hadith is the right first act; it's private | Empty is fine. Stored on device only, shown back on the 30-day moment |
+| **01 Welcome · 3** | "Before you begin, set your intention…" with a text field | Optional | The intention hadith is the right first act; it's private | Empty is fine. Stored on the device only, shown back on the 30-day moment |
 | **Quick tour** | 8 stops: intro, Today, Path, Prayer, Words, Heart, Circle, finish; copy varies by profile | Next / Back / Skip / tap a tab | Shows where everything lives; ends with "Your first three lessons" | Skip goes straight to Today; replay from "?" |
 | **02 Today (first run)** | Next prayer card (asks for location), Continue card set to the profile's first lesson | Location permission, in context | Prayer times need location; asking here explains why | "Choose a city instead" opens the place picker. If neither, show a neutral card: "Add your location to see today's prayer times." |
 
@@ -52,9 +53,10 @@ Targets: 80% finish Welcome, 45% activated in 72 h, median time to first prayer 
 
 | Permission | When it is asked | Pre-prompt copy | If declined |
 |---|---|---|---|
-| **Location (when in use)** | First tap on "Show prayer times for where you are" on Today | "Usool uses your location to work out today's prayer times and the direction of the qiblah. It stays on your phone; we only send a rounded area (about 1 km) to look up prayer times." | City search; never ask again automatically |
+| **Location (When In Use)** | First tap on "Show prayer times for where you are" on Today | "Usool uses your location to work out today's prayer times and the direction of the qiblah. It stays on your phone; we only send a rounded area (about 1 km) to look up prayer times." | City search; never ask again automatically. If the user later wants it, Settings links to the system Settings page |
 | **Notifications** | After the user marks their first prayer **or** finishes the Wudu guide, whichever comes first | "Would you like a gentle reminder when each prayer time begins? You can choose which prayers in Settings." | No reminders; a quiet row in Settings to turn them on |
-| **Motion / compass (iOS)** | First tap on "Turn on compass" in the qiblah screen | "Your phone's compass shows which way to turn. Hold it flat and away from metal." | Manual dial ("No compass here? Turn the dial to try it") |
+| **Compass** | No system permission on iOS. First tap on "Turn on compass" in the qiblah screen shows the tip only | "Your phone's compass shows which way to turn. Hold it flat and away from metal." | If location is off, the dial uses magnetic north and says so; the manual dial is always there ("No compass here? Turn the dial to try it") |
+| **Face ID** (only if the user turns on the notes lock) | When the user switches on "Lock my notes with Face ID" in Settings | The system prompt uses the purpose string in Content Spec §7.5 | The lock stays off; notes stay visible as before |
 
 ---
 
@@ -103,11 +105,11 @@ Aha: finishing Stage 1 with the check-in. For this group, the feeling of a clear
 
 | Moment | What happens | Design note |
 |---|---|---|
-| Qiblah aligns | Ring turns green, light haptic, "You're facing the qiblah" | Already in prototype |
+| Qiblah aligns | Ring turns green, a light success haptic, "You're facing the qiblah" | Already in prototype |
 | First prayer marked | The gold tick fills and the card says "May God accept it from you." under the row, for that day only | No confetti. Reduce Motion: no animation |
 | First lesson finished | Check-in result: "Alhamdulillah. Knowledge brings you closer to God when you act on it." | Prototype copy |
 | Dhikr counter reaches 10/10 | Counter shows a small gold check for 2 s, then resets the next day | No streaks |
-| Essentials complete | A one-time full-screen card: "You've learned the essentials. Everything else can be learned at your own pace." with the user's intention from Welcome shown back to them | The emotional peak of the first month |
+| Essentials complete | A one-time full-screen card: "You've learned the essentials. Everything else can be learned at your own pace." with the user's intention from Welcome shown back to them (after Face ID if the notes lock is on) | The emotional peak of the first month |
 | First Friday | On the user's first Friday, Today shows the Friday prayer lesson at the top | Context, not a notification |
 
 ---
@@ -120,16 +122,16 @@ For "just took my shahadah":
 
 | Days | Focus | Lessons |
 |---|---|---|
-| 1–2 | Purity and the prayer | 3.3 Wudu, 3.5 How to pray, 5.7 Short surahs |
-| 3–5 | The five prayers | 3.7 The five daily prayers, 3.2 Cleanliness and purity, 3.4 Ghusl |
-| 6–10 | Belief | 1.3 The three dimensions, 2.1 Testimony of faith, 2.2 Oneness of God |
+| 1 to 2 | Purity and the prayer | 3.3 Wudu, 3.5 How to pray, 5.7 Short surahs |
+| 3 to 5 | The five prayers | 3.7 The five daily prayers, 3.2 Cleanliness and purity, 3.4 Ghusl |
+| 6 to 10 | Belief | 1.3 The three dimensions, 2.1 Testimony of faith, 2.2 Oneness of God |
 | First Friday | Jumuʿah | 6.2 The Friday prayer |
-| 11–20 | Daily life | 7.2 Halal food and drink, 7.5 Everyday etiquette |
-| 21–30 | Your own pace | Anything in the Path; Heart check-ins |
+| 11 to 20 | Daily life | 7.2 Halal food and drink, 7.5 Everyday etiquette |
+| 21 to 30 | Your own pace | Anything in the Path; Heart check-ins |
 
 The Path's "Essentials first" view shows these 12 lessons. The app never says "you're behind".
 
-### 5.2 Notifications (opt-in only)
+### 5.2 Notifications (opt-in only, local)
 
 | Type | Default | Copy example | Limit |
 |---|---|---|---|
@@ -137,6 +139,8 @@ The Path's "Essentials first" view shows these 12 lessons. The app never says "y
 | Learning nudge | **Off by default**; offered after Essentials lesson 3 | "Your next lesson is about 6 minutes: The five daily prayers." | Max 2 per week, never on the same hour as a prayer notification |
 | Friday reminder | Offered on first Friday | "It's Jumuʿah. The Friday prayer starts after the call at midday." | Weekly |
 | Ramadan | Phase 2 | Suhur and iftar times | Daily in Ramadan only |
+
+All notifications count toward iOS's 64 pending local notifications; prayer reminders use 60, so a learning nudge or Friday reminder replaces the furthest-out prayer reminder rather than going over the limit.
 
 **Never:** "You missed a prayer", "Don't lose your streak", "We miss you". If a user hasn't opened the app in 14 days, send nothing extra. Their prayer notifications are their own choice.
 
@@ -151,16 +155,16 @@ No summary of what they missed.
 
 ## 6. Instrumentation
 
-All analytics are **opt-in** (asked once, in Settings and on the tour's finish stop: "Help improve Usool by sharing anonymous usage. No personal details, no location."). If declined, nothing is sent; activation is then measured only from opted-in users.
+All analytics are **opt-in** (asked once, in Settings and on the tour's finish stop: "Help improve Usool by sharing anonymous usage. No personal details, no location."). The PostHog iOS SDK starts opted out, is never given an identity, captures no IP and creates no person profiles; nothing is sent unless the user says yes. Activation is measured only from opted-in users, with App Store Connect analytics for installs and retention.
 
 | Event | Properties (no personal data) |
 |---|---|
 | `app_opened` | `is_first_open`, `app_version` |
 | `opening_shown` | `duration_ms` |
-| `welcome_step_completed` | `step` (1–3), `start_point` (new / months / refresh), `school` (5 values), `intention_written` (bool) |
-| `tour_step_viewed` | `step` (1–8), `profile` |
+| `welcome_step_completed` | `step` (1 to 3), `start_point` (new / months / refresh), `school` (5 values), `intention_written` (bool) |
+| `tour_step_viewed` | `step` (1 to 8), `profile` |
 | `tour_skipped` / `tour_completed` | `at_step` |
-| `permission_prompted` / `permission_result` | `type`, `granted` |
+| `permission_prompted` / `permission_result` | `type` (location / notifications / face_id), `granted` |
 | `lesson_opened` / `lesson_completed` | `lesson_id`, `is_essential`, `source` (today / path / tour / link) |
 | `checkin_completed` | `lesson_id`, `score`, `attempt` |
 | `guide_step_reached` | `guide` (wudu / prayer), `step` |
@@ -170,9 +174,9 @@ All analytics are **opt-in** (asked once, in Settings and on the tour's finish s
 | `qiblah_aligned` | `source` (sensor / manual) |
 | `dhikr_completed` | `kind` |
 | `heart_state_selected` | `state` (4 values) |
-| `circle_handoff` | `target_type` (masjid / circle / teacher_service) |
+| `circle_handoff` | `target_type` (masjid / circle) |
 
-Funnel dashboard in PostHog: Opening → Welcome 1 → 2 → 3 → Tour → Today → Location granted → Guide completed → Prayer marked.
+Events are a Swift enum with typed associated values, so a free-text property can't be sent by accident. Funnel dashboard in PostHog: Opening → Welcome 1 → 2 → 3 → Tour → Today → Location granted → Guide completed → Prayer marked.
 
 ---
 
@@ -183,14 +187,14 @@ Funnel dashboard in PostHog: Opening → Welcome 1 → 2 → 3 → Tour → Toda
 | A1 | Asking location on Welcome step 3 instead of on Today raises activation | Location step in Welcome | Activated in 72 h | Welcome completion |
 | A2 | The "pray now" bridge raises the aha rate | On vs off | Aha event rate | Notification opt-out |
 | A3 | Skipping the tour by default (offering it on Today) speeds activation without hurting understanding | Tour offered as a card | Time to first guide completed | D7 retention |
-| A4 | Defaulting school to the user's masjid (from a partner QR) beats "Not sure yet" | Partner-linked default | Check-in score on 3.2 / 3.4 | Reports of confusion |
+| A4 | Defaulting school to the user's masjid (from a partner link) beats "Not sure yet" | Partner-linked default | Check-in score on 3.2 / 3.4 | Reports of confusion |
 
-Run one at a time; each needs about 400 opted-in new users per arm for a 10-point activation difference to be visible, so most will run after launch.
+Run one at a time; each needs about 400 opted-in new users per arm for a 10-point activation difference to be visible, so most will run after launch. Variants are assigned on the device (a random bucket stored locally) and served through `/config`, so no identity is needed.
 
 ---
 
 ## 8. Research before launch
 
-- **8 moderated sessions** with new Muslims (at least 4 within 3 months of shahadah, at least 4 women, at least 2 who don't read English as a first language). Script: install → first prayer walkthrough → find the qiblah → find out why someone at their masjid folds their hands differently.
+- **8 moderated sessions** with new Muslims on iPhones running iOS 26 (at least 4 within 3 months of shahadah, at least 4 women, at least 2 who don't read English as a first language). Script: install from TestFlight → first prayer walkthrough → find the qiblah → find out why someone at their masjid folds their hands differently.
 - **3 sessions with convert-care coordinators**: can they tell a mentee "do lessons 1 to 3 this week" and understand the app well enough to support them?
 - Success: every participant reaches the end of the prayer walkthrough unaided; no participant says they felt judged or rushed.
