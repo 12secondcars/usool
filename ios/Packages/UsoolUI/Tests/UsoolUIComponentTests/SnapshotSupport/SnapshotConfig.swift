@@ -1,0 +1,35 @@
+import SwiftUI
+
+/// Device widths and text sizes the snapshot tests use (QA §4.4, §4.9).
+/// Scale is always 3, appearance light, locale `en_CA`.
+enum SnapshotDevice: String, CaseIterable {
+    case iPhone17 = ""        // 402 pt, the default (no suffix in the file name)
+    case iPhoneSE = "_se"     // 375 pt (iPhone SE, 3rd generation)
+
+    var width: CGFloat { self == .iPhone17 ? 402 : 375 }
+}
+
+enum SnapshotTextSize: String, CaseIterable {
+    case standard = "_default"
+    case ax3 = "_ax3"
+    case ax5 = "_ax5"
+
+    var dynamicType: DynamicTypeSize {
+        switch self {
+        case .standard: .large
+        case .ax3: .accessibility3
+        case .ax5: .accessibility5
+        }
+    }
+}
+
+enum SnapshotSettings {
+    static let scale: CGFloat = 3
+    /// Share of pixels allowed to differ (QA §4.9): 0.1%.
+    static let tolerance = 0.001
+    /// Per-channel difference (0 to 255) below which two pixels count as equal (anti-aliasing noise).
+    static let channelTolerance = 2
+    static let locale = Locale(identifier: "en_CA")
+    /// `make snapshots RECORD=1` passes this through `TEST_RUNNER_SNAPSHOT_RECORD`. Nothing else records.
+    static var isRecording: Bool { ProcessInfo.processInfo.environment["SNAPSHOT_RECORD"] == "1" }
+}

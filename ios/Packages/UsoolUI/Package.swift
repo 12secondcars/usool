@@ -7,6 +7,7 @@ let strict: [SwiftSetting] = [.treatAllWarnings(as: .error)]
 
 let package = Package(
     name: "UsoolUI",
+    defaultLocalization: "en",
     platforms: [.iOS(.v26)],
     products: [
         .library(name: "UsoolUI", targets: ["UsoolUI"]),
@@ -18,11 +19,12 @@ let package = Package(
         .target(
             name: "UsoolUI",
             dependencies: ["UsoolDesign"],
+            resources: [.process("Resources")],
             swiftSettings: strict
         ),
         .testTarget(
             name: "UsoolUIComponentTests",
-            dependencies: ["UsoolUI"],
+            dependencies: ["UsoolUI", .product(name: "UsoolDesign", package: "UsoolDesign")],
             swiftSettings: strict
         ),
     ]
