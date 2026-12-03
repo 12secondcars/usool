@@ -122,6 +122,10 @@ extension Components {
         }
         /// - Remark: Generated from `#/components/schemas/FastingResponse`.
         public struct FastingResponse: Codable, Hashable, Sendable {
+            /// The date these times are for.
+            ///
+            /// - Remark: Generated from `#/components/schemas/FastingResponse/date`.
+            public var date: Swift.String
             /// Local time, HH:MM, 24 hour.
             ///
             /// - Remark: Generated from `#/components/schemas/FastingResponse/iftar`.
@@ -135,19 +139,23 @@ extension Components {
             /// Creates a new `FastingResponse`.
             ///
             /// - Parameters:
+            ///   - date: The date these times are for.
             ///   - iftar: Local time, HH:MM, 24 hour.
             ///   - lengthMinutes:
             ///   - suhurEnds: Local time, HH:MM, 24 hour.
             public init(
+                date: Swift.String,
                 iftar: Swift.String,
                 lengthMinutes: Swift.Int,
                 suhurEnds: Swift.String
             ) {
+                self.date = date
                 self.iftar = iftar
                 self.lengthMinutes = lengthMinutes
                 self.suhurEnds = suhurEnds
             }
             public enum CodingKeys: String, CodingKey {
+                case date
                 case iftar
                 case lengthMinutes
                 case suhurEnds

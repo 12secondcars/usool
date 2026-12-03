@@ -24,7 +24,7 @@ def test_api_1_fasting_matches_the_response_model(api: TestClient, upstream: res
     assert response.status_code == 200
     body = FastingResponse.model_validate(response.json())
     assert (body.suhur_ends, body.iftar, body.length_minutes) == ("04:50", "17:30", 760)
-    assert response.json() == {"suhurEnds": "04:50", "iftar": "17:30", "lengthMinutes": 760}
+    assert response.json() == {"date": "2026-11-29", "suhurEnds": "04:50", "iftar": "17:30", "lengthMinutes": 760}
     sent = dict(route.calls.last.request.url.params)
     assert (sent["lat"], sent["lon"], sent["method"], sent["date"]) == ("43.65", "-79.38", "2", "2026-11-29")
     assert sent["api_key"] == TEST_KEY

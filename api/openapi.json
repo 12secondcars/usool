@@ -80,6 +80,12 @@
       },
       "FastingResponse": {
         "properties": {
+          "date": {
+            "description": "The date these times are for.",
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
           "iftar": {
             "description": "Local time, HH:MM, 24 hour.",
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
@@ -98,6 +104,7 @@
           }
         },
         "required": [
+          "date",
           "suhurEnds",
           "iftar",
           "lengthMinutes"
@@ -394,24 +401,28 @@
           "appVersion": {
             "maxLength": 32,
             "minLength": 1,
+            "pattern": "^[0-9]+(\\.[0-9]+){0,3}(-[0-9A-Za-z.]+)?$",
             "title": "Appversion",
             "type": "string"
           },
           "blockId": {
             "maxLength": 64,
             "minLength": 1,
+            "pattern": "^b[0-9]{1,4}$",
             "title": "Blockid",
             "type": "string"
           },
           "contentVersion": {
             "maxLength": 32,
             "minLength": 1,
+            "pattern": "^[0-9]+(\\.[0-9]+){0,3}(-[0-9A-Za-z.]+)?$",
             "title": "Contentversion",
             "type": "string"
           },
           "lessonId": {
             "maxLength": 32,
             "minLength": 1,
+            "pattern": "^[0-9]{1,2}\\.[0-9]{1,2}$",
             "title": "Lessonid",
             "type": "string"
           },
@@ -582,7 +593,15 @@
                 }
               }
             },
-            "description": "Too many requests from this address. Try again in a minute."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           },
           "503": {
             "content": {
@@ -592,7 +611,15 @@
                 }
               }
             },
-            "description": "Temporarily unavailable. Retry after the Retry-After seconds."
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Remote config"
@@ -621,7 +648,15 @@
                 }
               }
             },
-            "description": "Too many requests from this address. Try again in a minute."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           },
           "503": {
             "content": {
@@ -631,7 +666,15 @@
                 }
               }
             },
-            "description": "Temporarily unavailable. Retry after the Retry-After seconds."
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Partner directory"
@@ -678,6 +721,25 @@
               "title": "Method",
               "type": "integer"
             }
+          },
+          {
+            "description": "The device's civil date. Defaults to today in UTC, which can be a day off.",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The device's civil date. Defaults to today in UTC, which can be a day off.",
+              "title": "Date"
+            }
           }
         ],
         "responses": {
@@ -709,7 +771,15 @@
                 }
               }
             },
-            "description": "Too many requests from this address. Try again in a minute."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           },
           "502": {
             "content": {
@@ -719,7 +789,15 @@
                 }
               }
             },
-            "description": "The data source did not answer correctly. Retry after the Retry-After seconds."
+            "description": "The data source did not answer correctly. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Suhur, iftar and length"
@@ -747,7 +825,15 @@
                 }
               }
             },
-            "description": "Too many requests from this address. Try again in a minute."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Liveness"
@@ -775,7 +861,15 @@
                 }
               }
             },
-            "description": "Too many requests from this address. Try again in a minute."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           },
           "503": {
             "content": {
@@ -837,7 +931,15 @@
                 }
               }
             },
-            "description": "Too many requests from this address. Try again in a minute."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           },
           "502": {
             "content": {
@@ -847,7 +949,15 @@
                 }
               }
             },
-            "description": "The data source did not answer correctly. Retry after the Retry-After seconds."
+            "description": "The data source did not answer correctly. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Zakah nisab"
@@ -967,7 +1077,15 @@
                 }
               }
             },
-            "description": "Too many requests from this address. Try again in a minute."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           },
           "502": {
             "content": {
@@ -977,7 +1095,15 @@
                 }
               }
             },
-            "description": "The data source did not answer correctly. Retry after the Retry-After seconds."
+            "description": "The data source did not answer correctly. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Prayer times"
@@ -1036,7 +1162,15 @@
                 }
               }
             },
-            "description": "Too many requests from this address. Try again in a minute."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           },
           "503": {
             "content": {
@@ -1046,7 +1180,15 @@
                 }
               }
             },
-            "description": "Temporarily unavailable. Retry after the Retry-After seconds."
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Report an issue with a lesson"
