@@ -95,6 +95,29 @@ struct AdhanHighLatitudeTests {
         #expect(undefined.isEmpty, "\(undefined.prefix(5))")
     }
 
+    /// The sun's declination in degrees at an instant, from the Astronomical Almanac's low-precision formulae (about
+    /// 0.01° from 1950 to 2050), so the sweep below does not lean on Adhan's own astronomy.
+    static func declination(at instant: Date) -> Double {
+        let days = instant.timeIntervalSince1970 / 86_400 - 10_957.5 // since J2000.0, 2000-01-01 12:00
+        let radians = Double.pi / 180
+        let meanAnomaly = (357.528 + 0.985_600_3 * days) * radians
+        let longitude = 280.460 + 0.985_647_4 * days + 1.915 * sin(meanAnomaly) + 0.020 * sin(2 * meanAnomaly)
+        let obliquity = 23.439 - 0.000_000_4 * days
+        return asin(sin(obliquity * radians) * sin(longitude * radians)) / radians
+    }
+
+    /// Whether the sun rises and sets on the day of `noon`, by its highest and lowest altitude against the horizon
+    /// (-0.833°: refraction and the sun's radius) with `margin` degrees to spare: nil when it is too close to call.
+    static func risesAndSets(latitude: Double, noon: Date, margin: Double = 0.35) -> Bool? {
+        let declination = declination(at: noon)
+        let highest = 90 - abs(latitude - declination)
+        let lowest = abs(latitude + declination) - 90
+        let horizon = -0.833
+        if highest > horizon + margin && lowest < horizon - margin { return true }
+        if highest < horizon - margin || lowest > horizon + margin { return false }
+        return nil
+    }
+
     @Test("From 66° to 70° every day with a sunrise and a sunset is defined; polar days and nights are not",
           arguments: [66.0, 67.0, 68.0, 69.0, 70.0])
     func sweepAboveTheArcticCircle(latitude: Double) throws {
@@ -102,15 +125,36 @@ struct AdhanHighLatitudeTests {
         utc.timeZone = .gmt
         let start = try #require(utc.date(from: DateComponents(year: 2027, month: 1, day: 1)))
         var undefinedMonths = Set<Int>()
+        var wrong: [String] = []
+        var judged = 0
         for offset in 0..<365 {
             let date = try #require(utc.date(byAdding: .day, value: offset, to: start))
             let civil = utc.dateComponents([.year, .month, .day], from: date)
-            if calculator.day(
+            let day = calculator.day(
                 on: civil, latitude: latitude, longitude: -68.5170, timeZone: Self.iqaluitZone, method: .isna
-            ) == nil {
+            )
+            if day == nil {
                 undefinedMonths.insert(civil.month ?? 0)
             }
+            // The sun's own answer at local noon (68.517°W: 16:34 UTC), today and tomorrow: Adhan needs today's
+            // sunrise and sunset and tomorrow's sunrise, so it has times exactly when both days have them.
+            let noon = date.addingTimeInterval((12 + 68.5170 / 15) * 3_600)
+            let label = "\(civil.month ?? 0)/\(civil.day ?? 0)"
+            switch (Self.risesAndSets(latitude: latitude, noon: noon),
+                    Self.risesAndSets(latitude: latitude, noon: noon.addingTimeInterval(86_400))) {
+            case (true?, true?):
+                judged += 1
+                if day == nil { wrong.append("\(label): the sun rises and sets, but no times") }
+            case (false?, _), (true?, false?):
+                judged += 1
+                if day != nil { wrong.append("\(label): no sunrise or no sunset, but times") }
+            default:
+                break
+            }
         }
+        #expect(wrong.isEmpty, "\(wrong.count) days, first: \(wrong.prefix(3))")
+        // Only days too close to call are left out: at 66° about three weeks either side of midsummer, fewer above.
+        #expect(judged >= 300, "\(judged) days judged")
         // The sun rises and sets every day from February to April and August to October.
         #expect(undefinedMonths.isDisjoint(with: [2, 3, 4, 8, 9, 10]), "\(undefinedMonths.sorted())")
         // Midsummer has no sunset at 66° and above, so there is no Maghrib to work from: nothing is invented.
