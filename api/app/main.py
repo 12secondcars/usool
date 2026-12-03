@@ -1,26 +1,91 @@
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
+import httpx
 from fastapi import Depends, FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 
 from app import __version__
+from app.db.memory import MemoryStore
+from app.db.postgres import PostgresStore, normalise_url
+from app.db.store import Store, StoreUnavailableError
+from app.deps import Clock, utc_now
 from app.limits import build_limiter, enforce_default_limit
 from app.logging_config import ACCESS_LOGGER, configure_logging
 from app.routers import config, directory, fasting, health, nisab, prayer_times, report_content
+from app.settings import Settings
+from app.upstream.client import IslamicApiClient, build_http_client
+from app.upstream.errors import UpstreamError
 
 access_log = logging.getLogger(ACCESS_LOGGER)
+failure_log = logging.getLogger("usool.upstream")
+RETRY_AFTER_S = "60"
 
 
-def create_app() -> FastAPI:
+def build_store(settings: Settings) -> Store:
+    if settings.database_url is not None:
+        return PostgresStore(normalise_url(settings.database_url.get_secret_value()))
+    return MemoryStore()  # mock mode only: Settings.from_env refuses a live server without a database
+
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    store: Store | None = None,
+    upstream: IslamicApiClient | None = None,
+    clock: Clock | None = None,
+) -> FastAPI:
+    """`store`, `upstream` and `clock` are for tests. In production they are built at startup from the environment."""
     configure_logging()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        active = settings or Settings.from_env()
+        http: httpx.AsyncClient | None = None
+        active_upstream = upstream
+        if active_upstream is None:
+            http = build_http_client(active)
+            assert active.islamicapi_key is not None  # Settings.from_env guarantees it; tests build it explicitly
+            active_upstream = IslamicApiClient(http, active.islamicapi_key)
+        active_store = store or build_store(active)
+        app.state.upstream = active_upstream
+        app.state.store = active_store
+        app.state.clock = clock or utc_now
+        try:
+            yield
+        finally:
+            if http is not None:
+                await http.aclose()
+            await active_store.aclose()
+
     app = FastAPI(
         title="Usool API",
         version=__version__,
         docs_url=None,
         redoc_url=None,
         dependencies=[Depends(enforce_default_limit)],
+        lifespan=lifespan,
     )
     app.state.limiter = build_limiter()
+
+    @app.exception_handler(UpstreamError)
+    async def upstream_failed(_request: Request, error: UpstreamError) -> JSONResponse:
+        # Only the endpoint name and the failure kind: never the URL, query, body or key.
+        failure_log.warning("upstream failure endpoint=%s kind=%s", error.endpoint, error.kind.value)
+        return JSONResponse(
+            {"detail": "The data source is not answering correctly. Try again shortly."},
+            status_code=502,
+            headers={"Retry-After": RETRY_AFTER_S},
+        )
+
+    @app.exception_handler(StoreUnavailableError)
+    async def store_unavailable(_request: Request, _error: StoreUnavailableError) -> JSONResponse:
+        return JSONResponse(
+            {"detail": "Temporarily unavailable. Try again shortly."},
+            status_code=503,
+            headers={"Retry-After": RETRY_AFTER_S},
+        )
 
     @app.middleware("http")
     async def log_request(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:

@@ -1,7 +1,7 @@
 """Postgres store (SQLAlchemy 2 async, psycopg 3). Connects as `usool_api`, which holds only the grants the routes need.
 
 A driver error message can contain the failing statement and its parameters (an area key is a coordinate), so no
-driver error is ever logged, chained or returned: every failure becomes `StoreUnavailable`, raised outside the
+driver error is ever logged, chained or returned: every failure becomes `StoreUnavailableError`, raised outside the
 `except` block.
 """
 
@@ -17,7 +17,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from app.db import tables
-from app.db.store import JsonObject, StoreUnavailable
+from app.db.store import JsonObject, StoreUnavailableError
 
 log = logging.getLogger("usool.store")
 _ROLE = re.compile(r"^[a-z_][a-z0-9_]*$")
@@ -83,7 +83,9 @@ class PostgresStore:
     async def get_api_cache(self, endpoint: str, params_hash: str, *, now: dt.datetime) -> JsonObject | None:
         t = tables.cache_api
         rows = await self._run(
-            select(t.c.payload, t.c.fetched_at, t.c.ttl_s).where(t.c.endpoint == endpoint, t.c.params_hash == params_hash)
+            select(t.c.payload, t.c.fetched_at, t.c.ttl_s).where(
+                t.c.endpoint == endpoint, t.c.params_hash == params_hash
+            )
         )
         for row in rows:
             if row.fetched_at + dt.timedelta(seconds=row.ttl_s) > now:
@@ -132,5 +134,5 @@ class PostgresStore:
             failed = True
         if failed:
             log.warning("storage error")  # deliberately no detail: driver messages carry parameters
-            raise StoreUnavailable
+            raise StoreUnavailableError
         return rows

@@ -56,18 +56,6 @@ def test_prayer_times_rejects_invalid_input(client: TestClient, params: dict[str
     assert client.get("/prayer-times", params=params).status_code == 422
 
 
-def test_prayer_times_valid_input_reaches_the_501_stub(client: TestClient) -> None:
-    response = client.get(
-        "/prayer-times",
-        params={"lat": "43.65", "lon": "-79.38", "from": "2026-11-29", "days": "7", "method": "2", "school": "2"},
-    )
-    assert response.status_code == 501
-
-
-def test_prayer_times_defaults_are_optional(client: TestClient) -> None:
-    assert client.get("/prayer-times", params={"lat": "43.65", "lon": "-79.38"}).status_code == 501
-
-
 def test_directory_accepts_no_location(client: TestClient) -> None:
     assert client.get("/directory").status_code == 501
     assert client.get("/directory", params={"lat": "43.65", "lon": "-79.38"}).status_code == 422

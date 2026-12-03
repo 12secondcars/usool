@@ -14,7 +14,7 @@ import pytest
 
 from app.db.memory import MemoryStore
 from app.db.postgres import PostgresStore, normalise_url
-from app.db.store import StoreUnavailable
+from app.db.store import StoreUnavailableError
 from tests.conftest import local_db_url
 
 pytestmark = pytest.mark.anyio
@@ -57,7 +57,9 @@ def day_payload(date: dt.date, marker: str = "a") -> dict[str, Any]:
 async def test_prayer_cache_round_trip(store: Any, area: str) -> None:
     await store.put_prayer_days(area, 2, 1, {DAY: day_payload(DAY)}, now=NOW)
 
-    found = await store.get_prayer_days(area, [DAY, DAY + dt.timedelta(days=1)], 2, 1, fresh_after=NOW - dt.timedelta(1))
+    found = await store.get_prayer_days(
+        area, [DAY, DAY + dt.timedelta(days=1)], 2, 1, fresh_after=NOW - dt.timedelta(1)
+    )
 
     assert found == {DAY: day_payload(DAY)}
 
@@ -152,7 +154,7 @@ async def test_postgres_directory_config_and_report(db_url: str, admin: psycopg.
 async def test_a_database_that_cannot_be_reached_is_store_unavailable() -> None:
     store = PostgresStore(normalise_url("postgresql://nobody:nothing@127.0.0.1:1/none"), role=None)
     try:
-        with pytest.raises(StoreUnavailable) as caught:
+        with pytest.raises(StoreUnavailableError) as caught:
             await store.get_config()
     finally:
         await store.aclose()

@@ -64,6 +64,20 @@
         "title": "DirectoryResponse",
         "type": "object"
       },
+      "ErrorBody": {
+        "description": "Every non-422 error body: a fixed sentence, never an echo of the request.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
       "FastingResponse": {
         "properties": {
           "iftar": {
@@ -831,15 +845,15 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "502": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "The data source did not answer correctly. Retry after the header."
           }
         },
         "summary": "Prayer times"

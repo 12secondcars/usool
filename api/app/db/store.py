@@ -11,7 +11,7 @@ FASTING_TTL_S = 400 * 24 * 3600
 NISAB_TTL_S = 12 * 3600
 
 
-class StoreUnavailable(Exception):
+class StoreUnavailableError(Exception):
     """The database could not answer. The message is fixed: driver errors carry SQL parameters (coordinates)."""
 
     def __init__(self) -> None:

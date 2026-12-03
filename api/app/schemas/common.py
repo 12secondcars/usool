@@ -1,6 +1,6 @@
 """Building blocks shared by the public schemas."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
@@ -57,3 +57,14 @@ class Wire(BaseModel):
 
 class NotImplementedBody(BaseModel):
     detail: str = "Not implemented yet."
+
+
+class ErrorBody(BaseModel):
+    """Every non-422 error body: a fixed sentence, never an echo of the request."""
+
+    detail: str
+
+
+UPSTREAM_ERRORS: dict[int | str, dict[str, Any]] = {
+    502: {"model": ErrorBody, "description": "The data source did not answer correctly. Retry after the header."},
+}
