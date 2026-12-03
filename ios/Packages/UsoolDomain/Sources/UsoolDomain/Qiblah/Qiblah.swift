@@ -69,10 +69,16 @@ public enum Qiblah {
         distanceKm(from: from) <= atKaabahRadiusKm
     }
 
-    /// The signed rotation, in degrees, that takes `from` to `to` the short way round: in [−180, 180).
+    /// The signed change, in degrees, that takes angle `from` to angle `to` the short way round: in [−180, 180).
     /// Positive is clockwise. Heading 350° → 10° gives +20°, never −340° (QA QB-15).
     /// Non-finite input gives 0, so a bad sensor sample never spins the dial.
-    /// The dial keeps an unwrapped angle and adds this delta on each heading update, so it never animates the long way.
+    ///
+    /// Given an old and a new heading, the value is the change in heading: how far the user turned, positive to the
+    /// right. It is not the angle to rotate the rose by. The rose turns against the user so that its N stays on north,
+    /// so a dial that rotates the rose must apply the negative: keep an unwrapped rose angle and add
+    /// `-shortestRotation(from: oldHeading, to: newHeading)` on each update, as the prototype does (`Qibla` frame:
+    /// the rose's target angle is `-heading`, reached the short way round). For QB-15 the heading changes by +20° and
+    /// the rose turns 20° anticlockwise, never 340° clockwise.
     public static func shortestRotation(from origin: Double, to target: Double) -> Double {
         guard origin.isFinite, target.isFinite else { return 0 }
         var delta = (target - origin).truncatingRemainder(dividingBy: 360)
@@ -91,10 +97,11 @@ public enum Qiblah {
         return Turn(offset: shortestRotation(from: heading, to: bearing))
     }
 
-    /// The instruction for someone at `from` holding the phone at `heading`: "You're at the Kaʿbah" when they are
-    /// there, otherwise the turn instruction. Nil when the heading is not finite.
+    /// The instruction for someone at `from` holding the phone at `heading`. Within `atKaabahRadiusKm` it is always
+    /// "You're at the Kaʿbah", whatever the heading: QA QB-13 puts no condition on the compass, so the state shows
+    /// with no heading yet (compass off, still starting, or not supported). Anywhere else it is the turn instruction,
+    /// or nil when the heading is not finite.
     public static func instruction(from: Coordinate, heading: Double) -> Instruction? {
-        guard heading.isFinite else { return nil }
         if isAtKaabah(from) { return .atKaabah }
         return turn(bearing: bearing(from: from), heading: heading)?.instruction
     }
@@ -109,7 +116,8 @@ public enum Qiblah {
 
     /// The result of `turn(bearing:heading:)`.
     public struct Turn: Equatable, Sendable {
-        /// Degrees to turn, in [−180, 180). Positive means turn right (clockwise).
+        /// Degrees to turn, in [−180, 180). Positive means turn right (clockwise). This is the change in heading the
+        /// user makes to face the qiblah, `shortestRotation(from: heading, to: bearing)`, not an angle for the dial.
         public let offset: Double
 
         /// Within ±5° of the qiblah (inclusive).

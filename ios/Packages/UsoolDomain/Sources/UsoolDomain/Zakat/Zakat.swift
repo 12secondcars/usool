@@ -9,6 +9,15 @@ public enum Zakat {
     /// 2.5%, one-fortieth (PRD §6.12). Built from integers so it is exact.
     public static let rate = Decimal(sign: .plus, exponent: -3, significand: 25)
 
+    /// The longest amount `parseAmount` reads, in characters (separators included) once surrounding whitespace is
+    /// trimmed. Longer text is invalid input and counts as 0, like any other invalid input (QA ZK-5); the UI can use
+    /// this as the field's cap. 100 is far above any real amount (1,000,000,000,000.00 is 20 characters) and inside
+    /// what `Decimal(string:)` reads: it gives nil for more than 165 integer digits or a first digit past the 128th
+    /// decimal place, which used to become a silent 0 (165 nines read "above both", 166 nines "below the nisab").
+    /// Within the cap, digits past `Decimal`'s 38 significant ones are dropped, never rounded up, so a long amount
+    /// just under a nisab stays under it.
+    public static let maximumAmountLength = 100
+
     /// The nisab in the user's currency: the value of 85 g of gold and of 595 g of silver, from `/nisab`.
     public struct Nisab: Equatable, Sendable {
         public let gold: Decimal
@@ -52,10 +61,22 @@ public enum Zakat {
         /// The amount used: never negative (invalid or negative input counts as 0).
         public let amount: Decimal
         public let band: Band
-        /// `amount × 2.5%` when at or above the silver nisab, else 0. Exact; round only when formatting
-        /// (`FormatStyle.Currency`). The prototype rounds half away from zero (`toLocaleString`), so use
-        /// `.rounded(rule: .toNearestOrAwayFromZero)` to match it at exact half cents.
+        /// `amount × 2.5%` when at or above the silver nisab, else 0. Exact, with no rounding: show `roundedDue`.
         public let due: Decimal
+
+        /// `due` rounded to cents (two decimal places), half away from zero, as the prototype shows it: its
+        /// `toLocaleString` with two fraction digits uses ECMA-402's default `halfExpand`, so 1,500.20 gives 37.505,
+        /// shown as $37.51. Show this value. `FormatStyle.Currency` rounds half to even by default and would show
+        /// the exact `due` as $37.50; for a currency with cents (CAD, USD) a value already at two places prints
+        /// unchanged. A currency with other minor units would need its own rounding of `due`, not of this value.
+        /// The prototype multiplies in binary floating point, so at a few half cents (1,192.60 gives 29.815) it shows
+        /// the lower cent; this is exact `Decimal` maths and always rounds a true half cent up.
+        public var roundedDue: Decimal {
+            var exact = due
+            var rounded = Decimal()
+            NSDecimalRound(&rounded, &exact, 2, .plain)
+            return rounded
+        }
     }
 
     /// The calculator result. An amount exactly at a nisab counts as above it (QA ZK-4).
@@ -70,17 +91,20 @@ public enum Zakat {
         return Result(amount: amount, band: .belowNisab, due: 0)
     }
 
-    /// Parses then calculates; anything that is not a valid amount counts as 0 (QA ZK-5).
+    /// Parses then calculates; anything that is not a valid amount, including text longer than `maximumAmountLength`,
+    /// counts as 0 (QA ZK-5).
     public static func result(text: String, locale: Locale, nisab: Nisab) -> Result {
         result(amount: parseAmount(text, locale: locale), nisab: nisab)
     }
 
     /// Reads what the user typed, using the locale's decimal and grouping separators. Accepts digits (any script),
-    /// at most one decimal separator, and grouping separators only between digit groups of the usual sizes.
-    /// Anything else, including a sign, a currency symbol or an empty field, gives 0 (QA ZK-5).
+    /// at most one decimal separator, and grouping separators only between digit groups of the usual sizes, in at
+    /// most `maximumAmountLength` characters. Anything else, including a sign, a currency symbol, an empty field or
+    /// longer text, gives 0 (QA ZK-5).
     /// Malformed grouping gives 0 rather than a guess, so "1000.50" typed in German is not read as 100,050.
     public static func parseAmount(_ text: String, locale: Locale) -> Decimal {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count <= maximumAmountLength else { return 0 }
         let decimalSeparator = locale.decimalSeparator ?? "."
         let grouping = groupingCharacters(for: locale)
         var groups = [""]
@@ -104,6 +128,7 @@ public enum Zakat {
         let integer = groups.joined()
         guard groupsAreWellFormed(groups), !(integer.isEmpty && fraction.isEmpty) else { return 0 }
         let plain = (integer.isEmpty ? "0" : integer) + (fraction.isEmpty ? "" : "." + fraction)
+        // Within maximumAmountLength this always parses; the fallback is only a guard.
         return Decimal(string: plain, locale: Locale(identifier: "en_US_POSIX")) ?? 0
     }
 
