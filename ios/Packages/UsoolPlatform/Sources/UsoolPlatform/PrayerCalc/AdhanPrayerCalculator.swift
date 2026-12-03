@@ -42,16 +42,17 @@ public struct AdhanPrayerCalculator: Sendable {
     /// (PR-9): Fajr to ʿAsr fall on that date there, and Maghrib and ʿIshaʾ on it or, at high latitudes in
     /// summer, just after its midnight.
     ///
-    /// Adhan applies its recommended high-latitude rule when none is set: a seventh of the night above 48°,
-    /// the middle of the night below (H-04's conservative default). Nil when `date` lacks a year, month or day,
-    /// or when the sun does not rise and set that day and rise again the next morning (around polar day and
-    /// polar night): nothing is invented.
+    /// The high-latitude rule is `highLatitudeRule(latitude:)`: a seventh of the night beyond 48° north or south,
+    /// the middle of the night nearer the equator. Nil when `date` lacks a year, month or day, or when the sun
+    /// does not rise and set that day and rise again the next morning (around polar day and polar night):
+    /// nothing is invented.
     public func day(
         on date: DateComponents, latitude: Double, longitude: Double, timeZone: TimeZone, method: Method
     ) -> Day? {
         guard let civil = Self.solarDay(for: date, longitude: longitude, in: timeZone) else { return nil }
         let coordinates = Coordinates(latitude: latitude, longitude: longitude)
-        let standard = method.adhanParameters
+        var standard = method.adhanParameters
+        standard.highLatitudeRule = Self.highLatitudeRule(latitude: latitude)
         var hanafi = standard
         hanafi.madhab = .hanafi
         guard let times = PrayerTimes(coordinates: coordinates, date: civil, calculationParameters: standard),
@@ -62,6 +63,15 @@ public struct AdhanPrayerCalculator: Sendable {
             maghrib: times.maghrib, isha: times.isha,
             highLatitude: Self.highLatitude(at: coordinates, on: civil, parameters: standard)
         )
+    }
+
+    /// Adhan's recommended high-latitude rule, read by distance from the equator: a seventh of the night beyond
+    /// 48° north or south, the middle of the night nearer. Adhan's own `recommended(for:)` tests `latitude > 48`,
+    /// so on its own the far south gets the middle of the night, and while nights lengthen each ʿIshaʾ lands at
+    /// or after the next Fajr (Punta Arenas, 53°S, January). This is the conservative default under H-04 until
+    /// Josh decides the rule (PRD §11 Q4).
+    static func highLatitudeRule(latitude: Double) -> HighLatitudeRule {
+        .recommended(for: Coordinates(latitude: abs(latitude), longitude: 0))
     }
 
     /// The date to hand Adhan so that its day is `date` on the place's clock. Adhan reads its date as a UTC day
