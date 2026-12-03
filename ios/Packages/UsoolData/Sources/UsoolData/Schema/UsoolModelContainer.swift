@@ -39,12 +39,13 @@ public enum UsoolModelContainer {
             at: directory, withIntermediateDirectories: true,
             attributes: [.protectionKey: storeProtection]
         )
-        try control.set(storeProtection, atPath: directory.path())
+        // Paths unencoded: `path()` would turn "Application Support" into "Application%20Support".
+        try control.set(storeProtection, atPath: directory.path(percentEncoded: false))
 
         let configuration = ModelConfiguration(schema: schema, url: url)
         let container = try ModelContainer(for: schema, migrationPlan: plan, configurations: configuration)
         for suffix in ["", "-wal", "-shm"] {
-            let path = url.path() + suffix
+            let path = url.path(percentEncoded: false) + suffix
             if FileManager.default.fileExists(atPath: path) {
                 try control.set(storeProtection, atPath: path)
             }
