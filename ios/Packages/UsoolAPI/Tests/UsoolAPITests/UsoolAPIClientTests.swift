@@ -206,6 +206,26 @@ struct UsoolAPIClientErrorTests {
         await #expect(throws: UsoolAPIError.serviceUnavailable(retryAfter: nil)) { try await api.directory() }
     }
 
+    @Test("G1-26 503 from the upstream call budget maps to serviceUnavailable on prayer-times, fasting and nisab")
+    func serviceUnavailableOnUpstreamRoutes() async throws {
+        let body = #"{"detail":"Temporarily unavailable. Try again shortly."}"#
+        let area = try AreaKey(latitude: 43.6532, longitude: -79.3832)
+        let (limited, _) = client(status: 503, json: body, headers: ["Retry-After": "12"])
+        await #expect(throws: UsoolAPIError.serviceUnavailable(retryAfter: 12)) {
+            try await limited.prayerTimes(area: area, from: "2026-11-29")
+        }
+        await #expect(throws: UsoolAPIError.serviceUnavailable(retryAfter: 12)) {
+            try await limited.fasting(area: area, date: "2026-11-29")
+        }
+        await #expect(throws: UsoolAPIError.serviceUnavailable(retryAfter: 12)) {
+            try await limited.nisab(currency: "CAD")
+        }
+        let (bare, _) = client(status: 503, json: body)
+        await #expect(throws: UsoolAPIError.serviceUnavailable(retryAfter: nil)) {
+            try await bare.nisab(currency: "CAD")
+        }
+    }
+
     @Test("G1-26 422 maps to invalidRequest on prayer-times, fasting and report-content")
     func unprocessable() async throws {
         let body = #"{"detail":[{"loc":["query","from"],"msg":"out of range","type":"value_error"}]}"#

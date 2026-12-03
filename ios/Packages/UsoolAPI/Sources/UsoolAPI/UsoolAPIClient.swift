@@ -121,6 +121,8 @@ public actor UsoolAPIClient {
                 throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
             case .badGateway(let reply):
                 throw UsoolAPIError.upstreamUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
+            case .serviceUnavailable(let reply):
+                throw UsoolAPIError.serviceUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -148,6 +150,8 @@ public actor UsoolAPIClient {
                 throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
             case .badGateway(let reply):
                 throw UsoolAPIError.upstreamUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
+            case .serviceUnavailable(let reply):
+                throw UsoolAPIError.serviceUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -163,6 +167,8 @@ public actor UsoolAPIClient {
                 throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
             case .badGateway(let reply):
                 throw UsoolAPIError.upstreamUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
+            case .serviceUnavailable(let reply):
+                throw UsoolAPIError.serviceUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
