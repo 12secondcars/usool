@@ -56,7 +56,14 @@ struct UsoolButtonTests {
         #expect(UsoolButton.Variant.ghost.height >= 44)
         #expect(UsoolButtonStyle.opacity(isPressed: true, isEnabled: true) == 0.82)
         #expect(UsoolButtonStyle.opacity(isPressed: false, isEnabled: true) == 1)
-        #expect(UsoolButtonStyle.opacity(isPressed: false, isEnabled: false) < 1)
+        #expect(UsoolButtonStyle.opacity(isPressed: false, isEnabled: false) == 1)
+    }
+
+    @Test func disabledIsGreyWithMutedTextAndStillMeetsContrast() {
+        #expect(UsoolButton.Variant.disabledFill == UsoolColor.Surface.muted)
+        #expect(UsoolButton.Variant.disabledForeground == UsoolColor.Text.muted)
+        #expect(Contrast.ratio(UsoolButton.Variant.disabledForeground, UsoolButton.Variant.disabledFill) >= 4.5)
+        #expect(Contrast.ratio(UsoolButton.Variant.disabledForeground, UsoolColor.Surface.canvas) >= 4.5)
     }
 
     @Test func theActionFiresWhenEnabled() {

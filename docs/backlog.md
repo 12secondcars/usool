@@ -299,7 +299,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** route logic (G1-21 to G1-25), Swift client (G1-26)
 - **Write:** `api/app/schemas/**`, `api/openapi.json`, `api/tests/test_contract.py`
 
-#### G0-19 · Add swift-snapshot-testing and the snapshot harness · ⬜
+#### G0-19 · Add the in-house snapshot harness (ADR 012: no third-party package) · ✅
 - **Owner:** test-runner (schema-architect adds the ADR line) · **Gate:** none · **Depends:** G0-03, G0-06
 - **Skills:** test-driven-development, source-driven-development, ci-cd-and-automation
 - **Read:** QA §4.4, §4.9; 11 UI Kit §1, §4
@@ -318,7 +318,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 
 Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, default and AX3), then the view, then a `#Preview` per variant and state, then accessibility modifiers and the catalog entry. Gate on every one: **fidelity, a11y**.
 
-#### G0-18 · Build `UsoolDesign`: tokens, type styles and bundled fonts · ⬜
+#### G0-18 · Build `UsoolDesign`: tokens, type styles and bundled fonts · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity · **Depends:** G0-03
 - **Skills:** frontend-ui-engineering, test-driven-development, source-driven-development
 - **Read:** 03 Design System §2, §3, §4, §9; CLAUDE.md §4
@@ -334,7 +334,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** dark mode (PRD §1.2 non-goal)
 - **Write:** `ios/Packages/UsoolDesign/**`
 
-#### G0-20 · Build `UsoolText` and `ArabicText` · ⬜
+#### G0-20 · Build `UsoolText` and `ArabicText` · 🟡
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-18, G0-19
 - **Skills:** frontend-ui-engineering, test-driven-development, incremental-implementation, design:accessibility-review
 - **Read:** 11 UI Kit §3.1, §4; 03 §3; CLAUDE.md "Known gotchas" (Arabic in SwiftUI)
@@ -349,7 +349,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** `PhraseBlock` (G1-37)
 - **Write:** `ios/Packages/UsoolUI/Sources/Primitives/{UsoolText,ArabicText}.swift`, matching tests, `docs/11` rows
 
-#### G0-21 · Build `UsoolButton` and `IconButton` · ⬜
+#### G0-21 · Build `UsoolButton` and `IconButton` · 🟡
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-20
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.1, §4 (pressed 0.82, 44 pt)
@@ -364,7 +364,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** `NextLessonButton` (G1-40)
 - **Write:** `ios/Packages/UsoolUI/Sources/Primitives/{UsoolButton,IconButton}.swift`, tests, `docs/11` rows
 
-#### G0-22 · Build `Card`, `Tag` and `ProgressBar` · ⬜
+#### G0-22 · Build `Card`, `Tag` and `ProgressBar` · 🟡
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-20
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.1
@@ -379,7 +379,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** `SegmentedProgress` (G2-01)
 - **Write:** `ios/Packages/UsoolUI/Sources/Primitives/{Card,Tag,ProgressBar}.swift`, tests, `docs/11` rows
 
-#### G0-23 · Build `UsoolTabBar` · ⬜
+#### G0-23 · Build `UsoolTabBar` · 🟡
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-21
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.2; PRD §4.1; ARCHITECTURE §4.1 (navigation)
@@ -394,7 +394,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** hosting it in the `TabView` (G3-01)
 - **Write:** `ios/Packages/UsoolUI/Sources/Navigation/UsoolTabBar.swift`, tests, `docs/11` row
 
-#### G0-24 · Build `ScreenHeader` and `LessonHeader` · ⬜
+#### G0-24 · Build `ScreenHeader` and `LessonHeader` · 🟡
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-21, G0-22
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.2; PRD §6.3 (header), §6.5
@@ -408,7 +408,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** `LessonTopBar` (G1-42)
 - **Write:** `ios/Packages/UsoolUI/Sources/Navigation/{ScreenHeader,LessonHeader}.swift`, tests, `docs/11` rows
 
-#### G0-25 · Add the debug component catalog · ⬜
+#### G0-25 · Add the debug component catalog · 🟡
 - **Owner:** swiftui-builder · **Gate:** a11y · **Depends:** G0-20
 - **Skills:** frontend-ui-engineering, test-driven-development
 - **Read:** 11 UI Kit §1 (A11y column), §4 item 5

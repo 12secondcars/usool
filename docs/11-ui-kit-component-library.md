@@ -53,13 +53,13 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 
 | Component | Variants / states | Proto | Code | Preview | Test | A11y | Notes |
 |---|---|---|---|---|---|---|---|
-| `UsoolText` | display, title.l/m/s, headline, body.l/body/body.s/body.xs, caption, caption.s, micro, kicker | ✅ all frames | ⬜ | ⬜ | ⬜ | ⬜ | Wraps `Text`; token fonts with `relativeTo:` so Dynamic Type scales; no size below 12 |
-| `ArabicText` | quran, l, m, s; `hidden` | ✅ 00, 01, 08, lessons | ⬜ | ⬜ | ⬜ | ⬜ | Amiri; `.environment(\.layoutDirection, .rightToLeft)` on this view only; `AttributedString` with `accessibilitySpeechLanguage = "ar"`; extra line spacing token |
-| `UsoolButton` | primary (green pill 56), secondary (white pill 44 with green text), on-dark (white on black), ghost link | ✅ 04, 05, 00, 02 | ⬜ | ⬜ | ⬜ | ⬜ | `ButtonStyle`s. Primary is `#007A00`, never `#009000` |
-| `IconButton` | 44 round, white with border | ✅ 02 header, lessons back | ⬜ | ⬜ | ⬜ | ⬜ | Initializer requires an accessibility label (no label-less init) |
-| `Card` | default (white, 1 pt border, r20), feature (black, r22), tint-gold, tint-green, outlined-gold (next prayer) | ✅ everywhere | ⬜ | ⬜ | ⬜ | ⬜ | |
-| `Tag` | essential (green), recommended (gold), school (×5), neutral | ✅ 02, 03, 06 | ⬜ | ⬜ | ⬜ | ⬜ | Text label always present |
-| `ProgressBar` | green, gold; heights 5 and 6 | ✅ 02, 03 | ⬜ | ⬜ | ⬜ | ⬜ | `.accessibilityValue("27 percent")` |
+| `UsoolText` | display, title.l/m/s, headline, body.l/body/body.s/body.xs, caption, caption.s, micro, kicker | ✅ all frames | ✅ | ✅ | ✅ | 🟡 | Wraps `Text`; token fonts with `relativeTo:` so Dynamic Type scales; no size below 12 G0-18 to G0-25: `UsoolUI/Primitives/UsoolText.swift`, `UsoolTextTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
+| `ArabicText` | quran, l, m, s; `hidden` | ✅ 00, 01, 08, lessons | ✅ | ✅ | ✅ | 🟡 | Amiri; `.environment(\.layoutDirection, .rightToLeft)` on this view only; `AttributedString` with `accessibilitySpeechLanguage = "ar"`; extra line spacing token G0-18 to G0-25: `UsoolUI/Primitives/ArabicText.swift`, `ArabicTextTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
+| `UsoolButton` | primary (green pill 56), secondary (white pill 44 with green text), on-dark (white on black), ghost link | ✅ 04, 05, 00, 02 | ✅ | ✅ | ✅ | 🟡 | `ButtonStyle`s. Primary is `#007A00`, never `#009000` G0-18 to G0-25: `UsoolUI/Primitives/UsoolButton.swift`, `UsoolButtonTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
+| `IconButton` | 44 round, white with border | ✅ 02 header, lessons back | ✅ | ✅ | ✅ | 🟡 | Initializer requires an accessibility label (no label-less init) G0-18 to G0-25: `UsoolUI/Primitives/IconButton.swift`, `IconButtonTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
+| `Card` | default (white, 1 pt border, r20), feature (black, r22), tint-gold, tint-green, outlined-gold (next prayer) | ✅ everywhere | ✅ | ✅ | ✅ | 🟡 | G0-18 to G0-25: `UsoolUI/Primitives/Card.swift`, `CardTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
+| `Tag` | essential (green), recommended (gold), school (×5), neutral | ✅ 02, 03, 06 | ✅ | ✅ | ✅ | 🟡 | Text label always present G0-18 to G0-25: `UsoolUI/Primitives/Tag.swift`, `TagTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
+| `ProgressBar` | green, gold; heights 5 and 6 | ✅ 02, 03 | ✅ | ✅ | ✅ | 🟡 | `.accessibilityValue("27 percent")` G0-18 to G0-25: `UsoolUI/Primitives/ProgressBar.swift`, `ProgressBarTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
 | `SegmentedProgress` | n segments: done green, current gold, todo grey | ✅ 05 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | `Chip` / `ChipGroup` | single-select; school-coloured selected | ✅ 01, 03, 13 | ⬜ | ⬜ | ⬜ | ⬜ | `.isSelected` trait; group announces "1 of 5" |
 | `OptionCard` | radio option with label + sub-label; selected (2 pt green) | ✅ 01 | ⬜ | ⬜ | ⬜ | ⬜ | |
@@ -70,10 +70,10 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 
 | Component | Variants / states | Proto | Code | Preview | Test | A11y | Notes |
 |---|---|---|---|---|---|---|---|
-| `UsoolTabBar` | 5 tabs: Today, Path, Prayer, Words, Heart; active green 700, inactive muted 600 | ✅ 02, 03, 07, 09, 10 | ⬜ | ⬜ | ⬜ | ⬜ | Custom bar over a `TabView` with the system bar hidden; 78 pt + safe area; icons + labels always; `.isSelected` and "Tab, 2 of 5" |
-| `ScreenHeader` | greeting line + title + right icon buttons | ✅ 02, 03, 07 | ⬜ | ⬜ | ⬜ | ⬜ | Greeting shows Hijri date; title has `.isHeader` |
+| `UsoolTabBar` | 5 tabs: Today, Path, Prayer, Words, Heart; active green 700, inactive muted 600 | ✅ 02, 03, 07, 09, 10 | ✅ | ✅ | ✅ | 🟡 | Custom bar over a `TabView` with the system bar hidden; 78 pt + safe area; icons + labels always; `.isSelected` and "Tab, 2 of 5" G0-18 to G0-25: `UsoolUI/Navigation/UsoolTabBar.swift`, `UsoolTabBarTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
+| `ScreenHeader` | greeting line + title + right icon buttons | ✅ 02, 03, 07 | ✅ | ✅ | ✅ | 🟡 | Greeting shows Hijri date; title has `.isHeader` G0-18 to G0-25: `UsoolUI/Navigation/ScreenHeader.swift`, `ScreenHeaderTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
 | `LessonTopBar` | back, position ("1 / 8") | ⚠️ 04 | ⬜ | ⬜ | ⬜ | ⬜ | Prototype 04 shows "2 / 4" for lesson 3; must derive from data |
-| `LessonHeader` | kicker (Stage · Lesson n of m), title, meta (min read · Essential) | ✅ all lessons | ⬜ | ⬜ | ⬜ | ⬜ | |
+| `LessonHeader` | kicker (Stage · Lesson n of m), title, meta (min read · Essential) | ✅ all lessons | ✅ | ✅ | ✅ | 🟡 | G0-18 to G0-25: `UsoolUI/Navigation/LessonHeader.swift`, `LessonHeaderTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
 | `SectionHeading` | h2, h3 inside lessons | ✅ lessons | ⬜ | ⬜ | ⬜ | ⬜ | `.accessibilityAddTraits(.isHeader)` and heading level for the rotor |
 | `NextLessonButton` | "Next: {title}" / "Check your understanding" / end of path | ✅ lessons, 7.8 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | `SettingsList` | grouped rows, toggles, pickers | ⬜ **NEW** | ⬜ | ⬜ | ⬜ | ⬜ | No Settings screen in prototype; styled `Form` sections in tokens |

@@ -25,6 +25,13 @@ public struct UsoolButton: View {
             }
         }
 
+        /// Disabled is grey with muted text, not a faded copy: it stays legible (4.5:1) and is not colour-only.
+        static let disabledFill = UsoolColor.Surface.muted
+        static let disabledForeground = UsoolColor.Text.muted
+
+        func fill(isEnabled: Bool) -> Color? { isEnabled ? fill : (self == .ghost ? nil : Self.disabledFill) }
+        func foreground(isEnabled: Bool) -> Color { isEnabled ? foreground : Self.disabledForeground }
+
         var border: Color? { self == .secondary ? UsoolColor.Border.default : nil }
         var height: CGFloat { (self == .primary || self == .onDark) ? 56 : 44 }
         var fillsWidth: Bool { self == .primary || self == .onDark }
@@ -56,7 +63,7 @@ public struct UsoolButton: View {
 
     public var body: some View {
         Button(action: trigger) {
-            UsoolText(title, style: variant.textStyle, weight: .bold, color: variant.foreground, alignment: .center)
+            ButtonTitle(title: title, variant: variant)
         }
         .buttonStyle(UsoolButtonStyle(variant: variant))
         .disabled(!isEnabled)
@@ -80,7 +87,7 @@ struct UsoolButtonChrome<Label: View>: View {
             .padding(.vertical, UsoolSpace.scale[6])
             .frame(maxWidth: variant.fillsWidth ? .infinity : nil, minHeight: variant.height)
             .background {
-                if let fill = variant.fill { Capsule().fill(fill) }
+                if let fill = variant.fill(isEnabled: isEnabled) { Capsule().fill(fill) }
             }
             .overlay {
                 if let border = variant.border { Capsule().strokeBorder(border, lineWidth: 1) }
@@ -96,11 +103,8 @@ struct UsoolButtonStyle: ButtonStyle {
     let variant: UsoolButton.Variant
     @Environment(\.isEnabled) private var isEnabled
 
-    static let disabledOpacity = 0.45
-
     static func opacity(isPressed: Bool, isEnabled: Bool) -> Double {
-        guard isEnabled else { return disabledOpacity }
-        return isPressed ? UsoolMotion.pressOpacity : 1
+        isEnabled && isPressed ? UsoolMotion.pressOpacity : 1
     }
 
     func makeBody(configuration: Configuration) -> some View {
@@ -119,8 +123,22 @@ struct UsoolButtonBody: View {
 
     var body: some View {
         UsoolButtonChrome(variant: variant, isPressed: isPressed, isEnabled: isEnabled) {
-            UsoolText(title, style: variant.textStyle, weight: .bold, color: variant.foreground, alignment: .center)
+            ButtonTitle(title: title, variant: variant, isEnabled: isEnabled)
         }
+    }
+}
+
+private struct ButtonTitle: View {
+    let title: LocalizedStringKey
+    let variant: UsoolButton.Variant
+    var isEnabled: Bool?
+    @Environment(\.isEnabled) private var environmentEnabled
+
+    var body: some View {
+        UsoolText(
+            title, style: variant.textStyle, weight: .bold,
+            color: variant.foreground(isEnabled: isEnabled ?? environmentEnabled), alignment: .center
+        )
     }
 }
 

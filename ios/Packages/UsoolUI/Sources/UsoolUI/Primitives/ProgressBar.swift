@@ -56,6 +56,7 @@ public struct ProgressBar: View {
             }
             .clipShape(shape)
             .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isStaticText)
             .accessibilityLabel(label.map { Text($0) } ?? Text("Progress", bundle: .module))
             .accessibilityValue(accessibilityText)
     }

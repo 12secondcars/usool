@@ -77,7 +77,7 @@ struct IconButtonBody: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: min(glyphSize, 28), height: min(glyphSize, 28))
-                    .foregroundStyle(style.iconColor)
+                    .foregroundStyle(isEnabled ? style.iconColor : UsoolButton.Variant.disabledForeground)
                     .accessibilityHidden(true)
             }
             .frame(width: IconButton.diameter, height: IconButton.diameter)

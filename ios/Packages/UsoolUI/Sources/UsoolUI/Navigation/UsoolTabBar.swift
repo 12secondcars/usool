@@ -66,8 +66,7 @@ public struct UsoolTabBar: View {
         .padding(.bottom, Self.bottomPadding)
         .frame(maxWidth: .infinity)
         .frame(height: Self.height)
-        // Labels stop growing at AX1; the large content viewer carries the rest (03 §8).
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        // Labels scale with Dynamic Type and shrink to fit their slot; the large content viewer carries the rest.
         .background(alignment: .top) {
             UsoolColor.Surface.card
                 .overlay(alignment: .top) { UsoolColor.Border.default.frame(height: 1) }
@@ -96,6 +95,8 @@ private struct TabBarItem: View {
                     verbatim: tab.title, style: .micro, weight: isSelected ? .bold : .semibold, color: color,
                     alignment: .center
                 )
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             }
             .frame(
                 minWidth: UsoolTabBar.minimumTabSize.width, maxWidth: .infinity,
