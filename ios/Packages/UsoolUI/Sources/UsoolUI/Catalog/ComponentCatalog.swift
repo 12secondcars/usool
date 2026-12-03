@@ -17,6 +17,16 @@ public struct ComponentCatalog: View {
         case usoolTabBar = "UsoolTabBar"
         case screenHeader = "ScreenHeader"
         case lessonHeader = "LessonHeader"
+        case phraseBlock = "PhraseBlock"
+        case quranBlock = "QuranBlock"
+        case quoteBlock = "QuoteBlock"
+        case stepCard = "StepCard"
+        case checklistCard = "ChecklistCard"
+        case callout = "Callout"
+        case keyPoints = "KeyPoints"
+        case wordLinks = "WordLinks"
+        case nextLessonButton = "NextLessonButton"
+        case sectionHeading = "SectionHeading"
 
         var id: String { rawValue }
     }
@@ -76,6 +86,16 @@ private struct CatalogPageView: View {
         case .usoolTabBar: TabBarCatalogPage()
         case .screenHeader: ScreenHeaderCatalogPage()
         case .lessonHeader: LessonHeaderCatalogPage()
+        case .phraseBlock: PhraseBlockCatalogPage()
+        case .quranBlock: QuranBlockCatalogPage()
+        case .quoteBlock: QuoteBlockCatalogPage()
+        case .stepCard: StepCardCatalogPage()
+        case .checklistCard: ChecklistCardCatalogPage()
+        case .callout: CalloutCatalogPage()
+        case .keyPoints: KeyPointsCatalogPage()
+        case .wordLinks: WordLinksCatalogPage()
+        case .nextLessonButton: NextLessonButtonCatalogPage()
+        case .sectionHeading: SectionHeadingCatalogPage()
         }
     }
 }
