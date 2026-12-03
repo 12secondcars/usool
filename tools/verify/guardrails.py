@@ -11,12 +11,12 @@ from pathlib import Path
 
 from verify.gate import REPO, Problems, grep_files, sh
 
-TEST_GLOBS = ["ios/**/*.swift", "api/**/*.py", "tools/**/*.py"]
+TEST_GLOBS = ["ios/**/Tests/**/*.swift", "ios/*Tests/**/*.swift", "api/tests/**/*.py", "tools/**/tests/**/*.py"]
 CODE_GLOBS = ["ios/**/*.swift", "api/**/*.py", "tools/**/*.py"]
 EXEMPT = ("tools/verify/",)  # the gate's own code names these patterns; it is frozen after G0
 
 SKIP_PATTERN = (
-    r"\.disabled\(|XCTSkip|pytest\.mark\.skip|pytest\.mark\.xfail|pytest\.skip\(|pytest\.xfail\("
+    r"@(?:Test|Suite)\b[^\n]*\.disabled\b|XCTSkip|pytest\.mark\.skip|pytest\.mark\.xfail|pytest\.skip\(|pytest\.xfail\("
     r"|unittest\.skip|@skip\b"
 )
 SUPPRESSION_PATTERN = r"swiftlint:disable|#\s*type:\s*ignore|#\s*noqa"

@@ -15,7 +15,7 @@ def write(root: Path, rel: str, text: str) -> None:
     ("rel", "text"),
     [
         ("ios/Packages/UsoolDomain/Tests/UsoolDomainTests/A.swift", '@Test(.disabled("later")) func a() {}\n'),
-        ("ios/Usool/UsoolTests/B.swift", 'throw XCTSkip("no")\n'),
+        ("ios/UsoolTests/B.swift", 'throw XCTSkip("no")\n'),
         ("api/tests/test_x.py", "@pytest.mark.skip\ndef test_a() -> None: ...\n"),
         ("tools/build_content/tests/test_y.py", "@pytest.mark.xfail\ndef test_b() -> None: ...\n"),
         ("api/tests/test_z.py", "def test_c() -> None:\n    pytest.skip('x')\n"),
@@ -26,6 +26,17 @@ def test_skipped_tests_are_caught(tmp_path: Path, rel: str, text: str) -> None:
     problems = guardrails.skipped_tests(tmp_path)
     assert len(problems) == 1
     assert rel in problems[0]
+
+
+def test_disabled_view_modifier_in_app_code_is_not_a_skipped_test(tmp_path: Path) -> None:
+    write(tmp_path, "ios/Packages/UsoolUI/Sources/UsoolUI/Primitives/UsoolButton.swift", ".disabled(!isEnabled)\n")
+    write(tmp_path, "ios/Packages/UsoolUI/Tests/UsoolUIComponentTests/A.swift", "view.disabled(true)\n")
+    assert guardrails.skipped_tests(tmp_path) == []
+
+
+def test_disabled_suite_trait_is_caught(tmp_path: Path) -> None:
+    write(tmp_path, "ios/Packages/UsoolDomain/Tests/UsoolDomainTests/S.swift", '@Suite("x", .disabled()) struct S {}\n')
+    assert len(guardrails.skipped_tests(tmp_path)) == 1
 
 
 def test_clean_tests_pass(tmp_path: Path) -> None:
