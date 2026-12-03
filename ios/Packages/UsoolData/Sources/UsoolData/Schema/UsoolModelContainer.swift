@@ -19,13 +19,16 @@ public enum UsoolModelContainer {
     public static let storeProtection = FileProtectionType.complete
 
     /// The on-disk store. Its folder and files use `storeProtection`.
-    public static func onDisk(url: URL) throws -> ModelContainer {
+    public static func onDisk(
+        url: URL,
+        protection control: some FileProtectionControl = LiveFileProtection()
+    ) throws -> ModelContainer {
         let directory = url.deletingLastPathComponent()
-        let protection: [FileAttributeKey: Any] = [.protectionKey: storeProtection]
         try FileManager.default.createDirectory(
-            at: directory, withIntermediateDirectories: true, attributes: protection
+            at: directory, withIntermediateDirectories: true,
+            attributes: [.protectionKey: storeProtection]
         )
-        try FileManager.default.setAttributes(protection, ofItemAtPath: directory.path())
+        try control.set(storeProtection, atPath: directory.path())
 
         let configuration = ModelConfiguration(schema: schema, url: url)
         let container = try ModelContainer(
@@ -34,7 +37,7 @@ public enum UsoolModelContainer {
         for suffix in ["", "-wal", "-shm"] {
             let path = url.path() + suffix
             if FileManager.default.fileExists(atPath: path) {
-                try FileManager.default.setAttributes(protection, ofItemAtPath: path)
+                try control.set(storeProtection, atPath: path)
             }
         }
         return container
