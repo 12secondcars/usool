@@ -107,13 +107,32 @@ struct UsoolAPIClientRouteTests {
         #expect(names == ["lat", "lon"])
     }
 
-    @Test("G1-26 GET /fasting decodes")
+    @Test("G1-26 GET /fasting decodes and echoes the date")
     func fasting() async throws {
-        let (api, host) = client(status: 200, json: #"{"suhurEnds":"05:58","iftar":"16:41","lengthMinutes":643}"#)
-        let result = try await api.fasting(area: AreaKey(latitude: 43.6532, longitude: -79.3832))
+        let (api, host) = client(
+            status: 200,
+            json: #"{"date":"2026-11-29","suhurEnds":"05:58","iftar":"16:41","lengthMinutes":643}"#
+        )
+        let result = try await api.fasting(area: AreaKey(latitude: 43.6532, longitude: -79.3832), date: "2026-11-29")
         #expect(result.iftar == "16:41")
+        #expect(result.date == "2026-11-29")
         let url = try #require(StubURLProtocol.requests(for: host).first?.url)
         #expect(url.query?.contains("lat=43.65") == true)
+    }
+
+    @Test("G1-26 GET /fasting sends the date query item exactly as given")
+    func fastingQuery() async throws {
+        let (api, host) = client(
+            status: 200,
+            json: #"{"date":"2026-03-08","suhurEnds":"05:58","iftar":"16:41","lengthMinutes":643}"#
+        )
+        _ = try await api.fasting(area: AreaKey(latitude: 43.6532, longitude: -79.3832), date: "2026-03-08", method: 2)
+        let url = try #require(StubURLProtocol.requests(for: host).first?.url)
+        let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
+        #expect(components.path == "/fasting")
+        let items = (components.queryItems ?? []).reduce(into: [String: String]()) { $0[$1.name] = $1.value }
+        #expect(items == ["lat": "43.65", "lon": "-79.38", "date": "2026-03-08", "method": "2"])
+        #expect(components.queryItems?.count == 4)
     }
 
     @Test("G1-26 GET /nisab decodes")
@@ -147,24 +166,60 @@ struct UsoolAPIClientRouteTests {
 
 @Suite("G1-26 UsoolAPIClient errors and privacy")
 struct UsoolAPIClientErrorTests {
-    @Test("G1-26 429 maps to rateLimited")
+    @Test("G1-26 429 with Retry-After maps to rateLimited carrying the seconds")
     func rateLimited() async {
-        let (api, _) = client(status: 429, json: #"{"detail":"Too many requests"}"#)
-        await #expect(throws: UsoolAPIError.rateLimited) { try await api.config() }
+        let (api, _) = client(status: 429, json: #"{"detail":"Too many requests"}"#, headers: ["Retry-After": "30"])
+        await #expect(throws: UsoolAPIError.rateLimited(retryAfter: 30)) { try await api.config() }
     }
 
-    @Test("G1-26 502 maps to upstreamUnavailable")
+    @Test("G1-26 429 without Retry-After carries nil")
+    func rateLimitedNoHeader() async {
+        let (api, _) = client(status: 429, json: #"{"detail":"Too many requests"}"#)
+        await #expect(throws: UsoolAPIError.rateLimited(retryAfter: nil)) { try await api.config() }
+    }
+
+    @Test("G1-26 502 with Retry-After maps to upstreamUnavailable carrying the seconds")
     func badGateway() async {
-        let (api, _) = client(status: 502, json: #"{"detail":"Upstream"}"#)
-        await #expect(throws: UsoolAPIError.upstreamUnavailable) {
-            try await api.prayerTimes(area: AreaKey(latitude: 43.6532, longitude: -79.3832))
+        let (api, _) = client(status: 502, json: #"{"detail":"Upstream"}"#, headers: ["Retry-After": "5"])
+        await #expect(throws: UsoolAPIError.upstreamUnavailable(retryAfter: 5)) {
+            try await api.prayerTimes(area: AreaKey(latitude: 43.6532, longitude: -79.3832), from: "2026-11-29")
         }
     }
 
-    @Test("G1-26 503 maps to serviceUnavailable")
+    @Test("G1-26 502 without Retry-After carries nil")
+    func badGatewayNoHeader() async {
+        let (api, _) = client(status: 502, json: #"{"detail":"Upstream"}"#)
+        await #expect(throws: UsoolAPIError.upstreamUnavailable(retryAfter: nil)) {
+            try await api.fasting(area: AreaKey(latitude: 43.6532, longitude: -79.3832), date: "2026-11-29")
+        }
+    }
+
+    @Test("G1-26 503 with Retry-After maps to serviceUnavailable carrying the seconds")
     func serviceUnavailable() async {
+        let (api, _) = client(status: 503, json: #"{"detail":"Down"}"#, headers: ["Retry-After": "120"])
+        await #expect(throws: UsoolAPIError.serviceUnavailable(retryAfter: 120)) { try await api.directory() }
+    }
+
+    @Test("G1-26 503 without Retry-After carries nil")
+    func serviceUnavailableNoHeader() async {
         let (api, _) = client(status: 503, json: #"{"detail":"Down"}"#)
-        await #expect(throws: UsoolAPIError.serviceUnavailable) { try await api.directory() }
+        await #expect(throws: UsoolAPIError.serviceUnavailable(retryAfter: nil)) { try await api.directory() }
+    }
+
+    @Test("G1-26 422 maps to invalidRequest on prayer-times, fasting and report-content")
+    func unprocessable() async {
+        let body = #"{"detail":[{"loc":["query","from"],"msg":"out of range","type":"value_error"}]}"#
+        let area = AreaKey(latitude: 43.6532, longitude: -79.3832)
+        let (a, _) = client(status: 422, json: body)
+        await #expect(throws: UsoolAPIError.invalidRequest) { try await a.prayerTimes(area: area, from: "2020-01-01") }
+        let (b, _) = client(status: 422, json: body)
+        await #expect(throws: UsoolAPIError.invalidRequest) { try await b.fasting(area: area, date: "bad") }
+        let (c, _) = client(status: 422, json: body)
+        await #expect(throws: UsoolAPIError.invalidRequest) {
+            try await c.reportContent(
+                lessonId: "free text", blockId: "b", contentVersion: "1", appVersion: "1", message: "m"
+            )
+        }
     }
 
     @Test("G1-26 an undocumented status maps to unexpectedStatus")
