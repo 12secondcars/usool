@@ -108,7 +108,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 | `ChecklistCard` | "Before you begin", "Make wudu again after any of these" | ✅ 06, 07, 08 | ✅ | ✅ | ✅ | 🟡 G1-37 to G1-40: `UsoolUI/Blocks/ChecklistCard.swift`, `ChecklistCardTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
 | `Callout` | note, learning-aid disclaimer | ✅ 08, 12 | ✅ | ✅ | ✅ | 🟡 G1-37 to G1-40: `UsoolUI/Blocks/Callout.swift`, `CalloutTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
 | `DataTable` | 2 to 4 columns | ✅ 08b, 7.2 | ✅ | ✅ | ✅ | 🟡 | `ViewThatFits` or `dynamicTypeSize.isAccessibilitySize` switches to stacked rows G1-41/42: `UsoolUI/Content/DataTable.swift`, `DataTableTests.swift`, catalog page. A11y 🟡: catalog audit not yet run on this page. |
-| `PrayerStep` | "Step n of 12 · Standing", title, instruction, PhraseBlock, school note | ✅ 08 | ⬜ | ⬜ | ⬜ | ⬜ | |
+| `PrayerStep` | "Step n of 12 · Standing", title, instruction, PhraseBlock, school note | ✅ 08 | ✅ | ✅ | ✅ | 🟡 | G1-43: `UsoolUI/Prayer/PrayerStep.swift`, `PrayerStepTests.swift`, catalog page. Label is data; figure is decorative; phrases use the PhraseBlock panel (no card in a card). A11Y 🟡: catalog audit not yet run on this page. |
 
 ### 3.5 Four schools
 
@@ -116,7 +116,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 |---|---|---|---|---|---|---|---|
 | `SchoolDiffCard` | topic + 4 rulings; grouped chips when schools agree ("Shafiʿi Hanbali") | ✅ 3.2, 3.4, 6.2, 12, 08b | ✅ | ✅ | ✅ | 🟡 | User's school row highlighted **NEW** G1-41/42: `UsoolUI/Schools/SchoolDiffCard.swift`, `SchoolDiffCardTests.swift`, catalog page. A11y 🟡: catalog audit not yet run on this page. |
 | `SchoolFooter` | "This page follows the Maliki school… All four are sound…" | ✅ lessons | ✅ | ✅ | ✅ | 🟡 | Text from Content Spec G1-41/42: `UsoolUI/Schools/SchoolFooter.swift`, `SchoolFooterTests.swift`, catalog page. A11y 🟡: catalog audit not yet run on this page. |
-| `ImamCard` | school, Arabic name, full name, dates, city, summary, regions | ✅ 1.4 | ⬜ | ⬜ | ⬜ | ⬜ | |
+| `ImamCard` | school, Arabic name, full name, dates, city, summary, regions | ✅ 1.4 | ✅ | ✅ | ✅ | 🟡 | G1-43: `UsoolUI/Schools/ImamCard.swift`, `ImamCardTests.swift`, catalog page. Text is one string, one paragraph per line. A11Y 🟡: catalog audit not yet run. |
 | `SchoolFilter` | All / Hanafi / Maliki / Shafiʿi / Hanbali | ✅ 13, 13b | ⬜ | ⬜ | ⬜ | ⬜ | Defaults to user's school |
 
 ### 3.6 Prayer & tools
@@ -131,10 +131,10 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 | `ManualDial` | "No compass here? Turn the dial" slider | ✅ Qiblah | ⬜ | ⬜ | ⬜ | ⬜ | `.accessibilityAdjustableAction` |
 | `FastingCard` | suhur ends, iftar, length, note | ✅ 07 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | `AvoidTimesList` | sunrise, before noon, sunset spans | ✅ 07 | ⬜ | ⬜ | ⬜ | ⬜ | |
-| `NisabCard` | black card: updated date, gold 85 g, silver 595 g, per gram | ✅ 12 | ⬜ | ⬜ | ⬜ | ⬜ | Currency from settings |
-| `ZakatCalculator` | numeric input, three result states | ✅ 12 | ⬜ | ⬜ | ⬜ | ⬜ | `.keyboardType(.decimalPad)` |
-| `RecipientGrid` | 8 categories | ✅ 12 | ⬜ | ⬜ | ⬜ | ⬜ | |
-| `PrayerStructureTable` | prayers × units, first two aloud, sittings | ✅ 08b | ⬜ | ⬜ | ⬜ | ⬜ | |
+| `NisabCard` | black card: updated date, gold 85 g, silver 595 g, per gram | ✅ 12 | ✅ | ✅ | ✅ | 🟡 | G1-44: `UsoolUI/Tools/NisabCard.swift`, `NisabCardTests.swift`, catalog page. Plain values in, `FormatStyle.Currency`, no figures inside. Currency from settings. Inner tiles are `Text.onDark` at 12% (prototype #1F1F1F has no token). |
+| `ZakatCalculator` | numeric input, three result states | ✅ 12 | ✅ | ✅ | ✅ | 🟡 | G1-44: `UsoolUI/Tools/ZakatCalculator.swift`, `ZakatCalculatorTests.swift`, catalog page. `.keyboardType(.decimalPad)`; result comes from a caller closure; empty field shows an icon and text error. Snapshots draw a static field (ImageRenderer cannot draw a TextField). |
+| `RecipientGrid` | 8 categories | ✅ 12 | ✅ | ✅ | ✅ | 🟡 | G1-44: `UsoolUI/Tools/RecipientGrid.swift`, `RecipientGridTests.swift`, catalog page. Wrapping chips, as in the prototype. |
+| `PrayerStructureTable` | prayers × units, first two aloud, sittings | ✅ 08b | ✅ | ✅ | ✅ | 🟡 | G1-43: `UsoolUI/Prayer/PrayerStructureTable.swift`, `PrayerStructureTableTests.swift`, catalog page. Stacks from AX1. |
 
 ### 3.7 Words, Names & Heart
 

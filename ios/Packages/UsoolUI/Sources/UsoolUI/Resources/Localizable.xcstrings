@@ -145,6 +145,46 @@
     "Opens this word in Words" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Opens this word in Words" } } }
+    },
+    "Nisab today · %@" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Nisab today · %@" } } }
+    },
+    "Updated %@" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Updated %@" } } }
+    },
+    "Gold · %lld g" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Gold · %lld g" } } }
+    },
+    "Silver · %lld g" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Silver · %lld g" } } }
+    },
+    "%@ per gram" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ per gram" } } }
+    },
+    "Gold" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Gold" } } }
+    },
+    "Silver" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Silver" } } }
+    },
+    "%@, %lld grams: %@, %@ per gram" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@, %lld grams: %@, %@ per gram" } } }
+    },
+    "Done" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Done" } } }
+    },
+    "Enter your savings as a number to see the result." : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter your savings as a number to see the result." } } }
     }
   },
   "version" : "1.0"
