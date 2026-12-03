@@ -1,0 +1,30 @@
+# Copied from docs/09-content-spec.md §5.7 by tools/build_content/spec_import.py (G1-30).
+# Changes to meaning go through the content gate (CLAUDE.md rule 1).
+id: '3.5'
+lessonId: '3.5'
+questions:
+- topic: Bowing
+  prompt: What do you say when bowing (rukuʿ)?
+  options:
+  - Subhana Rabbiyal-ʿAzim
+  - Subhana Rabbiyal-Aʿla
+  - Rabbighfir li
+  answer: 0
+  why: '"Glory be to my Lord, the Magnificent" in bowing; "the Most High" in prostration.'
+- topic: Third unit
+  prompt: In the third or fourth unit of a prayer, what do you recite while standing?
+  options:
+  - Al-Fatihah and a short surah
+  - Only al-Fatihah
+  - Nothing
+  answer: 1
+  why: The short surah is added in the first two units only.
+- topic: Ending
+  prompt: How does the prayer end?
+  options:
+  - By standing up
+  - With the greeting of peace from the sitting position
+  - By saying Amin
+  answer: 1
+  why: You close by turning your head and saying "As-salamu ʿalaykum wa rahmatullah".
+passMessage: Alhamdulillah. You know the prayer from beginning to end. Pray the next prayer with the guide beside you.
