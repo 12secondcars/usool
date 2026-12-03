@@ -46,7 +46,9 @@ public struct PlannedNotification: Hashable, Sendable, Identifiable {
     /// The civil day the prayer belongs to.
     public let date: CivilDate
     public let fireAt: Date
-    /// `fireAt` on the place's wall clock: Gregorian calendar and the place's time zone set, year to minute.
+    /// `fireAt` on the place's wall clock: Gregorian calendar and the place's time zone set, year to minute. For
+    /// reading only: in the hour that repeats when clocks go back these name the first pass, so `UsoolPlatform`
+    /// builds each trigger from `fireAt`, never from these.
     public let fireComponents: DateComponents
 }
 
@@ -55,28 +57,38 @@ public struct PlannedNotification: Hashable, Sendable, Identifiable {
 public enum NotificationPlan {
     /// iOS keeps at most 64 pending local notifications; 12 days × 5 prayers = 60 leaves room (CLAUDE.md).
     public static let maxPending = 60
-    /// The rolling window ADR 007 and PRD §7.2 set: reminders for the prayers of the next 12 days.
+    /// The rolling window ADR 007 and PRD §7.2 set: 12 days of each prayer, counted from that prayer's next start.
     public static let windowDays = 12
 
-    /// Reminders for the prayers that begin in the 12 days after `now` (ADR 007's rolling window: strictly after
-    /// `now`, and no more than 12 × 24 hours later, so 12 of each prayer whatever the clocks do), in time order,
-    /// skipping prayers turned off and any time inside quiet hours (read in the schedule's zone), and never more
-    /// than `maxPending`. With all five prayers on that is 60; with prayers off or quiet hours it is fewer, never
-    /// further ahead. Pass a schedule covering today to today + 12 (the 30-day cache window does);
+    /// Reminders for the next 12 starts of each enabled prayer after `now` (ADR 007 and PRD §7.2: 12 days × 5
+    /// prayers), in time order. For each prayer these are its starts on the civil day of its next start and the
+    /// 11 days after it, so there are 12 of each whatever the clocks or the sun do: a prayer that begins a little
+    /// later each day still has 12 when the plan is rebuilt the moment it begins (its 12th start is then a little
+    /// more than 12 × 24 hours ahead), and a daylight saving change neither adds one nor drops one.
+    ///
+    /// Strictly after `now`, so a prayer that has just begun is not reminded again. A prayer turned off has none.
+    /// A start inside quiet hours (read in the schedule's zone) is skipped, not replaced by a 13th, and a date with
+    /// no times (`PrayerSchedule.unavailable`) leaves one fewer of each: fewer reminders, never ones further ahead.
+    /// So at most 60 (`maxPending`). Pass a schedule covering today to today + 12 (the 30-day cache window does);
     /// `PrayerSchedule.build` adds last night's ʿIshaʾ when it falls after midnight, so its reminder is kept.
     /// Each day's own times are used, so a daylight saving change in the window keeps every reminder at its local
     /// time (NT-5).
     public static func make(times: PrayerSchedule, prefs: NotificationPrefs, now: Date) -> [PlannedNotification] {
         let calendar = times.calendar
-        let end = now.addingTimeInterval(TimeInterval(windowDays * 86_400))
-        let due = times.days
+        let upcoming = times.days
             .flatMap { $0.prayers(for: prefs.school) }
-            .filter { prayer in
-                prayer.time > now && prayer.time <= end
-                    && prefs.enabled.contains(prayer.name)
-                    && prefs.quietHours?.contains(ClockTime.of(prayer.time, in: calendar)) != true
-            }
+            .filter { $0.time > now && prefs.enabled.contains($0.name) }
             .sorted { $0.time < $1.time }
+        // The first start met for each prayer is its next one; its 12 days run from that start's civil day.
+        var windowEnd: [PrayerName: CivilDate] = [:]
+        var due: [ScheduledPrayer] = []
+        for prayer in upcoming {
+            let end = windowEnd[prayer.name] ?? prayer.date.adding(days: windowDays)
+            windowEnd[prayer.name] = end
+            if prayer.date < end, prefs.quietHours?.contains(ClockTime.of(prayer.time, in: calendar)) != true {
+                due.append(prayer)
+            }
+        }
         return due.prefix(maxPending).map { prayer in
             PlannedNotification(
                 id: "prayer.\(prayer.date).\(prayer.name.rawValue).\(Int(prayer.time.timeIntervalSince1970))",
