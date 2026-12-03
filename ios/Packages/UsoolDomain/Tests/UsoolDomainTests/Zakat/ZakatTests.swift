@@ -62,6 +62,58 @@ struct ZakatTests {
         #expect(cad(result.due) == "$0.00")
     }
 
+    struct RoundingCase: Sendable, CustomTestStringConvertible {
+        let amount: String
+        /// `amount × 2.5%`, exact.
+        let due: String
+        let rounded: String
+        /// What the prototype shows for this amount.
+        let shown: String
+        var testDescription: String { "\(amount) → \(shown)" }
+    }
+
+    /// `shown` is the prototype's own output: the `money(n * RATE)` code in the `Zakat` frame's script, run in
+    /// JavaScriptCore on 2 Dec 2026. `toLocaleString` with two fraction digits rounds half away from zero (ECMA-402's
+    /// default `halfExpand`), where `FormatStyle.Currency` rounds half to even and shows 37.505 as $37.50.
+    @Test("The due is rounded to cents half away from zero, as the prototype shows it", arguments: [
+        // Exact half cents.
+        RoundingCase(amount: "1500.20", due: "37.505", rounded: "37.51", shown: "$37.51"),
+        RoundingCase(amount: "1192.20", due: "29.805", rounded: "29.81", shown: "$29.81"),
+        RoundingCase(amount: "1193.80", due: "29.845", rounded: "29.85", shown: "$29.85"),
+        RoundingCase(amount: "1500.60", due: "37.515", rounded: "37.52", shown: "$37.52"),
+        RoundingCase(amount: "2000.20", due: "50.005", rounded: "50.01", shown: "$50.01"),
+        RoundingCase(amount: "8000.20", due: "200.005", rounded: "200.01", shown: "$200.01"),
+        RoundingCase(amount: "9999.80", due: "249.995", rounded: "250.00", shown: "$250.00"),
+        RoundingCase(amount: "12345.40", due: "308.635", rounded: "308.64", shown: "$308.64"),
+        RoundingCase(amount: "14223.80", due: "355.595", rounded: "355.60", shown: "$355.60"),
+        RoundingCase(amount: "100000.20", due: "2500.005", rounded: "2500.01", shown: "$2,500.01"),
+        // Either side of a half cent, the QA thresholds, and ZK-1 to ZK-3.
+        RoundingCase(amount: "1500.19", due: "37.50475", rounded: "37.50", shown: "$37.50"),
+        RoundingCase(amount: "1500.21", due: "37.50525", rounded: "37.51", shown: "$37.51"),
+        RoundingCase(amount: "1192.01", due: "29.80025", rounded: "29.80", shown: "$29.80"),
+        RoundingCase(amount: "14223.36", due: "355.584", rounded: "355.58", shown: "$355.58"),
+        RoundingCase(amount: "8000", due: "200", rounded: "200", shown: "$200.00"),
+        RoundingCase(amount: "20000", due: "500", rounded: "500", shown: "$500.00"),
+        RoundingCase(amount: "1000", due: "0", rounded: "0", shown: "$0.00"),
+    ])
+    func roundedDue(_ row: RoundingCase) {
+        let result = Zakat.result(amount: dec(row.amount), nisab: nisab)
+        #expect(result.due == dec(row.due))
+        #expect(result.roundedDue == dec(row.rounded))
+        #expect(cad(result.roundedDue) == row.shown)
+    }
+
+    /// The prototype multiplies in binary floating point, so a few half cents land just below the tie there:
+    /// 1,192.60 × 0.025 is 29.814999999999998 and shows as $29.81. The domain's maths is exact `Decimal` (G1-11), so it
+    /// rounds the true 29.815 up. Of the 47,020 half-cent dues from the silver nisab to 20,000, 1,112 differ this way.
+    @Test("Exact maths: a half cent the prototype's floating point puts below the tie still rounds up")
+    func roundedDueIsExact() {
+        let result = Zakat.result(amount: dec("1192.60"), nisab: nisab)
+        #expect(result.due == dec("29.815"))
+        #expect(result.roundedDue == dec("29.82"))
+        #expect(cad(result.roundedDue) == "$29.82")
+    }
+
     @Test("ZK-5: \"1,000.50\" uses the locale's separators")
     func groupedInput() {
         #expect(Zakat.parseAmount("1,000.50", locale: canada) == dec("1000.50"))

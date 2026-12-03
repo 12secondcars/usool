@@ -52,10 +52,21 @@ public enum Zakat {
         /// The amount used: never negative (invalid or negative input counts as 0).
         public let amount: Decimal
         public let band: Band
-        /// `amount × 2.5%` when at or above the silver nisab, else 0. Exact; round only when formatting
-        /// (`FormatStyle.Currency`). The prototype rounds half away from zero (`toLocaleString`), so use
-        /// `.rounded(rule: .toNearestOrAwayFromZero)` to match it at exact half cents.
+        /// `amount × 2.5%` when at or above the silver nisab, else 0. Exact, with no rounding: show `roundedDue`.
         public let due: Decimal
+
+        /// `due` rounded to cents (two decimal places), half away from zero, as the prototype shows it: its
+        /// `toLocaleString` with two fraction digits uses ECMA-402's default `halfExpand`, so 1,500.20 gives 37.505,
+        /// shown as $37.51. Show this value. `FormatStyle.Currency` rounds half to even by default and would show
+        /// the exact `due` as $37.50; a value already at two places is printed unchanged.
+        /// The prototype multiplies in binary floating point, so at a few half cents (1,192.60 gives 29.815) it shows
+        /// the lower cent; this is exact `Decimal` maths and always rounds a true half cent up.
+        public var roundedDue: Decimal {
+            var exact = due
+            var rounded = Decimal()
+            NSDecimalRound(&rounded, &exact, 2, .plain)
+            return rounded
+        }
     }
 
     /// The calculator result. An amount exactly at a nisab counts as above it (QA ZK-4).
