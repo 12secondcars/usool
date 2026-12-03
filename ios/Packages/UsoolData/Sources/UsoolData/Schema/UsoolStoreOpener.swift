@@ -70,14 +70,17 @@ public enum UsoolStoreOpener {
             .appending(path: "\(url.lastPathComponent).migration-backup", directoryHint: .isDirectory)
     }
 
-    /// Throws only if even the in-memory fallback can't be made.
+    /// Throws only if even the in-memory fallback can't be made. Tests inject `disk` to stop the opener at any step,
+    /// and `protection` to check the class it sets.
     static func open(
         at url: URL,
         schema: Schema,
         plan: any SchemaMigrationPlan.Type,
+        disk: some StoreDisk = LiveStoreDisk(),
+        protection: some FileProtectionControl = LiveFileProtection(),
         report: (StoreOpenFailure) -> Void
     ) throws -> OpenedStore {
-        let files = StoreFiles(store: url, backup: backupDirectory(for: url))
+        let files = StoreFiles(store: url, backup: backupDirectory(for: url), disk: disk)
         func readOnly(_ step: StoreOpenFailure.Step, _ error: any Error) throws -> OpenedStore {
             let failure = StoreOpenFailure(step, error)
             report(failure)
@@ -96,7 +99,9 @@ public enum UsoolStoreOpener {
 
         let container: ModelContainer
         do {
-            container = try UsoolModelContainer.onDisk(url: url, schema: schema, plan: plan)
+            container = try disk.openStore {
+                try UsoolModelContainer.onDisk(url: url, schema: schema, plan: plan, protection: protection)
+            }
         } catch {
             do {
                 try files.restoreBackup()
@@ -118,50 +123,41 @@ public enum UsoolStoreOpener {
 }
 
 /// A store's files and its backup folder.
-private struct StoreFiles {
+private struct StoreFiles<Disk: StoreDisk> {
     let store: URL
     let backup: URL
-
-    private var manager: FileManager { .default }
+    let disk: Disk
 
     /// The SQLite file and its write-ahead log and shared-memory index.
     private var files: [URL] {
         ["", "-wal", "-shm"].map { URL(filePath: store.path(percentEncoded: false) + $0) }
     }
 
-    var hasBackup: Bool { exists(backup) }
+    var hasBackup: Bool { disk.exists(backup) }
 
     func backUp() throws {
-        try manager.createDirectory(
-            at: backup,
-            withIntermediateDirectories: true,
-            attributes: [.protectionKey: UsoolModelContainer.storeProtection]
-        )
-        for file in files where exists(file) {
-            try manager.copyItem(at: file, to: saved(file))
+        try disk.makeFolder(backup)
+        for file in files where disk.exists(file) {
+            try disk.copy(file, to: saved(file))
         }
     }
 
     /// Makes the store's files exactly what the backup holds (none, if there was no store), then drops the backup.
     func restoreBackup() throws {
-        for file in files where exists(file) {
-            try manager.removeItem(at: file)
+        for file in files where disk.exists(file) {
+            try disk.remove(file)
         }
-        for file in files where exists(saved(file)) {
-            try manager.moveItem(at: saved(file), to: file)
+        for file in files where disk.exists(saved(file)) {
+            try disk.move(saved(file), to: file)
         }
-        try manager.removeItem(at: backup)
+        try disk.remove(backup)
     }
 
     func discardBackup() throws {
-        try manager.removeItem(at: backup)
+        try disk.remove(backup)
     }
 
     private func saved(_ file: URL) -> URL {
         backup.appending(path: file.lastPathComponent)
-    }
-
-    private func exists(_ url: URL) -> Bool {
-        manager.fileExists(atPath: url.path(percentEncoded: false))
     }
 }
