@@ -139,7 +139,7 @@ usool/
 |---|---|---|
 | `Opening` | Opening | `Opening.shouldRoute(elapsed:ready:)` |
 | `Onboarding` | Welcome, Tour | `Tour.profile(for:)` |
-| `Today` | Today | `PrayerSchedule.next(after:)`, `Progress.dimensions(_:)`, `Progress.continueLesson(_:)` |
+| `Today` | Today | `PrayerSchedule.next(after:)`, `PathProgress.dimensions(_:)`, `PathProgress.continueLesson(_:)` |
 | `Path` | Path | `PathView.build(stages:progress:filter:)` |
 | `Lesson` | Lesson renderer, templates, Check-in | `Checkin.reduce(_:_:)` |
 | `Prayer` | Prayer tab, How to pray, Large steps, Reference | `PrayerSchedule.build(...)`, `PrayerSchedule.avoidWindows(...)` |
