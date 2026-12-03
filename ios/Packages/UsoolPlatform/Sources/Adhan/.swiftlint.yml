@@ -1,0 +1,17 @@
+# Vendored Adhan Swift 1.5.0 only (nested config, merged over the root .swiftlint.yml). See README.md here.
+# The .swift files are upstream's, byte for byte, so they can be checked with `diff -r` against the tag.
+# Upstream's style differs from ours in exactly these rules; they are off for this folder and nothing else.
+# The Usool custom rules (force unwraps, print, colours, fonts, Text literals) still apply here.
+disabled_rules:
+  - identifier_name
+  - line_length
+  - trailing_whitespace
+  - control_statement
+  - implicit_optional_initialization
+  - function_name_whitespace
+  - shorthand_operator
+  - function_parameter_count
+  - vertical_whitespace
+  - todo
+  - function_body_length
+  - cyclomatic_complexity
