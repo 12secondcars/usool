@@ -53,6 +53,9 @@ private struct CatalogPageView: View {
             .padding(UsoolSpace.scale[10])
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        // iOS 26 softens content under the bar; the opaque bar above makes the effect redundant, and it lowers the
+        // measured contrast of whatever sits first on the page.
+        .scrollEdgeEffectHidden(true, for: .top)
         .background(UsoolColor.Surface.canvas)
         .navigationTitle(Text(verbatim: page.rawValue))
         .navigationBarTitleDisplayMode(.inline)

@@ -25,9 +25,9 @@ struct ButtonCatalogPage: View {
     @State private var taps = 0
 
     var body: some View {
+        UsoolButton("Count a tap", action: { taps += 1 })
         UsoolText(verbatim: "Taps: \(taps)", style: .bodyS, color: UsoolColor.Text.primary)
             .accessibilityIdentifier("buttonTapCount")
-        UsoolButton("Count a tap", action: { taps += 1 })
         UsoolButton("Blocked action", isEnabled: false, action: { taps += 1 })
         UsoolButton("Secondary action", variant: .secondary, action: {})
         UsoolButton("Ghost link", variant: .ghost, action: {})
