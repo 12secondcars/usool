@@ -19,7 +19,13 @@ public enum UsoolModelContainer {
     public static let storeProtection = FileProtectionType.complete
 
     /// The on-disk store. Its folder and files use `storeProtection`.
+    /// At launch the app opens it through `UsoolStoreOpener`, which keeps the old store if a migration fails.
     public static func onDisk(url: URL) throws -> ModelContainer {
+        try onDisk(url: url, schema: schema, plan: UsoolMigrationPlan.self)
+    }
+
+    /// `onDisk(url:)` with the schema and plan injected, so DB-3 can run a migration stage that fails.
+    static func onDisk(url: URL, schema: Schema, plan: any SchemaMigrationPlan.Type) throws -> ModelContainer {
         let directory = url.deletingLastPathComponent()
         let protection: [FileAttributeKey: Any] = [.protectionKey: storeProtection]
         try FileManager.default.createDirectory(
@@ -28,9 +34,7 @@ public enum UsoolModelContainer {
         try FileManager.default.setAttributes(protection, ofItemAtPath: directory.path())
 
         let configuration = ModelConfiguration(schema: schema, url: url)
-        let container = try ModelContainer(
-            for: schema, migrationPlan: UsoolMigrationPlan.self, configurations: configuration
-        )
+        let container = try ModelContainer(for: schema, migrationPlan: plan, configurations: configuration)
         for suffix in ["", "-wal", "-shm"] {
             let path = url.path() + suffix
             if FileManager.default.fileExists(atPath: path) {
@@ -40,9 +44,17 @@ public enum UsoolModelContainer {
         return container
     }
 
-    /// A store that lives only in memory: previews, tests and the read-only fallback.
+    /// A store that lives only in memory: previews and tests.
     public static func inMemory() throws -> ModelContainer {
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         return try ModelContainer(for: schema, migrationPlan: UsoolMigrationPlan.self, configurations: configuration)
+    }
+
+    /// The fallback after a failed open: empty and in memory, so nothing reaches disk. It can't also refuse saves:
+    /// SwiftData backs an in-memory store with `/dev/null`, and `allowsSave: false` makes that store fail to load
+    /// (checked by DB-3 on iOS 26.5). `StoreMode.readOnly` is what tells the app to offer no saving.
+    static func fallback(schema: Schema) throws -> ModelContainer {
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        return try ModelContainer(for: schema, configurations: configuration)
     }
 }

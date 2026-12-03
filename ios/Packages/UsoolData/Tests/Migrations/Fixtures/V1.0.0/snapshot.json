@@ -1,0 +1,36 @@
+{
+  "models" : {
+    "CheckinAttempt" : [
+      "1.3 | 1 | 2 | 3 | 0,2,1 | 1795950650.0"
+    ],
+    "DhikrLog" : [
+      "2026-11-29 | salawat | 33"
+    ],
+    "HeartCheckin" : [
+      "ease | 1795950900.0"
+    ],
+    "LessonProgress" : [
+      "1.3 | completed | 1795950120.0 | 1795950600.0 | b12 | 0.1.0",
+      "1.4 | inProgress | 1795950700.0 | nil | b3 | 0.1.0"
+    ],
+    "NotificationSchedule" : [
+      "fajr | 1796036400.0 | fajr-2026-11-30"
+    ],
+    "PrayerLogEntry" : [
+      "2026-11-29 | fajr | 1795950240.0",
+      "2026-11-29 | zuhr | 1795971600.0"
+    ],
+    "PrayerTimesCache" : [
+      "2026-11-29 | 43.65,-79.38 | 2 | 1 | eyJmYWpyIjoiMDY6MDQifQ== | api | 1795950000.0"
+    ],
+    "Profile" : [
+      "months | hanafi | fixture intention | 1795950000.0 | 1795950060.0 | device | Toronto | 43.6532 | -79.3832 | America/Toronto | 2 | 1795950000.0"
+    ],
+    "ReflectionNote" : [
+      "1.3 | fixture note | 1795950660.0"
+    ],
+    "RemoteCache" : [
+      "nisab.CAD | e30= | 1795950000.0 | 1796036400.0"
+    ]
+  }
+}
