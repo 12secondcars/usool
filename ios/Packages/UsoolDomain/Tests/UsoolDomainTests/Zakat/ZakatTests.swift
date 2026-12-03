@@ -165,6 +165,42 @@ struct ZakatTests {
         #expect(Zakat.result(amount: value, nisab: nisab).band == .aboveBoth)
     }
 
+    @Test("ZK-5: text longer than the field cap is invalid input: 0 and below the nisab", arguments: [
+        String(repeating: "9", count: Zakat.maximumAmountLength + 1),
+        // Decimal(string:) reads 165 nines but gives nil for 166; both are over the cap and read the same way.
+        String(repeating: "9", count: 165),
+        String(repeating: "9", count: 166),
+        // The cap counts every character typed, separators included: 78 digits, 103 characters.
+        Array(repeating: "999", count: 26).joined(separator: ","),
+        // Past the 128th decimal place Decimal(string:) gives nil too.
+        "0." + String(repeating: "0", count: 128) + "1",
+    ])
+    func overLongInput(_ text: String) {
+        #expect(text.count > Zakat.maximumAmountLength)
+        #expect(Zakat.parseAmount(text, locale: canada) == 0)
+        let result = Zakat.result(text: text, locale: canada, nisab: nisab)
+        #expect(result.amount == 0)
+        #expect(result.band == .belowNisab)
+        #expect(result.band.catalogKey == "Below the nisab")
+        #expect(cad(result.roundedDue) == "$0.00")
+    }
+
+    @Test("Up to the field cap every well-formed amount is read, and extra digits never lift it over a nisab")
+    func atTheCap() {
+        #expect(Zakat.maximumAmountLength == 100)
+        let longest = String(repeating: "9", count: Zakat.maximumAmountLength)
+        #expect(Zakat.result(text: longest, locale: canada, nisab: nisab).band == .aboveBoth)
+        #expect(Zakat.result(text: " \(longest)\n", locale: canada, nisab: nisab).band == .aboveBoth)
+        let smallest = "." + String(repeating: "0", count: Zakat.maximumAmountLength - 2) + "1"
+        #expect(smallest.count == Zakat.maximumAmountLength)
+        #expect(Zakat.parseAmount(smallest, locale: canada) > 0)
+        // Decimal keeps 38 significant digits and drops the rest, so a long amount just under a nisab stays under it.
+        let justBelowSilver = "1192.00" + String(repeating: "9", count: Zakat.maximumAmountLength - 7)
+        #expect(Zakat.result(text: justBelowSilver, locale: canada, nisab: nisab).band == .belowNisab)
+        let justBelowGold = "14223.35" + String(repeating: "9", count: Zakat.maximumAmountLength - 8)
+        #expect(Zakat.result(text: justBelowGold, locale: canada, nisab: nisab).band == .aboveSilverBelowGold)
+    }
+
     @Test("Zero, negative and NaN amounts are treated as 0", arguments: ["0", "-0.01", "-20000"])
     func zeroAndNegative(_ amount: String) {
         let result = Zakat.result(amount: dec(amount), nisab: nisab)
