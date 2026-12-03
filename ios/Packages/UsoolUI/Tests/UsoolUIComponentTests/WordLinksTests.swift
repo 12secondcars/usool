@@ -46,4 +46,21 @@ struct WordLinksTests {
         #expect(WordLinks.title == "Words from this lesson")
         #expect(WordLinks.hint == "Opens this word in Words")
     }
+
+    // G1-48: a word with one label shows that label alone, with no dangling separator.
+    @Test func aSingleLabelWordShowsNoTrailingSeparator() {
+        let word = WordLinks.Word(id: "word.5", label: "wudu")
+        #expect(word.chipText == "wudu")
+        #expect(word.spokenText == "wudu")
+        #expect(word.transliteration == "wudu")
+    }
+
+    @Test func aWordWithAMeaningStillJoinsBothHalves() {
+        #expect(WordLinks.Word.samples[2].chipText == "ihsan · excellence")
+    }
+
+    @Test func singleLabelChipsAndMeaningChipsSitTogether() {
+        let words = [WordLinks.Word(id: "word.5", label: "wudu")] + WordLinks.Word.samples
+        assertSnapshot(of: WordLinks(words: words, onSelect: { _ in }).padding(22), name: "wordlinks_single_label")
+    }
 }

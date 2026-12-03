@@ -75,15 +75,15 @@ enum InlineMarkup {
 }
 
 /// Lesson text with inline bold and italic, set in a `UsoolFont` style. Wraps rather than truncating and scales with
-/// Dynamic Type like `UsoolText`.
-struct RichText: View {
+/// Dynamic Type like `UsoolText`. Public so a feature draws pack prose through the one markup parser, not its own.
+public struct RichText: View {
     private let source: String
     private let style: UsoolFont.Style
     private let weight: UsoolFonts.SansWeight?
     private let color: Color
     @ScaledMetric private var lineSpacing: CGFloat
 
-    init(
+    public init(
         _ source: String,
         style: UsoolFont.Style = .body,
         weight: UsoolFonts.SansWeight? = nil,
@@ -96,7 +96,7 @@ struct RichText: View {
         _lineSpacing = ScaledMetric(wrappedValue: UsoolFont.lineSpacing(style), relativeTo: style.relativeTo)
     }
 
-    var body: some View {
+    public var body: some View {
         Text(InlineMarkup.attributed(source, style: style, weight: weight))
             .tracking(UsoolFont.ligatureFreeTracking)
             .lineSpacing(lineSpacing)
