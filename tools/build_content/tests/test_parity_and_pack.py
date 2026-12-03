@@ -98,9 +98,9 @@ def test_pack_is_deterministic() -> None:
     second, again = pack.pack_bytes(load_content(REPO))
     assert first == second and manifest == again
     assert manifest.sha256 == pack.sha256(first)
-    assert manifest.lesson_count == 47
+    assert manifest.lesson_count == 49
     data = json.loads(first)
-    assert len(data["lessons"]) == 47 and all(lesson["review"]["status"] == "pending" for lesson in data["lessons"])
+    assert len(data["lessons"]) == 49 and all(lesson["review"]["status"] == "pending" for lesson in data["lessons"])
 
 
 def test_build_writes_the_pack_and_copies_only_into_an_existing_app_folder(tmp_path: Path) -> None:
