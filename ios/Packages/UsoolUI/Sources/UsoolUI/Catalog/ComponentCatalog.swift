@@ -33,6 +33,12 @@ public struct ComponentCatalog: View {
         case wordLinks = "WordLinks"
         case nextLessonButton = "NextLessonButton"
         case sectionHeading = "SectionHeading"
+        case prayerStep = "PrayerStep"
+        case prayerStructureTable = "PrayerStructureTable"
+        case imamCard = "ImamCard"
+        case nisabCard = "NisabCard"
+        case zakatCalculator = "ZakatCalculator"
+        case recipientGrid = "RecipientGrid"
 
         var id: String { rawValue }
     }
@@ -108,6 +114,12 @@ private struct CatalogPageView: View {
         case .wordLinks: WordLinksCatalogPage()
         case .nextLessonButton: NextLessonButtonCatalogPage()
         case .sectionHeading: SectionHeadingCatalogPage()
+        case .prayerStep: PrayerStepCatalogPage()
+        case .prayerStructureTable: PrayerStructureTableCatalogPage()
+        case .imamCard: ImamCardCatalogPage()
+        case .nisabCard: NisabCardCatalogPage()
+        case .zakatCalculator: ZakatCalculatorCatalogPage()
+        case .recipientGrid: RecipientGridCatalogPage()
         }
     }
 }
