@@ -109,7 +109,7 @@ struct NotificationPlanTests {
         #expect(plan.last?.date == Toronto.snapshotDay.adding(days: 11))
     }
 
-    @Test("The window is 12 × 24 hours from now: a prayer at its last instant is in, so only Zuhr on gives 12",
+    @Test("At the instant a prayer begins it is not reminded: Zuhr alone gives the next 12, the last 12 × 24 h on",
           arguments: [(11, 59), (12, 0)])
     func windowEdges(hour: Int, minute: Int) {
         let first = CivilDate(year: 2026, month: 12, day: 1)
@@ -122,7 +122,7 @@ struct NotificationPlanTests {
             times: schedule, prefs: NotificationPrefs(enabled: [.zuhr], school: .maliki), now: now
         )
         // At 11:59, today's Zuhr (12:00) to the 12th; at 12:00 exactly, today's has begun, so the 2nd to the 13th,
-        // whose Zuhr is the window's last instant.
+        // whose Zuhr is exactly 12 × 24 hours after now.
         let startDay = minute == 0 ? first.adding(days: 1) : first
         #expect(plan.map(\.date) == CivilDate.window(from: startDay, days: 12))
         if minute == 0 {
