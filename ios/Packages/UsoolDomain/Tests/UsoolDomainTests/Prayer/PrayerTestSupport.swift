@@ -35,8 +35,17 @@ enum Toronto {
     static let snapshotDay = CivilDate(year: 2026, month: 11, day: 29)
     static let nextDay = CivilDate(year: 2026, month: 11, day: 30)
 
+    /// The fixture's avoid spans (7:29–7:44, 11:56–12:06, 4:28–4:43) and Hijri date (19th of month 6, 1448).
+    /// The month name stands in for whatever text the API sends; the domain only passes it through.
     static let standard = APIPrayerDay(
-        date: snapshotDay, fajr: "06:04", sunrise: "07:29", zuhr: "12:06", asr: "14:24", maghrib: "16:43", isha: "18:08"
+        date: snapshotDay, fajr: "06:04", sunrise: "07:29", zuhr: "12:06", asr: "14:24", maghrib: "16:43",
+        isha: "18:08",
+        hijri: APIHijriDate(day: 19, month: 6, monthName: "(API month name)", year: 1448),
+        avoid: APIAvoidTimes(
+            sunrise: .init(start: "07:29", end: "07:44"),
+            beforeNoon: .init(start: "11:56", end: "12:06"),
+            sunset: .init(start: "16:28", end: "16:43")
+        )
     )
     static let hanafi = APIPrayerDay(
         date: snapshotDay, fajr: "06:04", sunrise: "07:29", zuhr: "12:06", asr: "15:01", maghrib: "16:43", isha: "18:08"

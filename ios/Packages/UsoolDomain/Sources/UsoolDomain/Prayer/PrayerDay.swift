@@ -16,6 +16,10 @@ public struct PrayerDay: Hashable, Sendable {
     /// Set on device days whose Fajr or ʿIshaʾ came from the high-latitude rule (PR-8). Nil for API days: what
     /// the API does at high latitudes is still to be confirmed (PRD §11 Q4).
     public let highLatitude: HighLatitudeNote?
+    /// The API's Hijri date for this civil date, or the phone's when the API sent none.
+    public let hijri: HijriDate
+    /// The API's times to avoid voluntary prayer, or the ones that follow from this day's times.
+    public let avoid: AvoidWindows
 
     /// Builds a day from times already worked out. Returns nil unless
     /// Fajr < sunrise < Zuhr < ʿAsr < Hanafi ʿAsr < Maghrib < ʿIshaʾ.
@@ -29,7 +33,9 @@ public struct PrayerDay: Hashable, Sendable {
         maghrib: Date,
         isha: Date,
         source: PrayerTimeSource,
-        highLatitude: HighLatitudeNote? = nil
+        highLatitude: HighLatitudeNote? = nil,
+        hijri: HijriDate? = nil,
+        avoid: AvoidWindows? = nil
     ) {
         let sequence = [fajr, sunrise, zuhr, asr, asrHanafi, maghrib, isha]
         guard zip(sequence, sequence.dropFirst()).allSatisfy({ $0 < $1 }) else { return nil }
@@ -43,14 +49,18 @@ public struct PrayerDay: Hashable, Sendable {
         self.isha = isha
         self.source = source
         self.highLatitude = highLatitude
+        self.hijri = hijri ?? HijriDate.offline(for: date)
+        self.avoid = avoid ?? AvoidWindows.derived(sunrise: sunrise, zuhr: zuhr, maghrib: maghrib)
     }
 
     /// Merges the API's school 1 and school 2 payloads for one date (CLAUDE.md "Hanafi ʿAsr"): every time
     /// comes from the standard payload except Hanafi ʿAsr.
     ///
     /// Returns nil when the payloads are for different dates, a clock is unreadable or the times are out of
-    /// order. The caller then calculates that date on the device; nothing is guessed. Maghrib and ʿIshaʾ
-    /// clocks earlier than Zuhr's are after midnight, so they land on the next calendar day.
+    /// order. The caller then calculates that date on the device; nothing is guessed. Maghrib, ʿIshaʾ and
+    /// sunset-window clocks earlier than Zuhr's are after midnight, so they land on the next calendar day.
+    /// The Hijri date and avoid windows come from the standard payload; if they are missing or make no sense,
+    /// the phone's Hijri date and the windows that follow from the day's times are used instead.
     public init?(standard: APIPrayerDay, hanafi: APIPrayerDay, calendar: Calendar) {
         guard standard.date == hanafi.date,
               let zuhrClock = ClockTime(standard.zuhr) else { return nil }
@@ -60,6 +70,11 @@ public struct PrayerDay: Hashable, Sendable {
             let wrapsPastMidnight = afterZuhr && clock < zuhrClock
             return (wrapsPastMidnight ? date.adding(days: 1) : date).instant(at: clock, in: calendar)
         }
+        func span(_ clocks: APIClockSpan, afterZuhr: Bool = false) -> AvoidSpan? {
+            guard let start = instant(clocks.start, afterZuhr: afterZuhr),
+                  let end = instant(clocks.end, afterZuhr: afterZuhr) else { return nil }
+            return AvoidSpan(start: start, end: end)
+        }
         guard let fajr = instant(standard.fajr),
               let sunrise = instant(standard.sunrise),
               let zuhr = instant(standard.zuhr),
@@ -67,9 +82,16 @@ public struct PrayerDay: Hashable, Sendable {
               let asrHanafi = instant(hanafi.asr),
               let maghrib = instant(standard.maghrib, afterZuhr: true),
               let isha = instant(standard.isha, afterZuhr: true) else { return nil }
+        let avoid = standard.avoid.flatMap { api -> AvoidWindows? in
+            guard let afterSunrise = span(api.sunrise),
+                  let beforeNoon = span(api.beforeNoon),
+                  let beforeSunset = span(api.sunset, afterZuhr: true) else { return nil }
+            return AvoidWindows(sunrise: afterSunrise, beforeNoon: beforeNoon, sunset: beforeSunset, source: .api)
+        }
         self.init(
             date: date, fajr: fajr, sunrise: sunrise, zuhr: zuhr, asr: asr, asrHanafi: asrHanafi,
-            maghrib: maghrib, isha: isha, source: .api
+            maghrib: maghrib, isha: isha, source: .api,
+            hijri: HijriDate.shown(api: standard.hijri, for: date), avoid: avoid
         )
     }
 
