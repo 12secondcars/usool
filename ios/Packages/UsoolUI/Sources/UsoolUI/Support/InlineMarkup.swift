@@ -184,3 +184,18 @@ struct FlowLayout: Layout {
         return (CGSize(width: widest, height: lineY + lineHeight), origins)
     }
 }
+
+#if DEBUG
+#Preview("Bold and italic") {
+    RichText("Plain text, **bold text** and *italic text*.")
+        .padding(20)
+        .background(UsoolColor.Surface.canvas)
+}
+
+#Preview("Small muted, AX3") {
+    RichText("Plain text, **bold text** and *italic text*.", style: .captionS, color: UsoolColor.Text.muted)
+        .padding(20)
+        .background(UsoolColor.Surface.canvas)
+        .dynamicTypeSize(.accessibility3)
+}
+#endif
