@@ -16,45 +16,28 @@ struct BlockCoverageTests {
         for lesson in lessons {
             for block in lesson.blocks {
                 let presentation = BlockPresentation(block)
-                #expect(!presentation.isDeferred, "\(lesson.id) \(block.id) (\(block.type.rawValue)) has no view")
+                #expect(!presentation.isLive, "\(lesson.id) \(block.id) (\(block.type.rawValue)) has no view")
                 let size = SnapshotRenderer.laidOutSize(of: LessonBlockView(presentation, settings: .init()))
                 #expect((size?.height ?? 0) > 0, "\(lesson.id) \(block.id) (\(block.type.rawValue)) drew nothing")
             }
         }
     }
 
-    @Test("G1-45 the only block types without a view yet are the three that belong to the G1-48 templates")
-    func deferredTypesAreExactlyTheLiveTemplateBlocks() throws {
-        #expect(BlockPresentation.deferredTypes == [.imams, .nisab, .zakatCalculator])
+    @Test("G1-45 the live-data block types never occur in an article or a guide")
+    func liveTypesStayOutOfArticlesAndGuides() throws {
         let store = try PackFixture.store()
         let inArticleOrGuide = store.lessons
             .filter { $0.template == .article || $0.template == .guide }
             .flatMap(\.blocks).map(\.type)
-        #expect(Set(inArticleOrGuide).isDisjoint(with: BlockPresentation.deferredTypes))
+        #expect(Set(inArticleOrGuide).isDisjoint(with: BlockPresentation.liveTypes))
     }
 
-    @Test("G1-45 every block type the pack uses outside the deferred three is exercised by the real lessons")
+    @Test("G1-45 every block type the pack uses is exercised by the real lessons")
     func everyOtherTypeOccursInThePack() throws {
         let store = try PackFixture.store()
         let used = Set(store.lessons.flatMap(\.blocks).map(\.type))
-        let expected = Set(BlockType.allCases).subtracting(BlockPresentation.deferredTypes)
-        // `BlockType.allCases` is the schema's list; a new type there must either occur in the pack or be added
-        // to this exemption on purpose, never silently skipped.
-        let notInPack = expected.subtracting(used)
+        // `BlockType.allCases` is the schema's list; a new type there must occur in the pack, never be skipped.
+        let notInPack = Set(BlockType.allCases).subtracting(used)
         #expect(notInPack.isEmpty, "block types with a view but no lesson using them: \(notInPack)")
-    }
-
-    @Test("G1-45 the shared block list renders every other template without crashing")
-    func otherTemplatesRenderThroughTheSharedList() throws {
-        let store = try PackFixture.store()
-        let others = store.lessons.filter { $0.template != .article && $0.template != .guide }
-        try #require(!others.isEmpty)
-        for lesson in others {
-            let context = LessonContext(store: store, lesson: lesson)
-            let size = SnapshotRenderer.laidOutSize(
-                of: LessonRenderer(lesson: lesson, context: context, settings: .init())
-            )
-            #expect((size?.height ?? 0) > 0, "\(lesson.id) (\(lesson.template.rawValue)) drew nothing")
-        }
     }
 }

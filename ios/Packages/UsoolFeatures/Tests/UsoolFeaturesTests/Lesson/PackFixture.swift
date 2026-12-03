@@ -41,4 +41,18 @@ enum PackFixture {
         guard let store = try? cached.get() else { return [] }
         return store.lessons.filter { $0.template == .article || $0.template == .guide }.map(\.id)
     }
+
+    /// Every lesson id in the pack, in pack order, read from the pack and never typed.
+    static var allLessonIds: [String] {
+        guard let store = try? cached.get() else { return [] }
+        return store.lessons.map(\.id)
+    }
+
+    /// The templates G1-48 added; their lessons get their own smoke snapshots.
+    static let newTemplates: Set<Template> = [.prayerSteps, .schools, .prayerTimes, .zakat]
+
+    static var newTemplateLessonIds: [String] {
+        guard let store = try? cached.get() else { return [] }
+        return store.lessons.filter { newTemplates.contains($0.template) }.map(\.id)
+    }
 }
