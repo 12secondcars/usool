@@ -1,0 +1,35 @@
+# Extracted from prototype/Quiz.dc.html (Q) by tools/extract_prototype (G0-26/27/28).
+# Text is verbatim from the prototype. Changes go through the content gate (CLAUDE.md rule 1).
+id: '1.3'
+lessonId: '1.3'
+questions:
+- topic: The three dimensions
+  prompt: Which dimension is "to worship God as though you see Him"?
+  options:
+  - 'Islam: practice'
+  - 'Iman: faith'
+  - 'Ihsan: refinement'
+  answer: 2
+  why: 'Ihsan is the state of the heart: full awareness of and reverence for God. It gives the other two their purpose.'
+- topic: The five rulings
+  prompt: Feeding a needy person, when it is not owed, falls under which ruling?
+  options:
+  - Required (fard)
+  - Commendable (mustahab)
+  - Permissible (mubah)
+  - Disliked (makruh)
+  answer: 1
+  why: A commendable act earns reward from God, and leaving it is not a sin, only a missed opportunity.
+- topic: Wudu
+  prompt: Which of these is an essential part of wudu, without which it is invalid?
+  options:
+  - Rinsing the mouth
+  - Washing the face, arms and feet
+  - Wiping the ears
+  - Saying the testimony afterward
+  answer: 1
+  why: The essentials are the intention, washing the face, arms and feet once, wiping the head, and no long break. The rest are recommended.
+passMessage: 'Alhamdulillah. Knowledge brings you closer to God when you act on it. Next up: wudu, the ritual washing.'
+next:
+  lessonId: '3.3'
+  label: Start the wudu guide

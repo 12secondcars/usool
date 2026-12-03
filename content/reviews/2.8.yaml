@@ -1,0 +1,8 @@
+lessonId: '2.8'
+contentHash: sha256:493ec0a661edebd44f0e81091122dd49bd0934cc08721d351a3aeadcd136e131
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources: []
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. No Content Spec §6.1 source row matched automatically; code-reviewer lists the sources at review.

@@ -1,0 +1,5 @@
+brew "swiftlint"
+brew "gitleaks"
+brew "xcbeautify"
+brew "uv"
+brew "supabase/tap/supabase"

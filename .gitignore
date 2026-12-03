@@ -16,3 +16,20 @@ supabase/.temp/
 # Apple signing
 *.p8
 *.mobileprovision
+
+# Build output
+build/
+DerivedData/
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+*.xcresult
+xcuserdata/
+.swiftpm/
+.build/
+
+# Content pack build output (make content)
+content/build/

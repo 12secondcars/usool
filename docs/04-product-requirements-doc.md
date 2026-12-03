@@ -418,6 +418,7 @@ On any change to location, method, school, notification prefs, the time zone, or
 | 11 | Lessons 1.1 and 1.2 missing | Built from Content Spec §4 | Complete the Path |
 | 12 | No hide-Arabic control | "Show Arabic" setting + per-block reveal | User control for week-one learners |
 | 13 | Notes always visible | Optional Face ID lock on intention and reflection notes | Notes are the most personal data in the app |
+| 14 | "fi" and "fl" drawn as ligatures ("Hanafı", "Shafıʿi" with a dotless i) | Latin ligatures off in every `UsoolText` style (`UsoolFont.ligatureFreeTracking`) | A learner reading transliterations needs the dotted i; approved by Josh, 2 Dec 2026 (H-28) |
 
 Any other difference from the prototype is a bug. The tab bar is drawn to match the prototype, not the iOS 26 system style.
 

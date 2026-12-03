@@ -1,36 +1,39 @@
 Usool – Purifying alms (zakah)
-[->Path.dc.html] 
- Stage 3 · Worship · Lesson 9
+Stage 3 · Worship · Lesson 9
 Purifying alms (zakah)
 Zakah is the third pillar: a yearly duty of 2.5% (one-fortieth) on savings that stayed above a minimum, the nisab, for a full lunar year. It isn't charged on income you spend, only on wealth that sat unused.
- Nisab today · CAD
- Updated 29 Nov 2026
- Gold · 85 g
- $14,223
- $167.33 per gram
- Silver · 595 g
- $1,192
- $2.00 per gram
- The Prophet ﷺ set the nisab in gold and silver, so its value moves with their market price.
- Try it with a number
- Cash, bank balances, stocks and funds you held all year (CAD)
- {{ result.head }}
- {{ result.due }}
- {{ result.note }}
- Who can receive it
- The destitute
- The poor
- Zakah workers
- Hearts being brought close
- Freeing captives
- People in debt
- In God's cause
- Stranded travelers
-The four schoolsWhere the schools differ on zakah
- Gold and silver jewelry you wear
-HanafiZakah is due on it, once it reaches the nisab.
-MalikiShafiʿiHanbaliNo zakah on jewelry worn in a normal amount. Gold kept as savings is always zakatable.
+Nisab today · CAD
+Updated 29 Nov 2026
+Gold · 85 g
+$14,223
+$167.33 per gram
+Silver · 595 g
+$1,192
+$2.00 per gram
+The Prophet ﷺ set the nisab in gold and silver, so its value moves with their market price.
+Try it with a number
+Cash, bank balances, stocks and funds you held all year (CAD)
+{{ result.head }}
+{{ result.due }}
+{{ result.note }}
+Who can receive it
+The destitute
+The poor
+Zakah workers
+Hearts being brought close
+Freeing captives
+People in debt
+In God's cause
+Stranded travelers
+The four schools
+Where the schools differ on zakah
+Gold and silver jewelry you wear
+Hanafi
+Zakah is due on it, once it reaches the nisab.
+Maliki
+Shafiʿi
+Hanbali
+No zakah on jewelry worn in a normal amount. Gold kept as savings is always zakatable.
 The calculator above works the same in every school. All four are sound. Follow your own school consistently, and ask a teacher of that school when something is unclear.
-[->SchoolsCompare2.dc.html] See every difference side by side
-[->Circle.dc.html] 
- This is a learning aid, not a ruling. Gold vs silver, debts and business assets all change the answer, so ask a teacher about your own zakah.
+See every difference side by side
+This is a learning aid, not a ruling. Gold vs silver, debts and business assets all change the answer, so ask a teacher about your own zakah.

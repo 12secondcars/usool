@@ -1,14 +1,13 @@
 Usool – Check-in
-[->Lesson.dc.html] 
- {{ counter }}
- {{ q.topic }}
+{{ counter }}
+{{ q.topic }}
 {{ q.prompt }}
- {{ o.text }}
- {{ verdict }}
+{{ o.text }}
+{{ verdict }}
 {{ q.why }}
 {{ nextLabel }}
 Choose an answer. There's no penalty for getting it wrong.
 {{ score }} of 3
 Alhamdulillah. Knowledge brings you closer to God when you act on it. Next up: wudu, the ritual washing.
-[->Wudu.dc.html] Start the wudu guide
+Start the wudu guide
 Try again

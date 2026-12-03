@@ -1,0 +1,441 @@
+# Extracted from prototype/SchoolsCompare.dc.html and SchoolsCompare2.dc.html (DATA) by tools/extract_prototype (G0-26/27/28).
+# Text is verbatim from the prototype. Changes go through the content gate (CLAUDE.md rule 1).
+parts:
+- part: 1
+  kicker: The four schools
+  title: Where the four schools differ
+  intro: Every difference this course points out, in two parts. This one covers purity and prayer. Choose your school to see only its rulings.
+  groups:
+  - title: Purity
+    issues:
+    - topic: What wudu requires
+      rows:
+      - schools:
+        - hanafi
+        text: 'Four things: washing the face, the arms to the elbows and the feet to the ankles, and wiping at least a quarter of the head. Intention, order and an unbroken flow are sunnah.'
+      - schools:
+        - maliki
+        text: Intention, the four washings with the whole head wiped, rubbing each part (dalk), and no long break.
+      - schools:
+        - shafii
+        text: Intention at the face, the four washings (wiping any part of the head is enough), in the Quran’s order.
+      - schools:
+        - hanbali
+        text: Intention, the four washings with the whole head wiped, rinsing the mouth and nose, saying Bismillah, in order and without a long break.
+    - topic: Touching someone of the opposite sex
+      rows:
+      - schools:
+        - hanafi
+        text: Never breaks wudu, with or without desire.
+      - schools:
+        - maliki
+        text: Breaks it only when pleasure is intended or felt.
+      - schools:
+        - shafii
+        text: Any skin-to-skin touch with a non-mahram of the opposite sex breaks it, even with no desire.
+      - schools:
+        - hanbali
+        text: Breaks it only when there is desire.
+    - topic: Touching your private part
+      rows:
+      - schools:
+        - hanafi
+        text: Does not break wudu, though washing the hands is recommended.
+      - schools:
+        - maliki
+        - shafii
+        - hanbali
+        text: Breaks wudu when touched directly with the palm or inner fingers.
+    - topic: Bleeding and vomiting
+      rows:
+      - schools:
+        - hanafi
+        text: Blood or pus that flows from a wound, and a mouthful of vomit, break wudu.
+      - schools:
+        - maliki
+        - shafii
+        - hanbali
+        text: Neither breaks wudu.
+    - topic: Eating camel meat
+      rows:
+      - schools:
+        - hanbali
+        text: Breaks wudu, following a hadith in Sahih Muslim.
+      - schools:
+        - hanafi
+        - maliki
+        - shafii
+        text: Does not break wudu.
+    - topic: What ghusl requires
+      rows:
+      - schools:
+        - hanafi
+        text: 'Three things: rinsing the mouth, rinsing the nose, and washing the whole body. Intention is sunnah.'
+      - schools:
+        - maliki
+        text: Intention, washing the whole body with rubbing, getting water through all the hair, and no long break.
+      - schools:
+        - shafii
+        text: 'Two things: intention, and washing the whole body. Rinsing the mouth and nose is sunnah.'
+      - schools:
+        - hanbali
+        text: Intention, and washing the whole body, which includes rinsing the mouth and nose.
+    - topic: Dogs
+      rows:
+      - schools:
+        - hanafi
+        text: A dog is not filth in itself, but its saliva and sweat are. A bowl it licks is washed three times.
+      - schools:
+        - maliki
+        text: Every living animal is pure, dogs and their saliva included. Washing a licked bowl seven times is an act of obedience, not cleaning filth.
+      - schools:
+        - shafii
+        - hanbali
+        text: The whole dog is filth. Anything it licks is washed seven times, once with earth.
+    - topic: How long menstruation can last
+      rows:
+      - schools:
+        - hanafi
+        text: At least three days, at most ten.
+      - schools:
+        - maliki
+        text: No minimum; at most 15 days (with the “usual plus three days” rule above).
+      - schools:
+        - shafii
+        - hanbali
+        text: At least one day and night, at most 15 days.
+  - title: Prayer
+    issues:
+    - topic: When ʿAsr begins
+      rows:
+      - schools:
+        - hanafi
+        text: When a shadow is twice its object’s length (plus its midday shadow). Many Hanafi scholars also accept the earlier time.
+      - schools:
+        - maliki
+        - shafii
+        - hanbali
+        text: When a shadow equals its object’s length (plus its midday shadow).
+    - topic: Where the hands go while standing
+      rows:
+      - schools:
+        - hanafi
+        text: Right hand over left, below the navel for men; women place them on the chest.
+      - schools:
+        - maliki
+        text: Left at the sides, in the well-known view. Folding them is also accepted.
+      - schools:
+        - shafii
+        text: Right over left, below the chest and above the navel.
+      - schools:
+        - hanbali
+        text: Right over left below the navel; placing them above it is also reported from Imam Ahmad.
+    - topic: Raising the hands
+      rows:
+      - schools:
+        - hanafi
+        - maliki
+        text: Only with the opening Allahu akbar.
+      - schools:
+        - shafii
+        - hanbali
+        text: With the opening Allahu akbar, before bowing, and on rising from the bow.
+    - topic: Bismillah before al-Fatihah
+      rows:
+      - schools:
+        - hanafi
+        text: Said silently in every unit.
+      - schools:
+        - maliki
+        text: Not said in the obligatory prayers.
+      - schools:
+        - shafii
+        text: Part of al-Fatihah, so it is required, and said aloud in the aloud prayers.
+      - schools:
+        - hanbali
+        text: Said silently.
+    - topic: Reciting al-Fatihah behind an imam
+      rows:
+      - schools:
+        - hanafi
+        text: The follower stays silent; the imam’s recitation counts for him.
+      - schools:
+        - maliki
+        - hanbali
+        text: Not required, since the imam’s recitation counts for you; many recite it in the silent prayers.
+      - schools:
+        - shafii
+        text: Every follower must recite it in every unit.
+    - topic: The words of the tashahhud
+      rows:
+      - schools:
+        - hanafi
+        - hanbali
+        text: The version taught to Ibn Masʿud.
+      - schools:
+        - maliki
+        text: The version ʿUmar taught from the pulpit (the one on this page).
+      - schools:
+        - shafii
+        text: The version narrated by Ibn ʿAbbas.
+    - topic: The dawn supplication (Qunut) in Fajr
+      rows:
+      - schools:
+        - hanafi
+        - hanbali
+        text: Not part of the Fajr prayer.
+      - schools:
+        - maliki
+        text: Recommended, said silently in the second unit, the version above.
+      - schools:
+        - shafii
+        text: Sunnah, after rising from the bow in the second unit.
+    - topic: Qunut in Witr
+      rows:
+      - schools:
+        - hanafi
+        text: Required every night, before bowing in the third unit.
+      - schools:
+        - maliki
+        text: Disliked in Witr; one report from Imam Malik allows it in the last half of Ramadan.
+      - schools:
+        - shafii
+        text: Sunnah in the second half of Ramadan.
+      - schools:
+        - hanbali
+        text: Sunnah all year.
+    - topic: The call to prayer and the iqamah
+      rows:
+      - schools:
+        - hanafi
+        - hanbali
+        text: 'The adhan above: four Allahu akbars and no repetition (15 phrases). Hanafis double the phrases of the iqamah.'
+      - schools:
+        - maliki
+        text: Two Allahu akbars at the start, and the two testimonies said quietly, then aloud (17 phrases). The iqamah is said once each, except Allahu akbar.
+      - schools:
+        - shafii
+        text: Four Allahu akbars, with the testimonies repeated quietly then aloud (19 phrases). The iqamah is mostly said once each.
+    - topic: Witr
+      rows:
+      - schools:
+        - hanafi
+        text: 'Required (wajib), not optional: three units with one greeting of peace, and the Qunut before bowing in the third.'
+      - schools:
+        - maliki
+        text: 'A confirmed sunnah: one unit, after the two units of Shafʿ.'
+      - schools:
+        - shafii
+        text: 'A confirmed sunnah: at least one unit, up to eleven; three is the least that is ideal.'
+      - schools:
+        - hanbali
+        text: 'A confirmed sunnah: at least one unit, or three or more.'
+  footer: Checked against answers from scholars of each school (SeekersGuidance, IslamQA.org’s school-by-school sections, Egypt’s Dar al-Iftaʾ, Jordan’s Iftaa Department, IslamWeb) and the classical manuals they cite. Where your local scholars differ, follow them, and ask a teacher of your school about your own situation.
+  link:
+    type: link
+    id: compare-1-link
+    label: 'Part 2: travel, fasting, zakah and daily life'
+    to: schoolsCompare:2
+- part: 2
+  kicker: The four schools
+  title: Where the schools differ, part 2
+  intro: Travel, the Friday prayer, fasting, zakah, the two ʿIds and daily life. Choose your school to see only its rulings.
+  groups:
+  - title: Travel and Friday
+    issues:
+    - topic: How long you stay a traveler
+      rows:
+      - schools:
+        - hanafi
+        text: Until you intend to stay 15 days or more in one place.
+      - schools:
+        - maliki
+        - shafii
+        text: Until you intend to stay four days or more.
+      - schools:
+        - hanbali
+        text: Until you intend to stay for more than 20 prayers.
+    - topic: Shortening the prayer
+      rows:
+      - schools:
+        - hanafi
+        text: Required (wajib) for every traveler.
+      - schools:
+        - maliki
+        - shafii
+        - hanbali
+        text: An allowance you are encouraged to take.
+    - topic: Joining two prayers
+      rows:
+      - schools:
+        - hanafi
+        text: Not allowed, except at ʿArafah and Muzdalifah during Hajj. You may pray Zuhr at the end of its time and ʿAsr at the start of its own.
+      - schools:
+        - maliki
+        text: Allowed while you are actually on the road.
+      - schools:
+        - shafii
+        - hanbali
+        text: Allowed while you count as a traveler, by bringing the later prayer forward or delaying the earlier one.
+    - topic: Fewest people for a valid Friday prayer
+      rows:
+      - schools:
+        - hanafi
+        text: Three men besides the imam.
+      - schools:
+        - maliki
+        text: Twelve local men besides the imam.
+      - schools:
+        - shafii
+        - hanbali
+        text: Forty resident men for whom it is required.
+  - title: Fasting and zakah
+    issues:
+    - topic: Breaking a Ramadan fast on purpose by eating or drinking
+      rows:
+      - schools:
+        - hanafi
+        - maliki
+        text: Make up the day and also owe the major expiation.
+      - schools:
+        - shafii
+        - hanbali
+        text: Make up the day only. The major expiation is for intercourse alone.
+    - topic: The major expiation
+      rows:
+      - schools:
+        - hanafi
+        - shafii
+        - hanbali
+        text: 'In order: fast sixty days in a row; only if you cannot, feed sixty people in need.'
+      - schools:
+        - maliki
+        text: A choice between feeding sixty people and fasting sixty days.
+    - topic: Eating or drinking by mistake
+      rows:
+      - schools:
+        - maliki
+        text: The fast continues, and the day is made up later.
+      - schools:
+        - hanafi
+        - shafii
+        - hanbali
+        text: The fast is still valid; nothing is owed.
+    - topic: Pregnant and nursing mothers
+      rows:
+      - schools:
+        - hanafi
+        text: Make up the days. No food expiation.
+      - schools:
+        - maliki
+        text: Make up the days; a nursing mother also gives the minor expiation, a pregnant one does not.
+      - schools:
+        - shafii
+        - hanbali
+        text: Make up the days, and add the minor expiation if she broke the fast only out of fear for the child.
+    - topic: Making up days after the next Ramadan arrives
+      rows:
+      - schools:
+        - hanafi
+        text: Make them up; no food expiation for the delay.
+      - schools:
+        - maliki
+        - shafii
+        - hanbali
+        text: Make them up, plus the minor expiation for each day if the delay had no valid excuse.
+    - topic: Gold and silver jewelry you wear
+      rows:
+      - schools:
+        - hanafi
+        text: Zakah is due on it, once it reaches the nisab.
+      - schools:
+        - maliki
+        - shafii
+        - hanbali
+        text: No zakah on jewelry worn in a normal amount. Gold kept as savings is always zakatable.
+    - topic: Zakat al-fitr in money
+      rows:
+      - schools:
+        - hanafi
+        text: Paying its value in cash is allowed, and often preferred. The amount is half a saʿ of wheat, or a saʿ of dates or barley.
+      - schools:
+        - maliki
+        - shafii
+        - hanbali
+        text: Given as one saʿ of the local staple food, not money.
+  - title: The two ʿIds
+    issues:
+    - topic: Extra Allahu akbars in the ʿId prayer
+      rows:
+      - schools:
+        - hanafi
+        text: Three in the first unit before reciting, and three in the second unit after reciting, before the bow.
+      - schools:
+        - maliki
+        text: Six after the opening one, and five after the one for rising.
+      - schools:
+        - shafii
+        text: Seven after the opening one, and five after the one for rising.
+      - schools:
+        - hanbali
+        text: Six after the opening one, and five in the second unit.
+    - topic: How important the ʿId prayer is
+      rows:
+      - schools:
+        - hanafi
+        text: Required (wajib).
+      - schools:
+        - maliki
+        - shafii
+        text: A confirmed sunnah.
+      - schools:
+        - hanbali
+        text: A communal obligation.
+    - topic: Takbir after the prayers at ʿId al-Adha
+      rows:
+      - schools:
+        - hanafi
+        - shafii
+        - hanbali
+        text: From Fajr on the Day of ʿArafah until ʿAsr on the 13th of Dhul-Hijjah. Hanafis hold it required.
+      - schools:
+        - maliki
+        text: Recommended after fifteen prayers, from Zuhr on ʿId day until Fajr on the fourth day.
+  - title: Daily life
+    issues:
+    - topic: Seafood
+      rows:
+      - schools:
+        - hanafi
+        text: Only fish. Most Hanafi scholars count shrimp as fish; crab, lobster, squid and shellfish are not allowed.
+      - schools:
+        - maliki
+        - shafii
+        - hanbali
+        text: All sea creatures are allowed.
+    - topic: A woman’s feet
+      rows:
+      - schools:
+        - hanafi
+        text: Not part of what she must cover, in or out of prayer, in the relied-on view. Covering them is the cautious choice.
+      - schools:
+        - maliki
+        - shafii
+        - hanbali
+        text: Must be covered, including in prayer.
+    - topic: Does a woman need a guardian (wali) to marry?
+      rows:
+      - schools:
+        - hanafi
+        text: No. An adult, sane woman may contract her own marriage before two witnesses, with a suitable match.
+      - schools:
+        - maliki
+        - shafii
+        - hanbali
+        text: Yes. Her guardian must conclude the contract; without him the marriage is not valid.
+  footer: Checked against answers from scholars of each school (SeekersGuidance, IslamQA.org’s school-by-school sections, Egypt’s Dar al-Iftaʾ, Jordan’s Iftaa Department, IslamWeb) and the classical manuals they cite. Where your local scholars differ, follow them, and ask a teacher of your school about your own situation.
+  link:
+    type: link
+    id: compare-2-link
+    label: Back to the path
+    to: path

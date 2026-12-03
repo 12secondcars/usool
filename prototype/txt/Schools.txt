@@ -1,9 +1,8 @@
 Usool – Lesson: How Islam is learned
-[->Path.dc.html] 
- 4 / 4
- Stage 1 · Foundations · Lesson 4 of 4
+4 / 4
+Stage 1 · Foundations · Lesson 4 of 4
 How Islam is learned
- 8 min read
+8 min read
 You don’t have to work out Islamic law on your own. For fourteen centuries, scholars have done that work and passed it on, teacher to student. This lesson explains how, and why you will see Muslims pray in slightly different ways.
 Where rulings come from
 Every school draws on the same sources: the Quran; the Prophet’s example (the Sunnah), known mainly through hadith; the agreement of the scholars (ijmaʿ); and careful reasoning by analogy (qiyas).
@@ -12,26 +11,30 @@ What a school of law is
 A school of law (madhhab) is two things at once: a method for reading the sources, and centuries of scholarship built on that method. Four schools came to lead Sunni Islam. They agree on everything essential, like the five daily prayers, fasting Ramadan, zakah and Hajj, and differ on secondary details.
 In 2005 the Amman Message, endorsed by leading scholars from around the world, affirmed all four as valid, alongside other recognized schools.
 The four imams
-Hanafiأبو حنيفة
- Abu Hanifa al-Nuʿman ibn Thabit
- 80–150 AH (699–767 CE) · Kufa, Iraq
- The earliest of the four, and the only one who met Companions of the Prophet ﷺ. His school is known for disciplined reasoning: analogy and juristic preference (istihsan).
- Followed today in Turkey, the Balkans, Central and South Asia, and much of the Middle East.
-Malikiمالك بن أنس
- Malik ibn Anas
- 93–179 AH (711–795 CE) · Medina
- The imam of the Prophet’s city. He compiled al-Muwatta, one of the earliest books of hadith, and gave great weight to the practice of the people of Medina.
- Followed today in North, West and Central Africa.
-Shafiʿiالشافعي
- Muhammad ibn Idris al-Shafiʿi
- 150–204 AH (767–820 CE) · Iraq, then Egypt
- A student of Malik. In Egypt he wrote al-Risala, the founding work on the method of Islamic law.
- Followed today in East Africa, Egypt, Yemen, among the Kurds, and in Malaysia and Indonesia.
-Hanbaliأحمد بن حنبل
- Ahmad ibn Hanbal
- 164–241 AH (780–855 CE) · Baghdad, Iraq
- A student of al-Shafiʿi and one of the great masters of hadith, whose school stays especially close to the wording of the texts.
- Followed today in Saudi Arabia and the Gulf.
+Hanafi
+أبو حنيفة
+Abu Hanifa al-Nuʿman ibn Thabit
+80–150 AH (699–767 CE) · Kufa, Iraq
+The earliest of the four, and the only one who met Companions of the Prophet ﷺ. His school is known for disciplined reasoning: analogy and juristic preference (istihsan).
+Followed today in Turkey, the Balkans, Central and South Asia, and much of the Middle East.
+Maliki
+مالك بن أنس
+Malik ibn Anas
+93–179 AH (711–795 CE) · Medina
+The imam of the Prophet’s city. He compiled al-Muwatta, one of the earliest books of hadith, and gave great weight to the practice of the people of Medina.
+Followed today in North, West and Central Africa.
+Shafiʿi
+الشافعي
+Muhammad ibn Idris al-Shafiʿi
+150–204 AH (767–820 CE) · Iraq, then Egypt
+A student of Malik. In Egypt he wrote al-Risala, the founding work on the method of Islamic law.
+Followed today in East Africa, Egypt, Yemen, among the Kurds, and in Malaysia and Indonesia.
+Hanbali
+أحمد بن حنبل
+Ahmad ibn Hanbal
+164–241 AH (780–855 CE) · Baghdad, Iraq
+A student of al-Shafiʿi and one of the great masters of hadith, whose school stays especially close to the wording of the texts.
+Followed today in Saudi Arabia and the Gulf.
 They knew and honored one another: Malik taught al-Shafiʿi, and al-Shafiʿi taught Ahmad.
 Why they differ
 Not because some followed the Quran and others didn’t. Differences come from which hadith reached a scholar, how strong he judged it, and how he read the Arabic. One phrase in the verse on wudu shows how this works:
@@ -45,28 +48,32 @@ If someone prays with their hands at their sides, or says Bismillah aloud, they 
 You can pray in congregation with Muslims of every school.
 Save debate for scholars. For the rest of us, good manners come first.
 Which school should you follow?
- 1
- Learn from one schoolLearning is far easier when your teacher, your mosque and your books follow the same school. Many new Muslims take the school of whoever teaches them to pray.
- 2
- Keep each act wholeDon’t take the easiest opinion from each school to build an act none of them would accept, like a wudu that breaks under two schools at once. Scholars report agreement that this kind of mixing is invalid.
- 3
- Follow another school for a sound reasonYou may follow another recognized school on a question when there is real need, but not just to escape a duty.
- 4
- Ask about your own situationFor personal questions, ask a teacher of your school rather than searching online.
+1
+Learn from one school
+Learning is far easier when your teacher, your mosque and your books follow the same school. Many new Muslims take the school of whoever teaches them to pray.
+2
+Keep each act whole
+Don’t take the easiest opinion from each school to build an act none of them would accept, like a wudu that breaks under two schools at once. Scholars report agreement that this kind of mixing is invalid.
+3
+Follow another school for a sound reason
+You may follow another recognized school on a question when there is real need, but not just to escape a duty.
+4
+Ask about your own situation
+For personal questions, ask a teacher of your school rather than searching online.
 How Usool handles it
 The step-by-step guides follow the Maliki school, as Being Muslim does. Wherever the four schools differ in a way you would notice, the lesson shows all four, and the comparison page gathers every difference in one place.
-[->SchoolsCompare.dc.html] Compare the four schools
- Key points
+Compare the four schools
+Key points
 All four schools use the same sources and agree on the essentials.
 They differ on details because of evidence, method and language, not loyalty.
 Each is valid. Learn one, follow it consistently, and respect the others.
- Words from this lesson
-[->Words.dc.html] Madhhab · school of law
-[->Words.dc.html] Fiqh · jurisprudence
-[->Words.dc.html] Ijmaʿ · consensus
-[->Words.dc.html] Qiyas · analogy
-[->Words.dc.html] Sunnah · the Prophet’s way
- Reflect
+Words from this lesson
+Madhhab · school of law
+Fiqh · jurisprudence
+Ijmaʿ · consensus
+Qiyas · analogy
+Sunnah · the Prophet’s way
+Reflect
 Have you noticed Muslims around you praying a little differently? How does knowing the reason change the way you see it?
-[->Path.dc.html] Stage complete: back to the path
-[->Lesson.dc.html] Previous: The three dimensions of Islam
+Stage complete: back to the path
+Previous: The three dimensions of Islam

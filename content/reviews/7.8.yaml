@@ -1,0 +1,12 @@
+lessonId: '7.8'
+contentHash: sha256:d306018c5dcc6922dbcea3686d420d0b919d026d3a0038e4c3916a723a2701ac
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
+- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+- 'Hadith references: collection and number (sunnah.com numbering)'
+- 'Duʿaʾ text: islamicapi.com dua entries, each checked against its cited hadith'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: (2:217); (3:103).'

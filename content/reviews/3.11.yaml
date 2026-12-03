@@ -1,0 +1,9 @@
+lessonId: '3.11'
+contentHash: sha256:e525bc6a39e8866d585ed3c303131b66c430452bf21180a61ee30d6c46d1e659
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Duʿaʾ text: islamicapi.com dua entries, each checked against its cited hadith'
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh.

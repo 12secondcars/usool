@@ -1,38 +1,44 @@
 Usool – The five daily prayers
- Toronto · Sun 29 Nov 2026
+Toronto · Sun 29 Nov 2026
 Prayer
- 19 Jumada al-Thani 1448 AH
-[->Prayer.dc.html] How to pray
- {{ p.name }} · {{ p.en }}
- {{ p.units }} units · {{ p.voice }}
- {{ p.ar }}
- {{ p.time }}
- {{ p.window }}
- Quran aloud
- Quran silent
- One block = one prayer-unit
-[->Qibla.dc.html] 
- Qiblah
- N
- 54.6°from north, NE
- The Kaʿbah is 10,496 km away
- Open the compass
- If fasting today
- Suhur ends6:04 AM
- Iftar4:43 PM
- Length10h 39m
- Mondays and Thursdays are blessed days to fast.
- Times to avoid voluntary prayer
- {{ a.label }}
- {{ a.span }}
- Before every prayer
+19 Jumada al-Thani 1448 AH
+How to pray
+{{ p.name }} · {{ p.en }}
+{{ p.units }} units · {{ p.voice }}
+{{ p.ar }}
+{{ p.time }}
+{{ p.window }}
+Quran aloud
+Quran silent
+One block = one prayer-unit
+Qiblah
+54.6°
+from north, NE
+The Kaʿbah is 10,496 km away
+Open the compass
+If fasting today
+Suhur ends
+6:04 AM
+Iftar
+4:43 PM
+Length
+10h 39m
+Mondays and Thursdays are blessed days to fast.
+Times to avoid voluntary prayer
+Sunrise
+7:29–7:44
+Before noon
+11:56–12:06
+Sunset
+4:28–4:43
+Before every prayer
 Body, clothes and place free of impurity
 In a state of purity (wudu, or ghusl if needed)
 Facing the Kaʿbah in Mecca (the qiblah)
 Covered: men navel to knee; women all but face and hands (Hanafis also allow the feet)
- Times: ISNA method. ʿAsr at one shadow-length (Maliki, Shafiʿi, Hanbali); Hanafi ʿAsr 3:01 PM.
-[->Home.dc.html] Today
-[->Path.dc.html] Path
-[->Times.dc.html] Prayer
-[->Words.dc.html] Words
-[->Heart.dc.html] Heart
+Times: ISNA method. ʿAsr at one shadow-length (Maliki, Shafiʿi, Hanbali); Hanafi ʿAsr 3:01 PM.
+Today
+Path
+Prayer
+Words
+Heart
