@@ -19,8 +19,11 @@ public struct OpenedStore: Sendable {
 /// sent to Sentry as it is.
 public struct StoreOpenFailure: Error, Equatable, Sendable, CustomStringConvertible {
     public enum Step: String, Sendable {
-        /// Putting back the backup that an earlier, unfinished open left behind.
+        /// Putting back the backup that an earlier, unfinished open left behind, or reading its marker.
         case restoreEarlierBackup
+        /// Removing a backup folder that has no completion marker: a copy that a kill cut short, or what is left of
+        /// a backup being removed. The store's own files are not touched.
+        case discardUnfinishedBackup
         /// Copying the store aside before opening it.
         case backUp
         /// Opening the store, including every pending migration stage.
@@ -45,17 +48,21 @@ public struct StoreOpenFailure: Error, Equatable, Sendable, CustomStringConverti
     public var description: String { "store \(step.rawValue) failed: \(domain) \(code)" }
 }
 
-/// Opens the on-disk store with the migration plan so that a failure can never cost the user their data.
+/// Opens the on-disk store with the migration plan so that a failure, or a kill at any step, can never cost the user
+/// their data. The store's files (`.store`, `-wal`, `-shm`) move as one unit; `StoreBackup` says how a copy of them
+/// is made, trusted and put back.
 ///
-/// 1. If a backup from an earlier open is still there, that open never finished (the app was killed mid-migration):
-///    put the backup back first.
-/// 2. Copy the store's files (`.store`, `-wal`, `-shm`) into `backupDirectory(for:)`.
+/// 1. A backup folder from an earlier launch means that launch was cut short. With its completion marker, the
+///    store's files may be half migrated: put the backup back, carrying on if an earlier try was cut short too.
+///    Without the marker, the store's files are the real ones: remove the folder and leave them alone.
+/// 2. Copy the unit into `backupDirectory(for:)`, then write the marker.
 /// 3. Open the container, which runs any pending migration stage.
-/// 4. Success: delete the backup and return `.readWrite`. Failure: put the backup back byte for byte, report the
-///    failure and return `.readOnly` with an in-memory container. Nothing on disk changes, so a later app version
-///    with a fixed stage can still migrate the same store.
+/// 4. Success: remove the backup, marker first, and return `.readWrite`. Failure: put the backup back byte for byte,
+///    report the failure and return `.readOnly` with an in-memory container. Nothing on disk changes, so a later
+///    app version with a fixed stage can still migrate the same store.
 ///
-/// The app calls this once at launch with `UsoolModelContainer.defaultStoreURL()`; DB-2 and DB-3 test it.
+/// The app calls this once at launch with `UsoolModelContainer.defaultStoreURL()`. DB-2 and DB-3 test it; the DB-3
+/// kill tests stop it before every step and relaunch.
 public enum UsoolStoreOpener {
     public static func open(
         at url: URL,
@@ -80,20 +87,27 @@ public enum UsoolStoreOpener {
         protection: some FileProtectionControl = LiveFileProtection(),
         report: (StoreOpenFailure) -> Void
     ) throws -> OpenedStore {
-        let files = StoreFiles(store: url, backup: backupDirectory(for: url), disk: disk)
+        let backup = StoreBackup(store: url, folder: backupDirectory(for: url), disk: disk, protection: protection)
         func readOnly(_ step: StoreOpenFailure.Step, _ error: any Error) throws -> OpenedStore {
             let failure = StoreOpenFailure(step, error)
             report(failure)
             return OpenedStore(container: try UsoolModelContainer.fallback(schema: schema), mode: .readOnly(failure))
         }
 
-        if files.hasBackup {
-            do { try files.restoreBackup() } catch { return try readOnly(.restoreEarlierBackup, error) }
+        switch backup.state {
+        case .complete:
+            do { try backup.restore() } catch { return try readOnly(.restoreEarlierBackup, error) }
+        case .unfinished:
+            do { try backup.discard() } catch { return try readOnly(.discardUnfinishedBackup, error) }
+        case .absent:
+            break
         }
         do {
-            try files.backUp()
+            try backup.make()
         } catch {
-            try? files.discardBackup()
+            // The store's files are untouched, so whatever this leaves is safe at the next launch: a folder without
+            // the marker is removed, and one with it holds copies of these same files.
+            try? backup.discard()
             return try readOnly(.backUp, error)
         }
 
@@ -104,7 +118,7 @@ public enum UsoolStoreOpener {
             }
         } catch {
             do {
-                try files.restoreBackup()
+                try backup.restore()
             } catch let restoreError {
                 report(StoreOpenFailure(.openAndMigrate, error))
                 return try readOnly(.restoreAfterFailure, restoreError)
@@ -113,51 +127,11 @@ public enum UsoolStoreOpener {
         }
 
         do {
-            try files.discardBackup()
+            try backup.discard()
         } catch {
-            // A backup left in place would be restored over this session's saves at the next launch.
+            // If the marker is still there, the next launch would put the backup back over this session's saves.
             return try readOnly(.discardBackup, error)
         }
         return OpenedStore(container: container, mode: .readWrite)
-    }
-}
-
-/// A store's files and its backup folder.
-private struct StoreFiles<Disk: StoreDisk> {
-    let store: URL
-    let backup: URL
-    let disk: Disk
-
-    /// The SQLite file and its write-ahead log and shared-memory index.
-    private var files: [URL] {
-        ["", "-wal", "-shm"].map { URL(filePath: store.path(percentEncoded: false) + $0) }
-    }
-
-    var hasBackup: Bool { disk.exists(backup) }
-
-    func backUp() throws {
-        try disk.makeFolder(backup)
-        for file in files where disk.exists(file) {
-            try disk.copy(file, to: saved(file))
-        }
-    }
-
-    /// Makes the store's files exactly what the backup holds (none, if there was no store), then drops the backup.
-    func restoreBackup() throws {
-        for file in files where disk.exists(file) {
-            try disk.remove(file)
-        }
-        for file in files where disk.exists(saved(file)) {
-            try disk.move(saved(file), to: file)
-        }
-        try disk.remove(backup)
-    }
-
-    func discardBackup() throws {
-        try disk.remove(backup)
-    }
-
-    private func saved(_ file: URL) -> URL {
-        backup.appending(path: file.lastPathComponent)
     }
 }

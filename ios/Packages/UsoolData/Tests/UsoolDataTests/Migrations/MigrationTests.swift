@@ -135,6 +135,9 @@ struct MigrationTests {
         let backup = UsoolStoreOpener.backupDirectory(for: url)
         try FileManager.default.createDirectory(at: backup, withIntermediateDirectories: true)
         try FileManager.default.copyItem(at: v1Fixture().store, to: backup.appending(path: "Usool.store"))
+        // An open that got as far as migrating had finished its backup, so the backup has its completion marker.
+        let marker = try StoreBackupMarker(files: ["Usool.store"]).encoded()
+        try marker.write(to: backup.appending(path: StoreBackupMarker.fileName))
         try Data(repeating: 0x5A, count: 4096).write(to: url)
         let reports = Reports()
 

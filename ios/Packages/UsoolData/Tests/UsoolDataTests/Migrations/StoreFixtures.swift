@@ -179,6 +179,28 @@ enum V1Seed {
     }
 }
 
+/// The V1 fixture as a killed app leaves it: in WAL mode, with one save (the reflection note's text) still only in
+/// `Usool.store-wal`, and `Usool.store-shm` beside it. Losing the `-wal` loses that save, so a test that compares
+/// with `expectedSnapshot()` proves the three files were kept together.
+enum WALStore {
+    static let noteText = "fixture note, saved since the last checkpoint"
+
+    static func write(from fixture: StoreFixture, at url: URL) throws {
+        // Core Data's table and column names for ReflectionNote.text; the V1 schema is frozen, so these are too.
+        let change = "UPDATE ZREFLECTIONNOTE SET ZTEXT = '\(noteText)' WHERE ZLESSONID = '1.3';"
+        try SQLiteFile.walModeCopy(of: fixture.store, to: url, applying: change)
+    }
+
+    static func expectedSnapshot(from fixture: StoreFixture) throws -> StoreSnapshot {
+        var snapshot = try fixture.expectedSnapshot()
+        let notes = snapshot.models["ReflectionNote"] ?? []
+        let changed = notes.map { $0.replacingOccurrences(of: "1.3 | fixture note |", with: "1.3 | \(noteText) |") }
+        guard changed != notes else { throw SQLiteFile.Failure(step: "expected snapshot", code: SQLITE_NOTFOUND) }
+        snapshot.models["ReflectionNote"] = changed
+        return snapshot
+    }
+}
+
 /// SQLite's online backup, to turn a live WAL-mode store into one file. Core Data keeps its connection open,
 /// so a checkpoint from outside can't switch the journal mode; the backup reads through the WAL instead.
 enum SQLiteFile {
@@ -194,6 +216,34 @@ enum SQLiteFile {
         let index = URL(filePath: destination.path(percentEncoded: false) + "-shm")
         if FileManager.default.fileExists(atPath: index.path(percentEncoded: false)) {
             try FileManager.default.removeItem(at: index)
+        }
+    }
+
+    /// Copies the one-file store at `source` to `destination` as the app leaves a store when it is killed after a
+    /// save: in WAL mode, with `-wal` holding `change` (which must touch exactly one row) not yet checkpointed into
+    /// the store file, and `-shm` beside it. The three files are copied while the connection that wrote them is
+    /// still open, with automatic checkpoints off, because closing it would checkpoint the change into the store.
+    static func walModeCopy(of source: URL, to destination: URL, applying change: String) throws {
+        let work = destination.deletingLastPathComponent().appending(path: "wal-work", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: work) }
+        let written = work.appending(path: destination.lastPathComponent)
+        try FileManager.default.copyItem(at: source, to: written)
+
+        var database: OpaquePointer?
+        defer { sqlite3_close(database) }
+        let path = written.path(percentEncoded: false)
+        try check("open", sqlite3_open_v2(path, &database, SQLITE_OPEN_READWRITE, nil))
+        guard try journalMode(database, set: "WAL") == "wal" else {
+            throw Failure(step: "journal_mode=WAL", code: SQLITE_BUSY)
+        }
+        try check("wal_autocheckpoint", sqlite3_exec(database, "PRAGMA wal_autocheckpoint=0;", nil, nil, nil))
+        try check("change", sqlite3_exec(database, change, nil, nil, nil))
+        guard sqlite3_changes(database) == 1 else { throw Failure(step: "change", code: SQLITE_NOTFOUND) }
+
+        for suffix in ["", "-wal", "-shm"] {
+            let file = URL(filePath: path + suffix)
+            try Data(contentsOf: file).write(to: URL(filePath: destination.path(percentEncoded: false) + suffix))
         }
     }
 
