@@ -20,7 +20,21 @@ def write_schema(root: Path) -> Path:
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="build_content")
     parser.add_argument(
-        "command", choices=["schema", "check", "build", "reviews", "import-spec", "quran-snapshot", "link-check-ins"]
+        "command",
+        choices=[
+            "schema",
+            "check",
+            "build",
+            "reviews",
+            "refresh-reviews",
+            "import-spec",
+            "quran-snapshot",
+            "link-check-ins",
+            "quran-packet",
+        ],
+    )
+    parser.add_argument(
+        "--from-ref", default=None, help="with quran-packet: the commit whose lessons still carry typed Arabic"
     )
     parser.add_argument("--root", type=Path, default=REPO, help="repository root (default: this checkout)")
     parser.add_argument("--review-packet", metavar="LESSON_ID", help="with build: also print a review packet")
@@ -47,6 +61,22 @@ def main(argv: list[str]) -> int:
             print(f"stopped, nothing written: {error}")
             return 1
         print(f"{args.command}: changed lessons {', '.join(done) or 'none'}; records re-stamped (still pending)")
+        return 0
+    if args.command == "quran-packet":
+        from . import quran_migration
+
+        try:
+            path = quran_migration.regenerate_packet(root, args.from_ref or quran_migration.TYPED_REF)
+        except quran_migration.MigrationError as error:
+            print(f"stopped, nothing written: {error}")
+            return 1
+        print(f"wrote {path.relative_to(root)}")
+        return 0
+    if args.command == "refresh-reviews":
+        from .reviews import refresh_pending
+
+        done = refresh_pending(root)
+        print(f"refreshed {len(done)} pending ReviewRecord(s) (still pending): {', '.join(done) or 'none'}")
         return 0
     if args.command == "reviews":
         from .reviews import create_missing

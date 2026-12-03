@@ -1,8 +1,8 @@
 lessonId: '3.7'
-contentHash: sha256:d05ffb80036fbd299d43043202c949edb1b25911d1f6743513aee6c6e3ba3f19
+contentHash: sha256:19b899d16ecb2fd51d7f251b5a4893a1c0c456d3b4ca5b174f0e17c0005c09f5
 status: pending
 reviewedBy: []
 reviewedAt: null
 sourceCheckedBy: null
 sources: []
-notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. No Content Spec §6.1 source row matched automatically; code-reviewer lists the sources at review. Front matter checkInId '3.7' added (G1-32 follow-up); the lesson body is unchanged.
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. No Content Spec §6.1 source row matched automatically; code-reviewer lists the sources at review. Front matter checkInId '3.7' added (G1-32 follow-up); the lesson body is unchanged. The record's hash covers the lesson file and its check-in file (loader.review_hash).

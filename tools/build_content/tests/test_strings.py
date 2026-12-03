@@ -1,7 +1,9 @@
 """G1-35: the String Catalogs are copied from docs/09 section 7 by a script, never typed.
 
-This file reads the doc with its own small parser (split on backticks, not the script's regexes) and diffs the
-result against the committed catalogs. It also runs the script into a temp dir to prove it is idempotent.
+This file reads the doc with its own small parser (split on backticks, not the script's regexes) and checks the
+committed catalogs and the generated report of omitted strings against it. Rule under test: every string 09 section 7
+writes is either in a catalog under a key the doc names, or listed in docs/review-packets/strings-omitted.md with its
+doc line and the reason no key could be derived. It also runs the script into a temp dir to prove it is idempotent.
 """
 
 from __future__ import annotations
@@ -15,25 +17,9 @@ from build_content import strings_import
 REPO = Path(__file__).resolve().parents[3]
 DOC = (REPO / "docs" / "09-content-spec.md").read_text(encoding="utf-8")
 RES = REPO / "ios" / "Usool" / "Resources"
+REPORT = REPO / "docs" / "review-packets" / "strings-omitted.md"
 EM_DASH = "—"
 
-# Entries the doc names but gives as an unnamed pair ("A · B") or leaves unwritten: left out, reported as TODO(content).
-OMITTED = {
-    "welcome.startQuestion.new",
-    "welcome.startQuestion.months",
-    "welcome.startQuestion.refresh",
-    "today.continueKicker",
-    "today.greeting",
-    "today.islam",
-    "today.iman",
-    "today.ihsan",
-    "notifications.prayerBegun.body",
-    "settings.privacy.analytics",
-    "empty.circleNoPartners.action",
-    "empty.mentor.action",
-    "empty.noLocation.action",
-    "empty.pathDone.body",
-}
 PREFIX = {
     "7.1": "opening",
     "7.2": "welcome",
@@ -45,17 +31,23 @@ PREFIX = {
     "7.10": "report",
 }
 PLIST_KEYS = {"NSLocationWhenInUseUsageDescription", "NSFaceIDUsageDescription"}
+CUTS = (" · (", " · Buttons:", " · row:")
+TABLE_KEYS = ("`empty.", "`error.", "`banner.")
+NO_STRING = ("n/a", "(prototype)")
 
 
-def section7() -> dict[str, list[str]]:
-    body = DOC.split("\n## 7. System copy (finished)\n", 1)[1].split("\n## 8. ", 1)[0]
-    out: dict[str, list[str]] = {}
+def section7() -> dict[str, list[tuple[int, str]]]:
+    """Section 7 split by sub-section number; every line with its 1-based line number in the doc."""
+    lines = DOC.split("\n")
+    start = lines.index("## 7. System copy (finished)")
+    end = next(i for i in range(start + 1, len(lines)) if lines[i].startswith("## 8. "))
+    out: dict[str, list[tuple[int, str]]] = {}
     current = ""
-    for line in body.splitlines():
-        m = re.match(r"### (7\.\d+) ", line)
+    for i in range(start, end):
+        m = re.match(r"### (7\.\d+) ", lines[i])
         if m:
             current = m.group(1)
-        out.setdefault(current, []).append(line)
+        out.setdefault(current, []).append((i + 1, lines[i]))
     return out
 
 
@@ -76,47 +68,73 @@ def keyed_values(line: str) -> list[tuple[str, str]]:
     return pairs
 
 
-def cut(value: str) -> str:
-    for marker in (" · (", " · Buttons:", " · row:"):
+def main_text(value: str) -> str:
+    """The value up to a variant ("· (...)", "· Buttons:", "· row:"), without the editorial note."""
+    for marker in CUTS:
         if marker in value:
             value = value.split(marker, 1)[0]
-    # editorial note for the maintainers, not copy
     return value.split(" *(Book attribution", 1)[0]
 
 
-def parse_doc() -> tuple[dict[str, str], dict[str, str]]:
-    strings: dict[str, str] = {}
-    plist: dict[str, str] = {}
-    secs = section7()
-    for num, lines in secs.items():
-        group = None
-        for line in lines:
+def full_key(num: str, group: str | None, parent: str | None, key: str, nested: bool) -> str | None:
+    """The key the doc names, in full, or None when the doc gives no path to it."""
+    if group is not None:
+        path = group if group.startswith(PREFIX[num] + ".") else f"{PREFIX[num]}.{group}"
+        return f"{path}.{key}"
+    if not nested:
+        return f"{PREFIX[num]}.{key}"
+    return f"{PREFIX[num]}.{parent}.{key}" if parent is not None else None
+
+
+def named_pairs() -> list[tuple[str, int, str | None, str, str]]:
+    """(sub-section, doc line, full key or None, bare key, value) for every key the doc writes in a list."""
+    found = []
+    for num, lines in section7().items():
+        if num not in PREFIX:
+            continue
+        group = parent = None
+        for number, line in lines:
             indent = len(line) - len(line.lstrip(" "))
-            if indent == 0:
-                group = None
-            m = re.search(r"\(`([\w.]+)\.\*`\):$", line)
-            if m and indent == 0:
-                group = m.group(1)
+            if not line.lstrip().startswith("- "):
                 continue
-            if num in PREFIX and line.lstrip().startswith("- "):
-                if indent and group is None:
+            if indent == 0:
+                group = parent = None
+                m = re.search(r"\(`([\w.]+)\.\*`\):$", line)
+                if m:
+                    group = m.group(1)
                     continue
-                for key, value in keyed_values(line):
-                    full = f"{PREFIX[num]}.{group + '.' if group else ''}{key}"
-                    strings[full] = cut(value)
-    for m in re.finditer(r"^- iOS purpose string \(`(NS\w+)`\): (.+)$", DOC, re.M):
-        plist[m.group(1)] = m.group(2)
-    intro = re.search(r"^- Intro \(verbatim\): (.+)$", DOC, re.M)
-    assert intro
-    strings["circle.intro"] = intro.group(1)
-    for line in secs["7.7"]:
+            pairs = keyed_values(line)
+            for key, value in pairs:
+                found.append((num, number, full_key(num, group, parent, key, indent > 0), key, value))
+            if indent == 0 and pairs:
+                parent = pairs[0][0]
+    return found
+
+
+def table_cells() -> list[tuple[int, str, str, str]]:
+    """(doc line, key, column, cell) for every written cell of the 7.7 table (cells that say n/a are not strings)."""
+    out = []
+    for number, line in section7()["7.7"]:
         cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
-        if len(cells) == 4 and cells[0].startswith(("`empty.", "`error.", "`banner.")):
-            key = cells[0].strip("`")
+        if len(cells) == 4 and cells[0].startswith(TABLE_KEYS):
             for name, cell in zip(("title", "body", "action"), cells[1:], strict=True):
-                if cell.startswith(("n/a", "(prototype)", "(use prototype")):
-                    continue
-                strings[f"{key}.{name}"] = cell
+                if not cell.startswith(NO_STRING):
+                    out.append((number, cells[0].strip("`"), name, cell))
+    return out
+
+
+def expected_catalog() -> tuple[dict[str, str], dict[str, str]]:
+    strings: dict[str, str] = {}
+    for _num, _, key, _, value in named_pairs():
+        if key is None:
+            continue
+        text = main_text(value)
+        if " · " not in text:
+            strings[key] = text
+    for _, key, name, cell in table_cells():
+        if " · " not in cell and not cell.startswith("(use prototype"):
+            strings[f"{key}.{name}"] = cell
+    plist = {m.group(1): m.group(2) for m in re.finditer(r"^- iOS purpose string \(`(NS\w+)`\): (.+)$", DOC, re.M)}
     return strings, plist
 
 
@@ -127,23 +145,91 @@ def load(path: Path) -> dict[str, str]:
 
 
 def test_catalog_matches_spec_section_7() -> None:
-    """G1-35: every 09 section 7 key is in Localizable.xcstrings with identical text."""
-    expected = {k: v for k, v in parse_doc()[0].items() if " · " not in v}
-    actual = load(RES / "Localizable.xcstrings")
-    assert actual == expected
-    assert len(actual) == 95
+    """G1-35: every 09 section 7 key the doc names with one written string is in Localizable.xcstrings, same text."""
+    assert load(RES / "Localizable.xcstrings") == expected_catalog()[0]
 
 
-def test_omitted_keys_are_exactly_the_documented_todo_list() -> None:
-    parsed = parse_doc()[0]
-    unnamed = {k for k, v in parsed.items() if " · " in v}
-    assert unnamed <= OMITTED
-    assert set(strings_import.build()[2]) == OMITTED
-    assert not (set(load(RES / "Localizable.xcstrings")) & OMITTED)
+def test_prayer_descriptions_use_the_key_path_the_doc_writes() -> None:
+    """The doc names `today.prayerDesc.*`: the section prefix is not added a second time."""
+    catalog = load(RES / "Localizable.xcstrings")
+    wanted = {f"today.prayerDesc.{n}" for n in ("fajr", "zuhr", "asr", "asrHanafi", "maghrib", "isha")}
+    assert wanted <= set(catalog)
+    assert not [k for k in catalog if k.startswith("today.today")]
+    assert not [k for k in catalog if re.match(r"(\w+)\.\1\.", k)]
+
+
+def test_every_key_the_doc_names_is_in_the_catalog_or_the_report() -> None:
+    catalog = load(RES / "Localizable.xcstrings")
+    report = REPORT.read_text(encoding="utf-8")
+    for _, number, key, bare, _ in named_pairs():
+        if key is not None and key in catalog:
+            continue
+        assert f"`{key}`" in report or f"`{bare}`" in report, f"line {number}: {key or bare}"
+        assert f"## docs/09 line {number}\n" in report
+    for number, key, name, _ in table_cells():
+        assert f"{key}.{name}" in catalog or f"`{key}.{name}`" in report, f"line {number}: {key}.{name}"
+
+
+def segments(num: str, line: str) -> list[str]:
+    """The written pieces of one doc line: split on " · ", keys and their notes removed."""
+    if num == "7.7":
+        cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+        if len(cells) != 4 or not cells[0].startswith(TABLE_KEYS):
+            return []
+        pieces = [p for cell in cells[1:] if not cell.startswith(NO_STRING) for p in cell.split(" · ")]
+        return [p.strip() for p in pieces if p.strip()]
+    text = line.strip().removeprefix("- ").split(" *(Book attribution", 1)[0]  # the doc's note to its maintainers
+    if re.search(r"\(`[\w.]+\.\*`\):$", text) or text.startswith("iOS purpose string") or not text:
+        return []
+    text = re.sub(r"(?:`[\w.]+`(?: / )?)+(?: \([^)]*\))?: ", "", text)
+    return [p.strip() for p in text.split(" · ") if p.strip()]
+
+
+def test_every_string_in_section_7_is_in_the_catalog_or_the_report() -> None:
+    """Nothing is silently dropped: each written piece of every 7.x line is in a catalog value or in the report."""
+    catalog = "\n".join(load(RES / "Localizable.xcstrings").values())
+    plist = "\n".join(load(RES / "InfoPlist.xcstrings").values())
+    report = REPORT.read_text(encoding="utf-8")
+    checked = 0
+    for num, lines in section7().items():
+        if num in ("", "7.3") or not num:
+            continue  # the intro paragraph; 7.3 is tour copy, which lives in the content pack (09 section 7 intro)
+        for number, line in lines:
+            if line.startswith(("### ", "|---", "| Key |")) or line.strip() in ("", "---"):
+                continue
+            for piece in segments(num, line):
+                checked += 1
+                assert piece in catalog or piece in plist or piece in report, f"line {number}: {piece!r}"
+    assert checked > 150
+
+
+def test_the_report_names_the_strings_the_review_found_dropped() -> None:
+    report = REPORT.read_text(encoding="utf-8")
+    for needle in (
+        "`unsure`",  # welcome school notes
+        "Sections and labels",  # every 7.9 label
+        "Lock my notes with Touch ID",
+        "Lock my notes with your passcode",
+        "(if no intention)",
+        "Reset everything",
+        "row: {name} · {time}",
+        "`today.greeting`",
+    ):
+        assert needle in report, needle
+    for number in (
+        next(n for n, line in section7()["7.2"] if line.startswith("- School notes")),
+        next(n for n, line in section7()["7.9"] if line.startswith("Sections and labels")),
+    ):
+        assert f"## docs/09 line {number}\n" in report
+
+
+def test_report_is_the_scripts_output_and_has_no_em_dash() -> None:
+    assert REPORT.read_text(encoding="utf-8") == strings_import.report_text()
+    assert EM_DASH not in REPORT.read_text(encoding="utf-8")
 
 
 def test_infoplist_catalog_has_purpose_strings() -> None:
-    plist = parse_doc()[1]
+    plist = expected_catalog()[1]
     assert set(plist) == PLIST_KEYS
     assert load(RES / "InfoPlist.xcstrings") == plist
 
@@ -151,7 +237,7 @@ def test_infoplist_catalog_has_purpose_strings() -> None:
 def test_opening_dedication_is_byte_for_byte() -> None:
     """The Opening dedication is religiously significant: exact UTF-8 bytes from 09 7.1."""
     catalog = load(RES / "Localizable.xcstrings")
-    lines = section7()["7.1"]
+    lines = [line for _, line in section7()["7.1"]]
     for key in ("bismillah", "dedication", "sadaqahJariyah", "begin", "firstTime"):
         prefix = f"- `{key}`: "
         want = next(ln for ln in lines if ln.startswith(prefix)).removeprefix(prefix)
@@ -167,11 +253,13 @@ def test_no_em_dashes() -> None:
 
 
 def test_script_is_idempotent_and_committed_catalogs_are_current(tmp_path: Path) -> None:
-    strings_import.write(tmp_path)
-    first = {p.name: p.read_bytes() for p in tmp_path.glob("*.xcstrings")}
-    strings_import.write(tmp_path)
-    second = {p.name: p.read_bytes() for p in tmp_path.glob("*.xcstrings")}
-    assert set(first) == {"Localizable.xcstrings", "InfoPlist.xcstrings"}
+    report = tmp_path / "strings-omitted.md"
+    strings_import.write(tmp_path, report)
+    first = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    strings_import.write(tmp_path, report)
+    second = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    assert set(first) == {"Localizable.xcstrings", "InfoPlist.xcstrings", "strings-omitted.md"}
     assert first == second
-    for name, data in first.items():
-        assert (RES / name).read_bytes() == data, f"{name} is stale: run python -m build_content.strings_import"
+    for name in ("Localizable.xcstrings", "InfoPlist.xcstrings"):
+        assert (RES / name).read_bytes() == first[name], f"{name} is stale: run python -m build_content.strings_import"
+    assert REPORT.read_bytes() == first["strings-omitted.md"]

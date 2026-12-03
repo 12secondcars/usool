@@ -377,7 +377,12 @@ def ct9_reviews(content: Content, launch: bool = False) -> CheckResult:
         problems.append(f"content/reviews/{lesson_id}.yaml has no lesson")
     total = len(content.lesson_hashes)
     summary = f"{total - len(problems)}/{total} current; {pending} pending Josh's approval"
-    return _result("CT-9", "reviews", problems, summary)
+    covered = len(content.covered_check_ins)
+    notes = [
+        f"check-ins are covered: each record's hash is over the lesson file plus its check-in file ({covered} lessons "
+        "have one); changing a check-in makes that lesson's record stale"
+    ]
+    return _result("CT-9", "reviews", problems, summary, notes)
 
 
 def ct10_check_ins(content: Content) -> CheckResult:

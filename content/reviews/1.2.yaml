@@ -5,8 +5,8 @@ reviewedBy: []
 reviewedAt: null
 sourceCheckedBy: null
 sources:
-- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
-- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); the snapshot is pinned in content/sources/quran-uthmani.json (its hash is in content/sources/SOURCES.md); only the download, not the content, was approved, on 2 Dec 2026 (H-16)'
+- 'Quran English: our own renderings, checked through the content gate (Content Spec §6.3); this record''s status says where that stands'
 - 'Hadith references: collection and number (sunnah.com numbering)'
 - 'Content Spec §6.4 references to verify: Quran 51:56, 2:30–31, 2:37, 6:164, 30:30, 16:36, 33:40, 67:2; Sahih al-Bukhari 1385'
-notes: 'Copied verbatim from docs/09-content-spec.md §4 by tools/build_content/spec_import.py (G1-29); the §6.4 source check of lesson 1.2 is still to do; awaiting Josh. References cited in the text: Quran 16:36; Quran 2:30–31; Quran 30:30; Quran 51:56; Quran 67:2; Quran 6:164; Sahih al-Bukhari 1385.'
+notes: 'Copied verbatim from docs/09-content-spec.md §4 by tools/build_content/spec_import.py (G1-29); the §6.4 source check of lesson 1.2 is still to do; awaiting Josh. References cited in the text: Quran 16:36; Quran 2:30–31; Quran 2:37; Quran 30:30; Quran 33:40; Quran 51:56; Quran 67:2; Quran 6:164; Sahih al-Bukhari 1385.'

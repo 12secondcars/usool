@@ -2,14 +2,19 @@
 
     cd tools && uv run python -m build_content.strings_import
 
-Writes ``ios/Usool/Resources/Localizable.xcstrings`` and ``InfoPlist.xcstrings``. The script only slices
-``docs/09-content-spec.md`` and moves its text, byte for byte, into the catalogs (the Opening dedication
-included). It never rewords or "fixes" anything. A doc that doesn't have the expected shape is refused.
+Writes ``ios/Usool/Resources/Localizable.xcstrings`` and ``InfoPlist.xcstrings``, and the report
+``docs/review-packets/strings-omitted.md``. The script only slices ``docs/09-content-spec.md`` and moves its text,
+byte for byte, into the catalogs (the Opening dedication included). It never rewords, "fixes" or invents anything. A
+doc that doesn't have the expected shape is refused.
 
-Left out on purpose (reported as ``TODO(content)``, printed on every run): an entry the doc gives as an unnamed
-pair ("A · B", two strings with no key for the second) or leaves unwritten. Values with a trailing variant
-("· (on devices without Face ID) ...", "· Buttons: ...") keep only the first, named string.
-Lesson text, check-ins and tour copy are not in the catalog (they live in the content pack).
+The rule: every string section 7 writes is in a catalog under a key the doc names, or it is listed in the report with
+its doc line and the reason no key could be derived. Nothing is dropped silently and no key name is invented. A string
+is left out of the catalog when
+ - the doc names one key for a value that holds " · " (a pair of strings or a literal separator; the doc does not say);
+ - it is a variant ("· (on devices without Face ID) ...", "· Buttons: ...", "· row: ...") with no key of its own;
+ - the doc lists it without any key, or under a parent that gives no key path;
+ - the doc leaves the cell unwritten ("use prototype ...").
+Lesson text, check-ins and tour copy (7.3) are not in the catalog (they live in the content pack).
 """
 
 from __future__ import annotations
@@ -17,11 +22,14 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 DOC = REPO / "docs" / "09-content-spec.md"
 OUT = REPO / "ios" / "Usool" / "Resources"
+REPORT = REPO / "docs" / "review-packets" / "strings-omitted.md"
 
 PREFIX = {
     "7.1": "opening",
@@ -36,29 +44,57 @@ PREFIX = {
 _KEY = re.compile(r"(?:^|\s·\s)`(?P<key>[A-Za-z][\w.]*)`(?: \([^)]*\))?: ")
 _GROUP = re.compile(r"\(`(?P<prefix>[\w.]+)\.\*`\):$")
 _PLIST = re.compile(r"^- iOS purpose string \(`(?P<key>NS\w+)`\): (?P<text>.+)$")
-_INTRO = re.compile(r"^- Intro \(verbatim\): (?P<text>.+)$")
 _VARIANT_CUTS = (" · (", " · Buttons:", " · row:")
 _EDITORIAL = re.compile(r" \*\(Book attribution wording final only after.*\)\*$")
-_SKIP_CELLS = ("n/a", "(prototype)", "(use prototype")
+_SKIP_CELLS = ("n/a", "(prototype)")
+_UNWRITTEN_CELL = "(use prototype"
 _TABLE_KEYS = ("`empty.", "`error.", "`banner.")
+
+# Lines that are notes for the maintainers, not copy. Listed (not skipped silently) in the report.
+_NOT_COPY = (
+    ("All UI strings live in", "an introduction to the section"),
+    ("The compass on iOS needs no separate permission", "a note about the old v1.0 string"),
+    ("v1.0's `error.compassDenied`", "a note about the old v1.0 string"),
+    ("- Partner data (names", "a rule about the data source, not copy"),
+)
+
+REASON_PAIR = (
+    "the doc names one key for this value and the value holds ' · ': it may be one string with a literal "
+    "separator or two strings, and the doc does not say, so it is not guessed"
+)
+REASON_VARIANT = "a variant written after ' · ' with no key of its own in the doc"
+REASON_NO_PATH = "the doc names `{key}` but gives no key path to it (the parent line has no key)"
+REASON_NO_KEY = "the doc writes this without naming any key"
+REASON_UNWRITTEN = "the doc leaves this unwritten ('use prototype ...')"
 
 
 class StringsError(ValueError):
     pass
 
 
-def _sections(doc: str) -> dict[str, list[str]]:
-    start = doc.find("\n## 7. System copy (finished)\n")
-    if start < 0:
-        raise StringsError("section 7 not found in docs/09")
-    body = doc[start:].split("\n## 8. ", 1)[0]
-    out: dict[str, list[str]] = {}
+@dataclass
+class Omission:
+    """One doc line with at least one string that is not in a catalog, and why (label is a key or a short name)."""
+
+    line_no: int
+    line: str
+    items: list[tuple[str, str]] = field(default_factory=list)
+
+
+def _sections(doc: str) -> dict[str, list[tuple[int, str]]]:
+    lines = doc.split("\n")
+    try:
+        start = lines.index("## 7. System copy (finished)")
+        end = next(i for i in range(start + 1, len(lines)) if lines[i].startswith("## 8. "))
+    except (ValueError, StopIteration) as error:
+        raise StringsError("section 7 not found in docs/09") from error
+    out: dict[str, list[tuple[int, str]]] = {}
     current = ""
-    for line in body.splitlines():
-        m = re.match(r"### (7\.\d+) ", line)
+    for i in range(start, end):
+        m = re.match(r"### (7\.\d+) ", lines[i])
         if m:
             current = m.group(1)
-        out.setdefault(current, []).append(line)
+        out.setdefault(current, []).append((i + 1, lines[i]))
     return out
 
 
@@ -71,93 +107,105 @@ def _pairs(body: str) -> list[tuple[str, str]]:
     return pairs
 
 
-def _clean(value: str) -> str:
+def _split_variant(value: str) -> tuple[str, str | None]:
+    """(the written string, a variant that follows it or None), without the maintainers' editorial note."""
     for marker in _VARIANT_CUTS:
-        value = value.split(marker, 1)[0]
-    return _EDITORIAL.sub("", value)
+        if marker in value:
+            main, variant = value.split(marker, 1)
+            return _EDITORIAL.sub("", main), marker.removeprefix(" · ") + variant
+    return _EDITORIAL.sub("", value), None
 
 
-def build(doc_text: str | None = None) -> tuple[dict[str, str], dict[str, str], list[str]]:
-    """Return (strings, plist strings, omitted keys)."""
+def build(doc_text: str | None = None) -> tuple[dict[str, str], dict[str, str], list[Omission]]:
+    """Return (strings, plist strings, omissions)."""
     doc = doc_text if doc_text is not None else DOC.read_text(encoding="utf-8")
     strings: dict[str, str] = {}
-    omitted: list[str] = []
+    omissions: dict[int, Omission] = {}
     sections = _sections(doc)
+
+    def omit(line_no: int, line: str, label: str, reason: str) -> None:
+        omissions.setdefault(line_no, Omission(line_no, line)).items.append((label, reason))
 
     for num, prefix in PREFIX.items():
         group: str | None = None
-        for line in sections.get(num, []):
+        parent: str | None = None
+        for line_no, line in sections.get(num, []):
+            if _PLIST.match(line):
+                continue
             m = re.match(r"^(\s*)- (.*)$", line)
             if not m:
+                if line.strip() not in ("", "---") and not line.startswith("#") and not _is_not_copy(line):
+                    omit(line_no, line, "unnamed strings", REASON_NO_KEY)
                 continue
             indent, body = len(m.group(1)), m.group(2)
             if indent == 0:
-                group = None
+                group = parent = None
                 g = _GROUP.search(body)
                 if g:
                     group = g.group("prefix")
                     continue
-            elif group is None:
-                # A nested list under a parent that gives no key path: its members are unnamed.
+            if _is_not_copy(line):
                 continue
-            if _PLIST.match(line):
+            pairs = _pairs(body)
+            if not pairs:
+                omit(line_no, line, "unnamed strings", REASON_NO_KEY)
                 continue
-            for key, value in _pairs(body):
-                full = f"{prefix}.{group + '.' if group else ''}{key}"
-                text = _clean(value)
+            if indent == 0:
+                parent = pairs[0][0]
+            for key, value in pairs:
+                path = _path(prefix, group, parent, key, nested=indent > 0)
+                text, variant = _split_variant(value)
+                if path is None:
+                    omit(line_no, line, key, REASON_NO_PATH.format(key=key))
+                    continue
                 if " · " in text:
-                    omitted.append(full)
+                    omit(line_no, line, path, REASON_PAIR)
                 else:
-                    strings[full] = text
+                    strings[path] = text
+                if variant is not None:
+                    omit(line_no, line, path, REASON_VARIANT)
 
-    for ln in sections.get("7.8", []):
-        m = _INTRO.match(ln)
-        if m:
-            strings["circle.intro"] = m.group("text")
+    for line_no, line in sections.get("7.7", []):
+        _table_row(line_no, line, strings, omit)
 
     plist = {}
     for ln in doc.splitlines():
         m = _PLIST.match(ln)
         if m:
             plist[m.group("key")] = m.group("text")
-
-    _table(sections.get("7.7", []), strings, omitted)
-
-    # The nested start-question choices are unnamed pairs: kept out of the catalog, named in the report.
-    return strings, plist, sorted(set(omitted) | set(_unnamed_choices(sections)))
+    return strings, plist, [omissions[n] for n in sorted(omissions)]
 
 
-def _unnamed_choices(sections: dict[str, list[str]]) -> list[str]:
-    keys = []
-    inside = False
-    for ln in sections.get("7.2", []):
-        if ln.startswith("- `startQuestion`"):
-            inside = True
+def _path(prefix: str, group: str | None, parent: str | None, key: str, nested: bool) -> str | None:
+    """The full key, built only from names the doc writes; None when the doc gives no path to it."""
+    if group is not None:
+        # A group header writes the full path ("`today.prayerDesc.*`"): the section prefix is already in it.
+        head = group if group.startswith(prefix + ".") else f"{prefix}.{group}"
+        return f"{head}.{key}"
+    if not nested:
+        return f"{prefix}.{key}"
+    return f"{prefix}.{parent}.{key}" if parent is not None else None
+
+
+def _is_not_copy(line: str) -> bool:
+    return any(line.startswith(start) for start, _ in _NOT_COPY)
+
+
+def _table_row(line_no: int, line: str, strings: dict[str, str], omit: Callable[[int, str, str, str], None]) -> None:
+    cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
+    if len(cells) != 4 or not cells[0].startswith(_TABLE_KEYS):
+        return
+    key = cells[0].strip("`")
+    for name, cell in zip(("title", "body", "action"), cells[1:], strict=True):
+        full = f"{key}.{name}"
+        if cell.startswith(_SKIP_CELLS):
             continue
-        if inside:
-            m = re.match(r"^  - `(\w+)`: ", ln)
-            if not m:
-                break
-            keys.append(f"welcome.startQuestion.{m.group(1)}")
-    return keys
-
-
-def _table(lines: list[str], strings: dict[str, str], omitted: list[str]) -> None:
-    for line in lines:
-        cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
-        if len(cells) != 4 or not cells[0].startswith(_TABLE_KEYS):
-            continue
-        key = cells[0].strip("`")
-        for name, cell in zip(("title", "body", "action"), cells[1:], strict=True):
-            full = f"{key}.{name}"
-            if cell.startswith(_SKIP_CELLS):
-                if cell.startswith("(use prototype"):
-                    omitted.append(full)
-                continue
-            if " · " in cell:
-                omitted.append(full)
-            else:
-                strings[full] = cell
+        if cell.startswith(_UNWRITTEN_CELL):
+            omit(line_no, line, full, REASON_UNWRITTEN)
+        elif " · " in cell:
+            omit(line_no, line, full, REASON_PAIR)
+        else:
+            strings[full] = cell
 
 
 def _catalog(values: dict[str, str]) -> str:
@@ -169,23 +217,76 @@ def _catalog(values: dict[str, str]) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
 
 
-def write(out: Path = OUT) -> list[str]:
-    strings, plist, omitted = build()
+def report_text(doc_text: str | None = None) -> str:
+    doc = doc_text if doc_text is not None else DOC.read_text(encoding="utf-8")
+    strings, _, omissions = build(doc)
+    sections = _sections(doc)
+    out = [
+        "# Strings in 09 section 7 that are not in the String Catalogs",
+        "",
+        "Generated by `python -m build_content.strings_import` (tools/build_content/strings_import.py). Do not edit.",
+        "",
+        "Rule: every string section 7 writes is in `Localizable.xcstrings` or `InfoPlist.xcstrings` under a key the "
+        "doc names, or it is listed here with its doc line and the reason no key could be derived. Nothing is dropped "
+        "silently, no key name is invented and no copy is written by the script. Each entry quotes the doc line "
+        "verbatim. Josh or the orchestrator decides what to do with each (for example, name a key in 09).",
+        "",
+        f"{len(strings)} strings are in the catalog; {len(omissions)} doc lines have something that is not.",
+        "",
+    ]
+    for item in omissions:
+        out += [f"## docs/09 line {item.line_no}", "", f"> {item.line}", ""]
+        out += [f"- `{label}`: {reason}" for label, reason in item.items]
+        out.append("")
+    out += ["## Lines that are not copy, or not in the catalog by design", ""]
+    for line_no, line in sections.get("7.3", []):
+        if line.strip() and not line.startswith("#"):
+            out += [f"- docs/09 line {line_no} (7.3 Tour): tour copy lives in the content pack, not the catalog", ""]
+            out += [f"  > {line}", ""]
+    for num in sections:
+        for line_no, line in sections[num]:
+            for start, why in _NOT_COPY:
+                if line.startswith(start):
+                    out += [f"- docs/09 line {line_no}: {why}", "", f"  > {line}", ""]
+    heading_done = False
+    for num in sections:
+        for line_no, line in sections[num]:
+            note = _EDITORIAL.search(line)
+            if note is None:
+                continue
+            if not heading_done:
+                out += ["## Editorial notes cut from a value", ""]
+                heading_done = True
+            out += [
+                f"- docs/09 line {line_no}: the trailing note to the maintainers is not copy and is not in the catalog",
+                "",
+                f"  > {note.group(0).strip()}",
+                "",
+            ]
+    return "\n".join(out)
+
+
+def write(out: Path = OUT, report: Path = REPORT) -> list[Omission]:
+    strings, plist, omissions = build()
     for text in (*strings.values(), *plist.values()):
         if "—" in text:
             raise StringsError("em dash in system copy")
     out.mkdir(parents=True, exist_ok=True)
     (out / "Localizable.xcstrings").write_text(_catalog(strings), encoding="utf-8")
     (out / "InfoPlist.xcstrings").write_text(_catalog(plist), encoding="utf-8")
-    return omitted
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(report_text(), encoding="utf-8")
+    return omissions
 
 
 def main() -> int:
-    omitted = write()
+    omissions = write()
     strings, plist, _ = build()
     print(f"wrote {len(strings)} strings and {len(plist)} Info.plist strings to {OUT}")
-    for key in omitted:
-        print(f"TODO(content): {key} (unnamed pair or unwritten in 09 section 7)")
+    print(f"wrote {REPORT.relative_to(REPO)}: {len(omissions)} doc lines with strings not in the catalog")
+    for item in omissions:
+        for label, _ in item.items:
+            print(f"TODO(content): {label} (docs/09 line {item.line_no}, see the report)")
     return 0
 
 

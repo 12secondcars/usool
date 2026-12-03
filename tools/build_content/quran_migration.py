@@ -10,6 +10,9 @@ any file is written. It is idempotent: with no typed ``ar`` left it does nothing
 
 from __future__ import annotations
 
+import difflib
+import subprocess
+import tempfile
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
@@ -157,11 +160,35 @@ def first_difference(prototype: str, snapshot: str) -> str:
     return f"character {i}: prototype {describe(prototype)}, snapshot {describe(snapshot)}"
 
 
+def _describe(text: str) -> str:
+    return " ".join(f"U+{ord(c):04X} {unicodedata.name(c, '(unnamed)')}" for c in text) or "(nothing)"
+
+
+def all_differences(prototype: str, snapshot: str) -> list[str]:
+    """Every position where the two strings differ, one entry each (character index counted in the prototype)."""
+    if prototype == snapshot:
+        return ["identical"]
+    out: list[str] = []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, prototype, snapshot, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        if tag == "replace" and i2 - i1 == j2 - j1:
+            out += [
+                f"character {i1 + k}: prototype {_describe(prototype[i1 + k])}, snapshot {_describe(snapshot[j1 + k])}"
+                for k in range(i2 - i1)
+            ]
+            continue
+        note = {"insert": " (inserted)", "delete": " (deleted)", "replace": ""}[tag]
+        where = f"character {i1}" if i2 - i1 <= 1 else f"characters {i1} to {i2 - 1}"
+        out.append(f"{where}: prototype {_describe(prototype[i1:i2])}, snapshot {_describe(snapshot[j1:j2])}{note}")
+    return out
+
+
 def diff_packet(changes: list[BlockChange]) -> str:
     rows = []
     for c in changes:
         label = f"{c.lesson_id} {c.block_id}, {c.ref}" + (f" ({c.span})" if c.span else "")
-        cells = [label, c.prototype_ar, c.snapshot_ar, first_difference(c.prototype_ar, c.snapshot_ar)]
+        cells = [label, c.prototype_ar, c.snapshot_ar, "<br>".join(all_differences(c.prototype_ar, c.snapshot_ar))]
         rows.append("| " + " | ".join(cell.replace("\n", " ").replace("|", "\\|") for cell in cells) + " |")
     return "\n".join(
         [
@@ -173,12 +200,46 @@ def diff_packet(changes: list[BlockChange]) -> str:
             "copied from content/sources/quran-uthmani.json. The verse separator between whole verses is "
             "`quran.VERSE_SEPARATOR` (U+06DD between spaces).",
             "",
-            "| Block | Prototype | Snapshot | First difference |",
+            "| Block | Prototype | Snapshot | Every difference |",
             "| --- | --- | --- | --- |",
             *rows,
             "",
         ]
     )
+
+
+TYPED_REF = "6e1554f^"  # the commit before G0-31 moved the typed Quran Arabic out of the lesson files
+
+
+def regenerate_packet(root: Path, ref: str = TYPED_REF) -> Path:
+    """Rebuild the comparison packet from the lesson files as they were at ``ref`` (still carrying the typed Arabic)
+    and the pinned snapshot. Writes only the packet; no lesson, allowlist or record is touched."""
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        (work / "content" / "lessons").mkdir(parents=True)
+        (work / "content" / "sources").mkdir(parents=True)
+        for name in ("quran-uthmani.json", "SOURCES.md"):
+            (work / "content" / "sources" / name).write_bytes((root / "content" / "sources" / name).read_bytes())
+        listing = subprocess.run(
+            ["git", "-C", str(root), "ls-tree", "--name-only", ref, "content/lessons/"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if listing.returncode != 0:
+            raise MigrationError(f"git cannot list content/lessons at {ref}: {listing.stderr.strip()}")
+        for name in listing.stdout.split():
+            shown = subprocess.run(
+                ["git", "-C", str(root), "show", f"{ref}:{name}"],
+                capture_output=True,
+                check=True,
+            )
+            (work / name).write_bytes(shown.stdout)
+        changes = plan(work)
+    path = root / PACKET_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(diff_packet(changes), encoding="utf-8")
+    return path
 
 
 def _append_allowlist(root: Path, entries: list[dict[str, Any]]) -> None:
@@ -255,6 +316,12 @@ BUTTON_REASON = (
 )
 
 
+BUTTON_REASON_NO_NEXT = (
+    "Primary button (PRD 6.5): a lesson with a check-in shows 'Check your understanding'; "
+    "this prototype frame ends without a Next link, so the button follows its last line"
+)
+
+
 def _button_entry(root: Path, lesson_id: str, lesson: dict[str, Any]) -> dict[str, Any] | None:
     """The CT-11 allowlist entry for the check-in button, or None when the prototype frame already shows it."""
     frame = LESSON_FRAMES.get(lesson_id)
@@ -269,19 +336,20 @@ def _button_entry(root: Path, lesson_id: str, lesson: dict[str, Any]) -> dict[st
         for e in yaml.safe_load((root / ALLOWLIST_FILE).read_text(encoding="utf-8"))["entries"]
         if e["lessonId"] == lesson_id
     ]
-    if CHECK_IN_BUTTON in lines or any(e.reason == BUTTON_REASON for e in earlier):
+    if CHECK_IN_BUTTON in lines or any(e.reason in (BUTTON_REASON, BUTTON_REASON_NO_NEXT) for e in earlier):
         return None
     lines = apply_allowlist(lines, [], earlier)[0]
     if not lines:
         return None
     label = (lesson.get("next") or {}).get("label")
     last = lines[-1]
+    replaces_next = last == label
     return {
         "lessonId": lesson_id,
         "kind": "replaced",
         "prototype": [last],
-        "content": [CHECK_IN_BUTTON] if last == label else [last, CHECK_IN_BUTTON],
-        "reason": BUTTON_REASON,
+        "content": [CHECK_IN_BUTTON] if replaces_next else [last, CHECK_IN_BUTTON],
+        "reason": BUTTON_REASON if replaces_next else BUTTON_REASON_NO_NEXT,
         "reviewRecord": f"content/reviews/{lesson_id}.yaml",
     }
 

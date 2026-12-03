@@ -239,6 +239,15 @@ entries:
   - Check your understanding
   reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
   reviewRecord: content/reviews/3.5.yaml
+- lessonId: '3.7'
+  kind: replaced
+  prototype:
+  - 'Covered: men navel to knee; women all but face and hands (Hanafis also allow the feet)'
+  content:
+  - 'Covered: men navel to knee; women all but face and hands (Hanafis also allow the feet)'
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding''; this prototype frame ends without a Next link, so the button follows its last line'
+  reviewRecord: content/reviews/3.7.yaml
 - lessonId: '5.7'
   kind: replaced
   prototype:
@@ -271,12 +280,3 @@ entries:
   - Check your understanding
   reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
   reviewRecord: content/reviews/7.5.yaml
-- lessonId: '3.7'
-  kind: replaced
-  prototype:
-  - 'Covered: men navel to knee; women all but face and hands (Hanafis also allow the feet)'
-  content:
-  - 'Covered: men navel to knee; women all but face and hands (Hanafis also allow the feet)'
-  - Check your understanding
-  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
-  reviewRecord: content/reviews/3.7.yaml
