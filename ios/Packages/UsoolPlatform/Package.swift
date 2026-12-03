@@ -11,9 +11,15 @@ let package = Package(
     dependencies: [
     ],
     targets: [
+        // Adhan Swift 1.5.0 (Batoul Apps, MIT), vendored byte for byte: ADR 004, Sources/Adhan/README.md.
+        // Not a product, so only UsoolPlatform can import it.
+        .target(
+            name: "Adhan",
+            exclude: ["LICENSE", "README.md"]
+        ),
         .target(
             name: "UsoolPlatform",
-            dependencies: []
+            dependencies: ["Adhan"]
         ),
         .testTarget(
             name: "UsoolPlatformTests",
