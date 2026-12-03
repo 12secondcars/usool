@@ -13,9 +13,12 @@ Usage: python3 normalize_contract.py <contract.json> <output.json>
 import json
 import sys
 from pathlib import Path
+from typing import Any
+
+JSONObject = dict[str, Any]
 
 
-def collapse_null(schema: dict) -> dict:
+def collapse_null(schema: JSONObject) -> JSONObject:
     members = schema.get("anyOf")
     if not members:
         return schema
@@ -26,7 +29,7 @@ def collapse_null(schema: dict) -> dict:
     return {**kept[0], **siblings}
 
 
-def normalize(contract: dict) -> dict:
+def normalize(contract: JSONObject) -> JSONObject:
     for path_item in contract.get("paths", {}).values():
         for operation in path_item.values():
             if not isinstance(operation, dict):

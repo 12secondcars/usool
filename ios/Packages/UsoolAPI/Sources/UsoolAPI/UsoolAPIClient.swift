@@ -4,12 +4,13 @@ import OpenAPIRuntime
 /// What can go wrong calling the Usool server. Carries no request URL, coordinates or
 /// response text, so it is safe to log or pass to analytics as a case name.
 public enum UsoolAPIError: Error, Equatable, Sendable {
-    /// 429. Too many requests from this address.
-    case rateLimited
-    /// 502. The prayer-time source did not answer correctly.
-    case upstreamUnavailable
-    /// 503. The server or its data is temporarily unavailable.
-    case serviceUnavailable
+    /// 429. Too many requests from this address. `retryAfter` is the `Retry-After` header in
+    /// seconds, or nil when the server did not send one.
+    case rateLimited(retryAfter: Int?)
+    /// 502. The prayer-time source did not answer correctly. `retryAfter` as above.
+    case upstreamUnavailable(retryAfter: Int?)
+    /// 503. The server or its data is temporarily unavailable. `retryAfter` as above.
+    case serviceUnavailable(retryAfter: Int?)
     /// 413. The request body was larger than the server accepts.
     case payloadTooLarge
     /// 422. The server rejected the request values.
@@ -47,7 +48,8 @@ public actor UsoolAPIClient {
         try await perform {
             switch try await $0.health_health_get(.init()) {
             case .ok(let response): return try response.body.json
-            case .tooManyRequests: throw UsoolAPIError.rateLimited
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -57,8 +59,10 @@ public actor UsoolAPIClient {
         try await perform {
             switch try await $0.health_upstream_health_upstream_get(.init()) {
             case .ok(let response): return try response.body.json
-            case .tooManyRequests: throw UsoolAPIError.rateLimited
-            case .serviceUnavailable: throw UsoolAPIError.serviceUnavailable
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            // The contract declares no Retry-After on this 503, so there is no value to carry.
+            case .serviceUnavailable: throw UsoolAPIError.serviceUnavailable(retryAfter: nil)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -68,8 +72,10 @@ public actor UsoolAPIClient {
         try await perform {
             switch try await $0.config_config_get(.init()) {
             case .ok(let response): return try response.body.json
-            case .tooManyRequests: throw UsoolAPIError.rateLimited
-            case .serviceUnavailable: throw UsoolAPIError.serviceUnavailable
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .serviceUnavailable(let reply):
+                throw UsoolAPIError.serviceUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -79,8 +85,10 @@ public actor UsoolAPIClient {
         try await perform {
             switch try await $0.directory_directory_get(.init()) {
             case .ok(let response): return try response.body.json
-            case .tooManyRequests: throw UsoolAPIError.rateLimited
-            case .serviceUnavailable: throw UsoolAPIError.serviceUnavailable
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .serviceUnavailable(let reply):
+                throw UsoolAPIError.serviceUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -88,7 +96,10 @@ public actor UsoolAPIClient {
 
     /// - Parameters:
     ///   - area: Already rounded to 2 decimal places by `AreaKey`.
-    ///   - from: First local date as `yyyy-MM-dd`. Omit for today.
+    ///   - from: First local date as `yyyy-MM-dd`, derived by the caller from its injected calendar
+    ///     and time zone. Callers should always send it: the server limits it to a window around
+    ///     today (422 outside it) and otherwise falls back to its own clock, which can be a day
+    ///     off from the device's.
     ///   - days: 1 to 30. Omit for the server default.
     ///   - method: Calculation method. Omit for the server default (2, ISNA).
     ///   - school: Standard or Hanafi ʿAsr. Omit for the server default.
@@ -106,23 +117,37 @@ public actor UsoolAPIClient {
             switch try await $0.prayer_times_prayer_times_get(.init(query: query)) {
             case .ok(let response): return try response.body.json
             case .unprocessableContent: throw UsoolAPIError.invalidRequest
-            case .tooManyRequests: throw UsoolAPIError.rateLimited
-            case .badGateway: throw UsoolAPIError.upstreamUnavailable
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .badGateway(let reply):
+                throw UsoolAPIError.upstreamUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
     }
 
-    public func fasting(area: AreaKey, method: Int? = nil) async throws -> Components.Schemas.FastingResponse {
+    /// - Parameters:
+    ///   - area: Already rounded to 2 decimal places by `AreaKey`.
+    ///   - date: The device's civil date as `yyyy-MM-dd`, derived by the caller from its injected
+    ///     calendar and time zone. Sent as given; the client never reads the system clock. The
+    ///     response echoes it in `date`.
+    ///   - method: Calculation method. Omit for the server default.
+    public func fasting(
+        area: AreaKey,
+        date: String,
+        method: Int? = nil
+    ) async throws -> Components.Schemas.FastingResponse {
         try await perform {
             let query = Operations.fasting_fasting_get.Input.Query(
-                lat: area.latitude, lon: area.longitude, method: method
+                lat: area.latitude, lon: area.longitude, method: method, date: date
             )
             switch try await $0.fasting_fasting_get(.init(query: query)) {
             case .ok(let response): return try response.body.json
             case .unprocessableContent: throw UsoolAPIError.invalidRequest
-            case .tooManyRequests: throw UsoolAPIError.rateLimited
-            case .badGateway: throw UsoolAPIError.upstreamUnavailable
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .badGateway(let reply):
+                throw UsoolAPIError.upstreamUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -134,8 +159,10 @@ public actor UsoolAPIClient {
             switch try await $0.nisab_nisab_get(.init(query: .init(currency: currency))) {
             case .ok(let response): return try response.body.json
             case .unprocessableContent: throw UsoolAPIError.invalidRequest
-            case .tooManyRequests: throw UsoolAPIError.rateLimited
-            case .badGateway: throw UsoolAPIError.upstreamUnavailable
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .badGateway(let reply):
+                throw UsoolAPIError.upstreamUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -161,8 +188,10 @@ public actor UsoolAPIClient {
             case .accepted(let accepted): return try accepted.body.json
             case .contentTooLarge: throw UsoolAPIError.payloadTooLarge
             case .unprocessableContent: throw UsoolAPIError.invalidRequest
-            case .tooManyRequests: throw UsoolAPIError.rateLimited
-            case .serviceUnavailable: throw UsoolAPIError.serviceUnavailable
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .serviceUnavailable(let reply):
+                throw UsoolAPIError.serviceUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
