@@ -1,0 +1,137 @@
+import Foundation
+
+/// The zakah calculator in lesson 3.9 (PRD §6.12, prototype `Zakat` frame). A learning aid, not a ruling.
+///
+/// Only the figures the specs state are used: the rate is 2.5% (PRD §6.12); the gold and silver nisab values come
+/// from `/nisab` at run time (the tests use the QA §4.3 snapshot, gold 14,223.36 and silver 1,192.01 CAD).
+/// The three bands and their order follow the prototype: at or above gold, else at or above silver, else below.
+public enum Zakat {
+    /// 2.5%, one-fortieth (PRD §6.12). Built from integers so it is exact.
+    public static let rate = Decimal(sign: .plus, exponent: -3, significand: 25)
+
+    /// The nisab in the user's currency: the value of 85 g of gold and of 595 g of silver, from `/nisab`.
+    public struct Nisab: Equatable, Sendable {
+        public let gold: Decimal
+        public let silver: Decimal
+
+        /// Fails unless both values are positive numbers and silver is not above gold. The three bands assume the
+        /// silver nisab is the lower one; a feed that says otherwise is treated as bad data, not reinterpreted.
+        public init?(gold: Decimal, silver: Decimal) {
+            guard !gold.isNaN, !silver.isNaN, silver > 0, gold >= silver else { return nil }
+            self.gold = gold
+            self.silver = silver
+        }
+    }
+
+    /// Where an amount sits against the two nisab values. `catalogKey` is the String Catalog key: the English source
+    /// string as the prototype and QA §4.3 write it.
+    public enum Band: Equatable, Sendable, CaseIterable {
+        case belowNisab
+        case aboveSilverBelowGold
+        case aboveBoth
+
+        public var catalogKey: String {
+            switch self {
+            case .belowNisab: "Below the nisab"
+            case .aboveSilverBelowGold: "Above silver, below gold"
+            case .aboveBoth: "Above both nisab levels"
+            }
+        }
+
+        /// Low to high, for ordering checks.
+        var rank: Int {
+            switch self {
+            case .belowNisab: 0
+            case .aboveSilverBelowGold: 1
+            case .aboveBoth: 2
+            }
+        }
+    }
+
+    public struct Result: Equatable, Sendable {
+        /// The amount used: never negative (invalid or negative input counts as 0).
+        public let amount: Decimal
+        public let band: Band
+        /// `amount × 2.5%` when at or above the silver nisab, else 0. Exact; round only when formatting
+        /// (`FormatStyle.Currency`). The prototype rounds half away from zero (`toLocaleString`), so use
+        /// `.rounded(rule: .toNearestOrAwayFromZero)` to match it at exact half cents.
+        public let due: Decimal
+    }
+
+    /// The calculator result. An amount exactly at a nisab counts as above it (QA ZK-4).
+    public static func result(amount: Decimal, nisab: Nisab) -> Result {
+        let amount = amount.isNaN || amount < 0 ? 0 : amount
+        if amount >= nisab.gold {
+            return Result(amount: amount, band: .aboveBoth, due: amount * rate)
+        }
+        if amount >= nisab.silver {
+            return Result(amount: amount, band: .aboveSilverBelowGold, due: amount * rate)
+        }
+        return Result(amount: amount, band: .belowNisab, due: 0)
+    }
+
+    /// Parses then calculates; anything that is not a valid amount counts as 0 (QA ZK-5).
+    public static func result(text: String, locale: Locale, nisab: Nisab) -> Result {
+        result(amount: parseAmount(text, locale: locale), nisab: nisab)
+    }
+
+    /// Reads what the user typed, using the locale's decimal and grouping separators. Accepts digits (any script),
+    /// at most one decimal separator, and grouping separators only between digit groups of the usual sizes.
+    /// Anything else, including a sign, a currency symbol or an empty field, gives 0 (QA ZK-5).
+    /// Malformed grouping gives 0 rather than a guess, so "1000.50" typed in German is not read as 100,050.
+    public static func parseAmount(_ text: String, locale: Locale) -> Decimal {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let decimalSeparator = locale.decimalSeparator ?? "."
+        let grouping = groupingCharacters(for: locale)
+        var groups = [""]
+        var fraction = ""
+        var seenDecimal = false
+        for character in trimmed {
+            if let digit = asciiDigit(character) {
+                if seenDecimal {
+                    fraction.append(digit)
+                } else {
+                    groups[groups.count - 1].append(digit)
+                }
+            } else if !seenDecimal, String(character) == decimalSeparator {
+                seenDecimal = true
+            } else if !seenDecimal, grouping.contains(character) {
+                groups.append("")
+            } else {
+                return 0
+            }
+        }
+        let integer = groups.joined()
+        guard groupsAreWellFormed(groups), !(integer.isEmpty && fraction.isEmpty) else { return 0 }
+        let plain = (integer.isEmpty ? "0" : integer) + (fraction.isEmpty ? "" : "." + fraction)
+        return Decimal(string: plain, locale: Locale(identifier: "en_US_POSIX")) ?? 0
+    }
+
+    // MARK: Helpers
+
+    /// The locale's grouping separator; any kind of space counts when the locale groups with a space (fr_CA uses
+    /// U+00A0, fr_FR U+202F, and people type a plain space).
+    private static func groupingCharacters(for locale: Locale) -> Set<Character> {
+        let separator = Set(locale.groupingSeparator ?? ",")
+        let spaces: Set<Character> = [" ", "\u{00A0}", "\u{202F}"]
+        return separator.contains(where: \.isWhitespace) ? separator.union(spaces) : separator
+    }
+
+    /// One decimal digit in any script ("8", "٨", "８") as an ASCII digit; nil for anything else ("½", "Ⅻ").
+    private static func asciiDigit(_ character: Character) -> Character? {
+        guard character.unicodeScalars.count == 1,
+              let scalar = character.unicodeScalars.first,
+              scalar.properties.numericType == .decimal,
+              let value = scalar.properties.numericValue,
+              (0...9).contains(value)
+        else { return nil }
+        return Character(Unicode.Scalar(UInt8(48 + Int(value))))
+    }
+
+    /// No separator, or a first group of 1 to 3 digits, middle groups of 2 or 3 (Indian grouping), last group of 3.
+    private static func groupsAreWellFormed(_ groups: [String]) -> Bool {
+        guard groups.count > 1, let first = groups.first, let last = groups.last else { return true }
+        let middle = groups.dropFirst().dropLast()
+        return (1...3).contains(first.count) && last.count == 3 && middle.allSatisfy { (2...3).contains($0.count) }
+    }
+}
