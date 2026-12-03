@@ -62,6 +62,14 @@ public struct CivilDate: Hashable, Comparable, Sendable, CustomStringConvertible
         CivilDate(daysSinceEpoch: daysSinceEpoch + days)
     }
 
+    /// Year to minute of an instant on the local wall clock, with the calendar (Gregorian) and zone set, as a
+    /// calendar notification trigger wants them. Seconds are left out: prayer times are whole minutes.
+    static func wallClock(of instant: Date, in calendar: Calendar) -> DateComponents {
+        Gregorian.inZone(of: calendar).dateComponents(
+            [.calendar, .timeZone, .year, .month, .day, .hour, .minute], from: instant
+        )
+    }
+
     /// The instant of a local wall-clock time on this date, in the calendar's time zone.
     /// A time that a daylight saving change skips resolves the way Foundation does (moved later by the gap).
     public func instant(at clock: ClockTime, in calendar: Calendar) -> Date? {
@@ -96,6 +104,18 @@ public struct ClockTime: Hashable, Comparable, Sendable {
         let digits = [bytes[0], bytes[1], bytes[3], bytes[4]].map { Int($0) - 48 }
         guard digits.allSatisfy({ (0...9).contains($0) }) else { return nil }
         self.init(hour: digits[0] * 10 + digits[1], minute: digits[2] * 10 + digits[3])
+    }
+
+    /// The local wall-clock minute an instant falls in, read in the calendar's time zone.
+    public static func of(_ instant: Date, in calendar: Calendar) -> ClockTime {
+        let civil = Gregorian.inZone(of: calendar)
+        return ClockTime(checked: civil.component(.hour, from: instant), civil.component(.minute, from: instant))
+    }
+
+    /// For parts a calendar has already produced, which are always in range.
+    private init(checked hour: Int, _ minute: Int) {
+        self.hour = hour
+        self.minute = minute
     }
 
     public static func < (lhs: ClockTime, rhs: ClockTime) -> Bool {
