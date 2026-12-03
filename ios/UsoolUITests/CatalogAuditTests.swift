@@ -6,7 +6,28 @@ final class CatalogAuditTests: XCTestCase {
     private static let pages = [
         "UsoolText", "ArabicText", "UsoolButton", "IconButton", "Card", "Tag", "ProgressBar",
         "UsoolTabBar", "ScreenHeader", "LessonHeader",
+        // Added in G1.
+        "PhraseBlock", "QuranBlock", "QuoteBlock", "StepCard", "ChecklistCard", "Callout", "KeyPoints",
+        "WordLinks", "NextLessonButton", "SectionHeading", "ReflectCard", "SchoolDiffCard", "SchoolFooter",
+        "DataTable", "LessonTopBar", "UsoolDivider", "PrayerStep", "PrayerStructureTable", "ImamCard",
+        "NisabCard", "ZakatCalculator", "RecipientGrid",
     ]
+
+    /// The catalog list is longer than one screen, so a row below the fold is not in the accessibility tree
+    /// until the list scrolls to it. Scrolls the list (never taps) until the row exists.
+    @MainActor
+    private func catalogRow(_ app: XCUIApplication, _ page: String) -> XCUIElement {
+        let row = app.buttons["catalog.\(page)"]
+        var swipes = 0
+        while !row.exists && swipes < 8 {
+            app.swipeUp()
+            swipes += 1
+        }
+        if !row.exists {
+            for _ in 0..<8 where !row.exists { app.swipeDown() }
+        }
+        return row
+    }
 
     private func launchCatalog(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
@@ -68,7 +89,7 @@ final class CatalogAuditTests: XCTestCase {
         let app = launchCatalog()
         XCTAssertTrue(app.descendants(matching: .any)["componentCatalog"].waitForExistence(timeout: 10))
         for page in Self.pages {
-            XCTAssertTrue(app.buttons["catalog.\(page)"].exists, "\(page) is missing from the catalog")
+            XCTAssertTrue(catalogRow(app, page).exists, "\(page) is missing from the catalog")
         }
     }
 
@@ -77,7 +98,7 @@ final class CatalogAuditTests: XCTestCase {
         let app = launchCatalog()
         XCTAssertTrue(app.descendants(matching: .any)["componentCatalog"].waitForExistence(timeout: 10))
         for page in Self.pages {
-            let row = app.buttons["catalog.\(page)"]
+            let row = catalogRow(app, page)
             XCTAssertTrue(row.waitForExistence(timeout: 5), "\(page) row")
             row.tap()
             XCTAssertTrue(app.descendants(matching: .any)["catalogPage.\(page)"].waitForExistence(timeout: 5), page)
