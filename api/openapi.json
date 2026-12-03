@@ -655,15 +655,15 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "502": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "The data source did not answer correctly. Retry after the header."
           }
         },
         "summary": "Suhur, iftar and length"
@@ -719,21 +719,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Unsupported currency."
           },
-          "501": {
+          "502": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "The data source did not answer correctly. Retry after the header."
           }
         },
         "summary": "Zakah nisab"

@@ -49,6 +49,24 @@ def live_settings() -> Settings:
     return Settings(islamicapi_key=SecretStr(TEST_KEY), upstream_base_url=UPSTREAM_BASE, timeout_s=2.0)
 
 
+class FakeClock:
+    """A settable UTC clock for tests of caching and expiry."""
+
+    def __init__(self, now: dt.datetime = NOW) -> None:
+        self.now = now
+
+    def __call__(self) -> dt.datetime:
+        return self.now
+
+    def advance(self, **delta: float) -> None:
+        self.now += dt.timedelta(**delta)
+
+
+@pytest.fixture
+def clock() -> FakeClock:
+    return FakeClock()
+
+
 @pytest.fixture
 def client() -> Iterator[TestClient]:
     """The whole app against the in-process mock upstream and a memory store."""
@@ -69,7 +87,7 @@ def upstream() -> Iterator[respx.MockRouter]:
 
 
 @pytest.fixture
-def api(store: MemoryStore, upstream: respx.MockRouter) -> Iterator[TestClient]:
+def api(store: MemoryStore, upstream: respx.MockRouter, clock: FakeClock) -> Iterator[TestClient]:
     """The whole app in live mode, its upstream intercepted by respx, a memory store and a fixed clock."""
-    with TestClient(create_app(live_settings(), store=store, clock=lambda: NOW)) as test_client:
+    with TestClient(create_app(live_settings(), store=store, clock=clock)) as test_client:
         yield test_client

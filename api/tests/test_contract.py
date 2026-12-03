@@ -63,12 +63,12 @@ def test_directory_accepts_no_location(client: TestClient) -> None:
 
 def test_fasting_validates_location(client: TestClient) -> None:
     assert client.get("/fasting", params={"lat": "43.651", "lon": "0"}).status_code == 422
-    assert client.get("/fasting", params={"lat": "43.65", "lon": "-79.38"}).status_code == 501
+    assert client.get("/fasting", params={"lat": "43.65", "lon": "-79.38"}).status_code == 200
 
 
 def test_nisab_validates_currency(client: TestClient) -> None:
     assert client.get("/nisab", params={"currency": "cad"}).status_code == 422
-    assert client.get("/nisab", params={"currency": "CAD"}).status_code == 501
+    assert client.get("/nisab", params={"currency": "CAD"}).status_code == 200
     assert client.get("/nisab").status_code == 422
 
 
