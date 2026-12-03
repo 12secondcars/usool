@@ -1,0 +1,30 @@
+# Copied from docs/09-content-spec.md §5.8 by tools/build_content/spec_import.py (G1-30).
+# Changes to meaning go through the content gate (CLAUDE.md rule 1).
+id: '3.7'
+lessonId: '3.7'
+questions:
+- topic: Units
+  prompt: How many units does Maghrib have?
+  options:
+  - Two
+  - Three
+  - Four
+  answer: 1
+  why: Fajr has 2, Maghrib 3, and Zuhr, ʿAsr and ʿIshaʾ have 4.
+- topic: Aloud
+  prompt: Which prayer is recited entirely silently?
+  options:
+  - Fajr
+  - Zuhr
+  - Maghrib
+  answer: 1
+  why: Zuhr and ʿAsr are silent. Fajr, Maghrib and ʿIshaʾ are aloud in the first two units.
+- topic: ʿAsr
+  prompt: Why is ʿAsr later for Hanafis?
+  options:
+  - They use a different calendar
+  - Its time starts when a shadow is twice its object's length
+  - They pray it after Maghrib
+  answer: 1
+  why: The other three schools start ʿAsr at one shadow-length.
+passMessage: Alhamdulillah. Turn on prayer reminders in Settings if you'd like a gentle nudge at each time.

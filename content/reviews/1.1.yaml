@@ -1,0 +1,12 @@
+lessonId: '1.1'
+contentHash: sha256:b4554c1562720a2d7a296068e5e4168e56fd355794ee3b22af073b16194dc00d
+status: pending
+reviewedBy: []
+reviewedAt: null
+sourceCheckedBy: null
+sources:
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
+- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+- 'Hadith references: collection and number (sunnah.com numbering)'
+- 'Content Spec §6.4 references to verify: Sahih al-Bukhari 6464; Sahih Muslim 121; Quran 2:185, 2:286, 31:15'
+notes: 'Copied verbatim from docs/09-content-spec.md §4 by tools/build_content/spec_import.py (G1-29); the §6.4 source check of lesson 1.1 is still to do; awaiting Josh. References cited in the text: Quran 2:185; Quran 2:286; Quran 31:15; Sahih Muslim 121; Sahih al-Bukhari 6464.'

@@ -1,0 +1,30 @@
+# Copied from docs/09-content-spec.md §5.10 by tools/build_content/spec_import.py (G1-30).
+# Changes to meaning go through the content gate (CLAUDE.md rule 1).
+id: '6.2'
+lessonId: '6.2'
+questions:
+- topic: What it replaces
+  prompt: The Friday prayer replaces which daily prayer for those who attend?
+  options:
+  - Fajr
+  - Zuhr
+  - ʿAsr
+  answer: 1
+  why: It is a sermon then two units, in place of Zuhr.
+- topic: Units
+  prompt: How many units is the Friday prayer?
+  options:
+  - Two, recited aloud
+  - Four, recited silently
+  - Three
+  answer: 0
+  why: After the sermon and the iqamah, the imam leads two units aloud.
+- topic: Rest day
+  prompt: Is Friday a required day of rest?
+  options:
+  - Yes, all day
+  - No, you can go back to work afterwards
+  - Only for men
+  answer: 1
+  why: Unlike the Sabbath, Friday is not a day of rest; the gathering is what is required.
+passMessage: Alhamdulillah. Make ghusl, wear your best, and go early. May your first Jumuʿah be blessed.
