@@ -700,7 +700,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** none
 - **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, tests
 
-#### G1-07 · Prayer-time parity against recorded fixtures (QA §4.5) · 🟡 suite in progress; full parity ⛔ blocked on H-08 (fixtures)
+#### G1-07 · Prayer-time parity against recorded fixtures (QA §4.5) · 🟡 suite merged 3 Dec 2026; full parity ⛔ blocked on H-08 (fixtures)
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-03, G1-05, G1-20; H-08 (Josh records fixtures)
 - **Skills:** test-driven-development, debugging-and-error-recovery, doubt-driven-development
 - **Read:** QA §4.5; ARCHITECTURE §5.1 (parity)
@@ -715,7 +715,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** nightly live run (G3-22)
 - **Write:** `ios/Packages/UsoolPlatform/Tests/Parity/**`
 
-#### G1-08 · `NotificationPlan.make()` (NT-1, NT-2, NT-5) · ✅ merged 3 Dec 2026; doubt review in progress
+#### G1-08 · `NotificationPlan.make()` (NT-1, NT-2, NT-5) · ✅ merged 3 Dec 2026; doubt rounds 1 and 2 fixed and merged
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-04
 - **Skills:** test-driven-development, doubt-driven-development
 - **Read:** ARCHITECTURE §5.2; PRD §7.2; CLAUDE.md "64 pending"; 09 §7.6
@@ -730,7 +730,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** `UNUserNotificationCenter` (G1-09)
 - **Write:** `ios/Packages/UsoolDomain/Sources/Notifications/**`, tests
 
-#### G1-09 · `NotificationScheduler` diff in `UsoolPlatform` (NT-3, NT-4) · 🟡 in progress
+#### G1-09 · `NotificationScheduler` diff in `UsoolPlatform` (NT-3, NT-4) · ✅ merged 3 Dec 2026; doubt round 2 fixed; real-device checks in H-35
 - **Owner:** formulas-engineer · **Gate:** doubt, privacy · **Depends:** G1-08, G0-09
 - **Skills:** test-driven-development, source-driven-development, doubt-driven-development
 - **Read:** ARCHITECTURE §5.2; PRD §7.2
@@ -812,7 +812,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** UI
 - **Write:** `ios/Packages/UsoolDomain/Sources/{Tour,Opening}/**`, tests
 
-#### G1-15 · Location and heading services in `UsoolPlatform` · 🟡 in progress
+#### G1-15 · Location and heading services in `UsoolPlatform` · ✅ merged 3 Dec 2026
 - **Owner:** formulas-engineer · **Gate:** doubt, privacy · **Depends:** G1-10
 - **Skills:** test-driven-development, source-driven-development, doubt-driven-development
 - **Read:** ARCHITECTURE §5.3; CLAUDE.md "Compass", "Swift 6 strict concurrency"; 09 §7.5
@@ -1254,7 +1254,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** live nisab (G3-13)
 - **Write:** `ios/Packages/UsoolUI/Sources/Tools/**`, tests, `docs/11` rows
 
-#### G1-45 · Lesson renderer: `article` and `guide` templates · 🟡 in progress
+#### G1-45 · Lesson renderer: `article` and `guide` templates · ✅ merged 3 Dec 2026; fidelity gate owed
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-36 to G1-42
 - **Skills:** frontend-ui-engineering, test-driven-development, incremental-implementation, performance-optimization
 - **Read:** PRD §6.5, §6.7; ARCHITECTURE §6.1
@@ -1268,7 +1268,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** lesson screen wiring (G3-07)
 - **Write:** `ios/Packages/UsoolFeatures/Sources/Lesson/Renderer/**`, tests
 
-#### G1-48 · Lesson renderer: `prayerSteps`, `schools`, `prayerTimes` and `zakat` templates · ⬜
+#### G1-48 · Lesson renderer: `prayerSteps`, `schools`, `prayerTimes` and `zakat` templates · ✅ merged 3 Dec 2026; fidelity gate owed
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-43, G1-44, G1-45
 - **Skills:** frontend-ui-engineering, test-driven-development
 - **Read:** PRD §6.8, §6.10, §6.12, §6.13
