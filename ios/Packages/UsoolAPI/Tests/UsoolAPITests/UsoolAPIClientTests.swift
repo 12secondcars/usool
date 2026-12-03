@@ -16,16 +16,16 @@ private func client(status: Int, json: String, headers: [String: String] = [:]) 
 @Suite("G1-26 AreaKey")
 struct AreaKeyTests {
     @Test("G1-26 AreaKey(43.6532, -79.3832) rounds to 43.65, -79.38")
-    func roundsToTwoDecimalPlaces() {
-        let area = AreaKey(latitude: 43.6532, longitude: -79.3832)
+    func roundsToTwoDecimalPlaces() throws {
+        let area = try AreaKey(latitude: 43.6532, longitude: -79.3832)
         #expect(area.latitude == 43.65)
         #expect(area.longitude == -79.38)
     }
 
     @Test("G1-26 AreaKey clamps nothing but rounds half away from zero on both signs")
-    func roundsSymmetrically() {
-        #expect(AreaKey(latitude: 43.006, longitude: -79.006).latitude == 43.01)
-        #expect(AreaKey(latitude: 43.006, longitude: -79.006).longitude == -79.01)
+    func roundsSymmetrically() throws {
+        #expect(try AreaKey(latitude: 43.006, longitude: -79.006).latitude == 43.01)
+        #expect(try AreaKey(latitude: 43.006, longitude: -79.006).longitude == -79.01)
     }
 }
 
@@ -71,7 +71,7 @@ struct UsoolAPIClientRouteTests {
     @Test("G1-26 GET /prayer-times decodes")
     func prayerTimes() async throws {
         let (api, _) = client(status: 200, json: #"{"days":[\#(day)]}"#)
-        let result = try await api.prayerTimes(area: AreaKey(latitude: 43.6532, longitude: -79.3832))
+        let result = try await api.prayerTimes(area: try AreaKey(latitude: 43.6532, longitude: -79.3832))
         #expect(result.days.count == 1)
         #expect(result.days[0].fajr == "05:58")
         #expect(result.days[0].hijri.monthName == "Jumada al-Akhirah")
@@ -81,7 +81,7 @@ struct UsoolAPIClientRouteTests {
     func prayerTimesQuery() async throws {
         let (api, host) = client(status: 200, json: #"{"days":[]}"#)
         _ = try await api.prayerTimes(
-            area: AreaKey(latitude: 43.6532, longitude: -79.3832),
+            area: try AreaKey(latitude: 43.6532, longitude: -79.3832),
             from: "2026-11-29",
             days: 12,
             method: 2,
@@ -101,7 +101,7 @@ struct UsoolAPIClientRouteTests {
     @Test("G1-26 GET /prayer-times with only an area sends only lat and lon")
     func prayerTimesMinimalQuery() async throws {
         let (api, host) = client(status: 200, json: #"{"days":[]}"#)
-        _ = try await api.prayerTimes(area: AreaKey(latitude: 43.6532, longitude: -79.3832))
+        _ = try await api.prayerTimes(area: try AreaKey(latitude: 43.6532, longitude: -79.3832))
         let url = try #require(StubURLProtocol.requests(for: host).first?.url)
         let names = (URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []).map(\.name).sorted()
         #expect(names == ["lat", "lon"])
@@ -182,7 +182,7 @@ struct UsoolAPIClientErrorTests {
     func badGateway() async {
         let (api, _) = client(status: 502, json: #"{"detail":"Upstream"}"#, headers: ["Retry-After": "5"])
         await #expect(throws: UsoolAPIError.upstreamUnavailable(retryAfter: 5)) {
-            try await api.prayerTimes(area: AreaKey(latitude: 43.6532, longitude: -79.3832), from: "2026-11-29")
+            try await api.prayerTimes(area: try AreaKey(latitude: 43.6532, longitude: -79.3832), from: "2026-11-29")
         }
     }
 
@@ -190,7 +190,7 @@ struct UsoolAPIClientErrorTests {
     func badGatewayNoHeader() async {
         let (api, _) = client(status: 502, json: #"{"detail":"Upstream"}"#)
         await #expect(throws: UsoolAPIError.upstreamUnavailable(retryAfter: nil)) {
-            try await api.fasting(area: AreaKey(latitude: 43.6532, longitude: -79.3832), date: "2026-11-29")
+            try await api.fasting(area: try AreaKey(latitude: 43.6532, longitude: -79.3832), date: "2026-11-29")
         }
     }
 
@@ -207,9 +207,9 @@ struct UsoolAPIClientErrorTests {
     }
 
     @Test("G1-26 422 maps to invalidRequest on prayer-times, fasting and report-content")
-    func unprocessable() async {
+    func unprocessable() async throws {
         let body = #"{"detail":[{"loc":["query","from"],"msg":"out of range","type":"value_error"}]}"#
-        let area = AreaKey(latitude: 43.6532, longitude: -79.3832)
+        let area = try AreaKey(latitude: 43.6532, longitude: -79.3832)
         let (times, _) = client(status: 422, json: body)
         await #expect(throws: UsoolAPIError.invalidRequest) {
             try await times.prayerTimes(area: area, from: "2020-01-01")

@@ -81,6 +81,7 @@ public actor RemoteCacheRepository {
         fetch: @Sendable () async throws -> Data
     ) async throws -> RemoteCacheResult {
         let key = route.key
+        if case .fasting = route { try purgeFasting(keeping: key) }
         let existing = try entry(key)
         if let existing, existing.expiresAt > clock.now() {
             return RemoteCacheResult(data: existing.payload, isStale: false, fetchedFromNetwork: false)
@@ -113,6 +114,24 @@ public actor RemoteCacheRepository {
     ) async throws -> RemoteCacheResult {
         let query = FastingQuery(area: area, date: clock.todayKey)
         return try await data(for: .fasting(area: area, date: query.date)) { try await fetch(query) }
+    }
+
+    /// Drops every fasting row except `key` (this area on this civil date). A row for a past date can never be
+    /// read again and one for another area is no longer wanted, so neither is kept: otherwise `RemoteCache`
+    /// would hold a dated list of the user's roughly 1 km areas until Reset (`docs/privacy.md` section 1.1).
+    ///
+    /// The other keys are bounded without this: `config` and `directory` are constants, `nisab.<currency>`
+    /// has no area or date, and `PrayerTimesRepository` keeps one `prayerTimes.context` and one attempt marker.
+    private func purgeFasting(keeping key: String) throws {
+        let prefix = "fasting."
+        let rows = try context.fetch(FetchDescriptor<RemoteCache>(predicate: #Predicate {
+            $0.key.starts(with: prefix) && $0.key != key
+        }))
+        guard !rows.isEmpty else { return }
+        for row in rows {
+            context.delete(row)
+        }
+        try context.save()
     }
 
     private func expiresAt(for route: RemoteRoute, from now: Date) -> Date {
