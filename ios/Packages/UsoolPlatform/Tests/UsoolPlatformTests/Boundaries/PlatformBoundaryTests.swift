@@ -63,6 +63,18 @@ struct PlatformBoundaryTests {
         }
     }
 
+    @Test("G1-09 the notification scheduler never asks for notification permission (only the reminders prompt does)")
+    func noNotificationAuthorization() throws {
+        let sources = try PlatformSources.codeLines(in: "Notifications")
+        #expect(sources.count >= 4)
+        for (file, lines) in sources {
+            for line in lines {
+                #expect(!line.contains("requestAuthorization"), "\(file): \(line)")
+                #expect(!line.contains("registerForRemoteNotifications"), "\(file): \(line)")
+            }
+        }
+    }
+
     @Test("Only the When In Use request exists, and only one place calls it")
     func whenInUseOnly() throws {
         let calls = try PlatformSources.codeLines().flatMap { file, lines in
