@@ -316,6 +316,12 @@ BUTTON_REASON = (
 )
 
 
+BUTTON_REASON_NO_NEXT = (
+    "Primary button (PRD 6.5): a lesson with a check-in shows 'Check your understanding'; "
+    "this prototype frame ends without a Next link, so the button follows its last line"
+)
+
+
 def _button_entry(root: Path, lesson_id: str, lesson: dict[str, Any]) -> dict[str, Any] | None:
     """The CT-11 allowlist entry for the check-in button, or None when the prototype frame already shows it."""
     frame = LESSON_FRAMES.get(lesson_id)
@@ -330,19 +336,20 @@ def _button_entry(root: Path, lesson_id: str, lesson: dict[str, Any]) -> dict[st
         for e in yaml.safe_load((root / ALLOWLIST_FILE).read_text(encoding="utf-8"))["entries"]
         if e["lessonId"] == lesson_id
     ]
-    if CHECK_IN_BUTTON in lines or any(e.reason == BUTTON_REASON for e in earlier):
+    if CHECK_IN_BUTTON in lines or any(e.reason in (BUTTON_REASON, BUTTON_REASON_NO_NEXT) for e in earlier):
         return None
     lines = apply_allowlist(lines, [], earlier)[0]
     if not lines:
         return None
     label = (lesson.get("next") or {}).get("label")
     last = lines[-1]
+    replaces_next = last == label
     return {
         "lessonId": lesson_id,
         "kind": "replaced",
         "prototype": [last],
-        "content": [CHECK_IN_BUTTON] if last == label else [last, CHECK_IN_BUTTON],
-        "reason": BUTTON_REASON,
+        "content": [CHECK_IN_BUTTON] if replaces_next else [last, CHECK_IN_BUTTON],
+        "reason": BUTTON_REASON if replaces_next else BUTTON_REASON_NO_NEXT,
         "reviewRecord": f"content/reviews/{lesson_id}.yaml",
     }
 

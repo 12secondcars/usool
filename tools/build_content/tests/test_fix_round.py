@@ -140,3 +140,31 @@ def test_the_packet_has_a_row_difference_cell_per_position() -> None:
 def test_the_committed_packet_has_no_first_difference_column() -> None:
     packet = (REPO / "docs" / "review-packets" / "quran-snapshot-diff.md").read_text(encoding="utf-8")
     assert "Every difference" in packet and "First difference" not in packet
+
+
+# --- 5. the check-in button reason is true for every lesson ---------------------------------------------------
+
+
+def test_the_button_reason_only_claims_a_next_link_where_the_frame_has_one(tmp_path: Path) -> None:
+    from build_content.tests.test_quran_migration import allowlist_entries, check_in_repo
+
+    root = check_in_repo(tmp_path / "a", "Next: X", "Next: X")
+    quran_migration.link_check_ins(root)
+    assert allowlist_entries(root)[-1]["reason"] == quran_migration.BUTTON_REASON
+    root = check_in_repo(tmp_path / "b", None, "last line")
+    quran_migration.link_check_ins(root)
+    assert allowlist_entries(root)[-1]["reason"] == quran_migration.BUTTON_REASON_NO_NEXT
+    assert "its Next link" not in quran_migration.BUTTON_REASON_NO_NEXT
+
+
+def test_committed_button_entries_state_what_their_frame_shows() -> None:
+    entries = yaml.safe_load((REPO / "content" / "parity-allowlist.yaml").read_text(encoding="utf-8"))["entries"]
+    buttons = [e for e in entries if "Check your understanding" in e.get("content", []) and e["kind"] == "replaced"]
+    assert buttons
+    for entry in buttons:
+        if entry["content"] == ["Check your understanding"]:
+            assert entry["reason"] == quran_migration.BUTTON_REASON, entry["lessonId"]
+        else:
+            assert entry["reason"] == quran_migration.BUTTON_REASON_NO_NEXT, entry["lessonId"]
+    ids = [e["lessonId"] for e in buttons]
+    assert ids.index("3.7") == ids.index("3.5") + 1
