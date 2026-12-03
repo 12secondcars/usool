@@ -1,0 +1,50 @@
+{
+  "base": {
+    "id": "2.1",
+    "stageId": "2",
+    "order": 1,
+    "slug": "a-lesson",
+    "title": "A lesson",
+    "minutes": 6,
+    "essential": true,
+    "template": "article",
+    "blocks": [],
+    "followsSchool": "all",
+    "review": {
+      "lessonId": "2.1",
+      "contentHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "status": "pending",
+      "sources": [],
+      "reviewedBy": []
+    },
+    "contentVersion": "0.1.0"
+  },
+  "cases": [
+    {"name": "title over 48", "set": {"title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}, "message": "title is 49 characters; at most 48"},
+    {"name": "two key points", "set": {"keyPoints": ["One point.", "Two points."]}, "message": "key points: 2 items; expected 3 to 5"},
+    {"name": "six key points", "set": {"keyPoints": ["P.", "P.", "P.", "P.", "P.", "P."]}, "message": "key points: 6 items; expected 3 to 5"},
+    {"name": "lesson in wrong stage", "set": {"stageId": "3"}, "message": "lesson 2.1 is not in stage 3"},
+    {"name": "order mismatch", "set": {"order": 2}, "message": "lesson 2.1 has order 2"},
+    {"name": "unknown field", "set": {"colour": "red"}, "message": "unknown key \"colour\""},
+    {"name": "bad school", "set": {"followsSchool": "zahiri"}, "message": "\"zahiri\" is not one of hanafi, maliki, shafii, hanbali, all"},
+    {
+      "name": "duplicate block ids",
+      "set": {"blocks": [{"type": "imams", "id": "b1"}, {"type": "nisab", "id": "b1"}]},
+      "message": "block ids must be unique within a lesson"
+    },
+    {
+      "name": "chips differ from words",
+      "set": {"wordIds": ["first-word"], "wordChips": [{"wordId": "second-word", "label": "Second word"}]},
+      "message": "wordChips must list the same words as wordIds, in order"
+    },
+    {"name": "unknown block type", "set": {"blocks": [{"type": "video", "id": "b1"}]}, "message": "unknown block type \"video\""},
+    {"name": "lesson id outside the stages", "set": {"id": "8.1"}, "message": "does not match ^[1-7]\\.[0-9]{1,2}$"},
+    {"name": "slug with spaces", "set": {"slug": "a lesson"}, "message": "does not match ^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    {"name": "zero minutes", "set": {"minutes": 0}, "message": "0 is below the minimum 1"},
+    {"name": "bad template", "set": {"template": "video"}, "message": "\"video\" is not one of article, guide, prayerSteps, prayerTimes, zakat, schools"},
+    {"name": "missing review", "unset": ["review"], "message": "missing key \"review\""},
+    {"name": "empty content version", "set": {"contentVersion": ""}, "message": "must not be empty"},
+    {"name": "empty key point", "set": {"keyPoints": ["One.", "", "Three."]}, "message": "must not be empty"},
+    {"name": "next link to a bad lesson id", "set": {"next": {"lessonId": "2", "label": "Next"}}, "message": "does not match ^[1-7]\\.[0-9]{1,2}$"}
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "valid": [
+    {
+      "name": "pending review",
+      "kind": "review",
+      "data": {
+        "lessonId": "2.1",
+        "contentHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pending",
+        "sources": [],
+        "reviewedBy": []
+      }
+    },
+    {
+      "name": "approved review",
+      "kind": "review",
+      "data": {
+        "lessonId": "2.1",
+        "contentHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "approved",
+        "sources": ["source"],
+        "reviewedBy": ["reviewer"],
+        "reviewedAt": "2026-12-01",
+        "schoolsCovered": ["hanafi", "maliki", "shafii", "hanbali"]
+      }
+    },
+    {
+      "name": "stage with a null dimension",
+      "kind": "stage",
+      "data": {"id": "1", "num": 1, "dimLabel": "d", "title": "t", "kicker": "k", "about": "a", "dimension": null, "lessonIds": ["1.1", "1.2"]}
+    },
+    {
+      "name": "stage with the dimension left out (how the pack writes null)",
+      "kind": "stage",
+      "data": {"id": "1", "num": 1, "dimLabel": "d", "title": "t", "kicker": "k", "about": "a", "lessonIds": ["1.1"]}
+    },
+    {
+      "name": "word chip with no word yet",
+      "kind": "wordChip",
+      "data": {"label": "A chip"}
+    },
+    {
+      "name": "manifest",
+      "kind": "manifest",
+      "data": {
+        "version": "0.1.0",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "schemaVersion": "1.0.0",
+        "lessonCount": 0,
+        "minAppVersion": "1.0.0"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "approved review without reviewers",
+      "kind": "review",
+      "data": {
+        "lessonId": "2.1",
+        "contentHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "approved",
+        "sources": [],
+        "reviewedBy": []
+      },
+      "message": "an approved ReviewRecord needs reviewedBy and reviewedAt"
+    },
+    {
+      "name": "approved review without a date",
+      "kind": "review",
+      "data": {
+        "lessonId": "2.1",
+        "contentHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "approved",
+        "sources": [],
+        "reviewedBy": ["reviewer"]
+      },
+      "message": "an approved ReviewRecord needs reviewedBy and reviewedAt"
+    },
+    {
+      "name": "pending review with reviewers",
+      "kind": "review",
+      "data": {
+        "lessonId": "2.1",
+        "contentHash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "status": "pending",
+        "sources": [],
+        "reviewedBy": ["reviewer"]
+      },
+      "message": "a pending ReviewRecord has no reviewers yet"
+    },
+    {
+      "name": "review hash that is not sha256",
+      "kind": "review",
+      "data": {"lessonId": "2.1", "contentHash": "md5:x", "status": "pending", "sources": [], "reviewedBy": []},
+      "message": "does not match ^sha256:[0-9a-f]{64}$"
+    },
+    {
+      "name": "stage lessons out of order",
+      "kind": "stage",
+      "data": {"id": "1", "num": 1, "dimLabel": "d", "title": "t", "kicker": "k", "about": "a", "dimension": null, "lessonIds": ["1.1", "1.3"]},
+      "message": "stage 1: lesson 2 is 1.3, expected 1.2"
+    },
+    {
+      "name": "stage number differs from its id",
+      "kind": "stage",
+      "data": {"id": "1", "num": 2, "dimLabel": "d", "title": "t", "kicker": "k", "about": "a", "dimension": null, "lessonIds": ["1.1"]},
+      "message": "stage 1 has num 2"
+    },
+    {
+      "name": "stage with no lessons",
+      "kind": "stage",
+      "data": {"id": "1", "num": 1, "dimLabel": "d", "title": "t", "kicker": "k", "about": "a", "dimension": null, "lessonIds": []},
+      "message": "needs at least 1 item"
+    },
+    {
+      "name": "manifest hash with capitals",
+      "kind": "manifest",
+      "data": {
+        "version": "0.1.0",
+        "sha256": "ABCDEF0000000000000000000000000000000000000000000000000000000000",
+        "schemaVersion": "1.0.0",
+        "lessonCount": 0,
+        "minAppVersion": "1.0.0"
+      },
+      "message": "does not match ^[0-9a-f]{64}$"
+    },
+    {
+      "name": "manifest with a negative lesson count",
+      "kind": "manifest",
+      "data": {
+        "version": "0.1.0",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "schemaVersion": "1.0.0",
+        "lessonCount": -1,
+        "minAppVersion": "1.0.0"
+      },
+      "message": "-1 is below the minimum 0"
+    },
+    {
+      "name": "manifest with an extra field",
+      "kind": "manifest",
+      "data": {
+        "version": "0.1.0",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "schemaVersion": "1.0.0",
+        "lessonCount": 0,
+        "minAppVersion": "1.0.0",
+        "signedBy": "x"
+      },
+      "message": "unknown key \"signedBy\""
+    },
+    {
+      "name": "word id with capitals",
+      "kind": "word",
+      "data": {"id": "Word", "translit": "t", "en": "e", "ar": "a", "definition": "d", "set": "islam"},
+      "message": "does not match ^[a-z0-9-]+$"
+    },
+    {
+      "name": "question with one option",
+      "kind": "question",
+      "data": {"topic": "t", "prompt": "p", "options": ["only"], "answer": 0, "why": "w"},
+      "message": "needs at least 2 items"
+    },
+    {
+      "name": "divine name numbered 100",
+      "kind": "divineName",
+      "data": {"n": 100, "translit": "t", "ar": "a", "en": "e", "meaning": "m"},
+      "message": "100 is outside 1...99"
+    },
+    {
+      "name": "tour profile with an unknown start point",
+      "kind": "tourProfile",
+      "data": {
+        "id": "later", "introKicker": "k", "introTag": "t", "introBody": "b", "contKicker": "k", "contTitle": "t",
+        "contPct": 0, "ess": true, "stageNum": "1", "stageTitle": "t", "stagePct": 0, "firstDone": false,
+        "row1": "r", "row2": "r", "essTag": false, "pathTip": "p", "finishBody": "f", "startLabel": "s",
+        "starts": [{"route": "r", "title": "t"}]
+      },
+      "message": "\"later\" is not one of new, months, refresh"
+    }
+  ]
+}
