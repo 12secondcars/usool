@@ -237,6 +237,24 @@ def build_files(root: Path) -> dict[Path, str]:
     return out
 
 
+def _drop_pending(root: Path, imported: set[str]) -> None:
+    """Remove the imported lessons from ``pending`` in stages.yaml (they are no longer waiting for text).
+    Only the tail of the file after ``pending:`` is rewritten; idempotent."""
+    path = root / "content" / "stages.yaml"
+    if not path.exists():
+        return
+    text = path.read_text(encoding="utf-8")
+    head, marker, _ = text.partition("\npending:")
+    if not marker:
+        return
+    pending = yaml.safe_load(text)["pending"]
+    kept = [entry for entry in pending if entry["id"] not in imported]
+    if len(kept) == len(pending):
+        return
+    tail = "pending: []\n" if not kept else "pending:\n" + dump_yaml(kept)
+    path.write_text(head + "\n" + tail, encoding="utf-8")
+
+
 def write_files(root: Path) -> list[Path]:
     """Write the files; returns their paths relative to ``root``."""
     written = []
@@ -244,4 +262,5 @@ def write_files(root: Path) -> list[Path]:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         written.append(path.relative_to(root))
+    _drop_pending(root, {p.stem for p in written if p.parent.name == "lessons"})
     return written
