@@ -3,6 +3,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 
 import httpx
+import sentry_sdk
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
@@ -14,7 +15,9 @@ from app.db.store import Store, StoreUnavailableError
 from app.deps import Clock, utc_now
 from app.limits import build_limiter, enforce_default_limit
 from app.logging_config import ACCESS_LOGGER, configure_logging
+from app.observability.sentry import init_sentry
 from app.routers import config, directory, fasting, health, nisab, prayer_times, report_content
+from app.services.upstream_probe import UpstreamProbe
 from app.settings import Settings
 from app.upstream.client import IslamicApiClient, build_http_client
 from app.upstream.errors import UpstreamError
@@ -43,6 +46,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         active = settings or Settings.from_env()
+        init_sentry(active)
         http: httpx.AsyncClient | None = None
         active_upstream = upstream
         if active_upstream is None:
@@ -69,11 +73,16 @@ def create_app(
         lifespan=lifespan,
     )
     app.state.limiter = build_limiter()
+    app.state.probe = UpstreamProbe()
 
     @app.exception_handler(UpstreamError)
     async def upstream_failed(_request: Request, error: UpstreamError) -> JSONResponse:
         # Only the endpoint name and the failure kind: never the URL, query, body or key.
         failure_log.warning("upstream failure endpoint=%s kind=%s", error.endpoint, error.kind.value)
+        with sentry_sdk.new_scope() as scope:  # no-op when Sentry is off
+            scope.set_tag("upstream.endpoint", error.endpoint)
+            scope.set_tag("upstream.kind", error.kind.value)
+            sentry_sdk.capture_exception(error)
         return JSONResponse(
             {"detail": "The data source is not answering correctly. Try again shortly."},
             status_code=502,

@@ -476,6 +476,41 @@
         "title": "TimeSpan",
         "type": "object"
       },
+      "UpstreamHealthResponse": {
+        "description": "Whether islamicapi.com is answering with a shape we accept. Never the payload, never the key.",
+        "properties": {
+          "checkedAt": {
+            "format": "date-time",
+            "title": "Checkedat",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "down"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checkedAt"
+        ],
+        "title": "UpstreamHealthResponse",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -703,9 +738,57 @@
               }
             },
             "description": "Successful Response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests from this address. Try again in a minute."
           }
         },
         "summary": "Liveness"
+      }
+    },
+    "/health/upstream": {
+      "get": {
+        "operationId": "health_upstream_health_upstream_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpstreamHealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests from this address. Try again in a minute."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpstreamHealthResponse"
+                }
+              }
+            },
+            "description": "The data source is not answering correctly."
+          }
+        },
+        "summary": "Is the data source answering? Cached 15 minutes."
       }
     },
     "/nisab": {

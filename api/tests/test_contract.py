@@ -27,6 +27,7 @@ def test_every_prd_route_is_in_the_contract() -> None:
     paths = json.loads(render_openapi())["paths"]
     assert set(paths) == {
         "/health",
+        "/health/upstream",
         "/prayer-times",
         "/fasting",
         "/nisab",
