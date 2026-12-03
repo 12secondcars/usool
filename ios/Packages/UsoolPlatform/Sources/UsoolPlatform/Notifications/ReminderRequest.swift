@@ -58,11 +58,12 @@ public struct ScheduledReminder: Hashable, Sendable {
         body = request.body
         playsSound = request.playsSound
         fireAt = request.fireAt
-        trigger = Self.components(naming: request.fireAt, on: calendar)
+        let reading = Self.calendar(naming: request.fireAt, from: calendar)
+        trigger = reading.dateComponents(Self.units, from: request.fireAt)
         // The trigger's own zone: the device's, or the fixed offset that names a second pass.
         let fields: [String] = [
             "v1", title, body, playsSound ? "sound" : "silent",
-            "\(calendar.identifier)", trigger.timeZone?.identifier ?? "-",
+            "\(calendar.identifier)", reading.timeZone.identifier,
         ] + [trigger.era, trigger.year, trigger.month, trigger.day, trigger.hour, trigger.minute, trigger.second]
             .map { $0.map(String.init) ?? "-" }
         // Each field carries its length, so no two different field lists can give the same text.
@@ -73,19 +74,20 @@ public struct ScheduledReminder: Hashable, Sendable {
         .calendar, .timeZone, .era, .year, .month, .day, .hour, .minute, .second,
     ]
 
-    /// `instant` on `calendar`'s wall clock, unless reading that back in the calendar's zone gives another instant
-    /// (the second pass of a repeated hour): then on the same calendar at the fixed offset of `instant`.
-    static func components(naming instant: Date, on calendar: Calendar) -> DateComponents {
-        let local = calendar.dateComponents(units, from: instant)
-        // Under a second apart is the same instant: the components stop at whole seconds.
-        if let named = calendar.date(from: local), abs(named.timeIntervalSince(instant)) < 1 {
-            return local
+    /// The calendar whose wall clock names `instant` and nothing else: `calendar` itself, unless its wall-clock
+    /// reading of `instant`, read back, gives another instant (the second pass of a repeated hour); then the same
+    /// calendar at the fixed offset of `instant`.
+    static func calendar(naming instant: Date, from calendar: Calendar) -> Calendar {
+        // Under a second apart is the same instant: the components stop at whole seconds. Every real zone's offset
+        // is one `TimeZone(secondsFromGMT:)` accepts (±18 hours); were it not, the device's zone would be kept.
+        guard let named = calendar.date(from: calendar.dateComponents(units, from: instant)),
+              abs(named.timeIntervalSince(instant)) >= 1,
+              let zone = TimeZone(secondsFromGMT: calendar.timeZone.secondsFromGMT(for: instant)) else {
+            return calendar
         }
-        // A real zone's offset is always one `TimeZone(secondsFromGMT:)` accepts (±18 hours); were it not, the
-        // device's zone is kept, as before.
         var fixed = calendar
-        fixed.timeZone = TimeZone(secondsFromGMT: calendar.timeZone.secondsFromGMT(for: instant)) ?? calendar.timeZone
-        return fixed.dateComponents(units, from: instant)
+        fixed.timeZone = zone
+        return fixed
     }
 }
 
