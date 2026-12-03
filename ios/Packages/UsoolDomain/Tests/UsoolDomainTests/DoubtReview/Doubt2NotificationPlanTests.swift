@@ -3,8 +3,8 @@ import Testing
 @testable import UsoolDomain
 
 /// Toronto local times that stay put, except Maghrib: 17:00 on 1 Dec 2026, then one minute later each day. Real
-/// prayer times drift like this for half the year (Adhan Swift gives 59 reminders for about a quarter of the
-/// moments a Toronto prayer begins in 2027).
+/// prayer times drift like this for half the year: with Adhan Swift (ISNA), a plan made at the moment a Toronto
+/// prayer begins holds 59 reminders for 967 of the 1,825 prayer starts in 2027.
 struct LaterMaghribStub: DeviceCalculator {
     static let first = CivilDate(year: 2026, month: 12, day: 1)
 
