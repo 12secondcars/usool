@@ -10,7 +10,7 @@ from app.services import fasting_nisab
 router = APIRouter()
 
 
-@router.get("/nisab", response_model=NisabResponse, responses=error_responses(429, 502), summary="Zakah nisab")
+@router.get("/nisab", response_model=NisabResponse, responses=error_responses(429, 502, 503), summary="Zakah nisab")
 async def nisab(
     query: Annotated[NisabQuery, Query()], store: StoreDep, upstream: UpstreamDep, clock: ClockDep
 ) -> NisabResponse:

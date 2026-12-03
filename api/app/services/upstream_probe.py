@@ -1,5 +1,8 @@
 """A synthetic check of islamicapi.com for /health/upstream: Toronto, today, answered from memory for 15 minutes
-(1 minute after a failure, so recovery shows quickly) so no number of monitors can fan out to the upstream."""
+(1 minute after a failure, so recovery shows quickly) so no number of monitors can fan out to the upstream.
+
+The probe does not spend from the users' call budget: it makes at most one call a minute (the cache above), so it
+cannot starve users, and an exhausted budget cannot make health report the upstream as down."""
 
 import asyncio
 import datetime as dt
@@ -35,7 +38,7 @@ class UpstreamProbe:
         reason: str | None = None
         try:
             await upstream.prayer_time(
-                lat=TORONTO[0], lon=TORONTO[1], date=now.date(), method=ISNA, school=STANDARD_ASR
+                lat=TORONTO[0], lon=TORONTO[1], date=now.date(), method=ISNA, school=STANDARD_ASR, spend_budget=False
             )
         except UpstreamError as error:
             reason = error.kind.value

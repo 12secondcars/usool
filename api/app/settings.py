@@ -5,6 +5,9 @@ USOOL_UPSTREAM    `mock` serves the in-process fake upstream (make api, CI); any
 ISLAMICAPI_BASE_URL  override for staging proxies; must be https unless the mock is on
 DATABASE_URL      Postgres for the caches, directory, config and reports (the `usool_api` role)
 SENTRY_DSN        unset means Sentry is off
+UPSTREAM_BUDGET_BURST       islamicapi.com calls allowed in a burst (process-wide token bucket)
+UPSTREAM_BUDGET_PER_MINUTE  islamicapi.com calls added back per minute
+    Both budget numbers are PLACEHOLDERS until Josh chooses them from the islamicapi.com plan (H-07).
 """
 
 import os
@@ -13,9 +16,25 @@ from dataclasses import dataclass, field
 
 from pydantic import SecretStr
 
+from app.upstream.budget import DEFAULT_BURST, DEFAULT_PER_MINUTE
+
 DEFAULT_BASE_URL = "https://islamicapi.com"
 MOCK_BASE_URL = "http://mock-upstream.invalid"
 DEFAULT_TIMEOUT_S = 5.0
+
+
+def _positive(source: Mapping[str, str], name: str, default: float) -> float:
+    raw = source.get(name)
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        value = 0.0
+    if not value > 0 or value == float("inf"):
+        msg = f"{name} must be a positive number."
+        raise ConfigError(msg)
+    return value
 
 
 class ConfigError(RuntimeError):
@@ -31,6 +50,8 @@ class Settings:
     database_url: SecretStr | None = field(default=None, repr=False)
     sentry_dsn: SecretStr | None = field(default=None, repr=False)
     environment: str = "development"
+    upstream_budget_burst: int = DEFAULT_BURST  # placeholder pending H-07
+    upstream_budget_per_minute: float = DEFAULT_PER_MINUTE  # placeholder pending H-07
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> "Settings":
@@ -57,4 +78,6 @@ class Settings:
             database_url=SecretStr(database_url) if database_url else None,
             sentry_dsn=SecretStr(dsn) if dsn else None,
             environment=source.get("USOOL_ENV", "development"),
+            upstream_budget_burst=max(1, int(_positive(source, "UPSTREAM_BUDGET_BURST", DEFAULT_BURST))),
+            upstream_budget_per_minute=_positive(source, "UPSTREAM_BUDGET_PER_MINUTE", DEFAULT_PER_MINUTE),
         )

@@ -11,7 +11,10 @@ router = APIRouter()
 
 
 @router.get(
-    "/fasting", response_model=FastingResponse, responses=error_responses(429, 502), summary="Suhur, iftar and length"
+    "/fasting",
+    response_model=FastingResponse,
+    responses=error_responses(429, 502, 503),
+    summary="Suhur, iftar and length",
 )
 async def fasting(
     query: Annotated[FastingQuery, Query()], store: StoreDep, upstream: UpstreamDep, clock: ClockDep

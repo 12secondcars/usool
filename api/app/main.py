@@ -19,8 +19,9 @@ from app.observability.sentry import init_sentry
 from app.routers import config, directory, fasting, health, nisab, prayer_times, report_content
 from app.services.upstream_probe import UpstreamProbe
 from app.settings import ConfigError, Settings
+from app.upstream.budget import UpstreamBudget
 from app.upstream.client import IslamicApiClient, build_http_client
-from app.upstream.errors import UpstreamError
+from app.upstream.errors import UpstreamBudgetExhaustedError, UpstreamError
 
 access_log = logging.getLogger(ACCESS_LOGGER)
 failure_log = logging.getLogger("usool.upstream")
@@ -54,7 +55,10 @@ def create_app(
             if active.islamicapi_key is None:
                 msg = "ISLAMICAPI_KEY is not set."
                 raise ConfigError(msg)
-            active_upstream = IslamicApiClient(http, active.islamicapi_key)
+            budget = UpstreamBudget(
+                capacity=active.upstream_budget_burst, refill_per_second=active.upstream_budget_per_minute / 60
+            )
+            active_upstream = IslamicApiClient(http, active.islamicapi_key, budget=budget)
         active_store = store or build_store(active)
         app.state.upstream = active_upstream
         app.state.store = active_store
@@ -76,6 +80,21 @@ def create_app(
     )
     app.state.limiter = build_limiter()
     app.state.probe = UpstreamProbe()
+
+    @app.exception_handler(UpstreamBudgetExhaustedError)
+    async def upstream_budget_exhausted(_request: Request, error: UpstreamBudgetExhaustedError) -> JSONResponse:
+        # Our own limit, not the upstream failing. Log and tell Sentry once per exhaustion period, not per request.
+        if error.first_in_period:
+            failure_log.warning("upstream call budget exhausted endpoint=%s", error.endpoint)
+            with sentry_sdk.new_scope() as scope:
+                scope.set_tag("upstream.endpoint", error.endpoint)
+                scope.set_tag("upstream.kind", error.kind.value)
+                sentry_sdk.capture_exception(error)
+        return JSONResponse(
+            {"detail": "Temporarily unavailable. Try again shortly."},
+            status_code=503,
+            headers={"Retry-After": str(error.retry_after_s)},
+        )
 
     @app.exception_handler(UpstreamError)
     async def upstream_failed(_request: Request, error: UpstreamError) -> JSONResponse:

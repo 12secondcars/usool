@@ -12,14 +12,17 @@ import httpx
 from pydantic import BaseModel, SecretStr, ValidationError
 
 from app.settings import Settings
-from app.upstream.errors import UpstreamError, UpstreamFailure
+from app.upstream.budget import UpstreamBudget
+from app.upstream.errors import UpstreamBudgetExhaustedError, UpstreamError, UpstreamFailure
 from app.upstream.models import FastingResponse, NisabResponse, PrayerTimeResponse
 
 PRAYER_TIME = "/api/v1/prayer-time/"
 FASTING = "/api/v1/fasting/"
 ZAKAT_NISAB = "/api/v1/zakat-nisab/"
 
-MAX_CONCURRENT_UPSTREAM_CALLS = 8  # across all requests: one burst of callers cannot spend the whole quota
+# Calls in flight across all requests. This bounds concurrency only; how many calls are made over time is bounded
+# by `UpstreamBudget`, which every call except the health probe spends from.
+MAX_CONCURRENT_UPSTREAM_CALLS = 8
 _HTTP_OK = 200
 _HTTP_BAD_REQUEST = 400
 
@@ -42,18 +45,24 @@ def build_http_client(settings: Settings) -> httpx.AsyncClient:
 
 class IslamicApiClient:
     def __init__(
-        self, http: httpx.AsyncClient, api_key: SecretStr, *, max_concurrent: int = MAX_CONCURRENT_UPSTREAM_CALLS
+        self,
+        http: httpx.AsyncClient,
+        api_key: SecretStr,
+        *,
+        max_concurrent: int = MAX_CONCURRENT_UPSTREAM_CALLS,
+        budget: UpstreamBudget | None = None,
     ) -> None:
         self._http = http
         self._api_key = api_key
         self._gate = asyncio.Semaphore(max_concurrent)
+        self._budget = budget or UpstreamBudget()
 
     async def prayer_time(
-        self, *, lat: float, lon: float, date: dt.date, method: int, school: int
+        self, *, lat: float, lon: float, date: dt.date, method: int, school: int, spend_budget: bool = True
     ) -> PrayerTimeResponse:
         params = {"lat": coordinate(lat), "lon": coordinate(lon), "date": date.isoformat(), "method": method,
                   "school": school}  # fmt: skip
-        result = await self._get(PRAYER_TIME, params, PrayerTimeResponse)
+        result = await self._get(PRAYER_TIME, params, PrayerTimeResponse, spend_budget=spend_budget)
         if result.data.date.gregorian.date != date:
             raise UpstreamError(UpstreamFailure.BAD_SHAPE, PRAYER_TIME)
         return result
@@ -72,7 +81,15 @@ class IslamicApiClient:
             raise UpstreamError(UpstreamFailure.BAD_SHAPE, ZAKAT_NISAB)
         return result
 
-    async def _get[M: BaseModel](self, path: str, params: dict[str, Any], model: type[M]) -> M:
+    async def _get[M: BaseModel](
+        self, path: str, params: dict[str, Any], model: type[M], *, spend_budget: bool = True
+    ) -> M:
+        if spend_budget:
+            decision = self._budget.try_spend()
+            if not decision.allowed:
+                raise UpstreamBudgetExhaustedError(
+                    path, retry_after_s=decision.retry_after_s, first_in_period=decision.first_in_period
+                )
         failure: UpstreamFailure | None = None
         parsed: M | None = None
         try:
