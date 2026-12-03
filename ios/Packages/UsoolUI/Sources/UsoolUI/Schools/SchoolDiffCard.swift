@@ -28,19 +28,20 @@ extension TagSchool {
     }
 }
 
-/// A topic and what each of the four schools says. Schools that agree share one row ("Shafiʿi", "Hanbali"
+/// A topic and what each of the four schools says. The heading is optional: a comparison the pack gives no title
+/// shows its topic alone. Schools that agree share one row ("Shafiʿi", "Hanbali"
 /// chips stacked beside one position). The user's own school row is highlighted with its fill, a 2 pt outline
 /// and the words "Your school", so colour is never the only signal. With no school, or "not sure yet", nothing
 /// is highlighted.
 public struct SchoolDiffCard: View {
-    private let heading: String
+    private let heading: String?
     private let topic: String
     private let rows: [SchoolDiffRow]
     private let userSchool: TagSchool?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .caption) private var chipWidth: CGFloat = 66
 
-    public init(heading: String, topic: String, rows: [SchoolDiffRow], userSchool: TagSchool?) {
+    public init(heading: String? = nil, topic: String, rows: [SchoolDiffRow], userSchool: TagSchool?) {
         self.heading = heading
         self.topic = topic
         self.rows = rows
@@ -111,8 +112,10 @@ public struct SchoolDiffCard: View {
         Card {
             VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
                 UsoolText("The four schools", style: .kicker, color: UsoolColor.Gold.s700)
-                UsoolText(verbatim: heading, style: .headline)
-                    .accessibilityAddTraits(.isHeader)
+                if let heading {
+                    UsoolText(verbatim: heading, style: .headline)
+                        .accessibilityAddTraits(.isHeader)
+                }
             }
             UsoolText(verbatim: topic, style: .bodyS, weight: .extrabold)
             VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {
@@ -133,6 +136,12 @@ private func previewRows() -> [SchoolDiffRow] {
 
 #Preview("No school chosen") {
     SchoolDiffCard(heading: "Heading text", topic: "Topic text", rows: previewRows(), userSchool: nil)
+        .padding(20)
+        .background(UsoolColor.Surface.canvas)
+}
+
+#Preview("No heading") {
+    SchoolDiffCard(heading: nil, topic: "Topic text", rows: previewRows(), userSchool: .maliki)
         .padding(20)
         .background(UsoolColor.Surface.canvas)
 }

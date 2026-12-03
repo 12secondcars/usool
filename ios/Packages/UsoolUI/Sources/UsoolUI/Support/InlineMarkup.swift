@@ -75,15 +75,15 @@ enum InlineMarkup {
 }
 
 /// Lesson text with inline bold and italic, set in a `UsoolFont` style. Wraps rather than truncating and scales with
-/// Dynamic Type like `UsoolText`.
-struct RichText: View {
+/// Dynamic Type like `UsoolText`. Public so a feature draws pack prose through the one markup parser, not its own.
+public struct RichText: View {
     private let source: String
     private let style: UsoolFont.Style
     private let weight: UsoolFonts.SansWeight?
     private let color: Color
     @ScaledMetric private var lineSpacing: CGFloat
 
-    init(
+    public init(
         _ source: String,
         style: UsoolFont.Style = .body,
         weight: UsoolFonts.SansWeight? = nil,
@@ -96,7 +96,7 @@ struct RichText: View {
         _lineSpacing = ScaledMetric(wrappedValue: UsoolFont.lineSpacing(style), relativeTo: style.relativeTo)
     }
 
-    var body: some View {
+    public var body: some View {
         Text(InlineMarkup.attributed(source, style: style, weight: weight))
             .tracking(UsoolFont.ligatureFreeTracking)
             .lineSpacing(lineSpacing)
@@ -184,3 +184,18 @@ struct FlowLayout: Layout {
         return (CGSize(width: widest, height: lineY + lineHeight), origins)
     }
 }
+
+#if DEBUG
+#Preview("Bold and italic") {
+    RichText("Plain text, **bold text** and *italic text*.")
+        .padding(20)
+        .background(UsoolColor.Surface.canvas)
+}
+
+#Preview("Small muted, AX3") {
+    RichText("Plain text, **bold text** and *italic text*.", style: .captionS, color: UsoolColor.Text.muted)
+        .padding(20)
+        .background(UsoolColor.Surface.canvas)
+        .dynamicTypeSize(.accessibility3)
+}
+#endif

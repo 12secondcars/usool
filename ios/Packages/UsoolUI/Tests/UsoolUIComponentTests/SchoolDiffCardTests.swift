@@ -65,4 +65,26 @@ struct SchoolDiffCardTests {
         #expect(SchoolDiffCard.attribution(for: rows[2]) == "Shafiʿi, Hanbali")
         #expect(SchoolDiffCard.attribution(for: rows[0]) == "Hanafi")
     }
+
+    // G1-48: a comparison with no title shows the topic alone, with no empty heading line above it.
+    private func height(of view: some View) -> CGFloat {
+        let renderer = ImageRenderer(content: view.frame(width: 402))
+        renderer.proposedSize = ProposedViewSize(width: 402, height: nil)
+        return renderer.uiImage?.size.height ?? 0
+    }
+
+    @Test func aMissingHeadingLeavesNoEmptyLine() {
+        UsoolFonts.register()
+        let titled = SchoolDiffCard(heading: "Heading text", topic: "Topic text", rows: rows, userSchool: nil)
+        let untitled = SchoolDiffCard(heading: nil, topic: "Topic text", rows: rows, userSchool: nil)
+        #expect(height(of: untitled) > 0)
+        #expect(height(of: untitled) < height(of: titled))
+    }
+
+    @Test func anUntitledComparisonKeepsItsTopicAndRows() {
+        assertSnapshot(
+            of: SchoolDiffCard(heading: nil, topic: "Topic text", rows: rows, userSchool: .maliki).padding(20),
+            name: "schooldiff_untitled"
+        )
+    }
 }

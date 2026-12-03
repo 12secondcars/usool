@@ -13,6 +13,8 @@ public struct LessonContext: Equatable {
     public let words: [WordLinks.Word]
     public let destination: NextLessonDestination
     public let previousTitle: String?
+    /// The four imams, in the pack's order, for the `imams` block (empty when the lesson has none to show).
+    public let imams: [Imam]
     /// Ids of the chips that open a word; the others show but do nothing.
     let linkableWordIds: Set<String>
 
@@ -26,6 +28,7 @@ public struct LessonContext: Equatable {
         lessonCount = max(ids.count, 1)
         words = (lesson.wordChips ?? []).map(Self.word)
         linkableWordIds = Set((lesson.wordChips ?? []).compactMap(\.wordId))
+        imams = lesson.blocks.contains { $0.type == .imams } ? store.pack.imams : []
         previousTitle = index.flatMap { $0 > 0 ? store.lesson(id: ids[$0 - 1])?.title : nil }
         if lesson.checkInId != nil {
             destination = .checkIn
@@ -37,10 +40,12 @@ public struct LessonContext: Equatable {
     }
 
     /// A chip's label is "translit · meaning", exactly as the pack has it; the component joins the halves back
-    /// the same way. A chip without a Words entry keeps its label as its id and is not tappable.
+    /// the same way. A label with no separator is one word and is shown whole. A chip without a Words entry keeps
+    /// its label as its id and is not tappable.
     private static func word(_ chip: WordChip) -> WordLinks.Word {
+        let id = chip.wordId ?? chip.label
         let parts = chip.label.components(separatedBy: " · ")
-        let meaning = parts.dropFirst().joined(separator: " · ")
-        return WordLinks.Word(id: chip.wordId ?? chip.label, transliteration: parts[0], meaning: meaning)
+        guard parts.count > 1 else { return WordLinks.Word(id: id, label: chip.label) }
+        return WordLinks.Word(id: id, transliteration: parts[0], meaning: parts.dropFirst().joined(separator: " · "))
     }
 }

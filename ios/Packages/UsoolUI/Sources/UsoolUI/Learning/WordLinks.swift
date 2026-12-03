@@ -15,10 +15,15 @@ public struct WordLinks: View {
             self.meaning = meaning
         }
 
-        /// What the chip shows, e.g. "islam · surrender".
-        var chipText: String { "\(transliteration) · \(meaning)" }
+        /// A word with one label and no meaning ("wudu"): the chip shows the label alone.
+        public init(id: String, label: String) {
+            self.init(id: id, transliteration: label, meaning: "")
+        }
+
+        /// What the chip shows, e.g. "islam · surrender", or the bare label when there is no meaning.
+        var chipText: String { meaning.isEmpty ? transliteration : "\(transliteration) · \(meaning)" }
         /// What VoiceOver says, without the dot separator.
-        var spokenText: String { "\(transliteration), \(meaning)" }
+        var spokenText: String { meaning.isEmpty ? transliteration : "\(transliteration), \(meaning)" }
     }
 
     static let minimumChipHeight: CGFloat = 44
@@ -87,6 +92,12 @@ extension WordLinks.Word {
 
 #Preview("One word") {
     WordLinks(words: [WordLinks.Word.samples[0]], onSelect: { _ in })
+        .padding(22)
+        .background(UsoolColor.Brand.white)
+}
+
+#Preview("One label and four meanings") {
+    WordLinks(words: [WordLinks.Word(id: "word.5", label: "wudu")] + WordLinks.Word.samples, onSelect: { _ in })
         .padding(22)
         .background(UsoolColor.Brand.white)
 }

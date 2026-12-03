@@ -102,20 +102,20 @@ struct PassThroughTests {
         #expect(checked > 0)
     }
 
-    @Test("G1-45 a school heading never replaces the pack: with no title the topic is the heading")
+    @Test("G1-45 a school comparison keeps the pack's title and topic apart; no title means no heading")
     func schoolDiffHeading() throws {
         let store = try PackFixture.store()
+        var untitled = 0
         for case let .schoolDiff(pack) in blocks(store) {
             guard case let .schoolDiff(heading, topic, _) = BlockPresentation(.schoolDiff(pack)) else {
                 Issue.record("not a school comparison")
                 continue
             }
-            if let title = pack.title {
-                #expect(heading == title && topic == pack.topic)
-            } else {
-                #expect(heading == pack.topic)
-            }
+            #expect(heading == pack.title)
+            #expect(topic == pack.topic)
+            if pack.title == nil { untitled += 1 }
         }
+        #expect(untitled > 0, "the pack has comparisons without a title; the heading must be left out for them")
     }
 
     @Test("G1-45 the lesson header, key points, reflect and word chips are the pack's strings")
