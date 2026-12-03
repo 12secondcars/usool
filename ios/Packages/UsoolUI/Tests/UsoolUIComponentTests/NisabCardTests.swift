@@ -47,4 +47,12 @@ struct NisabCardTests {
         #expect(label.contains("$1,000"))
         #expect(label.contains("$10.00"))
     }
+
+    @Test("G1-43 the tiles stack from one step above the default, so the per-gram line is never split")
+    func tilesStackAboveTheDefault() {
+        #expect(!NisabCard.isStacked(for: .large))
+        #expect(NisabCard.isStacked(for: .xLarge))
+        #expect(NisabCard.isStacked(for: .xxxLarge))
+        #expect(NisabCard.isStacked(for: .accessibility5))
+    }
 }

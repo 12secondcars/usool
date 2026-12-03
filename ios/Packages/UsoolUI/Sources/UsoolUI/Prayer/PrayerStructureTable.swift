@@ -53,6 +53,9 @@ public struct PrayerStructureTable: View {
         return ([row.prayer] + rest).joined(separator: ". ")
     }
 
+    /// The column names, read once as the table's header row: "Prayer, Units, First two, Sittings".
+    static func headerLabel(columns: [String]) -> String { columns.joined(separator: ", ") }
+
     private func columnName(_ index: Int) -> String { columns.indices.contains(index) ? columns[index] : "" }
 
     private func header(_ index: Int, width: CGFloat?, alignment: Alignment) -> some View {
@@ -79,7 +82,9 @@ public struct PrayerStructureTable: View {
                 header(2, width: firstTwoWidth, alignment: .leading)
                 header(3, width: nil, alignment: .leading)
             }
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: Self.headerLabel(columns: columns)))
+            .accessibilityAddTraits([.isHeader, .isStaticText])
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 UsoolDivider()
                 HStack(alignment: .top, spacing: UsoolSpace.scale[3]) {
@@ -90,6 +95,7 @@ public struct PrayerStructureTable: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: Self.rowLabel(columns: columns, row: row)))
+                .accessibilityAddTraits(.isStaticText)
             }
         }
     }
@@ -115,6 +121,7 @@ public struct PrayerStructureTable: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: Self.rowLabel(columns: columns, row: row)))
+                .accessibilityAddTraits(.isStaticText)
             }
         }
     }

@@ -28,6 +28,9 @@ public struct DataTable: View {
         return ([first] + rest).joined(separator: ". ")
     }
 
+    /// The column names, read once as the table's header row: "Prayer, Units, First two, Sittings".
+    static func headerLabel(columns: [String]) -> String { columns.joined(separator: ", ") }
+
     private func cell(_ text: String, isFirst: Bool) -> some View {
         UsoolText(
             verbatim: text, style: .captionS, weight: isFirst ? .extrabold : nil,
@@ -44,7 +47,9 @@ public struct DataTable: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: Self.headerLabel(columns: columns)))
+            .accessibilityAddTraits([.isHeader, .isStaticText])
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 UsoolDivider()
                 HStack(alignment: .top, spacing: UsoolSpace.scale[3]) {
@@ -54,6 +59,7 @@ public struct DataTable: View {
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: Self.rowLabel(columns: columns, row: row)))
+                .accessibilityAddTraits(.isStaticText)
             }
         }
     }
@@ -81,6 +87,7 @@ public struct DataTable: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: Self.rowLabel(columns: columns, row: row)))
+                .accessibilityAddTraits(.isStaticText)
             }
         }
     }

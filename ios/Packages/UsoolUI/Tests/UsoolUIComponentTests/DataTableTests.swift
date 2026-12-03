@@ -49,4 +49,9 @@ struct DataTableTests {
     @Test func aShortRowDoesNotCrashTheLabel() {
         #expect(DataTable.rowLabel(columns: columns, row: ["Fajr"]) == "Fajr")
     }
+
+    @Test("G1-42 the column names are one header element, so no visible text is hidden from assistive technology")
+    func headerIsReadOnce() {
+        #expect(DataTable.headerLabel(columns: columns) == "Prayer, Units, First two, Sittings")
+    }
 }

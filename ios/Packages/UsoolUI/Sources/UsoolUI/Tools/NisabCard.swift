@@ -32,6 +32,10 @@ public struct NisabCard: View {
         self.silver = silver
     }
 
+    /// From one step above the default the two tiles stack, so each gets the full width and the per-gram line
+    /// never has to split ("$10.00" / "per gram") inside a half-width tile.
+    static func isStacked(for size: DynamicTypeSize) -> Bool { size >= .xLarge }
+
     static func total(_ value: Decimal, code: String, locale: Locale) -> String {
         let style = Decimal.FormatStyle.Currency.currency(code: code)
             .rounded(rule: .toNearestOrAwayFromZero)
@@ -81,7 +85,7 @@ public struct NisabCard: View {
     private var silverName: String { String(localized: "Silver", bundle: .module) }
 
     public var body: some View {
-        let stacked = dynamicTypeSize.isAccessibilitySize
+        let stacked = Self.isStacked(for: dynamicTypeSize)
         Card(.feature) {
             let header = stacked
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: UsoolSpace.scale[1]))

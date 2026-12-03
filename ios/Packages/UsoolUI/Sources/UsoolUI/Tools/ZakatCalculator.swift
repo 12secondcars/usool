@@ -154,7 +154,8 @@ public struct ZakatCalculator: View {
                 UsoolText(verbatim: text, style: .titleS, weight: .bold)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                TextField(text: $text) { Text(verbatim: texts.title) }
+                TextField(text: $text, axis: .vertical) { Text(verbatim: texts.title) }
+                    .lineLimit(1...4)
                     .keyboardType(Self.keyboard)
                     .font(UsoolFont.font(.titleS, weight: .bold))
                     .foregroundStyle(UsoolColor.Text.primary)

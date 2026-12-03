@@ -47,4 +47,12 @@ struct PrayerStructureTableTests {
         let row = PrayerStructureRow(prayer: "A", units: "2", firstTwo: "B", sittings: "C")
         #expect(PrayerStructureTable.rowLabel(columns: [], row: row) == "A. 2. B. C")
     }
+
+    @Test("G1-42 the column names are one header element, so no visible text is hidden from assistive technology")
+    func headerIsReadOnce() {
+        #expect(
+            PrayerStructureTable.headerLabel(columns: PreviewSamples.structureColumns)
+                == PreviewSamples.structureColumns.joined(separator: ", ")
+        )
+    }
 }
