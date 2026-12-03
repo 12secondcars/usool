@@ -46,6 +46,22 @@ public struct ProfileRecord: Sendable, Equatable {
         self.createdAt = createdAt
     }
 
+    /// Redacted: `intention`, coordinates and the place name are private and must not reach a log, a crash
+    /// report or a debugger transcript (CLAUDE.md rule 2).
+    public var description: String {
+        "ProfileRecord(school: \(school), locationMode: \(locationMode), calcMethod: \(calcMethod), "
+            + "intention: <redacted>, coordinates: <redacted>, placeName: <redacted>)"
+    }
+
+    public var debugDescription: String { description }
+
+    public var customMirror: Mirror {
+        let shown: KeyValuePairs<String, Any> = [
+            "school": school, "locationMode": locationMode, "calcMethod": calcMethod,
+        ]
+        return Mirror(self, children: shown, displayStyle: .struct)
+    }
+
     init(_ model: Profile) {
         self.init(
             startPoint: model.startPoint, school: model.school, intention: model.intention,
@@ -96,3 +112,7 @@ public actor ProfileRepository {
         try context.save()
     }
 }
+
+// Redacted printing: `intention`, coordinates and the place name are private and must not reach a log, a crash
+// report or a debugger transcript (CLAUDE.md rule 2).
+extension ProfileRecord: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {}

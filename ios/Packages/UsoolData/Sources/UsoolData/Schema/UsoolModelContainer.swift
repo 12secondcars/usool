@@ -20,25 +20,33 @@ public enum UsoolModelContainer {
 
     /// The on-disk store. Its folder and files use `storeProtection`.
     /// At launch the app opens it through `UsoolStoreOpener`, which keeps the old store if a migration fails.
-    public static func onDisk(url: URL) throws -> ModelContainer {
-        try onDisk(url: url, schema: schema, plan: UsoolMigrationPlan.self)
+    public static func onDisk(
+        url: URL,
+        protection control: some FileProtectionControl = LiveFileProtection()
+    ) throws -> ModelContainer {
+        try onDisk(url: url, schema: schema, plan: UsoolMigrationPlan.self, protection: control)
     }
 
     /// `onDisk(url:)` with the schema and plan injected, so DB-3 can run a migration stage that fails.
-    static func onDisk(url: URL, schema: Schema, plan: any SchemaMigrationPlan.Type) throws -> ModelContainer {
+    static func onDisk(
+        url: URL,
+        schema: Schema,
+        plan: any SchemaMigrationPlan.Type,
+        protection control: some FileProtectionControl = LiveFileProtection()
+    ) throws -> ModelContainer {
         let directory = url.deletingLastPathComponent()
-        let protection: [FileAttributeKey: Any] = [.protectionKey: storeProtection]
         try FileManager.default.createDirectory(
-            at: directory, withIntermediateDirectories: true, attributes: protection
+            at: directory, withIntermediateDirectories: true,
+            attributes: [.protectionKey: storeProtection]
         )
-        try FileManager.default.setAttributes(protection, ofItemAtPath: directory.path())
+        try control.set(storeProtection, atPath: directory.path())
 
         let configuration = ModelConfiguration(schema: schema, url: url)
         let container = try ModelContainer(for: schema, migrationPlan: plan, configurations: configuration)
         for suffix in ["", "-wal", "-shm"] {
             let path = url.path() + suffix
             if FileManager.default.fileExists(atPath: path) {
-                try FileManager.default.setAttributes(protection, ofItemAtPath: path)
+                try control.set(storeProtection, atPath: path)
             }
         }
         return container
