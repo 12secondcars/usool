@@ -6,9 +6,7 @@ from fastapi.testclient import TestClient
 from app.logging_config import ScrubAccessLogFilter
 
 
-def test_request_with_query_string_is_logged_without_it(
-    client: TestClient, caplog: pytest.LogCaptureFixture
-) -> None:
+def test_request_with_query_string_is_logged_without_it(client: TestClient, caplog: pytest.LogCaptureFixture) -> None:
     with caplog.at_level(logging.DEBUG):
         client.get("/prayer-times", params={"lat": "43.65", "lon": "-79.38"})
 

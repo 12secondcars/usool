@@ -76,21 +76,28 @@ async def test_nisab_asks_for_common_standard_in_grams(client: IslamicApiClient)
     ("setup", "kind"),
     [
         (lambda m: m.get("/api/v1/prayer-time/").respond(status_code=500, text="boom"), UpstreamFailure.BAD_STATUS),
-        (lambda m: m.get("/api/v1/prayer-time/").respond(status_code=502, json=synthetic.error(502, "x")),
-         UpstreamFailure.BAD_STATUS),
+        (
+            lambda m: m.get("/api/v1/prayer-time/").respond(status_code=502, json=synthetic.error(502, "x")),
+            UpstreamFailure.BAD_STATUS,
+        ),
         (lambda m: m.get("/api/v1/prayer-time/").mock(side_effect=httpx.ReadTimeout("slow")), UpstreamFailure.TIMEOUT),
-        (lambda m: m.get("/api/v1/prayer-time/").mock(side_effect=httpx.ConnectError("down")),
-         UpstreamFailure.UNREACHABLE),
+        (
+            lambda m: m.get("/api/v1/prayer-time/").mock(side_effect=httpx.ConnectError("down")),
+            UpstreamFailure.UNREACHABLE,
+        ),
         (lambda m: m.get("/api/v1/prayer-time/").respond(text="<html>not json</html>"), UpstreamFailure.BAD_SHAPE),
         (lambda m: m.get("/api/v1/prayer-time/").respond(json=["a", "list"]), UpstreamFailure.BAD_SHAPE),
-        (lambda m: m.get("/api/v1/prayer-time/").respond(json={"code": 200, "status": "success", "data": {}}),
-         UpstreamFailure.BAD_SHAPE),
+        (
+            lambda m: m.get("/api/v1/prayer-time/").respond(json={"code": 200, "status": "success", "data": {}}),
+            UpstreamFailure.BAD_SHAPE,
+        ),
         (lambda m: m.get("/api/v1/prayer-time/").respond(json=synthetic.error(200, "x")), UpstreamFailure.BAD_SHAPE),
     ],
 )
-async def test_API_4_every_failure_is_an_upstream_error_that_holds_no_secret(
+async def test_api_4_every_failure_is_an_upstream_error_that_holds_no_secret(
     client: IslamicApiClient, setup: Any, kind: UpstreamFailure
 ) -> None:
+    """API-4 at the client: 5xx, timeout, unreachable or a bad shape; nothing secret is in the error."""
     with respx.mock(base_url=BASE) as mock:
         setup(mock)
         with pytest.raises(UpstreamError) as caught:
