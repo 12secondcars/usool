@@ -50,7 +50,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 
 ### Repo, CI and quality bar
 
-#### G0-01 · Create the Makefile and Brewfile with every CLAUDE.md command · ⬜
+#### G0-01 · Create the Makefile and Brewfile with every CLAUDE.md command · ✅
 - **Owner:** test-runner · **Gate:** none · **Depends:** none
 - **Skills:** ci-cd-and-automation, test-driven-development, incremental-implementation
 - **Read:** CLAUDE.md "Commands"; ARCHITECTURE §3, §8
@@ -66,7 +66,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** the real build and test commands (G0-04), verify scripts (G0-16)
 - **Write:** `Makefile`, `Brewfile`, `tools/verify/tests/test_makefile.py`
 
-#### G0-02 · Create the Xcode project with an empty app target · ⬜
+#### G0-02 · Create the Xcode project with an empty app target · ✅
 - **Owner:** test-runner · **Gate:** none · **Depends:** none
 - **Skills:** ci-cd-and-automation, source-driven-development, test-driven-development
 - **Read:** ARCHITECTURE §3, §4.1; PRD §2, §3
@@ -82,7 +82,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** local packages (G0-03, G0-04), real screens, fastlane (G3-27)
 - **Write:** `ios/Usool.xcodeproj/**`, `ios/Usool/**` (this task only; swiftui-builder owns `ios/Usool/**` afterwards), `ios/UsoolUITests/LaunchTests.swift`, `ios/Config/*.xcconfig`
 
-#### G0-03 · Create the eight local Swift packages and enforce the dependency rule · ⬜
+#### G0-03 · Create the eight local Swift packages and enforce the dependency rule · ✅
 - **Owner:** schema-architect · **Gate:** none · **Depends:** none
 - **Skills:** api-and-interface-design, source-driven-development, documentation-and-adrs
 - **Read:** ARCHITECTURE §3 (dependency rule), §4.1; QA §4.1 ST-1, ST-5
@@ -98,7 +98,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** real code in the packages; third-party packages (each needs its own ADR line)
 - **Write:** `ios/Packages/*/Package.swift`, `ios/Packages/*/Sources/**` placeholders, `ios/Packages/*/Tests/**` placeholders, `tools/verify/package_graph.py`, `tools/verify/tests/test_package_graph.py`
 
-#### G0-04 · Wire the packages into the app and make the build and test targets real · ⬜
+#### G0-04 · Wire the packages into the app and make the build and test targets real · ✅
 - **Owner:** test-runner · **Gate:** none · **Depends:** G0-01, G0-02, G0-03
 - **Skills:** ci-cd-and-automation, test-driven-development
 - **Read:** CLAUDE.md "Commands"; QA §3
@@ -114,7 +114,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** coverage thresholds (G0-15), CI wiring (G0-13)
 - **Write:** `Makefile`, `ios/Usool.xcodeproj/**`, `ios/*.xctestplan`
 
-#### G0-05 · Add SwiftLint with the token and string custom rules · ⬜
+#### G0-05 · Add SwiftLint with the token and string custom rules · ✅
 - **Owner:** test-runner · **Gate:** none · **Depends:** G0-03
 - **Skills:** constraint-driven-development, test-driven-development, ci-cd-and-automation
 - **Read:** CLAUDE.md §4, §6; QA §4.1 ST-2; 03 Design System §9; 11 UI Kit §4
@@ -129,7 +129,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** ruff and mypy config (G0-07)
 - **Write:** `.swiftlint.yml`, `tools/verify/fixtures/swiftlint/**`, `tools/verify/tests/test_swiftlint_rules.py`, `Makefile`
 
-#### G0-13 · Wire CI to the Makefile and add the guardrail jobs · ⬜
+#### G0-13 · Wire CI to the Makefile and add the guardrail jobs · 🟡 workflows never run on GitHub yet (H-25)
 - **Owner:** test-runner · **Gate:** none · **Depends:** G0-04, G0-05, G0-07, G0-15
 - **Skills:** ci-cd-and-automation, constraint-driven-development
 - **Read:** ARCHITECTURE §8 (CI); QA §2, §4.1; current `.github/workflows/*.yml`
@@ -145,7 +145,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** release lanes (G3-27), nightly full E2E (G3-22)
 - **Write:** `.github/**`
 
-#### G0-14 · Write CONSTRAINTS.md from QA §2 · ⬜
+#### G0-14 · Write CONSTRAINTS.md from QA §2 · ✅
 - **Owner:** orchestrator with test-runner · **Gate:** founder (Josh approves the numbers once) · **Depends:** none
 - **Skills:** constraint-driven-development, planning-and-task-breakdown
 - **Read:** QA §2 (every row), AGENTS.md §6; PRD §2 performance
@@ -160,7 +160,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** the checks themselves (G0-15)
 - **Write:** `CONSTRAINTS.md`, `tools/verify/tests/test_constraints.py`
 
-#### G0-15 · Build the guardrail checks that stop a weakened bar · ⬜
+#### G0-15 · Build the guardrail checks that stop a weakened bar · ✅
 - **Owner:** test-runner · **Gate:** none · **Depends:** G0-14
 - **Skills:** constraint-driven-development, test-driven-development
 - **Read:** CONSTRAINTS.md; QA §2, §4.1; CLAUDE.md "How to work"
@@ -175,7 +175,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** SwiftLint rules (G0-05)
 - **Write:** `tools/verify/guardrails.py`, `tools/verify/tests/**`, `tools/verify/fixtures/**`
 
-#### G0-16 · Write the verify scripts for G0 to G4 and freeze them · ⬜
+#### G0-16 · Write the verify scripts for G0 to G4 and freeze them · ✅
 - **Owner:** test-runner · **Gate:** founder (Josh reviews what each gate checks before the freeze) · **Depends:** G0-01, G0-03, G0-14, G0-15
 - **Skills:** constraint-driven-development, ci-cd-and-automation, test-driven-development
 - **Read:** this file's phase summary and every task's AC; QA §2, §4; BUILD-PROMPT.md
@@ -193,7 +193,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 
 ### Decisions and contracts
 
-#### G0-06 · Write ADRs 011 to 016 and the supersede notes · ⬜
+#### G0-06 · Write ADRs 011 to 016 and the supersede notes · ✅
 - **Owner:** schema-architect · **Gate:** founder (014 stays Proposed until Josh picks the host, H-06) · **Depends:** none
 - **Skills:** documentation-and-adrs, source-driven-development
 - **Read:** ARCHITECTURE §11; Roadmap §7
@@ -208,7 +208,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** Phase 2 designs (G1-47)
 - **Write:** `docs/adr/**`, `ARCHITECTURE.md`, `ARCHITECTURE-ESSENTIALS.md`, `CLAUDE.md` (path lines only)
 
-#### G0-07 · Create the api/ skeleton with /health · ⬜
+#### G0-07 · Create the api/ skeleton with /health · ✅
 - **Owner:** backend-builder · **Gate:** privacy · **Depends:** G0-06 (ADR 013 file)
 - **Skills:** test-driven-development, api-and-interface-design, security-and-hardening, incremental-implementation
 - **Read:** ARCHITECTURE §3 (`api/`), §7; PRD §7.1; QA §4.6
@@ -224,7 +224,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** real routes (G1), Docker (G1-27)
 - **Write:** `api/**` except `api/openapi.json`
 
-#### G0-08 · Write the Supabase migrations for the five MVP tables with RLS · ⬜
+#### G0-08 · Write the Supabase migrations for the five MVP tables with RLS · ✅
 - **Owner:** schema-architect · **Gate:** doubt, privacy · **Depends:** none
 - **Skills:** api-and-interface-design, source-driven-development, doubt-driven-development, security-and-hardening
 - **Read:** PRD §5.3; ARCHITECTURE §7 (database exposure); QA §4.6 API-8
@@ -240,7 +240,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** Phase 2 sync tables
 - **Write:** `supabase/**`, `api/tests/test_rls.py`
 
-#### G0-09 · Define SwiftData `UsoolSchemaV1` and the migration plan scaffold · ⬜
+#### G0-09 · Define SwiftData `UsoolSchemaV1` and the migration plan scaffold · ✅
 - **Owner:** schema-architect · **Gate:** doubt, privacy · **Depends:** G0-03
 - **Skills:** api-and-interface-design, deprecation-and-migration, source-driven-development, doubt-driven-development
 - **Read:** PRD §5.2; ARCHITECTURE §4.3, §7 (local data), §10; CLAUDE.md "Known gotchas" (SwiftData); QA §4.7
@@ -255,7 +255,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** repositories (G1-16 to G1-19)
 - **Write:** `ios/Packages/UsoolData/Sources/Schema/**`, `ios/Packages/UsoolData/Tests/**`
 
-#### G0-10 · Define the content schema in Pydantic and export `content-schema.json` · ⬜
+#### G0-10 · Define the content schema in Pydantic and export `content-schema.json` · ✅
 - **Owner:** schema-architect · **Gate:** content (structure only; no text changes) · **Depends:** G0-06
 - **Skills:** api-and-interface-design, spec-driven-development, source-driven-development
 - **Read:** PRD §5.1; 09 Content Spec §2; ARCHITECTURE §5.4, §6
@@ -284,7 +284,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** pack loading and SHA checks (G1-36)
 - **Write:** `ios/Packages/UsoolContent/Sources/Models/**`, `ios/Packages/UsoolContent/Tests/**`
 
-#### G0-12 · Define the API contract and commit `api/openapi.json` v1 · ⬜
+#### G0-12 · Define the API contract and commit `api/openapi.json` v1 · ✅
 - **Owner:** schema-architect (with backend-builder) · **Gate:** privacy · **Depends:** G0-07
 - **Skills:** api-and-interface-design, spec-driven-development, security-and-hardening
 - **Read:** PRD §7.1; ARCHITECTURE §5, ARCHITECTURE-ESSENTIALS "API"
@@ -334,7 +334,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** dark mode (PRD §1.2 non-goal)
 - **Write:** `ios/Packages/UsoolDesign/**`
 
-#### G0-20 · Build `UsoolText` and `ArabicText` · 🟡
+#### G0-20 · Build `UsoolText` and `ArabicText` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-18, G0-19
 - **Skills:** frontend-ui-engineering, test-driven-development, incremental-implementation, design:accessibility-review
 - **Read:** 11 UI Kit §3.1, §4; 03 §3; CLAUDE.md "Known gotchas" (Arabic in SwiftUI)
@@ -349,7 +349,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** `PhraseBlock` (G1-37)
 - **Write:** `ios/Packages/UsoolUI/Sources/Primitives/{UsoolText,ArabicText}.swift`, matching tests, `docs/11` rows
 
-#### G0-21 · Build `UsoolButton` and `IconButton` · 🟡
+#### G0-21 · Build `UsoolButton` and `IconButton` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-20
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.1, §4 (pressed 0.82, 44 pt)
@@ -364,7 +364,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** `NextLessonButton` (G1-40)
 - **Write:** `ios/Packages/UsoolUI/Sources/Primitives/{UsoolButton,IconButton}.swift`, tests, `docs/11` rows
 
-#### G0-22 · Build `Card`, `Tag` and `ProgressBar` · 🟡
+#### G0-22 · Build `Card`, `Tag` and `ProgressBar` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-20
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.1
@@ -379,7 +379,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** `SegmentedProgress` (G2-01)
 - **Write:** `ios/Packages/UsoolUI/Sources/Primitives/{Card,Tag,ProgressBar}.swift`, tests, `docs/11` rows
 
-#### G0-23 · Build `UsoolTabBar` · 🟡
+#### G0-23 · Build `UsoolTabBar` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-21
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.2; PRD §4.1; ARCHITECTURE §4.1 (navigation)
@@ -394,7 +394,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** hosting it in the `TabView` (G3-01)
 - **Write:** `ios/Packages/UsoolUI/Sources/Navigation/UsoolTabBar.swift`, tests, `docs/11` row
 
-#### G0-24 · Build `ScreenHeader` and `LessonHeader` · 🟡
+#### G0-24 · Build `ScreenHeader` and `LessonHeader` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-21, G0-22
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.2; PRD §6.3 (header), §6.5
@@ -408,7 +408,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** `LessonTopBar` (G1-42)
 - **Write:** `ios/Packages/UsoolUI/Sources/Navigation/{ScreenHeader,LessonHeader}.swift`, tests, `docs/11` rows
 
-#### G0-25 · Add the debug component catalog · 🟡
+#### G0-25 · Add the debug component catalog · ✅
 - **Owner:** swiftui-builder · **Gate:** a11y · **Depends:** G0-20
 - **Skills:** frontend-ui-engineering, test-driven-development
 - **Read:** 11 UI Kit §1 (A11y column), §4 item 5
@@ -424,7 +424,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 
 ### Content extraction and the content tools
 
-#### G0-26 · Extract one lesson frame end to end (2.1) · ⬜
+#### G0-26 · Extract one lesson frame end to end (2.1) · ✅
 - **Owner:** backend-builder · **Gate:** content (extraction must not change meaning) · **Depends:** G0-10
 - **Skills:** test-driven-development, incremental-implementation
 - **Read:** ARCHITECTURE §6.2; 09 Content Spec §2; this file §0 (frame map)
@@ -439,7 +439,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** other frames (G0-27, G0-28)
 - **Write:** `tools/extract_prototype/**`, `content/lessons/2.1.md`
 
-#### G0-27 · Extract all 47 prototype lessons and generate `prototype/txt/` · ⬜
+#### G0-27 · Extract all 47 prototype lessons and generate `prototype/txt/` · ✅
 - **Owner:** backend-builder · **Gate:** content · **Depends:** G0-26
 - **Skills:** test-driven-development, incremental-implementation
 - **Read:** 09 §1.1; ARCHITECTURE §6.2
@@ -456,7 +456,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** lessons 1.1 and 1.2 (G1-29), check-ins (G1-30)
 - **Write:** `tools/extract_prototype/**`, `content/lessons/**`, `content/stages.yaml`, `prototype/txt/**`
 
-#### G0-28 · Extract the inline data: Path, quiz, tour, schools compared, words, names, heart · ⬜
+#### G0-28 · Extract the inline data: Path, quiz, tour, schools compared, words, names, heart · ✅
 - **Owner:** backend-builder · **Gate:** content · **Depends:** G0-26
 - **Skills:** test-driven-development, incremental-implementation
 - **Read:** ARCHITECTURE §6.2 step 3; 09 §1.2, §7.3
@@ -471,7 +471,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** check-ins for the 12 Essentials (G1-30)
 - **Write:** `tools/extract_prototype/**`, `content/*.yaml`, `content/fixtures/**`
 
-#### G0-29 · Pin the Quran Uthmani snapshot · ⬜
+#### G0-29 · Pin the Quran Uthmani snapshot · ⛔ blocked on H-16 (Quran download)
 - **Owner:** backend-builder · **Gate:** content, founder (Josh approves the download, H-16) · **Depends:** G0-10
 - **Skills:** source-driven-development, security-and-hardening, test-driven-development
 - **Read:** 09 §0, §6.1; QA CT-4
@@ -486,7 +486,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** comparing lesson text (G0-31)
 - **Write:** `tools/build_content/fetch_quran.py`, `content/sources/**`, tests
 
-#### G0-30 · Content validators: schema, counts and cross-references (CT-1, CT-2, CT-3, CT-10) · ⬜
+#### G0-30 · Content validators: schema, counts and cross-references (CT-1, CT-2, CT-3, CT-10) · ✅
 - **Owner:** backend-builder · **Gate:** content · **Depends:** G0-10, G0-27, G0-28
 - **Skills:** test-driven-development, incremental-implementation
 - **Read:** QA §4.2; 09 §2
@@ -500,7 +500,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** Arabic and style checks (G0-31)
 - **Write:** `tools/build_content/**` except `schema.py`
 
-#### G0-31 · Content validators: Arabic integrity, phrases, schools and style lint (CT-4 to CT-8) · ⬜
+#### G0-31 · Content validators: Arabic integrity, phrases, schools and style lint (CT-4 to CT-8) · 🟡 CT-4 blocked on G0-29; CT-7 not built yet
 - **Owner:** backend-builder · **Gate:** content · **Depends:** G0-29, G0-30
 - **Skills:** test-driven-development, security-and-hardening
 - **Read:** QA §4.2; 09 §2.2, §3; CLAUDE.md §1, §6
@@ -515,7 +515,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** review records (G0-32)
 - **Write:** `tools/build_content/**` except `schema.py`
 
-#### G0-32 · Build the content pack: manifest, SHA-256, review gate (CT-9, CT-12) · ⬜
+#### G0-32 · Build the content pack: manifest, SHA-256, review gate (CT-9, CT-12) · ✅
 - **Owner:** backend-builder · **Gate:** content · **Depends:** G0-30, G0-34
 - **Skills:** test-driven-development, security-and-hardening
 - **Read:** ARCHITECTURE §5.4; QA CT-9, CT-12
@@ -529,7 +529,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** Swift loader (G1-36)
 - **Write:** `tools/build_content/**` except `schema.py`, `ios/Usool/Resources/content-pack.json`, `ios/Usool/Resources/manifest.json`
 
-#### G0-33 · Prototype parity check in CI (CT-11) · ⬜
+#### G0-33 · Prototype parity check in CI (CT-11) · ✅
 - **Owner:** backend-builder · **Gate:** content · **Depends:** G0-27, G0-32
 - **Skills:** test-driven-development
 - **Read:** ARCHITECTURE §6.2 step 5; QA CT-11
@@ -543,7 +543,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** none
 - **Write:** `tools/build_content/**`, `content/parity-allowlist.yaml`
 
-#### G0-34 · Create pending ReviewRecords for every extracted lesson · ⬜
+#### G0-34 · Create pending ReviewRecords for every extracted lesson · ✅
 - **Owner:** code-reviewer · **Gate:** content · **Depends:** G0-10, G0-27
 - **Skills:** source-driven-development, code-review-and-quality
 - **Read:** 09 §6; CLAUDE.md §1
@@ -559,7 +559,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 
 ### Privacy
 
-#### G0-36 · Threat model v1 · ⬜
+#### G0-36 · Threat model v1 · ✅
 - **Owner:** code-reviewer · **Gate:** privacy · **Depends:** none
 - **Skills:** security-and-hardening, code-review-and-quality
 - **Read:** ARCHITECTURE §7, §10; PRD §8; 01 Market §6; QA §7
@@ -573,7 +573,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** privacy label (G0-37)
 - **Write:** `docs/threat-model.md`
 
-#### G0-37 · Privacy notes and App Store privacy label draft · ⬜
+#### G0-37 · Privacy notes and App Store privacy label draft · ✅
 - **Owner:** code-reviewer · **Gate:** privacy · **Depends:** G0-36
 - **Skills:** security-and-hardening, code-review-and-quality
 - **Read:** PRD §8; 10 Onboarding §6; ARCHITECTURE §7
@@ -589,7 +589,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 
 ### Backlog
 
-#### G0-38 · Write the backlog and the human-pending list · ✅ (this PR)
+#### G0-38 · Write the backlog and the human-pending list · ✅
 - **Owner:** orchestrator · **Gate:** founder · **Depends:** none
 - **Skills:** planning-and-task-breakdown, spec-driven-development, context-engineering
 - **Read:** every doc in `docs/`, AGENTS.md, ARCHITECTURE.md
