@@ -57,9 +57,10 @@ public enum NotificationPlan {
     public static let maxPending = 60
 
     /// The next reminders after `now`, in time order: prayers whose start is strictly after `now`, skipping
-    /// prayers turned off and any time inside quiet hours, at most `maxPending`. Pass the 12-day window (or more)
-    /// from `PrayerSchedule`; each day's own times are used, so a daylight saving change in the window keeps every
-    /// reminder at its local time (NT-5).
+    /// prayers turned off and any time inside quiet hours (read in the schedule's zone), at most `maxPending`.
+    /// With all five prayers on, 60 reminders is 12 days, so pass at least 12 days from today; with prayers off,
+    /// any later days passed in are used up to 60. Each day's own times are used, so a daylight saving change in
+    /// the window keeps every reminder at its local time (NT-5).
     public static func make(times: PrayerSchedule, prefs: NotificationPrefs, now: Date) -> [PlannedNotification] {
         let calendar = times.calendar
         let due = times.days

@@ -41,7 +41,8 @@ public struct AdhanPrayerCalculator: Sendable {
     ///
     /// Adhan applies its recommended high-latitude rule when none is set: a seventh of the night above 48°,
     /// the middle of the night below (H-04's conservative default). Nil when `date` lacks a year, month or day,
-    /// or when the sun does not both rise and set that day (polar day or night): nothing is invented.
+    /// or when the sun does not rise and set that day and rise again the next morning (around polar day and
+    /// polar night): nothing is invented.
     public func day(on date: DateComponents, latitude: Double, longitude: Double, method: Method) -> Day? {
         guard let year = date.year, let month = date.month, let dayOfMonth = date.day else { return nil }
         let civil = DateComponents(year: year, month: month, day: dayOfMonth)
