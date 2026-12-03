@@ -134,6 +134,33 @@ struct PrayerTimesRepositoryTests {
         #expect(later.source == .api && later.standard.count == 30)
     }
 
+    @Test("PR-9 the back-off after a failed refresh is exactly one hour: no call at 59:59, a call at 60:00")
+    func failureBackoffIsOneHour() async throws {
+        #expect(PrayerTimesRepository.failureBackoff == 3600)
+        await remote.setMode(.fail)
+        let repo = repository()
+        _ = try await repo.times(latitude: latitude, longitude: longitude, method: 2)
+        let first = await remote.requests.count
+        time.set(Fixture.date(2026, 11, 29, 9, 59, 59))
+        _ = try await repo.times(latitude: latitude, longitude: longitude, method: 2)
+        #expect(await remote.requests.count == first)
+        time.set(Fixture.date(2026, 11, 29, 10, 0, 0))
+        _ = try await repo.times(latitude: latitude, longitude: longitude, method: 2)
+        #expect(await remote.requests.count > first)
+    }
+
+    @Test("SP-7 attempt markers and the last-area record stay at one row each however often the area changes")
+    func markersAreBounded() async throws {
+        let repo = repository()
+        for (lat, lon) in [(43.65, -79.38), (45.50, -73.57), (51.05, -114.07), (43.65, -79.38)] {
+            _ = try await repo.times(latitude: lat, longitude: lon, method: 2)
+        }
+        let keys = try ModelContext(container).fetch(FetchDescriptor<RemoteCache>()).map(\.key)
+        #expect(keys.filter { $0.hasPrefix("prayerTimes.attempt.") }.count == 1)
+        #expect(keys.filter { $0 == "prayerTimes.context" }.count == 1)
+        #expect(Set(try rows().map(\.areaKey)) == ["43.65,-79.38"])
+    }
+
     @Test("PR-9 stale on error: cached days are served when the refresh fails, the rest are missing")
     func staleOnError() async throws {
         _ = try await repository().times(latitude: latitude, longitude: longitude, method: 2)

@@ -79,4 +79,29 @@ struct RemoteCacheRepositoryTests {
         let keys = try ModelContext(container).fetch(FetchDescriptor<RemoteCache>()).map(\.key)
         #expect(keys.allSatisfy { !$0.contains("653226") })
     }
+
+    @Test("SP-7 a change of area drops the fasting row of the old area, even on the same day")
+    func areaChangeDropsOldFasting() async throws {
+        let repo = repository()
+        _ = try await repo.fasting(area: PrayerArea(latitude: 43.65, longitude: -79.38)) { _ in self.data("a") }
+        _ = try await repo.fasting(area: PrayerArea(latitude: 45.50, longitude: -73.57)) { _ in self.data("b") }
+        let keys = try ModelContext(container).fetch(FetchDescriptor<RemoteCache>()).map(\.key)
+        #expect(keys.filter { $0.hasPrefix("fasting.") } == ["fasting.45.50,-73.57.2026-11-29"])
+    }
+
+    @Test("SP-7 purging fasting rows leaves nisab, directory and config alone, and a fresh fasting row is still served")
+    func purgeIsScopedToFasting() async throws {
+        let repo = repository()
+        let toronto = PrayerArea(latitude: 43.65, longitude: -79.38)
+        _ = try await repo.data(for: .nisab(currency: "CAD")) { self.data("n") }
+        _ = try await repo.data(for: .directory) { self.data("d") }
+        _ = try await repo.data(for: .config) { self.data("c") }
+        _ = try await repo.fasting(area: toronto) { _ in self.data("f") }
+        time.set(Fixture.date(2026, 11, 30, 9, 0))
+        _ = try await repo.fasting(area: toronto) { _ in self.data("f2") }
+        let again = try await repo.fasting(area: toronto) { _ in throw URLError(.notConnectedToInternet) }
+        #expect(again.data == data("f2") && again.fetchedFromNetwork == false)
+        let keys = try ModelContext(container).fetch(FetchDescriptor<RemoteCache>()).map(\.key).sorted()
+        #expect(keys == ["config", "directory", "fasting.43.65,-79.38.2026-11-30", "nisab.CAD"])
+    }
 }

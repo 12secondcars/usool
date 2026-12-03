@@ -113,7 +113,7 @@ struct UsoolAPIClientRouteTests {
             status: 200,
             json: #"{"date":"2026-11-29","suhurEnds":"05:58","iftar":"16:41","lengthMinutes":643}"#
         )
-        let result = try await api.fasting(area: try AreaKey(latitude: 43.6532, longitude: -79.3832), date: "2026-11-29")
+        let result = try await api.fasting(area: AreaKey(latitude: 43.6532, longitude: -79.3832), date: "2026-11-29")
         #expect(result.iftar == "16:41")
         #expect(result.date == "2026-11-29")
         let url = try #require(StubURLProtocol.requests(for: host).first?.url)
@@ -126,7 +126,7 @@ struct UsoolAPIClientRouteTests {
             status: 200,
             json: #"{"date":"2026-03-08","suhurEnds":"05:58","iftar":"16:41","lengthMinutes":643}"#
         )
-        _ = try await api.fasting(area: try AreaKey(latitude: 43.6532, longitude: -79.3832), date: "2026-03-08", method: 2)
+        _ = try await api.fasting(area: AreaKey(latitude: 43.6532, longitude: -79.3832), date: "2026-03-08", method: 2)
         let url = try #require(StubURLProtocol.requests(for: host).first?.url)
         let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
         #expect(components.path == "/fasting")
