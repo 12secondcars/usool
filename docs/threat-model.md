@@ -1,6 +1,6 @@
 # Threat model v1 · Usool
 
-**Owner:** `code-reviewer` · **Task:** G0-36 · **Written:** 1 Dec 2026 · **Status:** v1, draft for the privacy gate
+**Owner:** `code-reviewer` · **Task:** G0-36 · **Written:** 1 Dec 2026 · **Updated:** 2 Dec 2026 (G1 privacy gate: rows for the API as built) · **Status:** v1, draft for the privacy gate
 **Reads with:** `ARCHITECTURE.md` §2, §7, §10 · PRD §5, §7, §8 · QA Plan §7 (SP-1 to SP-9) · `docs/privacy.md`
 
 Religious affiliation is sensitive personal data. The fact that someone installed Usool, their school of law, their intention and their reflections can reveal their religion or conversion. Every section below treats it that way, and where a design choice is unclear, the answer is to collect nothing.
@@ -76,6 +76,8 @@ S spoofing, T tampering, R repudiation, I information disclosure, D denial of se
 | I | Coordinates in logs or URLs | App rounds to 2 dp first; uvicorn access logs drop query strings; no coordinates logged; client IP held in memory only by slowapi (SP-2) | G1-25 |
 | I | `/directory` reveals user location | Server returns all verified partners; the phone filters by distance (SP-2) | G1-24, G3-17 |
 | D | Request floods and fuzzing | slowapi 60 requests a minute per IP, 5 a minute on `POST /report-content`, response size caps; Schemathesis and fuzz (SP-6) | G1-25, G4-06 |
+| S, D | A client forges `X-Forwarded-For` to dodge its limit (a new bucket per request) or to use up someone else's. uvicorn with `FORWARDED_ALLOW_IPS=*` takes the leftmost, client-written entry. Left unset, every caller behind the host proxy shares one 60-a-minute bucket | Trust only the host's proxy addresses, never `*`, or key the limiter on the hop the host's edge appends (or the host's own client-IP header). Test it against the chosen host | G1-27, H-06 |
+| D | Upstream quota and cost amplification: one `/prayer-times` request can make 30 upstream calls; `from` accepts any date (year 1 to 9999; 9999-12-31 crashes with a 500); any area and each unsupported currency reach the upstream | Bound `from` to a window around today; a process-wide upstream call budget; ask the upstream for a month at a time (it accepts `date=YYYY-MM`) | G1-22, G1-25 |
 | E | CORS or auth confusion | No CORS (native client only); no `/me/*` routes in the MVP | G0-07 |
 
 ### B2 Usool API and B3 Supabase
@@ -86,7 +88,8 @@ S spoofing, T tampering, R repudiation, I information disclosure, D denial of se
 | T | Tampered correction pack in Storage | SHA-256 manifest, `minAppVersion` and schema version checks in the app; fall back to the bundled pack | G0-32, G1-36 |
 | T | Cache poisoning of `cache_prayer_times` | Rows written only after Pydantic parsing; keyed by `area_key`, `date`, `method`, `school` | G1-21, G1-22 |
 | R | Who changed a partner row | `partner_orgs` rows are seeded and verified by Josh; `verified_at` recorded | G0-08, G3-28 |
-| I | Report text includes personal details | `content_reports` has no user id and no IP; message ≤ 1000 characters; digest goes only to the content owner | G1-24 |
+| I | Report text includes personal details | `content_reports` has no user id and no IP; message ≤ 1000 characters; markup and control characters stripped; the API role can insert but not read; digest goes only to the content owner | G1-24 |
+| I | Timing join: exact `cache_prayer_times.fetched_at` or `content_reports.created_at` matched against the host's request logs (IP, path, time) ties an IP to a ~1 km area or to a report | Store these timestamps to the day; keep host log retention short | G1-22, G1-24, H-06 |
 | I | Service credentials leak | Held in the API host environment only; gitleaks | G0-13, H-09 |
 | D | Upstream outage cascades | Long cache TTLs, 502 on bad upstream, device fallback | G1-22 |
 | E | SQL injection | SQLAlchemy Core with bound parameters; Pydantic types in | G0-07 |
@@ -97,7 +100,8 @@ S spoofing, T tampering, R repudiation, I information disclosure, D denial of se
 |---|---|---|---|
 | S | Upstream replaced by a bad host | HTTPS only; pinned base URL in server config | G1-21 |
 | T | Unexpected or hostile payload | Pydantic models for every response; 502 rather than guessing | G1-21 |
-| I | Key leaks through logs or error messages | Key only in the server environment; logs drop query strings; fixture recorder strips the key | G1-25, H-08 |
+| I | Key leaks through logs or error messages | Key only in the server environment; logs drop query strings; fixture recorder strips the key. As built: httpx and httpcore loggers held at WARNING (they print the keyed URL at INFO); `UpstreamError` carries only the endpoint and kind and is never chained to an httpx error (tested); redirects not followed; Sentry frame variables off and the key scrubbed in `before_send`; cache rows hold our normalised payload, never the upstream body | G1-21, G1-25, H-08 |
+| I | Key left in the recorder operator's shell history (`ISLAMICAPI_KEY=... uv run ...` is saved by zsh) | Read it with `read -rs ISLAMICAPI_KEY; export ISLAMICAPI_KEY` before running the recorder | H-08 |
 | I | Upstream learns who our users are | Server sends only the rounded area and no user data; many users share one server key | G1-22 |
 | D | Rate limit or outage upstream | Cache for 400 days (times) and 12 h (nisab); `/health/upstream` synthetic check | G1-22, G1-23 |
 | E | n/a | Read-only API key scope | n/a |
@@ -161,3 +165,5 @@ S spoofing, T tampering, R repudiation, I information disclosure, D denial of se
 - **Opt-in users are a self-selected group.** Even anonymous events show religious practice, so the event list stays minimal and is reviewed at G4-07.
 - **Content reports** are free text and could hold personal details. Retention is limited and the digest is read only by the content owner (see `docs/privacy.md`).
 - **Monitoring thresholds** (ARCHITECTURE §9) are alerts, not controls.
+- **Shared cache rows show where users are.** A `cache_prayer_times` row exists only because someone asked for that ~1 km area. In a sparse area that can point at one household. Accepted for the MVP because the offline cache needs it; storing `fetched_at` to the day and pruning old rows keep it small.
+- **Whole-store `.complete` protection** makes the SwiftData store unreadable a few seconds after the phone locks. That is safe today (no background work), but any future background refresh will fail to read or write it.

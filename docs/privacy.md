@@ -1,6 +1,6 @@
 # Privacy notes and App Store privacy label draft · Usool
 
-**Owner:** `code-reviewer` · **Task:** G0-37 · **Written:** 1 Dec 2026 · **Status:** draft v1, finalised at G4-07 against observed traffic (SP-2 to SP-5, SP-7)
+**Owner:** `code-reviewer` · **Task:** G0-37 · **Written:** 1 Dec 2026 · **Updated:** 2 Dec 2026 (G1 privacy gate: API, SwiftData repositories, export and reset as built) · **Status:** draft v1, finalised at G4-07 against observed traffic (SP-2 to SP-5, SP-7)
 **Reads with:** PRD §5.2, §5.3, §8 · 10 Onboarding §6 · ARCHITECTURE §7, §9 · `docs/threat-model.md` · 09 Content Spec §7.5
 
 Principles: no account, no user identifiers, precise location never leaves the device, analytics opt-in and anonymous. **Religious affiliation is sensitive personal data.** That a person uses Usool, their school, intention, reflections and prayer log can all reveal it. When unsure, collect nothing.
@@ -13,7 +13,9 @@ Retention notes marked "proposed" are not stated in the product docs. They are c
 
 ### 1.1 On the device: SwiftData `UsoolSchemaV1` (PRD §5.2)
 
-None of this leaves the device in the MVP. "Export my data" and "Reset progress" (Settings) let the user take or delete all of it. Deleting the app deletes it.
+None of this leaves the device in the MVP. Deleting the app deletes it. The whole store uses file protection `.complete` (G0-09), not only the notes.
+
+As built in G1-19: **Export my data** writes JSON of the seven user models (`Profile`, `LessonProgress`, `CheckinAttempt`, `ReflectionNote`, `PrayerLogEntry`, `DhikrLog`, `HeartCheckin`). It leaves out `Profile.latitude` and `longitude`, the three caches and the settings (open item 7). **Reset progress** deletes all ten models and every setting except `analyticsOptIn`.
 
 | Model | What it holds | Purpose | Retention |
 |---|---|---|---|
@@ -36,13 +38,13 @@ RLS is enabled on every table with no policies for `anon` or `authenticated`; on
 
 | Table | What it holds | Purpose | Retention |
 |---|---|---|---|
-| `cache_prayer_times` | `area_key` (2 dp), `date`, `method`, `school`, `payload`, `fetched_at` | Cache of islamicapi.com responses | 400 days from the date (past times never change); pruned after (proposed) |
-| `cache_api` | `endpoint`, `params_hash`, `payload`, `fetched_at`, `ttl_s` | Cache for nisab, fasting and other public calls | Until TTL expires (12 h nisab, 400 days fasting) |
+| `cache_prayer_times` | `area_key` (2 dp), `date`, `method`, `school`, `payload` (our normalised times only), `fetched_at` | Cache of islamicapi.com responses | As built (G1-22): a row is used for 400 days after `fetched_at`. Nothing deletes rows yet; a prune job is proposed. `fetched_at` is exact to the microsecond (open item 8) |
+| `cache_api` | `endpoint`, `params_hash` (SHA-256 of the rounded area, method and date for fasting; of the currency for nisab), `payload`, `fetched_at`, `ttl_s` | Cache for nisab and fasting | Until TTL expires (12 h nisab, 400 days fasting); not yet deleted after |
 | `partner_orgs` | Public details of verified masjids and circles | Circle → Near you | Active while verified within 12 months |
-| `content_reports` | `lesson_id`, `block_id`, `content_version`, `message` (≤ 1000 chars), `app_version`, `created_at`. No user id, no IP | Fix content errors | Until resolved, then deleted within 90 days (proposed) |
+| `content_reports` | `lesson_id`, `block_id`, `content_version`, `message` (≤ 1000 chars), `app_version`, `created_at`. No user id, no IP. All five fields are stripped of markup and control characters. The four id fields are free text up to 32 or 64 characters (no pattern yet). The API role can insert but not read rows | Fix content errors | Until resolved, then deleted within 90 days (proposed) |
 | `app_config` | `min_supported_version`, `content_version`, kill switches | Remote configuration | Current value only |
 
-Not stored anywhere: client IP (used only in memory by the rate limiter), coordinates beyond the 2 dp area key, device IDs, user IDs. Logs drop query strings and never contain coordinates, notes or quiz answers.
+Not stored anywhere: client IP (used only in memory by the rate limiter, for its 60-second window), coordinates beyond the 2 dp area key, device IDs, user IDs. Logs drop query strings and never contain coordinates, notes or quiz answers. As built (G1-25): the app logs method, path and status only; httpx, httpcore and SQLAlchemy loggers are held at WARNING because they print full URLs (key and coordinates) at INFO; the container runs uvicorn with `--no-access-log`. The API rejects coordinates with more than 2 decimal places (422) and rounds again before every upstream call and cache key.
 
 ### 1.3 What the API sends and receives
 
@@ -50,7 +52,7 @@ Not stored anywhere: client IP (used only in memory by the rate limiter), coordi
 |---|---|---|
 | `GET /prayer-times`, `GET /fasting` | `lat`, `lon` rounded to 2 dp (about 1 km), method, school, dates | A rounded area; no identity |
 | `GET /nisab` | `currency` | A currency code |
-| `GET /directory`, `GET /config`, `GET /health` | nothing user-specific | Nothing (the phone filters partners by distance itself) |
+| `GET /directory`, `GET /config`, `GET /health`, `GET /health/upstream` | nothing user-specific (unknown parameters are refused with 422) | Nothing (the phone filters partners by distance itself) |
 | `POST /report-content` | `lessonId`, `blockId`, `contentVersion`, `message`, `appVersion` | The report text the user chose to write |
 
 ### 1.4 Third parties
@@ -59,7 +61,7 @@ Not stored anywhere: client IP (used only in memory by the rate limiter), coordi
 |---|---|---|---|
 | islamicapi.com (via our server) | Rounded lat and lon, method, school, date, our `api_key`. Never the user's IP, since our server calls it | Prayer times, fasting, nisab | Per their terms, unchecked (H-07) |
 | Supabase | Everything in §1.2 | Postgres and Storage | As in §1.2 |
-| API host (ADR 014, Railway or Fly.io, not yet chosen) | Request metadata during transit | Run the container | Host logs: no query strings kept (control in G1-25) |
+| API host (ADR 014, Railway or Fly.io, not yet chosen) | Request metadata during transit | Run the container | Our container writes no access log. The host's own edge logs may keep IP, path and time; check at H-06 (open item 10) |
 | PostHog (opt-in) | The events in §2 | Funnel and activation | 12 months (proposed) |
 | Sentry (app and API) | Crash and error fields in §3 | Stability | 90 days (proposed) |
 | Apple (App Store Connect analytics) | Install and retention counts under the user's own Apple settings | Installs and retention | Apple's policy |
@@ -104,6 +106,8 @@ Never in any event: free text, coordinates, intention text, reflection notes, qu
 | Session health (crash-free sessions) | App | Crash-free rate target |
 
 Not sent: IP address, user id, notes, intention, coordinates, quiz answers. Retention: 90 days (proposed).
+
+API as built (G1-25, sentry-sdk 3.0.2): off unless `SENTRY_DSN` is set. sentry-sdk 3 replaced `send_default_pii` with `data_collection`; ours sets `user_info` false, cookies, request headers, bodies and query parameters off, stack-frame variables off and source context lines 0. Breadcrumbs are off and tracing is off. `before_send` drops `user`, `breadcrumbs` and `server_name`, keeps only the request method and the URL without its query, and removes the key, `lat=`/`lon=`/`key=` parameters, coordinate pairs and IPv4 addresses from messages, exceptions, tags and extras. Upstream failures reach Sentry as an `UpstreamError` with only the endpoint and failure kind, never chained to the httpx error that holds the URL.
 
 ---
 
@@ -193,3 +197,7 @@ The compass needs no separate permission on iOS, so no motion purpose string is 
 4. Check islamicapi.com's terms on shared caching (H-07).
 5. Re-verify all required-reason codes and third-party manifests with the final SDK versions.
 6. Say in Settings → Privacy that notes can appear in the user's own device backups (G3-19).
+7. Export my data leaves out the precise latitude and longitude (G1-19). Josh decides: keep them out and say so in the Settings copy (recommended, because the file is shared through the share sheet), or include them.
+8. Exact timestamps (`cache_prayer_times.fetched_at`, `content_reports.created_at`) can be matched against host request logs to tie an IP to an area or to a report. Recommended: store them to the day.
+9. Reset progress keeps the analytics choice, as specified. If analytics is on, PostHog's anonymous id should be rotated on reset so new events are not joined to old ones (G2-24).
+10. At H-06, check what the chosen host's edge logs keep and for how long. Set the proxy trust so the rate limiter sees the real client (see `docs/threat-model.md` §4).
