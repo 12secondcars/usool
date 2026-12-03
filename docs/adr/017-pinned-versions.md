@@ -30,6 +30,16 @@ Open item: CI selects Xcode 26.6 while the local machine has Xcode 27.2, so loca
 
 No third-party Swift package is added in G0 (see ADR 012).
 
+Third-party Swift code added in G1 (2 Dec 2026, decision and reasons in ADR 020):
+
+| Library | Exact version | Licence | May be used by |
+|---|---|---|---|
+| Adhan Swift | 1.5.0 | MIT | `UsoolPlatform` only |
+| Swift OpenAPI Generator | 1.14.4 | Apache-2.0 | Build tool for `make openapi` only; no Usool package |
+| Swift OpenAPI Runtime | 1.13.4 | Apache-2.0 | `UsoolAPI` only |
+| Swift HTTP Types | 1.8.0 | Apache-2.0 | `UsoolAPI` only |
+| Swift OpenAPI URLSession | 1.4.0 | Apache-2.0 | `UsoolAPI` only (ADR 020 prefers an in-house transport) |
+
 ## Consequences
 - Upgrades need an ADR line.
 - Versions must be re-checked against the official docs when a dependency is added (source-driven-development).
