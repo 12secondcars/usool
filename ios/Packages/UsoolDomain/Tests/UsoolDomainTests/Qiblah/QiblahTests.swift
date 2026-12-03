@@ -62,6 +62,15 @@ struct QiblahTests {
         #expect(Qiblah.Instruction.atKaabah.catalogKey == "You're at the Kaʿbah")
     }
 
+    @Test("QB-13: at the Kaʿbah the state shows with no compass heading too", arguments: [
+        Double.nan, .infinity, -.infinity,
+    ])
+    func atTheKaabahWithoutHeading(_ noHeading: Double) {
+        #expect(Qiblah.instruction(from: point(21.4225, 39.8262), heading: noHeading) == .atKaabah)
+        #expect(Qiblah.instruction(from: point(21.4229, 39.8262), heading: noHeading) == .atKaabah)
+        #expect(Qiblah.instruction(from: point(21.4230, 39.8262), heading: noHeading) == nil)
+    }
+
     @Test("QB-14: Toronto bearing 54.6°, heading 45° says Turn right 10°; heading 52° is aligned")
     func torontoTurn() throws {
         for bearing in [54.6, Qiblah.bearing(from: toronto)] {

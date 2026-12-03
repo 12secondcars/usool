@@ -91,10 +91,11 @@ public enum Qiblah {
         return Turn(offset: shortestRotation(from: heading, to: bearing))
     }
 
-    /// The instruction for someone at `from` holding the phone at `heading`: "You're at the Kaʿbah" when they are
-    /// there, otherwise the turn instruction. Nil when the heading is not finite.
+    /// The instruction for someone at `from` holding the phone at `heading`. Within `atKaabahRadiusKm` it is always
+    /// "You're at the Kaʿbah", whatever the heading: QA QB-13 puts no condition on the compass, so the state shows
+    /// with no heading yet (compass off, still starting, or not supported). Anywhere else it is the turn instruction,
+    /// or nil when the heading is not finite.
     public static func instruction(from: Coordinate, heading: Double) -> Instruction? {
-        guard heading.isFinite else { return nil }
         if isAtKaabah(from) { return .atKaabah }
         return turn(bearing: bearing(from: from), heading: heading)?.instruction
     }
