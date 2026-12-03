@@ -62,4 +62,28 @@ enum Toronto {
     static func at(_ hour: Int, _ minute: Int, _ second: Int = 0, on date: CivilDate = snapshotDay) -> Date {
         calendar.instant(date, hour, minute, second)
     }
+
+    static let place = PrayerPlace(latitude: 43.6532, longitude: -79.3832)
+    static let context = PrayerContext(place: place, method: .isna, calendar: calendar)
+    static let api = APIPrayerTimes(standard: [standard, standardNext], hanafi: [hanafi, hanafiNext])
+}
+
+/// A device calculator with obviously-not-API times (05:00, 06:30, 12:00, 15:00, 15:40, 17:00, 18:30 local),
+/// so a test can tell which days it filled.
+struct StubCalculator: DeviceCalculator {
+    var calendar: Calendar = Toronto.calendar
+    /// Dates where the sun neither rises nor sets.
+    var noSun: Set<CivilDate> = []
+    /// Dates where the calculator returns times in the wrong order.
+    var scrambled: Set<CivilDate> = []
+
+    func times(on date: CivilDate, at place: PrayerPlace, method: PrayerCalculationMethod) -> DeviceDayTimes? {
+        guard !noSun.contains(date) else { return nil }
+        func local(_ hour: Int, _ minute: Int) -> Date { calendar.instant(date, hour, minute) }
+        let fajr = scrambled.contains(date) ? local(7, 0) : local(5, 0)
+        return DeviceDayTimes(
+            fajr: fajr, sunrise: local(6, 30), zuhr: local(12, 0), asr: local(15, 0), asrHanafi: local(15, 40),
+            maghrib: local(17, 0), isha: local(18, 30)
+        )
+    }
 }

@@ -31,3 +31,14 @@ public struct APIPrayerDay: Hashable, Sendable {
         self.isha = isha
     }
 }
+
+/// What came back from `GET /prayer-times` for both ʿAsr schools (school=1 and school=2). Empty when offline.
+public struct APIPrayerTimes: Hashable, Sendable {
+    public var standard: [APIPrayerDay]
+    public var hanafi: [APIPrayerDay]
+
+    public init(standard: [APIPrayerDay] = [], hanafi: [APIPrayerDay] = []) {
+        self.standard = standard
+        self.hanafi = hanafi
+    }
+}
