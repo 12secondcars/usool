@@ -53,7 +53,8 @@ enum Reminders {
         return reminders.sorted { $0.fireAt < $1.fireAt }
     }
 
-    /// The next 60, as `NotificationPlan.make` gives them (15 days of times leaves 60 even a day later).
+    /// The next 60 with every prayer on, as `NotificationPlan.make`'s 12-day window gives them (15 days of times
+    /// leaves 60 even a day later).
     static func sixty(at place: Place, after: Date = now) -> [ReminderRequest] {
         Array(plan(at: place, days: 15, after: after).prefix(60))
     }
