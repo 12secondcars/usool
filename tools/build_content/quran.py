@@ -26,6 +26,11 @@ SOURCES_FILE = Path("content") / "sources" / "SOURCES.md"
 SECTION_START = "<!-- quran-uthmani:start -->"
 SECTION_END = "<!-- quran-uthmani:end -->"
 
+# Between two whole verses of one block, as the prototype shows them: the end-of-ayah sign (U+06DD) with a space on
+# each side. Written as an escape so no Arabic is ever typed. It is applied only between whole verses.
+VERSE_SEPARATOR = " \u06dd "
+
+_SPAN = re.compile(r"^words (\d{1,3})-(\d{1,3})$")
 _REF = re.compile(r"^(?:Quran )?(\d{1,3})(?::(\d{1,3})(?:[–-](\d{1,3}))?)?$")
 _HASH_LINE = re.compile(r"^- sha256: ([0-9a-f]{64})$", re.M)
 # "Quran 2:30–31, 2:37" and "Quran 16:36; 33:40" are one citation with several verses.
@@ -53,6 +58,24 @@ def parse_ref(ref: str) -> QuranRef:
     return QuranRef(surah, first, last)
 
 
+@dataclass(frozen=True)
+class Span:
+    """A contiguous run of words of one aya, 1-based and inclusive: ``words 3-5``."""
+
+    first: int
+    last: int
+
+    def __str__(self) -> str:
+        return f"words {self.first}-{self.last}"
+
+
+def parse_span(text: str) -> Span:
+    match = _SPAN.match(str(text).strip())
+    if not match or not 1 <= int(match.group(1)) <= int(match.group(2)):
+        raise ValueError(f"not a span (expected 'words 3-5'): {text!r}")
+    return Span(int(match.group(1)), int(match.group(2)))
+
+
 def refs_in_text(text: str) -> list[QuranRef]:
     """Every Quran reference cited in lesson text, in order of appearance."""
     found: list[QuranRef] = []
@@ -76,14 +99,28 @@ class QuranSnapshot(Model):
     def surah_numbers(self) -> list[int]:
         return sorted(int(n) for n in self.surahs)
 
-    def text(self, ref: QuranRef) -> str:
-        """The verses a reference names, joined by single spaces. KeyError when the snapshot lacks one."""
+    def segments(self, ref: QuranRef, span: Span | None = None) -> list[str]:
+        """The whole verses a reference names, each exactly the snapshot aya; with a span, the one run of words
+        of the single aya it names (copied from the aya, so its bytes are the snapshot's). KeyError when the
+        snapshot lacks a verse; ValueError when the span does not fit."""
         surah = self.surahs[str(ref.surah)]
         if ref.first is None or ref.last is None:
             numbers = sorted(int(n) for n in surah)
         else:
             numbers = list(range(ref.first, ref.last + 1))
-        return " ".join(surah[str(n)] for n in numbers)
+        verses = [surah[str(n)] for n in numbers]
+        if span is None:
+            return verses
+        if len(verses) != 1 or ref.first is None:
+            raise ValueError(f"span {span} needs a reference to exactly one verse, not {len(verses)}")
+        words = verses[0].split(" ")
+        if span.last > len(words):
+            raise ValueError(f"span {span} is past the end of the verse ({len(words)} words)")
+        return [" ".join(words[span.first - 1 : span.last])]
+
+    def text(self, ref: QuranRef, span: Span | None = None) -> str:
+        """What a block shows: the segments, whole verses joined by ``VERSE_SEPARATOR``."""
+        return VERSE_SEPARATOR.join(self.segments(ref, span))
 
 
 def recorded_hash(root: Path) -> str | None:
@@ -116,36 +153,58 @@ def load_snapshot(root: Path) -> tuple[QuranSnapshot | None, str | None]:
         return None, f"{SNAPSHOT_FILE} is not a valid snapshot: {str(error).splitlines()[0]}"
 
 
-def fill_quran_blocks(lesson: dict[str, Any], snapshot: QuranSnapshot | None) -> list[str]:
+def fill_quran_blocks(
+    lesson: dict[str, Any], snapshot: QuranSnapshot | None, spans: dict[str, Span] | None = None
+) -> list[str]:
     """Give every ``quran`` block without ``ar`` its Arabic from the snapshot, or the placeholder.
 
-    Works on the parsed lesson dict before validation. Returns the ids of the blocks it could not fill from a
-    snapshot. Typed Arabic is left exactly as it is (CT-4 compares it).
+    Works on the parsed lesson dict before validation. A block may carry ``span: words 3-5`` (a part-verse
+    quote, copied from the snapshot aya); the key is consumed here and recorded in ``spans`` for CT-4. Returns the
+    ids of the blocks it could not fill from a snapshot. Typed Arabic is left exactly as it is (CT-4 compares it).
     """
     unresolved: list[str] = []
     for block in lesson.get("blocks", []):
-        if block.get("type") != "quran" or block.get("ar"):
+        if block.get("type") != "quran":
             continue
+        raw_span = block.pop("span", None)
+        span: Span | None = None
         try:
+            if raw_span is not None:
+                span = parse_span(raw_span)
+                if spans is not None:
+                    spans[block["id"]] = span
+            if block.get("ar"):
+                continue
             if snapshot is None:
                 raise KeyError(block["ref"])
-            block["ar"] = snapshot.text(parse_ref(block["ref"]))
+            block["ar"] = snapshot.text(parse_ref(block["ref"]), span)
         except (KeyError, ValueError):
             block["ar"] = QURAN_PLACEHOLDER
             unresolved.append(block["id"])
     return unresolved
 
 
-def _squash(text: str) -> str:
-    return re.sub(r"\s+", " ", text).strip()
-
-
-def compare(actual: str, expected: str) -> str | None:
-    """None when the block's Arabic is the snapshot text, or a run of it (a lesson may quote part of a verse).
-    Otherwise a message with the first differing character position."""
-    a, b = _squash(actual), _squash(expected)
-    if a and a in b:
-        return None
-    i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
-    near = slice(max(0, i - 10), i + 10)
-    return f"differs from the snapshot at character {i}: lesson …{a[near]!r} vs snapshot …{b[near]!r}"
+def compare_block(actual: str, segments: list[str]) -> str | None:
+    """None when the block's Arabic is exactly the segments joined by ``VERSE_SEPARATOR``: every verse equal to
+    the snapshot aya byte for byte. Otherwise a message naming the first wrong verse and character."""
+    pos = 0
+    total = len(segments)
+    for n, segment in enumerate(segments, start=1):
+        got = actual[pos : pos + len(segment)]
+        if got != segment:
+            i = next(
+                (k for k in range(min(len(got), len(segment))) if got[k] != segment[k]), min(len(got), len(segment))
+            )
+            near = slice(max(0, i - 10), i + 10)
+            return (
+                f"verse {n} of {total} differs from the snapshot at character {i}: "
+                f"lesson …{got[near]!r} vs snapshot …{segment[near]!r}"
+            )
+        pos += len(segment)
+        if n < total:
+            if actual[pos : pos + len(VERSE_SEPARATOR)] != VERSE_SEPARATOR:
+                return f"verse {n} of {total} is not followed by the verse separator"
+            pos += len(VERSE_SEPARATOR)
+    if pos != len(actual):
+        return f"{len(actual) - pos} extra character(s) after verse {total} of {total}"
+    return None

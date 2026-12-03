@@ -1,5 +1,5 @@
 lessonId: '6.2'
-contentHash: sha256:1277293ffa71223b827f067b847d32586aad7c4825e2919742f848ed2f4654b3
+contentHash: sha256:73a2429e1bda01f6ba5fd9bd97311226b5d1ed563ba9a6b91efdc5daf526801a
 status: pending
 reviewedBy: []
 reviewedAt: null
@@ -15,4 +15,4 @@ schoolsCovered:
 - maliki
 - shafii
 - hanbali
-notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: Quran 62:9.'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: Quran 62:9. Front matter checkInId ''6.2'' added (G1-32 follow-up); the lesson body is unchanged.'

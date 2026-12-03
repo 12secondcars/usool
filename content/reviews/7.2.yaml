@@ -1,5 +1,5 @@
 lessonId: '7.2'
-contentHash: sha256:f004b428101110cf4f6cc6c3b2ddbf5ac0ddfd11de413f197d15547a97c0b099
+contentHash: sha256:c5d9d2a0c30e2be52e918acbe045ce051b7b200cc4fc8d1ed0d5fabb053c5df1
 status: pending
 reviewedBy: []
 reviewedAt: null
@@ -13,4 +13,4 @@ schoolsCovered:
 - maliki
 - shafii
 - hanbali
-notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: (2:219).'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: (2:219). Front matter checkInId ''7.2'' added (G1-32 follow-up); the lesson body is unchanged.'

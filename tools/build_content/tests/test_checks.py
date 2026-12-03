@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 from pathlib import Path
 from typing import Any
 
@@ -10,7 +11,7 @@ import pytest
 
 from build_content import checks, expected
 from build_content.loader import Content, load_content
-from build_content.schema import CheckIn, LessonFields, Paragraph, ReviewRecord
+from build_content.schema import CheckIn, LessonFields, Paragraph, PendingLesson, ReviewRecord
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -90,11 +91,11 @@ def test_ct2_fails_when_a_check_in_is_missing(content: Content) -> None:
 
 
 def test_ct2_notes_a_stale_pending_entry_without_failing(real: Content) -> None:
-    assert real.stages is not None
-    stale = real.stages.pending[0]
-    assert stale.id in real.lessons  # stages.yaml still lists 1.1 and 1.2 as pending
-    notes = checks.ct2_counts(real).notes
-    assert any("stages.yaml still lists" in n for n in notes)
+    assert real.stages is not None and real.stages.pending == []  # G0-31: 1.1 and 1.2 exist, nothing is pending
+    stale = PendingLesson(id="1.1", title="Advice for the journey", reason="No lesson file yet")
+    stages = real.stages.model_copy(update={"pending": [stale]})
+    notes = checks.ct2_counts(dataclasses.replace(real, stages=stages)).notes
+    assert any("stages.yaml still lists 1.1" in n for n in notes)
 
 
 def test_ct3_fails_on_unknown_word_and_next(content: Content) -> None:
@@ -115,8 +116,8 @@ def test_ct3_fails_on_orphans_and_unknown_check_ins(content: Content) -> None:
     assert any("check-in nope" in p for p in problems)
 
 
-def test_ct4_is_reported_blocked_until_the_snapshot_lands(real: Content) -> None:
-    result = checks.ct4_quran(real)
+def test_ct4_is_reported_blocked_when_the_snapshot_is_missing(real: Content) -> None:
+    result = checks.ct4_quran(dataclasses.replace(real, snapshot=None))
     assert result.ok and result.line().startswith("CT-4 Quran text: BLOCKED")
 
 

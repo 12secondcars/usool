@@ -182,7 +182,8 @@ def ct4_quran(content: Content, launch: bool = False) -> CheckResult:
         try:
             if block.ar == quran.QURAN_PLACEHOLDER:
                 raise KeyError(block.ref)
-            message = quran.compare(block.ar, content.snapshot.text(quran.parse_ref(block.ref)))
+            span = content.quran_spans.get((lesson_id, block.id))
+            message = quran.compare_block(block.ar, content.snapshot.segments(quran.parse_ref(block.ref), span))
         except (KeyError, ValueError):
             problems.append(f"{lesson_id} {block.id}: {block.ref} is not in the snapshot")
             continue

@@ -1,5 +1,5 @@
 lessonId: '2.2'
-contentHash: sha256:0e0f860c292515e4c6177015928ca5c5da7a5cefa459534ea80626e226f133d5
+contentHash: sha256:58a79ada404c1c126394fa27994fee70ff3ac01455bbaa22c77c783d5bbb6f27
 status: pending
 reviewedBy: []
 reviewedAt: null
@@ -7,4 +7,4 @@ sourceCheckedBy: null
 sources:
 - 'Hadith references: collection and number (sunnah.com numbering)'
 - 'Duʿaʾ text: islamicapi.com dua entries, each checked against its cited hadith'
-notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh.
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. Front matter checkInId '2.2' added (G1-32 follow-up); the lesson body is unchanged.
