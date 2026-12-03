@@ -35,7 +35,10 @@ enum Reminders {
         for offset in 0..<days {
             let date = place.zone.date(byAdding: .day, value: offset, to: first)!
             let civil = place.zone.dateComponents([.year, .month, .day], from: date)
-            let day = calculator.day(on: civil, latitude: place.latitude, longitude: place.longitude, method: .isna)!
+            let day = calculator.day(
+                on: civil, latitude: place.latitude, longitude: place.longitude, timeZone: place.zone.timeZone,
+                method: .isna
+            )!
             let prayers = [
                 ("fajr", day.fajr), ("zuhr", day.zuhr), ("asr", day.asr), ("maghrib", day.maghrib), ("isha", day.isha),
             ]

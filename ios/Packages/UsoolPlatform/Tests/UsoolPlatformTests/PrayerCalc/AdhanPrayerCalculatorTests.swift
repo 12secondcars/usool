@@ -23,9 +23,12 @@ struct AdhanPrayerCalculatorTests {
     let calculator = AdhanPrayerCalculator()
     /// Toronto as in content/fixtures/toronto-2026-11-29.yaml: (43.6532, -79.3832), ISNA.
     let torontoDay = DateComponents(year: 2026, month: 11, day: 29)
+    static let torontoZone = TimeZone(identifier: "America/Toronto")!
 
     func toronto(_ method: AdhanPrayerCalculator.Method = .isna) throws -> AdhanPrayerCalculator.Day {
-        try #require(calculator.day(on: torontoDay, latitude: 43.6532, longitude: -79.3832, method: method))
+        try #require(calculator.day(
+            on: torontoDay, latitude: 43.6532, longitude: -79.3832, timeZone: Self.torontoZone, method: method
+        ))
     }
 
     struct Reading: Sendable, CustomTestStringConvertible {
@@ -96,6 +99,8 @@ struct AdhanPrayerCalculatorTests {
     @Test("A date without year, month and day gives nothing")
     func incompleteDate() {
         let noYear = DateComponents(month: 11, day: 29)
-        #expect(calculator.day(on: noYear, latitude: 43.6532, longitude: -79.3832, method: .isna) == nil)
+        #expect(calculator.day(
+            on: noYear, latitude: 43.6532, longitude: -79.3832, timeZone: Self.torontoZone, method: .isna
+        ) == nil)
     }
 }

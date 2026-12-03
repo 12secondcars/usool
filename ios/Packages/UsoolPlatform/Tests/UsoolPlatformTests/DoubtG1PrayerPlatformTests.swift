@@ -16,7 +16,8 @@ struct DoubtG1PrayerPlatformTests {
     @Test("PR-9 doubt: device times for 29 Nov fall on 29 Nov on the place's own clock (Apia, UTC+13)")
     func apiaTimesFallOnTheRequestedDate() throws {
         let day = try #require(calculator.day(
-            on: DateComponents(year: 2026, month: 11, day: 29), latitude: -13.8333, longitude: -171.7667, method: .isna
+            on: DateComponents(year: 2026, month: 11, day: 29), latitude: -13.8333, longitude: -171.7667,
+            timeZone: TimeZone(identifier: "Pacific/Apia")!, method: .isna
         ))
         var apia = Calendar(identifier: .gregorian)
         apia.timeZone = try #require(TimeZone(identifier: "Pacific/Apia"))
@@ -36,7 +37,7 @@ struct DoubtG1PrayerPlatformTests {
         for dayOfMonth in 1...31 {
             let day = try #require(calculator.day(
                 on: DateComponents(year: 2027, month: 1, day: dayOfMonth), latitude: -53.1638, longitude: -70.9171,
-                method: .isna
+                timeZone: TimeZone(identifier: "America/Punta_Arenas")!, method: .isna
             ))
             if let previous, previous.isha >= day.fajr {
                 let isha = clockText(previous.isha, zone: "America/Punta_Arenas")

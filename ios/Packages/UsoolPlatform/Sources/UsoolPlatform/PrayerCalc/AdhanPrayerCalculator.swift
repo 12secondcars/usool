@@ -4,7 +4,8 @@ import Foundation
 /// Adhan Swift (vendored, ADR 004) behind a Foundation-only surface: nothing outside this package sees Adhan.
 ///
 /// `UsoolPlatform` cannot depend on `UsoolDomain` (ST-5), so `UsoolFeatures` adapts this to the domain's
-/// `DeviceCalculator`: `Method(rawValue: method.rawValue)` in, a field-for-field copy of `Day` out.
+/// `DeviceCalculator`: the date's year, month and day, the place, the zone it was given and
+/// `Method(rawValue: method.rawValue)` in, a field-for-field copy of `Day` out.
 public struct AdhanPrayerCalculator: Sendable {
     /// islamicapi.com's method numbers (`Profile.calcMethod`), each mapped to Adhan's preset of the same name.
     public enum Method: Int, CaseIterable, Sendable {
@@ -37,15 +38,18 @@ public struct AdhanPrayerCalculator: Sendable {
 
     public init() {}
 
-    /// Times for the civil date in `date` (Gregorian year, month and day) at a place.
+    /// Times for the civil date in `date` (Gregorian year, month and day) on the place's own clock, `timeZone`
+    /// (PR-9): Fajr to ʿAsr fall on that date there, and Maghrib and ʿIshaʾ on it or, at high latitudes in
+    /// summer, just after its midnight.
     ///
     /// Adhan applies its recommended high-latitude rule when none is set: a seventh of the night above 48°,
     /// the middle of the night below (H-04's conservative default). Nil when `date` lacks a year, month or day,
     /// or when the sun does not rise and set that day and rise again the next morning (around polar day and
     /// polar night): nothing is invented.
-    public func day(on date: DateComponents, latitude: Double, longitude: Double, method: Method) -> Day? {
-        guard let year = date.year, let month = date.month, let dayOfMonth = date.day else { return nil }
-        let civil = DateComponents(year: year, month: month, day: dayOfMonth)
+    public func day(
+        on date: DateComponents, latitude: Double, longitude: Double, timeZone: TimeZone, method: Method
+    ) -> Day? {
+        guard let civil = Self.solarDay(for: date, longitude: longitude, in: timeZone) else { return nil }
         let coordinates = Coordinates(latitude: latitude, longitude: longitude)
         let standard = method.adhanParameters
         var hanafi = standard
@@ -58,6 +62,23 @@ public struct AdhanPrayerCalculator: Sendable {
             maghrib: times.maghrib, isha: times.isha,
             highLatitude: Self.highLatitude(at: coordinates, on: civil, parameters: standard)
         )
+    }
+
+    /// The date to hand Adhan so that its day is `date` on the place's clock. Adhan reads its date as a UTC day
+    /// and puts solar noon on it by longitude, so west of 180° on a clock 13 hours or more ahead of UTC (Apia,
+    /// Nukuʻalofa, Kiritimati, the Chatham Islands) the same date is the next local day. The answer is the date
+    /// that the place's local mean solar time shows when its civil clock reads noon on `date`: `date` itself
+    /// almost everywhere, the day before there. Nil when `date` lacks a year, month or day.
+    static func solarDay(for date: DateComponents, longitude: Double, in timeZone: TimeZone) -> DateComponents? {
+        var local = Calendar(identifier: .gregorian)
+        local.timeZone = timeZone
+        guard let year = date.year, let month = date.month, let day = date.day,
+              let civilNoon = local.date(from: DateComponents(year: year, month: month, day: day, hour: 12)),
+              let utcZone = TimeZone(secondsFromGMT: 0)
+        else { return nil }
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = utcZone
+        return utc.dateComponents([.year, .month, .day], from: civilNoon.addingTimeInterval(longitude / 15 * 3_600))
     }
 
     /// Whether the high-latitude rule set Fajr or ʿIshaʾ. Adhan does not say, so this asks it twice, to the

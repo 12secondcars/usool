@@ -4,7 +4,9 @@ import Testing
 
 /// Summer-like local times with Fajr and ʿIshaʾ inside 22:00 to 05:00.
 struct SummerStub: DeviceCalculator {
-    func times(on date: CivilDate, at place: PrayerPlace, method: PrayerCalculationMethod) -> DeviceDayTimes? {
+    func times(
+        on date: CivilDate, at place: PrayerPlace, in timeZone: TimeZone, method: PrayerCalculationMethod
+    ) -> DeviceDayTimes? {
         func local(_ hour: Int, _ minute: Int) -> Date { Toronto.calendar.instant(date, hour, minute) }
         return DeviceDayTimes(
             fajr: local(3, 30), sunrise: local(5, 10), zuhr: local(13, 5), asr: local(17, 20),

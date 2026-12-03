@@ -86,7 +86,9 @@ struct StubCalculator: DeviceCalculator {
     /// Dates where the calculator returns times in the wrong order.
     var scrambled: Set<CivilDate> = []
 
-    func times(on date: CivilDate, at place: PrayerPlace, method: PrayerCalculationMethod) -> DeviceDayTimes? {
+    func times(
+        on date: CivilDate, at place: PrayerPlace, in timeZone: TimeZone, method: PrayerCalculationMethod
+    ) -> DeviceDayTimes? {
         guard !noSun.contains(date) else { return nil }
         func local(_ hour: Int, _ minute: Int) -> Date { calendar.instant(date, hour, minute) }
         let fajr = scrambled.contains(date) ? local(7, 0) : local(5, 0)

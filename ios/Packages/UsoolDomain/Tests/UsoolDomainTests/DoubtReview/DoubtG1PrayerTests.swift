@@ -9,7 +9,9 @@ import Testing
 struct AnchorageJuneStub: DeviceCalculator {
     static let calendar = Calendar.gregorian("America/Anchorage")
 
-    func times(on date: CivilDate, at place: PrayerPlace, method: PrayerCalculationMethod) -> DeviceDayTimes? {
+    func times(
+        on date: CivilDate, at place: PrayerPlace, in timeZone: TimeZone, method: PrayerCalculationMethod
+    ) -> DeviceDayTimes? {
         func local(_ day: CivilDate, _ hour: Int, _ minute: Int) -> Date { Self.calendar.instant(day, hour, minute) }
         return DeviceDayTimes(
             fajr: local(date, 3, 41), sunrise: local(date, 4, 20), zuhr: local(date, 14, 2), asr: local(date, 18, 46),

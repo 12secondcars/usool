@@ -6,6 +6,8 @@ import Testing
 struct AdhanHighLatitudeTests {
     let calculator = AdhanPrayerCalculator()
     static let iqaluit = (latitude: 63.7467, longitude: -68.5170)
+    static let iqaluitZone = TimeZone(identifier: "America/Iqaluit")!
+    static let torontoZone = TimeZone(identifier: "America/Toronto")!
 
     func order(_ day: AdhanPrayerCalculator.Day) -> [Date] {
         [day.fajr, day.sunrise, day.zuhr, day.asr, day.asrHanafi, day.maghrib, day.isha]
@@ -15,7 +17,8 @@ struct AdhanHighLatitudeTests {
     func iqaluitMidsummer() throws {
         let date = DateComponents(year: 2027, month: 6, day: 21)
         let day = try #require(calculator.day(
-            on: date, latitude: Self.iqaluit.latitude, longitude: Self.iqaluit.longitude, method: .isna
+            on: date, latitude: Self.iqaluit.latitude, longitude: Self.iqaluit.longitude, timeZone: Self.iqaluitZone,
+            method: .isna
         ))
         let order = order(day)
         #expect(zip(order, order.dropFirst()).allSatisfy { $0 < $1 })
@@ -24,7 +27,8 @@ struct AdhanHighLatitudeTests {
         // The sun never gets 15° below the horizon there in June; the night is sunset to tomorrow's sunrise.
         let tomorrow = try #require(calculator.day(
             on: DateComponents(year: 2027, month: 6, day: 22),
-            latitude: Self.iqaluit.latitude, longitude: Self.iqaluit.longitude, method: .isna
+            latitude: Self.iqaluit.latitude, longitude: Self.iqaluit.longitude, timeZone: Self.iqaluitZone,
+            method: .isna
         ))
         let seventh = tomorrow.sunrise.timeIntervalSince(day.maghrib) / 7
         #expect(abs(day.sunrise.timeIntervalSince(day.fajr) - seventh) <= 60)
@@ -38,7 +42,9 @@ struct AdhanHighLatitudeTests {
         DateComponents(year: 2026, month: 11, day: 29),
     ])
     func torontoHasNoNote(date: DateComponents) throws {
-        let day = try #require(calculator.day(on: date, latitude: 43.6532, longitude: -79.3832, method: .isna))
+        let day = try #require(calculator.day(
+            on: date, latitude: 43.6532, longitude: -79.3832, timeZone: Self.torontoZone, method: .isna
+        ))
         #expect(day.highLatitude == nil)
     }
 
@@ -47,7 +53,10 @@ struct AdhanHighLatitudeTests {
     @Test("Below 48° the rule is the middle of the night, and it can still apply (Egyptian, 47.5°N in June)")
     func middleOfTheNightBelow48() throws {
         let date = DateComponents(year: 2027, month: 6, day: 21)
-        let day = try #require(calculator.day(on: date, latitude: 47.5, longitude: 9.7, method: .egyptian))
+        let day = try #require(calculator.day(
+            on: date, latitude: 47.5, longitude: 9.7, timeZone: TimeZone(identifier: "Europe/Vienna")!,
+            method: .egyptian
+        ))
         #expect(day.highLatitude == .init(rule: .middleOfTheNight, fajr: true, isha: false))
     }
 
@@ -55,7 +64,8 @@ struct AdhanHighLatitudeTests {
     func ummAlQuraIshaIsAnInterval() throws {
         let date = DateComponents(year: 2027, month: 6, day: 21)
         let day = try #require(calculator.day(
-            on: date, latitude: Self.iqaluit.latitude, longitude: Self.iqaluit.longitude, method: .ummAlQura
+            on: date, latitude: Self.iqaluit.latitude, longitude: Self.iqaluit.longitude, timeZone: Self.iqaluitZone,
+            method: .ummAlQura
         ))
         #expect(day.highLatitude == .init(rule: .seventhOfTheNight, fajr: true, isha: false))
         #expect(day.isha.timeIntervalSince(day.maghrib) == 90 * 60)
@@ -71,7 +81,9 @@ struct AdhanHighLatitudeTests {
         for offset in 0..<365 {
             let date = try #require(utc.date(byAdding: .day, value: offset, to: start))
             let civil = utc.dateComponents([.year, .month, .day], from: date)
-            guard let day = calculator.day(on: civil, latitude: latitude, longitude: -68.5170, method: .isna) else {
+            guard let day = calculator.day(
+                on: civil, latitude: latitude, longitude: -68.5170, timeZone: Self.iqaluitZone, method: .isna
+            ) else {
                 undefined.append("\(civil.month ?? 0)/\(civil.day ?? 0) undefined")
                 continue
             }
@@ -93,7 +105,9 @@ struct AdhanHighLatitudeTests {
         for offset in 0..<365 {
             let date = try #require(utc.date(byAdding: .day, value: offset, to: start))
             let civil = utc.dateComponents([.year, .month, .day], from: date)
-            if calculator.day(on: civil, latitude: latitude, longitude: -68.5170, method: .isna) == nil {
+            if calculator.day(
+                on: civil, latitude: latitude, longitude: -68.5170, timeZone: Self.iqaluitZone, method: .isna
+            ) == nil {
                 undefinedMonths.insert(civil.month ?? 0)
             }
         }
@@ -108,7 +122,9 @@ struct AdhanHighLatitudeTests {
         var isha = 0
         for dayOfMonth in days {
             let civil = DateComponents(year: 2027, month: month, day: dayOfMonth)
-            let day = try #require(calculator.day(on: civil, latitude: latitude, longitude: -68.5170, method: .isna))
+            let day = try #require(calculator.day(
+                on: civil, latitude: latitude, longitude: -68.5170, timeZone: Self.iqaluitZone, method: .isna
+            ))
             fajr += day.highLatitude?.fajr == true ? 1 : 0
             isha += day.highLatitude?.isha == true ? 1 : 0
         }
@@ -123,7 +139,9 @@ struct AdhanHighLatitudeTests {
         for offset in 0..<365 {
             let date = try #require(utc.date(byAdding: .day, value: offset, to: start))
             let civil = utc.dateComponents([.year, .month, .day], from: date)
-            let day = try #require(calculator.day(on: civil, latitude: 43.6532, longitude: -79.3832, method: .isna))
+            let day = try #require(calculator.day(
+                on: civil, latitude: 43.6532, longitude: -79.3832, timeZone: Self.torontoZone, method: .isna
+            ))
             #expect(day.highLatitude == nil, "\(civil)")
         }
     }
@@ -140,6 +158,8 @@ struct AdhanHighLatitudeTests {
         DateComponents(year: 2027, month: 12, day: 21),
     ])
     func polarDayAndNight(date: DateComponents) {
-        #expect(calculator.day(on: date, latitude: 70, longitude: -68.5170, method: .isna) == nil)
+        #expect(calculator.day(
+            on: date, latitude: 70, longitude: -68.5170, timeZone: Self.iqaluitZone, method: .isna
+        ) == nil)
     }
 }

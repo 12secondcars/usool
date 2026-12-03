@@ -4,7 +4,8 @@ import Foundation
 public struct PrayerSchedule: Hashable, Sendable {
     /// In date order, one per date.
     public let days: [PrayerDay]
-    /// Requested dates with no times from the API or the device (the sun does not rise or set there that day).
+    /// Requested dates with no times from the API or the device: the sun does not rise or set there that day, or
+    /// the device's answer was not for that date on the place's clock.
     public let unavailable: [CivilDate]
     /// Gregorian, in the place's time zone: it decides which civil day an instant belongs to.
     public let calendar: Calendar
@@ -32,8 +33,10 @@ public struct PrayerSchedule: Hashable, Sendable {
             if let standard = standard[date], let hanafi = hanafi[date],
                let day = PrayerDay(standard: standard, hanafi: hanafi, calendar: context.calendar) {
                 days.append(day)
-            } else if let times = device.times(on: date, at: context.place, method: context.method),
-                      let day = PrayerDay(date: date, device: times) {
+            } else if let times = device.times(
+                on: date, at: context.place, in: context.calendar.timeZone, method: context.method
+            ),
+                      let day = PrayerDay(date: date, device: times, calendar: context.calendar) {
                 days.append(day)
             } else {
                 unavailable.append(date)
