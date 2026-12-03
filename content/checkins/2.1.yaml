@@ -1,0 +1,30 @@
+# Copied from docs/09-content-spec.md §5.2 by tools/build_content/spec_import.py (G1-30).
+# Changes to meaning go through the content gate (CLAUDE.md rule 1).
+id: '2.1'
+lessonId: '2.1'
+questions:
+- topic: The words
+  prompt: How does the first half of the shahadah begin?
+  options:
+  - With praise of God
+  - 'With a complete denial: nothing is worthy of worship'
+  - With the name of the Prophet ﷺ
+  answer: 1
+  why: 'It denies everything, then makes one exception: except God. That is pure monotheism.'
+- topic: Entering Islam
+  prompt: What enters a person into Islam?
+  options:
+  - Being registered at a mosque
+  - Saying and believing the shahadah
+  - Completing a course
+  answer: 1
+  why: Saying it, and believing it, is how a person becomes Muslim.
+- topic: In daily life
+  prompt: Besides entering Islam, where else do you say the testimony?
+  options:
+  - Only once in your life
+  - After wudu and in every tashahhud of the prayer
+  - Only on Fridays
+  answer: 1
+  why: You renew it after every wudu and in the sitting of every prayer.
+passMessage: 'Alhamdulillah. Everything else you believe rests on these words. Next: the oneness of God.'

@@ -64,7 +64,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 | `Chip` / `ChipGroup` | single-select; school-coloured selected | ✅ 01, 03, 13 | ⬜ | ⬜ | ⬜ | ⬜ | `.isSelected` trait; group announces "1 of 5" |
 | `OptionCard` | radio option with label + sub-label; selected (2 pt green) | ✅ 01 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | `TextArea` | intention field, 3 to 5 lines | ✅ 01 | ⬜ | ⬜ | ⬜ | ⬜ | `TextField(axis: .vertical)`; stored on device only |
-| `UsoolDivider` | subtle | ✅ lessons | ⬜ | ⬜ | ⬜ | ⬜ | Consolidate `#E6E4DD` and `#E7E5DE` |
+| `UsoolDivider` | subtle | ✅ lessons | ✅ | ✅ | ✅ | 🟡 | Consolidate `#E6E4DD` and `#E7E5DE` G1-41/42: `UsoolUI/Primitives/UsoolDivider.swift`, `UsoolDividerTests.swift`, catalog page. A11y 🟡: catalog audit not yet run on this page. |
 
 ### 3.2 Navigation & structure
 
@@ -72,10 +72,10 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 |---|---|---|---|---|---|---|---|
 | `UsoolTabBar` | 5 tabs: Today, Path, Prayer, Words, Heart; active green 700, inactive muted 600 | ✅ 02, 03, 07, 09, 10 | ✅ | ✅ | ✅ | 🟡 | Custom bar over a `TabView` with the system bar hidden; 78 pt + safe area; icons + labels always; `.isSelected` and "Tab, 2 of 5" G0-18 to G0-25: `UsoolUI/Navigation/UsoolTabBar.swift`, `UsoolTabBarTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
 | `ScreenHeader` | greeting line + title + right icon buttons | ✅ 02, 03, 07 | ✅ | ✅ | ✅ | 🟡 | Greeting shows Hijri date; title has `.isHeader` G0-18 to G0-25: `UsoolUI/Navigation/ScreenHeader.swift`, `ScreenHeaderTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
-| `LessonTopBar` | back, position ("1 / 8") | ⚠️ 04 | ⬜ | ⬜ | ⬜ | ⬜ | Prototype 04 shows "2 / 4" for lesson 3; must derive from data |
+| `LessonTopBar` | back, position ("1 / 8") | ⚠️ 04 | ✅ | ✅ | ✅ | 🟡 | Prototype 04 shows "2 / 4" for lesson 3; must derive from data G1-41/42: `UsoolUI/Navigation/LessonTopBar.swift`, `LessonTopBarTests.swift`, catalog page. A11y 🟡: catalog audit not yet run on this page. |
 | `LessonHeader` | kicker (Stage · Lesson n of m), title, meta (min read · Essential) | ✅ all lessons | ✅ | ✅ | ✅ | 🟡 | G0-18 to G0-25: `UsoolUI/Navigation/LessonHeader.swift`, `LessonHeaderTests.swift`, catalog page. A11y 🟡: unit and UI checks pass, but the catalog audit still reports open items (backlog G0-25). |
-| `SectionHeading` | h2, h3 inside lessons | ✅ lessons | ⬜ | ⬜ | ⬜ | ⬜ | `.accessibilityAddTraits(.isHeader)` and heading level for the rotor |
-| `NextLessonButton` | "Next: {title}" / "Check your understanding" / end of path | ✅ lessons, 7.8 | ⬜ | ⬜ | ⬜ | ⬜ | |
+| `SectionHeading` | h2, h3 inside lessons | ✅ lessons | ✅ | ✅ | ✅ | 🟡 | `.accessibilityAddTraits(.isHeader)` and heading level for the rotor G1-37 to G1-40: `UsoolUI/Navigation/SectionHeading.swift`, `SectionHeadingTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
+| `NextLessonButton` | "Next: {title}" / "Check your understanding" / end of path | ✅ lessons, 7.8 | ✅ | ✅ | ✅ | 🟡 G1-37 to G1-40: `UsoolUI/Navigation/NextLessonButton.swift`, `NextLessonButtonTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
 | `SettingsList` | grouped rows, toggles, pickers | ⬜ **NEW** | ⬜ | ⬜ | ⬜ | ⬜ | No Settings screen in prototype; styled `Form` sections in tokens |
 
 ### 3.3 Learning
@@ -89,9 +89,9 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 | `DhikrCounter` | round 56 pt button, n/10, wraps to 0 after 10 | ✅ 02 | ⬜ | ⬜ | ⬜ | ⬜ | `.sensoryFeedback(.increase)`; resets daily; `.accessibilityValue` |
 | `StageAccordion` | badge (complete green / partial gold / none), dim label, title, done count, about, lesson rows | ✅ 03 | ⬜ | ⬜ | ⬜ | ⬜ | `DisclosureGroup` styled with tokens |
 | `LessonRow` | done tick, now ring, not started; Essential tag | ✅ 03 | ⬜ | ⬜ | ⬜ | ⬜ | |
-| `KeyPoints` | bulleted card | ✅ lessons | ⬜ | ⬜ | ⬜ | ⬜ | |
-| `WordLinks` | chips linking to Words entries | ✅ lessons | ⬜ | ⬜ | ⬜ | ⬜ | Deep link to the card, not the top of Words |
-| `ReflectCard` | prompt; optional private note **NEW**; locked state when the notes lock is on | ✅ lessons | ⬜ | ⬜ | ⬜ | ⬜ | Note stored on device only |
+| `KeyPoints` | bulleted card | ✅ lessons | ✅ | ✅ | ✅ | 🟡 G1-37 to G1-40: `UsoolUI/Learning/KeyPoints.swift`, `KeyPointsTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
+| `WordLinks` | chips linking to Words entries | ✅ lessons | ✅ | ✅ | ✅ | 🟡 | Deep link to the card, not the top of Words G1-37 to G1-40: `UsoolUI/Learning/WordLinks.swift`, `WordLinksTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
+| `ReflectCard` | prompt; optional private note **NEW**; locked state when the notes lock is on | ✅ lessons | ✅ | ✅ | ✅ | 🟡 | Note stored on device only G1-41/42: `UsoolUI/Learning/ReflectCard.swift`, `ReflectCardTests.swift`, catalog page. A11y 🟡: catalog audit not yet run on this page. |
 | `QuizQuestion` | topic, prompt, options, verdict, why | ✅ 05 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | `AnswerOption` | idle, correct, wrong, disabled-after-answer | ✅ 05 | ⬜ | ⬜ | ⬜ | ⬜ | Posts a VoiceOver announcement with the result |
 | `ResultCard` | score n of 3, message, next CTA, try again | ✅ 05 | ⬜ | ⬜ | ⬜ | ⬜ | |
@@ -101,21 +101,21 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 
 | Component | Variants / states | Proto | Code | Preview | Test | A11y | Notes |
 |---|---|---|---|---|---|---|---|
-| `PhraseBlock` | Arabic + transliteration + English; source line; hide-Arabic | ✅ 06, 08, 2.1, 7.5 | ⬜ | ⬜ | ⬜ | ⬜ | The most important component in the app. VoiceOver order: Arabic (Arabic voice), transliteration, English, source |
-| `QuranBlock` | multi-verse with ۝; reference "Quran 62:9" | ✅ 08, 2.2, 5.7, 6.2 | ⬜ | ⬜ | ⬜ | ⬜ | Text from verified source only |
-| `QuoteBlock` | Quran or hadith in English with reference | ✅ 6.2, 4.x | ⬜ | ⬜ | ⬜ | ⬜ | |
-| `StepCard` | number badge, title, count ("3 times"), Essential/Recommended tag, body | ✅ 06, 3.4, 6.2 | ⬜ | ⬜ | ⬜ | ⬜ | |
-| `ChecklistCard` | "Before you begin", "Make wudu again after any of these" | ✅ 06, 07, 08 | ⬜ | ⬜ | ⬜ | ⬜ | |
-| `Callout` | note, learning-aid disclaimer | ✅ 08, 12 | ⬜ | ⬜ | ⬜ | ⬜ | |
-| `DataTable` | 2 to 4 columns | ✅ 08b, 7.2 | ⬜ | ⬜ | ⬜ | ⬜ | `ViewThatFits` or `dynamicTypeSize.isAccessibilitySize` switches to stacked rows |
+| `PhraseBlock` | Arabic + transliteration + English; source line; hide-Arabic | ✅ 06, 08, 2.1, 7.5 | ✅ | ✅ | ✅ | 🟡 | The most important component in the app. VoiceOver order: Arabic (Arabic voice), transliteration, English, source G1-37 to G1-40: `UsoolUI/Blocks/PhraseBlock.swift`, `PhraseBlockTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
+| `QuranBlock` | multi-verse with ۝; reference "Quran 62:9" | ✅ 08, 2.2, 5.7, 6.2 | ✅ | ✅ | ✅ | 🟡 | Text from verified source only G1-37 to G1-40: `UsoolUI/Blocks/QuranBlock.swift`, `QuranBlockTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
+| `QuoteBlock` | Quran or hadith in English with reference | ✅ 6.2, 4.x | ✅ | ✅ | ✅ | 🟡 G1-37 to G1-40: `UsoolUI/Blocks/QuoteBlock.swift`, `QuoteBlockTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
+| `StepCard` | number badge, title, count ("3 times"), Essential/Recommended tag, body | ✅ 06, 3.4, 6.2 | ✅ | ✅ | ✅ | 🟡 G1-37 to G1-40: `UsoolUI/Blocks/StepCard.swift`, `StepCardTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
+| `ChecklistCard` | "Before you begin", "Make wudu again after any of these" | ✅ 06, 07, 08 | ✅ | ✅ | ✅ | 🟡 G1-37 to G1-40: `UsoolUI/Blocks/ChecklistCard.swift`, `ChecklistCardTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
+| `Callout` | note, learning-aid disclaimer | ✅ 08, 12 | ✅ | ✅ | ✅ | 🟡 G1-37 to G1-40: `UsoolUI/Blocks/Callout.swift`, `CalloutTests.swift`, catalog page. A11y 🟡: unit checks pass; the catalog audit does not list this page yet (`CatalogAuditTests` is outside the builder paths). |
+| `DataTable` | 2 to 4 columns | ✅ 08b, 7.2 | ✅ | ✅ | ✅ | 🟡 | `ViewThatFits` or `dynamicTypeSize.isAccessibilitySize` switches to stacked rows G1-41/42: `UsoolUI/Content/DataTable.swift`, `DataTableTests.swift`, catalog page. A11y 🟡: catalog audit not yet run on this page. |
 | `PrayerStep` | "Step n of 12 · Standing", title, instruction, PhraseBlock, school note | ✅ 08 | ⬜ | ⬜ | ⬜ | ⬜ | |
 
 ### 3.5 Four schools
 
 | Component | Variants / states | Proto | Code | Preview | Test | A11y | Notes |
 |---|---|---|---|---|---|---|---|
-| `SchoolDiffCard` | topic + 4 rulings; grouped chips when schools agree ("Shafiʿi Hanbali") | ✅ 3.2, 3.4, 6.2, 12, 08b | ⬜ | ⬜ | ⬜ | ⬜ | User's school row highlighted **NEW** |
-| `SchoolFooter` | "This page follows the Maliki school… All four are sound…" | ✅ lessons | ⬜ | ⬜ | ⬜ | ⬜ | Text from Content Spec |
+| `SchoolDiffCard` | topic + 4 rulings; grouped chips when schools agree ("Shafiʿi Hanbali") | ✅ 3.2, 3.4, 6.2, 12, 08b | ✅ | ✅ | ✅ | 🟡 | User's school row highlighted **NEW** G1-41/42: `UsoolUI/Schools/SchoolDiffCard.swift`, `SchoolDiffCardTests.swift`, catalog page. A11y 🟡: catalog audit not yet run on this page. |
+| `SchoolFooter` | "This page follows the Maliki school… All four are sound…" | ✅ lessons | ✅ | ✅ | ✅ | 🟡 | Text from Content Spec G1-41/42: `UsoolUI/Schools/SchoolFooter.swift`, `SchoolFooterTests.swift`, catalog page. A11y 🟡: catalog audit not yet run on this page. |
 | `ImamCard` | school, Arabic name, full name, dates, city, summary, regions | ✅ 1.4 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | `SchoolFilter` | All / Hanafi / Maliki / Shafiʿi / Hanbali | ✅ 13, 13b | ⬜ | ⬜ | ⬜ | ⬜ | Defaults to user's school |
 

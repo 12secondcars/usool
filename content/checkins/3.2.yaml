@@ -1,0 +1,30 @@
+# Copied from docs/09-content-spec.md §5.4 by tools/build_content/spec_import.py (G1-30).
+# Changes to meaning go through the content gate (CLAUDE.md rule 1).
+id: '3.2'
+lessonId: '3.2'
+questions:
+- topic: Water
+  prompt: Which water can you use for wudu?
+  options:
+  - Tea that has cooled
+  - Tap water, rain or sea water with no change in colour, taste or smell
+  - Any water that looks clean
+  answer: 1
+  why: Only unaltered water purifies. Water changed by something clean, like tea, is fine to drink but not for wudu.
+- topic: Filth
+  prompt: Mud on your trousers is…
+  options:
+  - Filth (najasah), so you can't pray
+  - Dirty, but not filth
+  - Filth only for Hanafis
+  answer: 1
+  why: Filth is a legal category. Mud is dirt, not filth, so it doesn't stop your prayer.
+- topic: Before prayer
+  prompt: How many conditions must be in place before every prayer?
+  options:
+  - Two
+  - 'Four: clean body, clothes and place; purity; facing the qiblah; being covered'
+  - Six
+  answer: 1
+  why: This lesson covers the first two; the qiblah and covering come later.
+passMessage: 'Alhamdulillah. You''re ready for the washing itself. Next: wudu.'

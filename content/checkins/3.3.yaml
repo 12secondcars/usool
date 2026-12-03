@@ -1,0 +1,31 @@
+# Copied from docs/09-content-spec.md §5.5 by tools/build_content/spec_import.py (G1-30).
+# Changes to meaning go through the content gate (CLAUDE.md rule 1).
+id: '3.3'
+lessonId: '3.3'
+questions:
+- topic: The essentials
+  prompt: Which of these is an essential part of wudu, without which it is invalid?
+  options:
+  - Rinsing the mouth
+  - Washing the face, arms and feet
+  - Wiping the ears
+  - Saying the testimony afterward
+  answer: 1
+  why: The essentials are the intention, washing the face, arms and feet once, wiping the head, and no long break. The rest are recommended.
+- topic: Wiping and washing
+  prompt: What is the difference between wiping and washing?
+  options:
+  - There is no difference
+  - Washing pours water and rubs; wiping passes a wet hand over without pouring
+  - Wiping uses soap
+  answer: 1
+  why: The head and ears are wiped; the face, arms and feet are washed.
+- topic: If you forget
+  prompt: You forgot to rinse your nose. Is your wudu valid?
+  options:
+  - No, start again
+  - Yes, but it's best to go back and do it
+  - Only if you remember within an hour
+  answer: 1
+  why: The nose is recommended, not essential. Missing an essential would mean repeating the wudu.
+passMessage: 'Alhamdulillah. Now you''re ready to pray. Next: ghusl, the ritual bath, and then the prayer itself.'

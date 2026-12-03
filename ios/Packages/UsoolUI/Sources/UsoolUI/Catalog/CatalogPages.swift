@@ -123,4 +123,67 @@ struct LessonHeaderCatalogPage: View {
         )
     }
 }
+
+struct LessonTopBarCatalogPage: View {
+    @State private var backTaps = 0
+
+    var body: some View {
+        LessonTopBar(position: 3, count: 4, onBack: { backTaps += 1 })
+        UsoolText(verbatim: "Back taps: \(backTaps)", style: .bodyS, color: UsoolColor.Text.primary)
+        LessonTopBar(position: 1, count: 8, onBack: {})
+    }
+}
+
+struct UsoolDividerCatalogPage: View {
+    var body: some View {
+        UsoolText(verbatim: "Above the divider", style: .body)
+        UsoolDivider()
+        UsoolText(verbatim: "Below the divider", style: .body)
+    }
+}
+
+struct DataTableCatalogPage: View {
+    var body: some View {
+        DataTable(
+            columns: ["Prayer", "Units", "First two", "Sittings"],
+            rows: [["Fajr", "2", "Cell text", "Cell text"], ["Dhuhr", "4", "Cell text", "Cell text"]]
+        )
+        DataTable(
+            columns: ["Generally", "Animals"],
+            rows: [["Permitted", "Cell text"], ["Forbidden", "Cell text"]]
+        )
+    }
+}
+
+struct ReflectCardCatalogPage: View {
+    @State private var note = ""
+    @State private var unlocks = 0
+
+    var body: some View {
+        ReflectCard(prompt: PreviewSamples.position)
+        ReflectCard(prompt: PreviewSamples.position, note: $note)
+        ReflectCard(prompt: PreviewSamples.position, note: $note, isLocked: true, onUnlock: { unlocks += 1 })
+        UsoolText(verbatim: "Unlock taps: \(unlocks)", style: .bodyS, color: UsoolColor.Text.primary)
+    }
+}
+
+struct SchoolDiffCardCatalogPage: View {
+    private let rows = [
+        SchoolDiffRow(schools: [.hanafi], text: PreviewSamples.position),
+        SchoolDiffRow(schools: [.maliki], text: PreviewSamples.position),
+        SchoolDiffRow(schools: [.shafii, .hanbali], text: PreviewSamples.position),
+    ]
+
+    var body: some View {
+        SchoolDiffCard(heading: "Heading text", topic: "Topic text", rows: rows, userSchool: nil)
+        SchoolDiffCard(heading: "Heading text", topic: "Topic text", rows: rows, userSchool: .maliki)
+        SchoolDiffCard(heading: "Heading text", topic: "Topic text", rows: rows, userSchool: .shafii)
+    }
+}
+
+struct SchoolFooterCatalogPage: View {
+    var body: some View {
+        SchoolFooter(PreviewSamples.schoolFooter)
+    }
+}
 #endif

@@ -21,3 +21,4 @@ Decisions are listed in `ARCHITECTURE.md` §11. Each ADR has Status, Date, Conte
 | [015](015-python-content-tools.md) | Content tools in Python with Pydantic; JSON Schema is the contract with Swift | Accepted (1 Dec 2026) | 1 Dec 2026 |
 | [016](016-free-forever-no-storekit-no-ai-chat.md) | Free forever: no StoreKit, no in-app purchases, no subscriptions; no AI chat at launch | Accepted (1 Dec 2026) | 1 Dec 2026 |
 | [017](017-pinned-versions.md) | Pinned versions | Accepted (1 Dec 2026) | 1 Dec 2026 |
+| [020](020-third-party-swift-packages.md) | Third-party Swift code for G1: Adhan Swift and the Swift OpenAPI Generator (exact pins, vendored local targets) | Accepted (2 Dec 2026) | 2 Dec 2026 |
