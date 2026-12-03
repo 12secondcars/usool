@@ -1,5 +1,5 @@
 lessonId: '3.3'
-contentHash: sha256:bf2ff38e5601bc7672c0f3a268d386f96a22f43c835fbf1e823b7b1b0715f0ef
+contentHash: sha256:d8f56a78df210c0e682daaa62f481ebf1cafd49b16b34a306b2e3a03227222f1
 status: pending
 reviewedBy: []
 reviewedAt: null
@@ -14,4 +14,4 @@ schoolsCovered:
 - maliki
 - shafii
 - hanbali
-notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: Sahih Muslim 234. Front matter checkInId ''3.3'' added (G1-32 follow-up); the lesson body is unchanged.'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: Sahih Muslim 234. Front matter checkInId ''3.3'' added (G1-32 follow-up); the lesson body is unchanged. The record''s hash covers the lesson file and its check-in file (loader.review_hash).'

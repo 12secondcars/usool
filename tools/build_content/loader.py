@@ -38,6 +38,8 @@ class Content:
     )  # (lesson id, block id) without snapshot Arabic
     quran_spans: dict[tuple[str, str], quran.Span] = field(default_factory=dict)  # part-verse blocks
     superseded: list[str] = field(default_factory=list)  # check-in files replaced by a content/checkins/ file
+    check_in_bytes: dict[str, bytes] = field(default_factory=dict)  # check-in id -> the bytes of the loaded file
+    covered_check_ins: dict[str, str] = field(default_factory=dict)  # lesson id -> check-in id its hash covers
 
     @property
     def content_dir(self) -> Path:
@@ -46,6 +48,18 @@ class Content:
 
 def file_hash(data: bytes) -> str:
     return "sha256:" + hashlib.sha256(data).hexdigest()
+
+
+# What a ReviewRecord's contentHash covers (CT-9). A lesson without a check-in: the sha-256 of the lesson file.
+# A lesson with a check-in (front matter ``checkInId``): the sha-256 of the lesson file's bytes, then this
+# separator, then the check-in file's bytes, in that order. Changing one byte of either file makes the record stale.
+CHECK_IN_SEPARATOR = b"\n--- check-in ---\n"
+
+
+def review_hash(lesson_bytes: bytes, check_in_bytes: bytes | None = None) -> str:
+    if check_in_bytes is None:
+        return file_hash(lesson_bytes)
+    return file_hash(lesson_bytes + CHECK_IN_SEPARATOR + check_in_bytes)
 
 
 def _yaml(path: Path) -> Any:
@@ -88,6 +102,7 @@ def load_content(root: Path) -> Content:
         check_in = _load(content, path, schema.CheckIn)
         if check_in:
             content.check_ins.append(check_in)
+            content.check_in_bytes[check_in.id] = path.read_bytes()
     # A prototype quiz file (content/quiz-<id>.yaml) is replaced by content/checkins/<id>.yaml when the spec
     # version exists (09 §5.1 redistributes the 1.3 questions). The old file stays on disk, read-only.
     have = {c.id for c in content.check_ins}
@@ -97,6 +112,7 @@ def load_content(root: Path) -> Content:
             content.superseded.append(path.relative_to(root).as_posix())
         elif check_in:
             content.check_ins.append(check_in)
+            content.check_in_bytes[check_in.id] = path.read_bytes()
     for path in sorted((base / "lessons").glob("*.md"), key=lambda p: tuple(int(x) for x in p.stem.split("."))):
         content.files += 1
         raw = path.read_bytes()
@@ -115,7 +131,10 @@ def load_content(root: Path) -> Content:
             content.errors.append(f"{path.relative_to(root)}: id {lesson.id} doesn't match the file name")
             continue
         content.lessons[lesson.id] = lesson
-        content.lesson_hashes[lesson.id] = file_hash(raw)
+        covered = lesson.check_in_id if lesson.check_in_id in content.check_in_bytes else None
+        if covered:
+            content.covered_check_ins[lesson.id] = covered
+        content.lesson_hashes[lesson.id] = review_hash(raw, content.check_in_bytes.get(covered) if covered else None)
     for path in sorted((base / "reviews").glob("*.yaml")):
         record = _load(content, path, schema.ReviewRecord)
         if record:

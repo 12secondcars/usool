@@ -1,5 +1,5 @@
 lessonId: '7.5'
-contentHash: sha256:53a65a9f4458cb3b42df0ffa41a0611af571b67f82a6a93d16adeeb4a127044b
+contentHash: sha256:71fd25ebae9d1e8f3a09e9bef41aafd7d9a929c781d5202336f9b3b0d20111ae
 status: pending
 reviewedBy: []
 reviewedAt: null
@@ -7,4 +7,4 @@ sourceCheckedBy: null
 sources:
 - 'Hadith references: collection and number (sunnah.com numbering)'
 - 'Duʿaʾ text: islamicapi.com dua entries, each checked against its cited hadith'
-notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. Front matter checkInId '7.5' added (G1-32 follow-up); the lesson body is unchanged.
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. Front matter checkInId '7.5' added (G1-32 follow-up); the lesson body is unchanged. The record's hash covers the lesson file and its check-in file (loader.review_hash).

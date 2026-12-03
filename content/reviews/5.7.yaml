@@ -1,13 +1,13 @@
 lessonId: '5.7'
-contentHash: sha256:dcd91e4458005c97999000f707e77a204fe51362a80218e055395f1040e660b7
+contentHash: sha256:8c90713a14bb58584fb6165991e7593741ff5490d39801a832ba0a05ab69a39a
 status: pending
 reviewedBy: []
 reviewedAt: null
 sourceCheckedBy: null
 sources:
-- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
-- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); the snapshot is pinned in content/sources/quran-uthmani.json (its hash is in content/sources/SOURCES.md); only the download, not the content, was approved, on 2 Dec 2026 (H-16)'
+- 'Quran English: our own renderings, checked through the content gate (Content Spec §6.3); this record''s status says where that stands'
 - 'Hadith references: collection and number (sunnah.com numbering)'
 - 'Maliki rulings: Aisha Bewley''s translation of the Maliki Risala; Mukhtasar Ibn ʿAbd al-Hakam (ʿId takbir); SeekersGuidance Maliki answers'
 - 'Quran Arabic changed from prototype-typed to snapshot-sourced (G0-31, content/sources/quran-uthmani.json): b2 Quran 112 (text identical); b3 Quran 113; b4 Quran 114 (text identical); b5 Quran 108 (text identical); b6 Quran 103; b7 Quran 110 (text identical); b8 Quran 109'
-notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: Quran 103; Quran 108; Quran 109; Quran 110; Quran 112; Quran 113; Quran 114. Quran Arabic of the listed block(s) is now copied from the pinned snapshot at build time; see docs/review-packets/quran-snapshot-diff.md. Front matter checkInId ''5.7'' added (G1-32 follow-up); the lesson body is unchanged.'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: Quran 103; Quran 108; Quran 109; Quran 110; Quran 112; Quran 113; Quran 114. Quran Arabic of the listed block(s) is now copied from the pinned snapshot at build time; see docs/review-packets/quran-snapshot-diff.md. Front matter checkInId ''5.7'' added (G1-32 follow-up); the lesson body is unchanged. The record''s hash covers the lesson file and its check-in file (loader.review_hash).'
