@@ -48,7 +48,8 @@ public actor UsoolAPIClient {
         try await perform {
             switch try await $0.health_health_get(.init()) {
             case .ok(let response): return try response.body.json
-            case .tooManyRequests(let r): throw UsoolAPIError.rateLimited(retryAfter: r.headers.Retry_hyphen_After)
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -58,7 +59,8 @@ public actor UsoolAPIClient {
         try await perform {
             switch try await $0.health_upstream_health_upstream_get(.init()) {
             case .ok(let response): return try response.body.json
-            case .tooManyRequests(let r): throw UsoolAPIError.rateLimited(retryAfter: r.headers.Retry_hyphen_After)
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
             // The contract declares no Retry-After on this 503, so there is no value to carry.
             case .serviceUnavailable: throw UsoolAPIError.serviceUnavailable(retryAfter: nil)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
@@ -70,8 +72,10 @@ public actor UsoolAPIClient {
         try await perform {
             switch try await $0.config_config_get(.init()) {
             case .ok(let response): return try response.body.json
-            case .tooManyRequests(let r): throw UsoolAPIError.rateLimited(retryAfter: r.headers.Retry_hyphen_After)
-            case .serviceUnavailable(let r): throw UsoolAPIError.serviceUnavailable(retryAfter: r.headers.Retry_hyphen_After)
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .serviceUnavailable(let reply):
+                throw UsoolAPIError.serviceUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -81,8 +85,10 @@ public actor UsoolAPIClient {
         try await perform {
             switch try await $0.directory_directory_get(.init()) {
             case .ok(let response): return try response.body.json
-            case .tooManyRequests(let r): throw UsoolAPIError.rateLimited(retryAfter: r.headers.Retry_hyphen_After)
-            case .serviceUnavailable(let r): throw UsoolAPIError.serviceUnavailable(retryAfter: r.headers.Retry_hyphen_After)
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .serviceUnavailable(let reply):
+                throw UsoolAPIError.serviceUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -111,8 +117,10 @@ public actor UsoolAPIClient {
             switch try await $0.prayer_times_prayer_times_get(.init(query: query)) {
             case .ok(let response): return try response.body.json
             case .unprocessableContent: throw UsoolAPIError.invalidRequest
-            case .tooManyRequests(let r): throw UsoolAPIError.rateLimited(retryAfter: r.headers.Retry_hyphen_After)
-            case .badGateway(let r): throw UsoolAPIError.upstreamUnavailable(retryAfter: r.headers.Retry_hyphen_After)
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .badGateway(let reply):
+                throw UsoolAPIError.upstreamUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -136,8 +144,10 @@ public actor UsoolAPIClient {
             switch try await $0.fasting_fasting_get(.init(query: query)) {
             case .ok(let response): return try response.body.json
             case .unprocessableContent: throw UsoolAPIError.invalidRequest
-            case .tooManyRequests(let r): throw UsoolAPIError.rateLimited(retryAfter: r.headers.Retry_hyphen_After)
-            case .badGateway(let r): throw UsoolAPIError.upstreamUnavailable(retryAfter: r.headers.Retry_hyphen_After)
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .badGateway(let reply):
+                throw UsoolAPIError.upstreamUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -149,8 +159,10 @@ public actor UsoolAPIClient {
             switch try await $0.nisab_nisab_get(.init(query: .init(currency: currency))) {
             case .ok(let response): return try response.body.json
             case .unprocessableContent: throw UsoolAPIError.invalidRequest
-            case .tooManyRequests(let r): throw UsoolAPIError.rateLimited(retryAfter: r.headers.Retry_hyphen_After)
-            case .badGateway(let r): throw UsoolAPIError.upstreamUnavailable(retryAfter: r.headers.Retry_hyphen_After)
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .badGateway(let reply):
+                throw UsoolAPIError.upstreamUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }
@@ -176,8 +188,10 @@ public actor UsoolAPIClient {
             case .accepted(let accepted): return try accepted.body.json
             case .contentTooLarge: throw UsoolAPIError.payloadTooLarge
             case .unprocessableContent: throw UsoolAPIError.invalidRequest
-            case .tooManyRequests(let r): throw UsoolAPIError.rateLimited(retryAfter: r.headers.Retry_hyphen_After)
-            case .serviceUnavailable(let r): throw UsoolAPIError.serviceUnavailable(retryAfter: r.headers.Retry_hyphen_After)
+            case .tooManyRequests(let reply):
+                throw UsoolAPIError.rateLimited(retryAfter: reply.headers.Retry_hyphen_After)
+            case .serviceUnavailable(let reply):
+                throw UsoolAPIError.serviceUnavailable(retryAfter: reply.headers.Retry_hyphen_After)
             case .undocumented(let status, _): throw UsoolAPIError.unexpectedStatus(status)
             }
         }

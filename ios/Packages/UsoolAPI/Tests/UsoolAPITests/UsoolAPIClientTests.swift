@@ -210,13 +210,15 @@ struct UsoolAPIClientErrorTests {
     func unprocessable() async {
         let body = #"{"detail":[{"loc":["query","from"],"msg":"out of range","type":"value_error"}]}"#
         let area = AreaKey(latitude: 43.6532, longitude: -79.3832)
-        let (a, _) = client(status: 422, json: body)
-        await #expect(throws: UsoolAPIError.invalidRequest) { try await a.prayerTimes(area: area, from: "2020-01-01") }
-        let (b, _) = client(status: 422, json: body)
-        await #expect(throws: UsoolAPIError.invalidRequest) { try await b.fasting(area: area, date: "bad") }
-        let (c, _) = client(status: 422, json: body)
+        let (times, _) = client(status: 422, json: body)
         await #expect(throws: UsoolAPIError.invalidRequest) {
-            try await c.reportContent(
+            try await times.prayerTimes(area: area, from: "2020-01-01")
+        }
+        let (fast, _) = client(status: 422, json: body)
+        await #expect(throws: UsoolAPIError.invalidRequest) { try await fast.fasting(area: area, date: "bad") }
+        let (report, _) = client(status: 422, json: body)
+        await #expect(throws: UsoolAPIError.invalidRequest) {
+            try await report.reportContent(
                 lessonId: "free text", blockId: "b", contentVersion: "1", appVersion: "1", message: "m"
             )
         }
