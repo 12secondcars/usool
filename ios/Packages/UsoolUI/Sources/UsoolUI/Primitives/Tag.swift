@@ -43,16 +43,34 @@ public struct Tag: View {
         }
     }
 
-    private let text: LocalizedStringKey
+    private let content: Content
     private let variant: Variant
 
+    private enum Content {
+        case key(LocalizedStringKey)
+        case verbatim(String)
+    }
+
     public init(_ text: LocalizedStringKey, variant: Variant) {
-        self.text = text
+        self.content = .key(text)
         self.variant = variant
     }
 
+    /// A label that is already a finished string (looked up in the String Catalog by the caller).
+    public init(verbatim text: String, variant: Variant) {
+        self.content = .verbatim(text)
+        self.variant = variant
+    }
+
+    @ViewBuilder private var label: some View {
+        switch content {
+        case .key(let key): UsoolText(key, style: .micro, color: variant.foreground)
+        case .verbatim(let text): UsoolText(verbatim: text, style: .micro, color: variant.foreground)
+        }
+    }
+
     public var body: some View {
-        UsoolText(text, style: .micro, color: variant.foreground)
+        label
             .padding(.horizontal, UsoolSpace.scale[5])
             .padding(.vertical, UsoolSpace.scale[2])
             .background(
