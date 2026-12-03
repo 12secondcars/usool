@@ -25,10 +25,14 @@ def fake_fetch(url: str) -> bytes:
     return json.dumps({"result": ayas}).encode()
 
 
-def fixed_fetch(count: int) -> fetch_quran.Fetch:
+def fixed_fetch(count: int, words: int = 1) -> fetch_quran.Fetch:
     def fetch(url: str) -> bytes:
         sura = int(url.rsplit("/", 1)[1])
-        ayas = [{"sura": str(sura), "aya": str(n), "arabic_text": f"AR-{sura}-{n}"} for n in range(1, count + 1)]
+        text = [
+            " ".join(f"AR-{sura}-{n}-w{w}" for w in range(words)) if words > 1 else f"AR-{sura}-{n}"
+            for n in range(1, count + 1)
+        ]
+        ayas = [{"sura": str(sura), "aya": str(n), "arabic_text": text[n - 1]} for n in range(1, count + 1)]
         return json.dumps({"result": ayas}).encode()
 
     return fetch
@@ -41,9 +45,9 @@ def repo_copy(tmp_path: Path) -> Path:
     return root
 
 
-def pin(root: Path, count: int = 400) -> None:
+def pin(root: Path, count: int = 400, words: int = 1) -> None:
     surahs = fetch_quran.referenced_surahs(root)
-    snapshot = fetch_quran.build_snapshot(surahs, fixed_fetch(count))
+    snapshot = fetch_quran.build_snapshot(surahs, fixed_fetch(count, words))
     fetch_quran.write_snapshot(root, snapshot)
 
 
@@ -156,8 +160,10 @@ def test_snapshot_text_joins_a_verse_range_and_reports_a_missing_verse(tmp_path:
     pin(root, count=3)
     snapshot, _ = quran.load_snapshot(root)
     assert snapshot is not None
-    assert snapshot.text(quran.parse_ref("Quran 2:2–3")) == "AR-2-2 AR-2-3"
-    assert snapshot.text(quran.parse_ref("Quran 112")) == "AR-112-1 AR-112-2 AR-112-3"
+    assert snapshot.text(quran.parse_ref("Quran 2:2–3")) == quran.VERSE_SEPARATOR.join(["AR-2-2", "AR-2-3"])
+    assert snapshot.text(quran.parse_ref("Quran 112")) == quran.VERSE_SEPARATOR.join(
+        ["AR-112-1", "AR-112-2", "AR-112-3"]
+    )
     with pytest.raises(KeyError):
         snapshot.text(quran.parse_ref("Quran 2:185"))
 
@@ -165,18 +171,21 @@ def test_snapshot_text_joins_a_verse_range_and_reports_a_missing_verse(tmp_path:
 # --- CT-4 ------------------------------------------------------------------------------------------------
 
 
-def test_ct4_is_blocked_not_passing_without_the_snapshot() -> None:
-    """CT-4 on the real repo today: BLOCKED until Josh approves the download (H-16)."""
-    assert not (REPO / "content" / "sources" / "quran-uthmani.json").exists()
-    result = checks.ct4_quran(load_content(REPO))
+def test_ct4_is_blocked_not_passing_without_the_snapshot(tmp_path: Path) -> None:
+    """CT-4 with no snapshot file: BLOCKED until the download is approved (H-16), never PASS."""
+    root = repo_copy(tmp_path)
+    (root / "content" / "sources" / "quran-uthmani.json").unlink()
+    result = checks.ct4_quran(load_content(root))
     assert result.blocked and result.ok
     assert result.line().startswith("CT-4 Quran text: BLOCKED")
     assert "PASS" not in result.line() and "H-16" in result.line()
-    assert "5 awaiting the snapshot" in result.line()
+    assert "13 quran blocks unchecked" in result.line() and "13 awaiting the snapshot" in result.line()
 
 
-def test_ct4_blocked_is_a_failure_at_the_launch_gate() -> None:
-    assert not checks.ct4_quran(load_content(REPO), launch=True).ok
+def test_ct4_blocked_is_a_failure_at_the_launch_gate(tmp_path: Path) -> None:
+    root = repo_copy(tmp_path)
+    (root / "content" / "sources" / "quran-uthmani.json").unlink()
+    assert not checks.ct4_quran(load_content(root), launch=True).ok
 
 
 def test_ct4_passes_when_every_block_matches_the_snapshot_and_new_blocks_are_filled(tmp_path: Path) -> None:
@@ -191,29 +200,16 @@ def test_ct4_passes_when_every_block_matches_the_snapshot_and_new_blocks_are_fil
 
 def test_ct4_reports_lesson_block_and_first_differing_position(tmp_path: Path) -> None:
     root = repo_copy(tmp_path)
-    pin(root)
+    pin(root, words=40)
     path = root / "content" / "lessons" / "1.4.md"
     text = path.read_text(encoding="utf-8")
-    assert "أَوۡ لَٰمَسۡتُمُ ٱلنِّسَآءَ" in text
-    path.write_text(text.replace("أَوۡ لَٰمَسۡتُمُ ٱلنِّسَآءَ", "XX"), encoding="utf-8")
+    assert "span: words 34-36\n" in text
+    path.write_text(text.replace("span: words 34-36\n", "ar: XX\n"), encoding="utf-8")
     result = checks.ct4_quran(load_content(root))
     assert not result.ok
     assert any(p.startswith("1.4 ") and "character 0" in p and "Quran 5:6" in p for p in result.problems), (
         result.problems
     )
-
-
-def test_ct4_accepts_arabic_that_is_part_of_a_verse(tmp_path: Path) -> None:
-    root = repo_copy(tmp_path)
-    pin(root)
-    content = load_content(root)
-    block = next(b for b in content.lessons["1.4"].blocks if b.type == "quran")
-    verse = quran.parse_ref(block.ref)
-    snapshot, _ = quran.load_snapshot(root)
-    assert snapshot is not None
-    # With the marker snapshot every typed block differs; what matters is that the comparison is a substring test.
-    assert quran.compare(block.ar, snapshot.text(verse)) is not None
-    assert quran.compare("AR-5-6", "xx AR-5-6 yy") is None
 
 
 def test_the_filler_leaves_typed_arabic_alone_and_marks_missing_blocks_without_a_snapshot() -> None:
@@ -233,8 +229,9 @@ def test_build_warns_that_the_pack_carries_placeholders_until_the_snapshot_exist
     from build_content import pack
 
     root = repo_copy(tmp_path)
-    assert "WARNING: 5 quran blocks carry the snapshot placeholder" in pack.build(root)
-    pin(root)
+    (root / "content" / "sources" / "quran-uthmani.json").unlink()
+    assert "WARNING: 13 quran blocks carry the snapshot placeholder" in pack.build(root)
+    pin(root, words=40)
     assert "WARNING" not in pack.build(root)
     built, _ = pack.pack_bytes(load_content(root))
     assert quran.QURAN_PLACEHOLDER.encode() not in built

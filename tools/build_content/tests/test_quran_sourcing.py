@@ -194,3 +194,21 @@ def test_no_lesson_file_types_quran_arabic_any_more() -> None:
         for part in text.split(":::quran")[1:]:
             block = part.split("\n:::", 1)[0]
             assert "\nar:" not in "\n" + block, path.name
+
+
+def test_stages_lists_no_pending_lessons_now_that_every_lesson_file_exists() -> None:
+    content = load_content(REPO)
+    assert content.stages is not None and content.stages.pending == []
+    assert len(content.lessons) == 49
+
+
+def test_every_lesson_with_a_check_in_file_links_it_and_no_placeholder_reaches_the_pack() -> None:
+    from build_content import pack
+
+    content = load_content(REPO)
+    for check_in in content.check_ins:
+        assert content.lessons[check_in.lesson_id].check_in_id == check_in.id
+    built, _ = pack.pack_bytes(content)
+    assert quran.QURAN_PLACEHOLDER.encode() not in built
+    for path in (REPO / "ios" / "Usool" / "Resources").glob("*.json"):
+        assert quran.QURAN_PLACEHOLDER not in path.read_text(encoding="utf-8"), path.name

@@ -257,3 +257,67 @@ def test_link_check_ins_adds_the_front_matter_line_only(tmp_path: Path) -> None:
     assert after.split("\n---\n", 1)[1] == before.split("\n---\n", 1)[1]  # the body is untouched
     data = yaml.safe_load((root / "content" / "reviews" / "5.7.yaml").read_text(encoding="utf-8"))
     assert data["contentHash"] == load_content(root).lesson_hashes["5.7"] and data["status"] == "pending"
+
+
+def check_in_repo(tmp_path: Path, next_label: str | None, proto_last: str) -> Path:
+    root = standard(tmp_path)
+    (root / "content" / "checkins").mkdir()
+    (root / "content" / "checkins" / "5.7.yaml").write_text(
+        dump_yaml({"id": "5.7", "lessonId": "5.7", "questions": []}), encoding="utf-8"
+    )
+    if next_label:
+        text = lesson_file(root).replace("intro: i\n", f"intro: i\nnext:\n  label: '{next_label}'\n")
+        (root / "content" / "lessons" / "5.7.md").write_text(text, encoding="utf-8")
+    proto = root / "prototype" / "txt" / f"{LESSON_FRAMES['5.7']}.txt"
+    proto.write_text("title\nbody\n" + proto_last, encoding="utf-8")
+    record(root)
+    return root
+
+
+def allowlist_entries(root: Path) -> list[dict[str, object]]:
+    return list(yaml.safe_load((root / "content" / "parity-allowlist.yaml").read_text(encoding="utf-8"))["entries"])
+
+
+def test_link_check_ins_puts_the_front_matter_line_before_next(tmp_path: Path) -> None:
+    root = check_in_repo(tmp_path, "Next: X", "Next: X")
+    assert quran_migration.link_check_ins(root) == ["5.7"]
+    assert "intro: i\ncheckInId: '5.7'\nnext:\n  label: 'Next: X'\n---" in lesson_file(root)
+
+
+def test_link_check_ins_allowlists_the_primary_button_that_replaces_the_next_line(tmp_path: Path) -> None:
+    """PRD 6.5: a lesson with a check-in shows 'Check your understanding' where the prototype shows 'Next: ...'."""
+    root = check_in_repo(tmp_path, "Next: X", "Next: X")
+    quran_migration.link_check_ins(root)
+    entry = allowlist_entries(root)[-1]
+    assert entry["lessonId"] == "5.7" and entry["kind"] == "replaced"
+    assert entry["prototype"] == ["Next: X"] and entry["content"] == ["Check your understanding"]
+    assert "PRD 6.5" in str(entry["reason"]) and entry["reviewRecord"] == "content/reviews/5.7.yaml"
+    quran_migration.link_check_ins(root)
+    assert len(allowlist_entries(root)) == 2  # idempotent
+
+
+def test_link_check_ins_allowlists_an_added_button_when_the_prototype_has_none(tmp_path: Path) -> None:
+    root = check_in_repo(tmp_path, None, "last line")
+    quran_migration.link_check_ins(root)
+    entry = allowlist_entries(root)[-1]
+    assert entry["prototype"] == ["last line"] and entry["content"] == ["last line", "Check your understanding"]
+
+
+def test_link_check_ins_anchors_on_the_last_prototype_line_no_earlier_entry_removes(tmp_path: Path) -> None:
+    root = check_in_repo(tmp_path, None, "kept line\nfooter note")
+    path = root / "content" / "parity-allowlist.yaml"
+    path.write_text(
+        path.read_text(encoding="utf-8")
+        + "- lessonId: '5.7'\n  kind: removed\n  prototype:\n  - footer note\n  reason: r\n"
+        "  reviewRecord: content/reviews/5.7.yaml\n",
+        encoding="utf-8",
+    )
+    quran_migration.link_check_ins(root)
+    entry = allowlist_entries(root)[-1]
+    assert entry["prototype"] == ["kept line"] and entry["content"] == ["kept line", "Check your understanding"]
+
+
+def test_link_check_ins_adds_no_entry_when_the_prototype_already_shows_the_button(tmp_path: Path) -> None:
+    root = check_in_repo(tmp_path, None, "Check your understanding\nmore")
+    quran_migration.link_check_ins(root)
+    assert [e["lessonId"] for e in allowlist_entries(root)] == ["1.3"]

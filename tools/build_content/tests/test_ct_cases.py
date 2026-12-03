@@ -6,6 +6,7 @@ The failing fixtures for each check live in test_checks.py; these tests state wh
 from __future__ import annotations
 
 import copy
+import dataclasses
 from pathlib import Path
 
 import pytest
@@ -39,11 +40,13 @@ def test_ct_3_every_reference_resolves(real: Content) -> None:
     assert checks.ct3_references(real).ok
 
 
-def test_ct_4_is_blocked_until_the_snapshot_exists_never_a_pass(real: Content) -> None:
-    """CT-4: Quran Arabic equals the pinned snapshot. Without the snapshot (H-16) it reports BLOCKED, not PASS."""
+def test_ct_4_every_quran_block_is_the_pinned_snapshot_text_verse_by_verse(real: Content) -> None:
+    """CT-4: Quran Arabic equals the pinned snapshot, per verse. Without the snapshot it is BLOCKED, never PASS."""
     result = checks.ct4_quran(real)
-    assert result.blocked and "PASS" not in result.line()
-    assert not checks.ct4_quran(real, launch=True).ok
+    assert result.ok and not result.blocked and result.line().startswith("CT-4 Quran text: PASS (13/13")
+    gone = dataclasses.replace(real, snapshot=None)
+    assert checks.ct4_quran(gone).blocked and "PASS" not in checks.ct4_quran(gone).line()
+    assert not checks.ct4_quran(gone, launch=True).ok
 
 
 def test_ct_5_phrases_have_transliteration_and_english(real: Content) -> None:
