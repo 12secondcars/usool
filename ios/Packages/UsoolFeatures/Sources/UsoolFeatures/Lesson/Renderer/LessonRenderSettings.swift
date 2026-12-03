@@ -1,0 +1,37 @@
+import UsoolUI
+
+/// The reader's choices that change how a lesson looks. They are handed in by whoever shows the lesson (the
+/// lesson screen reads them from Settings); the renderer holds no global state of its own.
+public struct LessonRenderSettings: Equatable, Sendable {
+    /// "Show Arabic". Off hides the Arabic of every phrase and verse behind a reveal link; the transliteration
+    /// and English always stay.
+    public var showArabic: Bool
+    /// The reader's school, for highlighting their row in a comparison. `nil` highlights nothing.
+    public var userSchool: TagSchool?
+
+    public init(showArabic: Bool = true, userSchool: TagSchool? = nil) {
+        self.showArabic = showArabic
+        self.userSchool = userSchool
+    }
+}
+
+/// What the renderer reports back. Navigation itself lives in the lesson screen (G3-07); every closure defaults
+/// to doing nothing so a lesson can be shown on its own.
+public struct LessonRenderActions {
+    public var openLink: (LessonLink) -> Void
+    public var openWord: (String) -> Void
+    public var continueTapped: () -> Void
+    public var previousTapped: () -> Void
+
+    public init(
+        openLink: @escaping (LessonLink) -> Void = { _ in },
+        openWord: @escaping (String) -> Void = { _ in },
+        continueTapped: @escaping () -> Void = {},
+        previousTapped: @escaping () -> Void = {}
+    ) {
+        self.openLink = openLink
+        self.openWord = openWord
+        self.continueTapped = continueTapped
+        self.previousTapped = previousTapped
+    }
+}
