@@ -2114,6 +2114,7 @@
               "type": "null"
             }
           ],
+          "default": null,
           "title": "Dimension"
         },
         "id": {
@@ -2153,7 +2154,6 @@
         "title",
         "kicker",
         "about",
-        "dimension",
         "lessonIds"
       ],
       "title": "Stage",
@@ -2813,11 +2813,11 @@
               "type": "null"
             }
           ],
+          "default": null,
           "title": "Wordid"
         }
       },
       "required": [
-        "wordId",
         "label"
       ],
       "title": "WordChip",

@@ -1,7 +1,7 @@
 # ADR 020: Third-party Swift code for G1: Adhan Swift and the Swift OpenAPI Generator
 
 ## Status
-Accepted (2 Dec 2026) for the libraries, the exact versions and which package may use each. How the code enters the build (vendored local targets, below) is the only way the frozen gate allows; the orchestrator confirms it or asks Josh to amend ST-5 (open question at the end).
+Accepted (2 Dec 2026) for the libraries, the exact versions and which package may use each. How the code enters the build (vendored local targets, below) is the only way the frozen gate allows; the orchestrator confirms it or asks Josh to amend ST-5 (open question below). The addendum of 3 Dec 2026 records what G1 built; the Adhan layout difference in it (A5) is open.
 
 ## Date
 2 Dec 2026
@@ -49,3 +49,32 @@ The versions are compatible with each other as their manifests declare them: gen
 
 ## Open question (orchestrator, then Josh)
 Vendoring is the only route the frozen ST-5 allows. If Josh would rather use normal remote pins (`exact:` versions, a committed `Package.resolved`, Dependabot coverage), ST-5 needs an allowlist of the URLs in this ADR, which means changing `tools/verify/` after `g0-complete`. Only Josh can authorise that. The versions above apply either way.
+
+## Addendum (3 Dec 2026): what G1 built
+Facts recorded after G1-03 and G1-26 merged. The decision above is unchanged; the Adhan layout difference in A5 is open.
+
+**A1. The generator's build-time dependencies.** `tools/openapi-swift/Package.swift` (tools version 6.2, macOS 14) pins the generator with `exact: "1.14.4"`. Its committed `Package.resolved` pins:
+
+| Package | Location | Version | Revision |
+|---|---|---|---|
+| swift-openapi-generator | `github.com/apple/swift-openapi-generator` | 1.14.4 | `fbf4512ebc69ccbca33aa3c5fa4393887e687b76` |
+| OpenAPIKit | `github.com/mattpolzin/OpenAPIKit` | 6.4.0 | `5b72eb9a6b23b1fec439d9a0bf38f115400421f9` |
+| Yams | `github.com/jpsim/Yams` | 6.3.0 | `a2bfbce1e81b25c497111762e8082d1062c9cee0` |
+| swift-argument-parser | `github.com/apple/swift-argument-parser` | 1.8.2 | `6a52f3251125d74daf04fcbd5e6f08a75d074382` |
+| swift-algorithms | `github.com/apple/swift-algorithms` | 1.2.1 | `87e50f483c54e6efd60e885f7f5aa946cee68023` |
+| swift-numerics | `github.com/apple/swift-numerics.git` | 1.1.1 | `0c0290ff6b24942dadb83a929ffaaa1481df04a2` |
+
+They run only inside `make openapi`. No Usool package and nothing under `ios/` links them. Their licences are not recorded in this ADR.
+
+**A2. Access levels.** `make openapi` runs the generator twice: `types-config.yaml` (`accessModifier: public`) writes the `Types*.swift` files, and `client-config.yaml` (`accessModifier: internal`) writes `Client.swift`, whose `Client` is `internal struct Client: APIProtocol`. `UsoolAPIClient` (a public actor in `UsoolAPIClient.swift`) is the only public entry for calling the server. Its location routes take an `AreaKey`, which rounds to 2 decimal places in its initialiser, and it returns the public generated `Components.Schemas` types.
+
+**A3. The transport.** Item 5 was followed. `URLSessionTransport` (`ios/Packages/UsoolAPI/Sources/UsoolAPI/URLSessionTransport.swift`) implements the runtime's `ClientTransport` over `URLSession.data(for:)`, is internal to `UsoolAPI`, and caps bodies at 1 MiB. Swift OpenAPI URLSession and swift-collections are neither vendored nor linked.
+
+**A4. The runtime and HTTP Types** are vendored under `ios/Packages/UsoolAPI/Vendor/` as item 4 decided: `OpenAPIRuntime/` (1.13.4, `b9ebb3f06f1dac717156a04f0919ad444cbcf8f5`) and `HTTPTypes/` (1.8.0, `bff4b6903cdc99dda49649dd52f46c11cfd3ed50`), each with upstream `LICENSE.txt` and `NOTICE.txt`, recorded in `Vendor/VENDORED.md`. Both are local targets, not products. `HTTPTypesFoundation` is not vendored. The root `.swiftlint.yml` excludes `ios/Packages/*/Vendor`.
+
+**A5. Adhan Swift layout (open).** Item 2 decided `ios/Packages/UsoolPlatform/Vendor/Adhan/` with a `VENDORED.md`. As merged in G1-03, Adhan Swift 1.5.0 (`a6fa2deee80c5abb0b9ad04466f8ab12b53144e7`) is the `Adhan` target at the default SwiftPM path `ios/Packages/UsoolPlatform/Sources/Adhan/`. The differences:
+- The folder is `Sources/Adhan/`, not `Vendor/Adhan/`, so the root `ios/Packages/*/Vendor` SwiftLint exclusion does not cover it. A nested `Sources/Adhan/.swiftlint.yml` turns off 12 rules for that folder instead; the Usool custom rules still apply there.
+- The record is `Sources/Adhan/README.md` (upstream URL, version, revision, licence), not `VENDORED.md`, and it has no copy date.
+- Upstream's `Qibla.swift` and `SunnahTimes.swift` are left out, so the folder holds 17 of upstream's 19 Swift files.
+
+The target is not a product, and `AdhanPrayerCalculator` imports it with `internal import`, as item 2 intended. A doubt review is assessing this layout. Until it reports, the difference stays open and nothing is moved.

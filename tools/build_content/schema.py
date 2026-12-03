@@ -296,7 +296,9 @@ class NextLink(Model):
 
 
 class WordChip(Model):  # ext
-    word_id: str | None  # null: the chip's word has no Words entry yet (reported, TODO(content))
+    # null or absent: the chip's word has no Words entry yet (reported, TODO(content)). Optional because the pack
+    # writes null by leaving the key out (ADR 015).
+    word_id: str | None = None
     label: NonEmpty
 
 
@@ -382,7 +384,7 @@ class Stage(Model):
     title: NonEmpty
     kicker: NonEmpty  # ext
     about: NonEmpty
-    dimension: Dimension | None
+    dimension: Dimension | None = None  # optional: the pack writes null by leaving the key out (ADR 015)
     lesson_ids: list[str] = Field(min_length=1)
 
     @model_validator(mode="after")
