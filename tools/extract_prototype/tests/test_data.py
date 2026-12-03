@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 from pathlib import Path
 
 import pytest
 import yaml
 
+from build_content.cli import main as build_content_main
 from build_content.framemap import ALL_FRAMES
 from extract_prototype import data
 from extract_prototype.dom import Frame, load
@@ -100,17 +102,49 @@ def test_committed_txt_matches_the_generator(name: str) -> None:
     assert (PROTOTYPE / "txt" / f"{name}.txt").read_text(encoding="utf-8") == to_text(frame(name))
 
 
+def assert_same_allowlist_entries(fresh: str, committed: str) -> None:
+    def split(text: str) -> tuple[str, list[str]]:
+        head, *entries = re.split(r"(?m)^(?=- lessonId: )", text)
+        return head, entries
+
+    fresh_head, fresh_entries = split(fresh)
+    committed_head, committed_entries = split(committed)
+    assert fresh_head == committed_head
+    assert sorted(fresh_entries) == sorted(committed_entries)
+
+    def per_lesson(entries: list[str]) -> dict[str, list[str]]:
+        grouped: dict[str, list[str]] = {}
+        for entry in entries:
+            grouped.setdefault(entry.split("\n", 1)[0], []).append(entry)
+        return grouped
+
+    assert per_lesson(fresh_entries) == per_lesson(committed_entries)
+
+
 def test_a_fresh_run_reproduces_the_committed_content(tmp_path: Path) -> None:
+    """A fresh extraction plus the scripted G1 steps (spec import, Quran snapshot, check-in links) is byte-identical
+    to the committed content. Nothing is skipped except the review records (their timestamps and stamps are not
+    content), the build output and the exported schema."""
     root = tmp_path / "repo"
     shutil.copytree(PROTOTYPE, root / "prototype", ignore=shutil.ignore_patterns("txt"))
     assert main(["--root", str(root)]) == 0
+    # Inputs of the scripted steps, copied from the repo (no network): the reviewed spec and the pinned snapshot.
+    (root / "docs").mkdir()
+    shutil.copy(REPO / "docs" / "09-content-spec.md", root / "docs" / "09-content-spec.md")
+    (root / "content" / "sources").mkdir(parents=True, exist_ok=True)
+    for name in ("quran-uthmani.json", "SOURCES.md"):
+        shutil.copy(REPO / "content" / "sources" / name, root / "content" / "sources" / name)
+    for step in (["import-spec"], ["reviews"], ["quran-snapshot"], ["link-check-ins"]):
+        assert build_content_main([*step, "--root", str(root)]) == 0, step
     for path in sorted((REPO / "content").rglob("*")):
         rel = path.relative_to(REPO / "content")
         if path.is_dir() or rel.parts[0] in ("reviews", "build") or rel.name == "content-schema.json":
             continue
-        # Not prototype extractions: lessons 1.1 and 1.2 and the check-ins come from docs/09 (spec_import, G1-29/30),
-        # the Quran snapshot from fetch_quran (G0-29).
-        if rel.parts[0] in ("checkins", "sources") or rel.as_posix() in ("lessons/1.1.md", "lessons/1.2.md"):
+        if rel.as_posix() == "parity-allowlist.yaml":
+            # The one file that is not byte-identical: the committed file has the lesson 3.7 button entry last
+            # (appended by an earlier run of link-check-ins); a fresh run puts it in check-in order. The entries
+            # are still compared byte for byte, and in order within each lesson (the order CT-11 applies them).
+            assert_same_allowlist_entries((root / "content" / rel).read_text("utf-8"), path.read_text("utf-8"))
             continue
         assert (root / "content" / rel).read_bytes() == path.read_bytes(), rel
     for name in ALL_FRAMES:

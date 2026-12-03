@@ -286,3 +286,27 @@ def test_new_lessons_pass_the_style_checks_without_notes() -> None:
     assert result.ok
     assert not [n for n in result.notes if n.startswith(("1.1 ", "1.2 "))]
     assert quran.QURAN_PLACEHOLDER not in "\n".join(result.problems)
+
+
+def test_import_removes_the_imported_lessons_from_stages_pending_and_is_idempotent(tmp_path: Path) -> None:
+    """G1-29: lessons 1.1 and 1.2 are no longer 'pending' in stages.yaml once the script has written them."""
+    root = tmp_path / "repo"
+    shutil.copytree(REPO / "content", root / "content", ignore=shutil.ignore_patterns("build"))
+    (root / "docs").mkdir()
+    shutil.copyfile(REPO / "docs" / "09-content-spec.md", root / "docs" / "09-content-spec.md")
+    stages = root / "content" / "stages.yaml"
+    committed = stages.read_text(encoding="utf-8")
+    both = (
+        "pending:\n"
+        "- id: '1.1'\n  title: Advice for the journey\n  reason: No prototype frame; text is in docs/09 §4 (G1-29)\n"
+        "- id: '1.2'\n  title: The human story\n  reason: No prototype frame; text is in docs/09 §4 (G1-29)\n"
+    )
+    other = "- id: '9.9'\n  title: Not imported\n  reason: Still waiting\n"
+    stages.write_text(committed.replace("pending: []\n", both + other), encoding="utf-8")
+    spec_import.write_files(root)
+    assert stages.read_text(encoding="utf-8") == committed.replace("pending: []\n", "pending:\n" + other)
+    stages.write_text(committed.replace("pending: []\n", both), encoding="utf-8")
+    spec_import.write_files(root)
+    assert stages.read_text(encoding="utf-8") == committed
+    spec_import.write_files(root)
+    assert stages.read_text(encoding="utf-8") == committed
