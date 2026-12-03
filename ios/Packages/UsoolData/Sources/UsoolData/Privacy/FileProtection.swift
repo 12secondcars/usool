@@ -28,9 +28,11 @@ extension UsoolModelContainer {
     /// Empty means protection is applied. On a simulator the live file system reports none, so a device
     /// run is the real check.
     public static func unprotectedPaths(url: URL, protection: some FileProtectionControl) -> [String] {
-        var paths = [url.deletingLastPathComponent().path()]
-        for suffix in ["", "-wal", "-shm"] where FileManager.default.fileExists(atPath: url.path() + suffix) {
-            paths.append(url.path() + suffix)
+        // Paths unencoded: `path()` would turn "Application Support" into "Application%20Support".
+        let store = url.path(percentEncoded: false)
+        var paths = [url.deletingLastPathComponent().path(percentEncoded: false)]
+        for suffix in ["", "-wal", "-shm"] where FileManager.default.fileExists(atPath: store + suffix) {
+            paths.append(store + suffix)
         }
         return paths.filter { protection.protection(atPath: $0) != storeProtection }
     }

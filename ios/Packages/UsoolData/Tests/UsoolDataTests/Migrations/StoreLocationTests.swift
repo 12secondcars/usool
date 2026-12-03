@@ -42,4 +42,18 @@ struct StoreLocationTests {
         #expect(fake.protection(atPath: folder) == .complete)
         #expect(fake.protection(atPath: url.path(percentEncoded: false)) == .complete)
     }
+
+    @Test("DB-1 the protection check reads the real, unencoded paths under Application Support")
+    func protectionCheckUsesUnencodedPaths() throws {
+        let scratch = try ScratchDirectory()
+        let url = scratch.url.appending(path: "Application Support/Usool/Usool.store")
+        let fake = FakeProtection(remembers: true)
+        _ = try UsoolModelContainer.onDisk(url: url, protection: fake)
+        #expect(UsoolModelContainer.unprotectedPaths(url: url, protection: fake).isEmpty)
+
+        let forgetful = FakeProtection(remembers: false)
+        let missing = UsoolModelContainer.unprotectedPaths(url: url, protection: forgetful)
+        #expect(missing.contains(url.deletingLastPathComponent().path(percentEncoded: false)))
+        #expect(missing.contains(url.path(percentEncoded: false)))
+    }
 }
