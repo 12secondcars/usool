@@ -10,8 +10,10 @@ import re
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from .lessonfile import dump_yaml
-from .loader import load_content
+from .loader import file_hash, load_content
 from .render import plain
 from .schema import LessonFields, ReviewRecord
 
@@ -123,3 +125,24 @@ def create_missing(root: Path) -> list[str]:
         path.write_text(dump_yaml(record), encoding="utf-8")
         created.append(lesson_id)
     return created
+
+
+def restamp(root: Path, lesson_id: str, source_line: str | None, note: str) -> None:
+    """Point a pending record at the lesson file as it is now, and say what changed (a source line and a note).
+
+    Only a pending record is touched; status, reviewers and dates are never changed. A record that is not pending
+    must go back through review, so this refuses it."""
+    path = root / "content" / "reviews" / f"{lesson_id}.yaml"
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    record = ReviewRecord.model_validate(data)
+    if record.status != "pending":
+        raise ValueError(f"ReviewRecord {lesson_id} is {record.status}, not pending: it needs a new review")
+    lesson = root / "content" / "lessons" / f"{lesson_id}.md"
+    data["contentHash"] = file_hash(lesson.read_bytes())
+    if source_line and source_line not in data["sources"]:
+        data["sources"].append(source_line)
+    notes = data.get("notes") or ""
+    if note not in notes:
+        data["notes"] = f"{notes} {note}".strip()
+    ReviewRecord.model_validate(data)
+    path.write_text(dump_yaml(data), encoding="utf-8")

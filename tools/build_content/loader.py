@@ -36,6 +36,7 @@ class Content:
     quran_unresolved: list[tuple[str, str]] = field(
         default_factory=list
     )  # (lesson id, block id) without snapshot Arabic
+    quran_spans: dict[tuple[str, str], quran.Span] = field(default_factory=dict)  # part-verse blocks
     superseded: list[str] = field(default_factory=list)  # check-in files replaced by a content/checkins/ file
 
     @property
@@ -101,9 +102,12 @@ def load_content(root: Path) -> Content:
         raw = path.read_bytes()
         try:
             data = loads(raw.decode("utf-8"))
-            for block_id in quran.fill_quran_blocks(data, content.snapshot):
+            spans: dict[str, quran.Span] = {}
+            for block_id in quran.fill_quran_blocks(data, content.snapshot, spans):
                 content.quran_unresolved.append((str(data.get("id")), block_id))
             lesson = schema.LessonFields.model_validate(data)
+            for block_id, span in spans.items():
+                content.quran_spans[(lesson.id, block_id)] = span
         except (ValidationError, LessonFileError, yaml.YAMLError) as error:
             content.errors.append(f"{path.relative_to(root)}: {_first_error(error)}")
             continue
