@@ -14,7 +14,7 @@ from typing import Any
 import yaml
 
 from .lessonfile import dump_yaml
-from .loader import load_content, review_hash
+from .loader import load_content
 from .render import plain
 from .schema import LessonFields, ReviewRecord
 
@@ -188,8 +188,9 @@ def refresh_pending(root: Path, only: list[str] | None = None) -> list[str]:
         _, refs = sources_for(lesson)
         notes = data.get("notes") or ""
         sentence = f" References cited in the text: {'; '.join(refs)}." if refs else ""
-        if _REFS_SENTENCE.search(notes):
-            notes = _REFS_SENTENCE.sub(lambda _: sentence, notes, count=1)
+        found = _REFS_SENTENCE.search(notes)
+        if found:
+            notes = notes[: found.start()] + sentence + notes[found.end() :]
         elif sentence:
             notes += sentence
         if lesson_id in content.covered_check_ins and CHECK_IN_NOTE not in notes:

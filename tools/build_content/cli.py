@@ -33,7 +33,9 @@ def main(argv: list[str]) -> int:
             "quran-packet",
         ],
     )
-    parser.add_argument("--from-ref", default=None, help="with quran-packet: the git ref whose lessons still carry typed Arabic")
+    parser.add_argument(
+        "--from-ref", default=None, help="with quran-packet: the commit whose lessons still carry typed Arabic"
+    )
     parser.add_argument("--root", type=Path, default=REPO, help="repository root (default: this checkout)")
     parser.add_argument("--review-packet", metavar="LESSON_ID", help="with build: also print a review packet")
     parser.add_argument("--launch", action="store_true", help="CT-9 at the launch gate: pending records fail")

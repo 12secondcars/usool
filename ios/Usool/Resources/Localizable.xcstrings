@@ -12,17 +12,6 @@
         }
       }
     },
-    "circle.intro": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Books and apps inform you. Good friends carry you. Keep your old friends too: Islam doesn't replace who you are, it brings out the best of you."
-          }
-        }
-      }
-    },
     "circle.nearYou.circle": {
       "extractionState": "manual",
       "localizations": {
@@ -826,7 +815,7 @@
         }
       }
     },
-    "today.today.prayerDesc.asr": {
+    "today.prayerDesc.asr": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -837,7 +826,7 @@
         }
       }
     },
-    "today.today.prayerDesc.asrHanafi": {
+    "today.prayerDesc.asrHanafi": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -848,7 +837,7 @@
         }
       }
     },
-    "today.today.prayerDesc.fajr": {
+    "today.prayerDesc.fajr": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -859,7 +848,7 @@
         }
       }
     },
-    "today.today.prayerDesc.isha": {
+    "today.prayerDesc.isha": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -870,7 +859,7 @@
         }
       }
     },
-    "today.today.prayerDesc.maghrib": {
+    "today.prayerDesc.maghrib": {
       "extractionState": "manual",
       "localizations": {
         "en": {
@@ -881,7 +870,7 @@
         }
       }
     },
-    "today.today.prayerDesc.zuhr": {
+    "today.prayerDesc.zuhr": {
       "extractionState": "manual",
       "localizations": {
         "en": {
