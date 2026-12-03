@@ -1,0 +1,30 @@
+# Copied from docs/09-content-spec.md §5.9 by tools/build_content/spec_import.py (G1-30).
+# Changes to meaning go through the content gate (CLAUDE.md rule 1).
+id: '5.7'
+lessonId: '5.7'
+questions:
+- topic: Every unit
+  prompt: Which chapter is recited in every unit of every prayer?
+  options:
+  - Al-Ikhlas
+  - Al-Fatihah
+  - An-Nas
+  answer: 1
+  why: Al-Fatihah is recited in every unit; a short surah is added in the first two.
+- topic: First to learn
+  prompt: Which surah does the lesson suggest learning first?
+  options:
+  - Al-Kafirun
+  - Al-Ikhlas
+  - An-Nasr
+  answer: 1
+  why: Start with al-Ikhlas, then al-Falaq and an-Nas.
+- topic: Protection
+  prompt: Which two are recited morning and evening for protection?
+  options:
+  - Al-Kawthar and al-ʿAsr
+  - Al-Falaq and an-Nas
+  - Al-Ikhlas and al-Kafirun
+  answer: 1
+  why: They both seek God's protection, from harm and from the whisperer.
+passMessage: Alhamdulillah. Learn one line at a time, and say it in your next prayer.

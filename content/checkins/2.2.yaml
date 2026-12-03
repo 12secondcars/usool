@@ -1,0 +1,30 @@
+# Copied from docs/09-content-spec.md §5.3 by tools/build_content/spec_import.py (G1-30).
+# Changes to meaning go through the content gate (CLAUDE.md rule 1).
+id: '2.2'
+lessonId: '2.2'
+questions:
+- topic: Tawhid
+  prompt: What is the most central belief in Islam?
+  options:
+  - God's oneness (tawhid)
+  - Fasting in Ramadan
+  - Belief in angels
+  answer: 0
+  why: Every other belief and practice is built on it.
+- topic: Al-Ikhlas
+  prompt: '"He neither begets, nor was He begotten" rules out what?'
+  options:
+  - That God is merciful
+  - That God has a child or a parent
+  - That God created the world
+  answer: 1
+  why: Chapter 112 rules out everything God is not, including having a child or a parent.
+- topic: Shirk
+  prompt: Which of these is shirk?
+  options:
+  - Asking God for help
+  - Believing something has power on its own, apart from God
+  - Praying in a different school's way
+  answer: 1
+  why: Shirk is associating partners with God, including believing anything has power apart from Him, however small.
+passMessage: 'Alhamdulillah. Say "La hawla wa la quwwata illa billah" when you need strength. Next: faith built on reason.'

@@ -67,8 +67,22 @@ def sources_for(lesson: LessonFields) -> tuple[list[str], list[str]]:
     return sources, quran_refs + hadith_refs
 
 
-def pending_record(lesson: LessonFields, content_hash: str) -> dict[str, Any]:
+def spec_references(root: Path, lesson_id: str) -> str | None:
+    """The references Content Spec §6.4 says to verify for a lesson written in the spec (1.1, 1.2), copied from
+    the doc's table row, or None when the lesson has no row."""
+    doc = root / "docs" / "09-content-spec.md"
+    if not doc.exists():
+        return None
+    text = doc.read_text(encoding="utf-8")
+    start = text.find("### 6.4 ")
+    row = re.search(rf"^\| {re.escape(lesson_id)} \| (.+) \|$", text[start:], re.M) if start >= 0 else None
+    return row.group(1) if row else None
+
+
+def pending_record(lesson: LessonFields, content_hash: str, spec_refs: str | None = None) -> dict[str, Any]:
     sources, refs = sources_for(lesson)
+    if spec_refs:
+        sources.append(f"Content Spec §6.4 references to verify: {spec_refs}")
     record: dict[str, Any] = {
         "lessonId": lesson.id,
         "contentHash": content_hash,
@@ -80,7 +94,13 @@ def pending_record(lesson: LessonFields, content_hash: str) -> dict[str, Any]:
     }
     if any(block.type == "schoolDiff" for block in lesson.blocks):
         record["schoolsCovered"] = ["hanafi", "maliki", "shafii", "hanbali"]
-    note = "Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh."
+    if spec_refs:
+        note = (
+            "Copied verbatim from docs/09-content-spec.md §4 by tools/build_content/spec_import.py (G1-29); "
+            f"the §6.4 source check of lesson {lesson.id} is still to do; awaiting Josh."
+        )
+    else:
+        note = "Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh."
     if refs:
         note += " References cited in the text: " + "; ".join(refs) + "."
     if not sources:
@@ -99,6 +119,7 @@ def create_missing(root: Path) -> list[str]:
         path = out / f"{lesson_id}.yaml"
         if path.exists():
             continue
-        path.write_text(dump_yaml(pending_record(lesson, content.lesson_hashes[lesson_id])), encoding="utf-8")
+        record = pending_record(lesson, content.lesson_hashes[lesson_id], spec_references(root, lesson_id))
+        path.write_text(dump_yaml(record), encoding="utf-8")
         created.append(lesson_id)
     return created
