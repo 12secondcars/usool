@@ -64,6 +64,20 @@
         "title": "DirectoryResponse",
         "type": "object"
       },
+      "ErrorBody": {
+        "description": "Every non-422 error body: a fixed sentence, never an echo of the request.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
       "FastingResponse": {
         "properties": {
           "iftar": {
@@ -194,17 +208,6 @@
           "updatedAt"
         ],
         "title": "NisabResponse",
-        "type": "object"
-      },
-      "NotImplementedBody": {
-        "properties": {
-          "detail": {
-            "default": "Not implemented yet.",
-            "title": "Detail",
-            "type": "string"
-          }
-        },
-        "title": "NotImplementedBody",
         "type": "object"
       },
       "PartnerOrg": {
@@ -473,6 +476,41 @@
         "title": "TimeSpan",
         "type": "object"
       },
+      "UpstreamHealthResponse": {
+        "description": "Whether islamicapi.com is answering with a shape we accept. Never the payload, never the key.",
+        "properties": {
+          "checkedAt": {
+            "format": "date-time",
+            "title": "Checkedat",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "down"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checkedAt"
+        ],
+        "title": "UpstreamHealthResponse",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -523,6 +561,7 @@
   "paths": {
     "/config": {
       "get": {
+        "description": "Minimum app version, content version and kill switches, exactly as stored. Missing or malformed is 503.",
         "operationId": "config_config_get",
         "responses": {
           "200": {
@@ -535,15 +574,25 @@
             },
             "description": "Successful Response"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds."
           }
         },
         "summary": "Remote config"
@@ -551,6 +600,7 @@
     },
     "/directory": {
       "get": {
+        "description": "Every active partner verified in the last 12 months. No location in, none used: the phone filters by distance.",
         "operationId": "directory_directory_get",
         "responses": {
           "200": {
@@ -563,15 +613,25 @@
             },
             "description": "Successful Response"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds."
           }
         },
         "summary": "Partner directory"
@@ -641,15 +701,25 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The data source did not answer correctly. Retry after the Retry-After seconds."
           }
         },
         "summary": "Suhur, iftar and length"
@@ -668,9 +738,57 @@
               }
             },
             "description": "Successful Response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests from this address. Try again in a minute."
           }
         },
         "summary": "Liveness"
+      }
+    },
+    "/health/upstream": {
+      "get": {
+        "operationId": "health_upstream_health_upstream_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpstreamHealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests from this address. Try again in a minute."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpstreamHealthResponse"
+                }
+              }
+            },
+            "description": "The data source is not answering correctly."
+          }
+        },
+        "summary": "Is the data source answering? Cached 15 minutes."
       }
     },
     "/nisab": {
@@ -711,15 +829,25 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The data source did not answer correctly. Retry after the Retry-After seconds."
           }
         },
         "summary": "Zakah nisab"
@@ -831,15 +959,25 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The data source did not answer correctly. Retry after the Retry-After seconds."
           }
         },
         "summary": "Prayer times"
@@ -847,6 +985,7 @@
     },
     "/report-content": {
       "post": {
+        "description": "Stores the five fields as plain text. The sender's address is never read here, so it cannot be stored.",
         "operationId": "report_content_report_content_post",
         "requestBody": {
           "content": {
@@ -869,6 +1008,16 @@
             },
             "description": "Successful Response"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request body is larger than 8 KB."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -879,15 +1028,25 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds."
           }
         },
         "summary": "Report an issue with a lesson"

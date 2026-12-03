@@ -1,13 +1,13 @@
 """The numbers CT-2 expects. They live here and in the tests only, never in app code (backlog G0-30).
 
-PHASE moves to "G1" when lessons 1.1 and 1.2 and the 12 check-ins land (G1-29, G1-30).
+PHASE is "G1" now that lessons 1.1 and 1.2 and the 12 check-ins have landed (G1-29, G1-30).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-PHASE = "G0"
+PHASE = "G1"
 
 STAGES = 7
 LESSON_SLOTS = 49

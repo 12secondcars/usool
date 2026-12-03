@@ -1,1 +1,1 @@
-"""Placeholder for the fake islamicapi.com used by `make api` and CI. Recorded fixtures arrive in G1-20."""
+"""A fake islamicapi.com for `make api`, CI and UI tests. See `main.py`."""

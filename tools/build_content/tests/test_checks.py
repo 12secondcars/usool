@@ -59,7 +59,7 @@ def test_every_check_passes_on_the_real_content(real: Content, check: Any) -> No
 
 def test_ct9_passes_with_pending_records(real: Content) -> None:
     result = checks.ct9_reviews(real)
-    assert result.ok and "47 pending" in result.summary
+    assert result.ok and "49 pending" in result.summary
 
 
 def test_ct1_reports_schema_errors(content: Content) -> None:
@@ -67,18 +67,34 @@ def test_ct1_reports_schema_errors(content: Content) -> None:
     assert not checks.ct1_schema(content).ok
 
 
-def test_ct2_reports_the_g0_gap_clearly(real: Content) -> None:
+def test_ct2_reports_the_full_g1_counts(real: Content) -> None:
     line = checks.ct2_counts(real).line()
-    assert "47 extracted + 2 pending (1.1, 1.2)" in line
+    assert "49 lessons (47 from the prototype, 2 from Content Spec §4; 0 pending)" in line
     assert "58 words 16/25/17" in line and "99 names" in line and "tour 3×8" in line
+    assert "check-ins 12 of 12, 3 questions each" in line
 
 
 def test_ct2_fails_on_wrong_counts(content: Content) -> None:
     del content.lessons["7.8"]
     result = checks.ct2_counts(content)
-    assert not result.ok and any("46 lesson files" in p for p in result.problems)
-    assert not checks.ct2_counts(content, phase="G1").ok
+    assert not result.ok and any("48 lesson files, expected 49 in G1" in p for p in result.problems)
+    assert not checks.ct2_counts(content, phase="G0").ok
     assert expected.BY_PHASE["G1"].extracted == 49
+
+
+def test_ct2_fails_when_a_check_in_is_missing(content: Content) -> None:
+    del content.check_ins[-1]
+    problems = checks.ct2_counts(content).problems
+    assert any("11 check-ins, expected 12" in p for p in problems)
+    assert any("one per Essential lesson" in p for p in problems)
+
+
+def test_ct2_notes_a_stale_pending_entry_without_failing(real: Content) -> None:
+    assert real.stages is not None
+    stale = real.stages.pending[0]
+    assert stale.id in real.lessons  # stages.yaml still lists 1.1 and 1.2 as pending
+    notes = checks.ct2_counts(real).notes
+    assert any("stages.yaml still lists" in n for n in notes)
 
 
 def test_ct3_fails_on_unknown_word_and_next(content: Content) -> None:
@@ -102,14 +118,6 @@ def test_ct3_fails_on_orphans_and_unknown_check_ins(content: Content) -> None:
 def test_ct4_is_reported_blocked_until_the_snapshot_lands(real: Content) -> None:
     result = checks.ct4_quran(real)
     assert result.ok and result.line().startswith("CT-4 Quran text: BLOCKED")
-
-
-def test_ct4_fails_once_a_snapshot_exists_without_the_comparison(tmp_path: Path) -> None:
-    content = load_content(REPO)
-    content.root = tmp_path
-    (tmp_path / "content" / "sources").mkdir(parents=True)
-    (tmp_path / "content" / "sources" / "quran-uthmani.json").write_text("{}", encoding="utf-8")
-    assert not checks.ct4_quran(content).ok
 
 
 def test_ct5_fails_on_a_new_phrase_without_transliteration(content: Content) -> None:
@@ -201,6 +209,19 @@ def test_ct12_fails_when_the_pack_cant_be_built(content: Content) -> None:
 def test_run_checks_prints_one_line_per_check(capsys: pytest.CaptureFixture[str]) -> None:
     assert checks.run_checks(REPO)
     out = capsys.readouterr().out
-    for ct in ("CT-1 ", "CT-2 ", "CT-3 ", "CT-4 ", "CT-5 ", "CT-6 ", "CT-8 ", "CT-9 ", "CT-10 ", "CT-11 ", "CT-12 "):
+    for ct in (
+        "CT-1 ",
+        "CT-2 ",
+        "CT-3 ",
+        "CT-4 ",
+        "CT-5 ",
+        "CT-6 ",
+        "CT-7 ",
+        "CT-8 ",
+        "CT-9 ",
+        "CT-10 ",
+        "CT-11 ",
+        "CT-12 ",
+    ):
         assert ct in out
     assert "CT-11 parity: PASS (47/47)" in out

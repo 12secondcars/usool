@@ -1,0 +1,30 @@
+# Copied from docs/09-content-spec.md §5.6 by tools/build_content/spec_import.py (G1-30).
+# Changes to meaning go through the content gate (CLAUDE.md rule 1).
+id: '3.4'
+lessonId: '3.4'
+questions:
+- topic: When
+  prompt: Which of these requires ghusl?
+  options:
+  - Eating meat
+  - Sexual intercourse, for both partners
+  - Falling asleep
+  answer: 1
+  why: Ghusl is required after intercourse, ejaculation, and the end of menstruation or post-childbirth bleeding.
+- topic: Head
+  prompt: How is the head treated in ghusl compared to wudu?
+  options:
+  - Wiped once, as in wudu
+  - Washed three times, to the roots of the hair
+  - Not included
+  answer: 1
+  why: In wudu you wipe the head; in ghusl you wash it, rubbing to the roots.
+- topic: Until ghusl
+  prompt: Before making ghusl, which of these may you not do?
+  options:
+  - Eat or drink
+  - Pray
+  - Speak to people
+  answer: 1
+  why: Until you make ghusl you may not pray, circle the Kaʿbah, touch a printed Arabic Quran, or enter a mosque's prayer area.
+passMessage: 'Alhamdulillah. You know both purifications. Next: the prayer, step by step.'

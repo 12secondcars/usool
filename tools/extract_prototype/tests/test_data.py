@@ -108,6 +108,10 @@ def test_a_fresh_run_reproduces_the_committed_content(tmp_path: Path) -> None:
         rel = path.relative_to(REPO / "content")
         if path.is_dir() or rel.parts[0] in ("reviews", "build") or rel.name == "content-schema.json":
             continue
+        # Not prototype extractions: lessons 1.1 and 1.2 and the check-ins come from docs/09 (spec_import, G1-29/30),
+        # the Quran snapshot from fetch_quran (G0-29).
+        if rel.parts[0] in ("checkins", "sources") or rel.as_posix() in ("lessons/1.1.md", "lessons/1.2.md"):
+            continue
         assert (root / "content" / rel).read_bytes() == path.read_bytes(), rel
     for name in ALL_FRAMES:
         assert (root / "prototype" / "txt" / f"{name}.txt").read_bytes() == (

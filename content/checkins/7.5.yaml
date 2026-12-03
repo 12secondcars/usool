@@ -1,0 +1,30 @@
+# Copied from docs/09-content-spec.md §5.12 by tools/build_content/spec_import.py (G1-30).
+# Changes to meaning go through the content gate (CLAUDE.md rule 1).
+id: '7.5'
+lessonId: '7.5'
+questions:
+- topic: Greeting
+  prompt: What is the reply to "As-salamu ʿalaykum"?
+  options:
+  - Assalamu alaykum
+  - Wa ʿalaykumus-salam
+  - Bismillah
+  answer: 1
+  why: '"And upon you be peace." Returning a greeting is required, with the same words or better.'
+- topic: Eating
+  prompt: How do you begin eating?
+  options:
+  - With Alhamdulillah
+  - With Bismillah, and if you forget, say it when you remember
+  - Silently
+  answer: 1
+  why: Begin with God's name and finish with Alhamdulillah.
+- topic: Speech
+  prompt: What is backbiting?
+  options:
+  - Speaking loudly
+  - Saying anything about someone absent that they would dislike
+  - Disagreeing politely
+  answer: 1
+  why: Say something good or stay silent.
+passMessage: Alhamdulillah. Small manners, done for God, become worship.

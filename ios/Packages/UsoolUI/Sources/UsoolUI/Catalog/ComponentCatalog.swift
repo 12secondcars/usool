@@ -17,6 +17,12 @@ public struct ComponentCatalog: View {
         case usoolTabBar = "UsoolTabBar"
         case screenHeader = "ScreenHeader"
         case lessonHeader = "LessonHeader"
+        case lessonTopBar = "LessonTopBar"
+        case usoolDivider = "UsoolDivider"
+        case dataTable = "DataTable"
+        case reflectCard = "ReflectCard"
+        case schoolDiffCard = "SchoolDiffCard"
+        case schoolFooter = "SchoolFooter"
 
         var id: String { rawValue }
     }
@@ -76,6 +82,12 @@ private struct CatalogPageView: View {
         case .usoolTabBar: TabBarCatalogPage()
         case .screenHeader: ScreenHeaderCatalogPage()
         case .lessonHeader: LessonHeaderCatalogPage()
+        case .lessonTopBar: LessonTopBarCatalogPage()
+        case .usoolDivider: UsoolDividerCatalogPage()
+        case .dataTable: DataTableCatalogPage()
+        case .reflectCard: ReflectCardCatalogPage()
+        case .schoolDiffCard: SchoolDiffCardCatalogPage()
+        case .schoolFooter: SchoolFooterCatalogPage()
         }
     }
 }

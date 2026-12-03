@@ -27,6 +27,7 @@ def test_every_prd_route_is_in_the_contract() -> None:
     paths = json.loads(render_openapi())["paths"]
     assert set(paths) == {
         "/health",
+        "/health/upstream",
         "/prayer-times",
         "/fasting",
         "/nisab",
@@ -56,41 +57,29 @@ def test_prayer_times_rejects_invalid_input(client: TestClient, params: dict[str
     assert client.get("/prayer-times", params=params).status_code == 422
 
 
-def test_prayer_times_valid_input_reaches_the_501_stub(client: TestClient) -> None:
-    response = client.get(
-        "/prayer-times",
-        params={"lat": "43.65", "lon": "-79.38", "from": "2026-11-29", "days": "7", "method": "2", "school": "2"},
-    )
-    assert response.status_code == 501
-
-
-def test_prayer_times_defaults_are_optional(client: TestClient) -> None:
-    assert client.get("/prayer-times", params={"lat": "43.65", "lon": "-79.38"}).status_code == 501
-
-
 def test_directory_accepts_no_location(client: TestClient) -> None:
-    assert client.get("/directory").status_code == 501
+    assert client.get("/directory").status_code == 200
     assert client.get("/directory", params={"lat": "43.65", "lon": "-79.38"}).status_code == 422
 
 
 def test_fasting_validates_location(client: TestClient) -> None:
     assert client.get("/fasting", params={"lat": "43.651", "lon": "0"}).status_code == 422
-    assert client.get("/fasting", params={"lat": "43.65", "lon": "-79.38"}).status_code == 501
+    assert client.get("/fasting", params={"lat": "43.65", "lon": "-79.38"}).status_code == 200
 
 
 def test_nisab_validates_currency(client: TestClient) -> None:
     assert client.get("/nisab", params={"currency": "cad"}).status_code == 422
-    assert client.get("/nisab", params={"currency": "CAD"}).status_code == 501
+    assert client.get("/nisab", params={"currency": "CAD"}).status_code == 200
     assert client.get("/nisab").status_code == 422
 
 
 def test_config_takes_no_parameters(client: TestClient) -> None:
-    assert client.get("/config").status_code == 501
+    assert client.get("/config").status_code == 200
     assert client.get("/config", params={"x": "1"}).status_code == 422
 
 
 def test_report_content_accepts_exact_body(client: TestClient) -> None:
-    assert client.post("/report-content", json=GOOD_REPORT).status_code == 501
+    assert client.post("/report-content", json=GOOD_REPORT).status_code == 202
 
 
 @pytest.mark.parametrize(
@@ -114,4 +103,4 @@ def test_report_content_requires_every_field(client: TestClient) -> None:
 
 
 def test_report_content_accepts_1000_chars(client: TestClient) -> None:
-    assert client.post("/report-content", json={**GOOD_REPORT, "message": "x" * 1000}).status_code == 501
+    assert client.post("/report-content", json={**GOOD_REPORT, "message": "x" * 1000}).status_code == 202
