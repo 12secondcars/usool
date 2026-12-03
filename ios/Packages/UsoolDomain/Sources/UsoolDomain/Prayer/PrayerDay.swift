@@ -13,6 +13,9 @@ public struct PrayerDay: Hashable, Sendable {
     public let maghrib: Date
     public let isha: Date
     public let source: PrayerTimeSource
+    /// Set on device days whose Fajr or ʿIshaʾ came from the high-latitude rule (PR-8). Nil for API days: what
+    /// the API does at high latitudes is still to be confirmed (PRD §11 Q4).
+    public let highLatitude: HighLatitudeNote?
 
     /// Builds a day from times already worked out. Returns nil unless
     /// Fajr < sunrise < Zuhr < ʿAsr < Hanafi ʿAsr < Maghrib < ʿIshaʾ.
@@ -25,7 +28,8 @@ public struct PrayerDay: Hashable, Sendable {
         asrHanafi: Date,
         maghrib: Date,
         isha: Date,
-        source: PrayerTimeSource
+        source: PrayerTimeSource,
+        highLatitude: HighLatitudeNote? = nil
     ) {
         let sequence = [fajr, sunrise, zuhr, asr, asrHanafi, maghrib, isha]
         guard zip(sequence, sequence.dropFirst()).allSatisfy({ $0 < $1 }) else { return nil }
@@ -38,6 +42,7 @@ public struct PrayerDay: Hashable, Sendable {
         self.maghrib = maghrib
         self.isha = isha
         self.source = source
+        self.highLatitude = highLatitude
     }
 
     /// Merges the API's school 1 and school 2 payloads for one date (CLAUDE.md "Hanafi ʿAsr"): every time

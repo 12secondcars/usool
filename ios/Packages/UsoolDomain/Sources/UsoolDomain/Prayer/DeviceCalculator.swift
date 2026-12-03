@@ -18,8 +18,19 @@ public struct DeviceDayTimes: Hashable, Sendable {
     public let asrHanafi: Date
     public let maghrib: Date
     public let isha: Date
+    /// Set when the high-latitude rule, not the sun's angle, gave Fajr or ʿIshaʾ.
+    public let highLatitude: HighLatitudeNote?
 
-    public init(fajr: Date, sunrise: Date, zuhr: Date, asr: Date, asrHanafi: Date, maghrib: Date, isha: Date) {
+    public init(
+        fajr: Date,
+        sunrise: Date,
+        zuhr: Date,
+        asr: Date,
+        asrHanafi: Date,
+        maghrib: Date,
+        isha: Date,
+        highLatitude: HighLatitudeNote? = nil
+    ) {
         self.fajr = fajr
         self.sunrise = sunrise
         self.zuhr = zuhr
@@ -27,6 +38,7 @@ public struct DeviceDayTimes: Hashable, Sendable {
         self.asrHanafi = asrHanafi
         self.maghrib = maghrib
         self.isha = isha
+        self.highLatitude = highLatitude
     }
 }
 
@@ -35,7 +47,8 @@ extension PrayerDay {
     init?(date: CivilDate, device times: DeviceDayTimes) {
         self.init(
             date: date, fajr: times.fajr, sunrise: times.sunrise, zuhr: times.zuhr, asr: times.asr,
-            asrHanafi: times.asrHanafi, maghrib: times.maghrib, isha: times.isha, source: .device
+            asrHanafi: times.asrHanafi, maghrib: times.maghrib, isha: times.isha, source: .device,
+            highLatitude: times.highLatitude
         )
     }
 }
