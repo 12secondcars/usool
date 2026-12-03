@@ -3,9 +3,9 @@
 /// Stages and lessons arrive as plain ids from the content pack; nothing here imports content, and no count is
 /// hard-coded (the denominators 25, 19 and 5 come from stage membership).
 ///
-/// ARCHITECTURE §4.2 calls this `Progress`. That name clashes with `Foundation.Progress`: it resolves in expressions
-/// but is ambiguous in type position (`let x: Progress.Snapshot` fails to compile in any file importing Foundation),
-/// so the namespace is `PathProgress`.
+/// Named `PathProgress`, as ARCHITECTURE §4.2 has it, not `Progress` (the name in the G1-13 backlog entry). `Progress`
+/// clashes with `Foundation.Progress`: it resolves in expressions but is ambiguous in type position
+/// (`let x: Progress.Snapshot` fails to compile in any file importing Foundation).
 public enum PathProgress {
     /// The answer to "Where are you starting from?" (`Profile.startPoint`).
     public enum StartPoint: String, CaseIterable, Sendable {
