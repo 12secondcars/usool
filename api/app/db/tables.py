@@ -65,6 +65,7 @@ content_reports = Table(
     Column("content_version", Text, nullable=False),
     Column("message", Text, nullable=False),
     Column("app_version", Text, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False),
 )
 
 app_config = Table(

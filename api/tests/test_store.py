@@ -129,7 +129,7 @@ async def test_postgres_directory_config_and_report(db_url: str, admin: psycopg.
         config = await store.get_config()
         report = {"lesson_id": "TEST-1", "block_id": "TEST-b", "content_version": "TEST-v", "message": "TEST-MESSAGE",
                   "app_version": "TEST-app"}  # fmt: skip
-        await store.add_report(report)
+        await store.add_report(report, created_at=dt.datetime(2026, 11, 29, tzinfo=dt.UTC))
     finally:
         await store.aclose()
         admin.execute("delete from public.partner_orgs where slug in (%s, %s)", (slug, slug + "-off"))

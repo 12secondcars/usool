@@ -17,6 +17,12 @@ def params_hash(params: Mapping[str, Any]) -> str:
     return hashlib.sha256(canonical.encode()).hexdigest()
 
 
+def day_floor(moment: dt.datetime) -> dt.datetime:
+    """UTC midnight of the day. Rows keyed by an area, and reports, are stamped with the day only, so host request
+    logs cannot be matched to a row by the second."""
+    return moment.astimezone(dt.UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
 async def read_prayer_days(
     store: Store, area_key: str, dates: Sequence[dt.date], method: int, school: int, *, fresh_after: dt.datetime
 ) -> dict[dt.date, JsonObject]:
@@ -31,7 +37,7 @@ async def write_prayer_days(
     store: Store, area_key: str, method: int, school: int, days: Mapping[dt.date, JsonObject], *, now: dt.datetime
 ) -> None:
     try:
-        await store.put_prayer_days(area_key, method, school, days, now=now)
+        await store.put_prayer_days(area_key, method, school, days, now=day_floor(now))
     except StoreUnavailableError:
         log.warning("prayer cache write failed; answer still returned")
 
@@ -45,9 +51,11 @@ async def read_api(store: Store, endpoint: str, key: str, *, now: dt.datetime) -
 
 
 async def write_api(
-    store: Store, endpoint: str, key: str, payload: JsonObject, *, ttl_s: int, now: dt.datetime
+    store: Store, endpoint: str, key: str, payload: JsonObject, *, ttl_s: int, now: dt.datetime, coarse: bool = False
 ) -> None:
+    """`coarse` stamps the row with the day only. Use it for rows keyed by an area; the nisab row (a currency) needs
+    its exact time for the 12 hour expiry."""
     try:
-        await store.put_api_cache(endpoint, key, payload, ttl_s=ttl_s, now=now)
+        await store.put_api_cache(endpoint, key, payload, ttl_s=ttl_s, now=day_floor(now) if coarse else now)
     except StoreUnavailableError:
         log.warning("api cache write failed; answer still returned")

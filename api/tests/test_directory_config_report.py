@@ -222,7 +222,7 @@ def test_api_7_a_streamed_body_over_8_kb_is_rejected_too(reports: tuple[TestClie
 
 def test_a_body_just_under_8_kb_is_accepted(reports: tuple[TestClient, MemoryStore]) -> None:
     client, _ = reports
-    padding = {"message": "x" * 1000, "blockId": "b" * 64, "lessonId": "1" * 32, "appVersion": "v" * 32}
+    padding = {"message": "x" * 1000, "blockId": "b" + "1" * 4, "lessonId": "12.34", "appVersion": "1.2.3.4"}
     body = json.dumps({**GOOD_REPORT, **padding})
     assert len(body) < 8192
 
@@ -234,7 +234,7 @@ def test_a_bad_content_length_is_400(reports: tuple[TestClient, MemoryStore]) ->
     response = client.post(
         "/report-content", content=b"{}", headers={"Content-Type": "application/json", "Content-Length": "abc"}
     )
-    assert response.status_code in {400, 422}
+    assert response.status_code == 400
 
 
 def test_api_7_html_is_stripped_before_it_is_stored(reports: tuple[TestClient, MemoryStore]) -> None:

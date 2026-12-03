@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.deps import ClockDep, StoreDep, UpstreamDep
-from app.schemas.common import error_responses
+from app.schemas.common import ensure_in_window, error_responses
 from app.schemas.prayer_times import PrayerTimesQuery, PrayerTimesResponse
 from app.services import prayer_times as service
 
@@ -16,4 +16,7 @@ router = APIRouter()
 async def prayer_times(
     query: Annotated[PrayerTimesQuery, Query()], store: StoreDep, upstream: UpstreamDep, clock: ClockDep
 ) -> PrayerTimesResponse:
-    return await service.prayer_times(query, store=store, upstream=upstream, now=clock())
+    now = clock()
+    if query.from_ is not None:
+        ensure_in_window(query.from_, now)
+    return await service.prayer_times(query, store=store, upstream=upstream, now=now)

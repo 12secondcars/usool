@@ -1,14 +1,32 @@
 """Building blocks shared by the public schemas."""
 
+import datetime as dt
 from typing import Annotated, Any
 
+from fastapi import HTTPException
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 # Calculation methods the app may ask for (PRD §7.1 and docs/04 §6 Settings).
-# Open question for G1: confirm the islamicapi.com method numbers before the upstream client lands.
 ALLOWED_METHODS: frozenset[int] = frozenset({1, 2, 3, 4, 5})
 DEFAULT_METHOD = 2  # ISNA
+
+# The dates a caller may ask for, relative to the server's UTC today. Two days back covers a device west of UTC and
+# a late request; 60 days ahead covers the 12 day notification plan and a month view. With `days` up to 30 that is
+# at most 90 days ahead, far inside the 400 day cache, so nobody can fill the cache or the upstream quota with
+# years of dates or overflow the calendar.
+DATE_WINDOW_PAST_DAYS = 2
+DATE_WINDOW_FUTURE_DAYS = 60
+DATE_OUTSIDE_WINDOW = "That date is outside the supported range."
+
+
+def ensure_in_window(date: dt.date, now: dt.datetime) -> None:
+    """422 for a date outside the window. Called before any cache or upstream work."""
+    today = now.date()
+    earliest = today - dt.timedelta(days=DATE_WINDOW_PAST_DAYS)
+    latest = today + dt.timedelta(days=DATE_WINDOW_FUTURE_DAYS)
+    if not earliest <= date <= latest:
+        raise HTTPException(status_code=422, detail=DATE_OUTSIDE_WINDOW)
 
 
 def _at_most_two_decimals(value: float) -> float:
@@ -70,6 +88,24 @@ _ERROR_DESCRIPTIONS = {
 }
 
 
+_RETRY_AFTER = {
+    "Retry-After": {
+        "description": "Seconds to wait before trying again.",
+        "schema": {"type": "integer"},
+    }
+}
+_WITH_RETRY_AFTER = frozenset({429, 502, 503})
+
+
 def error_responses(*codes: int) -> dict[int | str, dict[str, Any]]:
-    """OpenAPI `responses` for the listed error codes. 429 applies to every route, so every route lists it."""
-    return {code: {"model": ErrorBody, "description": _ERROR_DESCRIPTIONS[code]} for code in codes}
+    """OpenAPI `responses` for the listed error codes. 429 applies to every route, so every route lists it.
+
+    The codes that carry a `Retry-After` header say so in the contract."""
+    return {
+        code: {
+            "model": ErrorBody,
+            "description": _ERROR_DESCRIPTIONS[code],
+            **({"headers": _RETRY_AFTER} if code in _WITH_RETRY_AFTER else {}),
+        }
+        for code in codes
+    }

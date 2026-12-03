@@ -32,16 +32,18 @@ async def _cached[M: BaseModel](store: Store, endpoint: str, key: str, model: ty
 async def fasting(
     query: FastingQuery, *, store: Store, upstream: IslamicApiClient, now: dt.datetime
 ) -> FastingResponse:
-    """Today's suhur and iftar. "Today" is the server's UTC date, because the contract carries no date."""
-    date = now.date()
+    """Suhur and iftar for the device's date, or the server's UTC date when the app sent none."""
+    date = query.date or now.date()
     key = cache.params_hash({"area": area_key(query.lat, query.lon), "method": query.method, "date": date.isoformat()})
     if (hit := await _cached(store, "fasting", key, FastingResponse, now=now)) is not None:
         return hit
     received = await upstream.fasting(lat=query.lat, lon=query.lon, method=query.method, date=date)
     day = next(d for d in received.data.fasting if d.date == date)  # the client guarantees it is there
-    result = FastingResponse(suhur_ends=day.time.sahur, iftar=day.time.iftar, length_minutes=day.time.duration)
+    result = FastingResponse(
+        date=date, suhur_ends=day.time.sahur, iftar=day.time.iftar, length_minutes=day.time.duration
+    )
     await cache.write_api(
-        store, "fasting", key, result.model_dump(mode="json", by_alias=True), ttl_s=FASTING_TTL_S, now=now
+        store, "fasting", key, result.model_dump(mode="json", by_alias=True), ttl_s=FASTING_TTL_S, now=now, coarse=True
     )
     return result
 

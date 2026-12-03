@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.deps import ClockDep, StoreDep, UpstreamDep
-from app.schemas.common import error_responses
+from app.schemas.common import ensure_in_window, error_responses
 from app.schemas.fasting import FastingQuery, FastingResponse
 from app.services import fasting_nisab
 
@@ -16,4 +16,7 @@ router = APIRouter()
 async def fasting(
     query: Annotated[FastingQuery, Query()], store: StoreDep, upstream: UpstreamDep, clock: ClockDep
 ) -> FastingResponse:
-    return await fasting_nisab.fasting(query, store=store, upstream=upstream, now=clock())
+    now = clock()
+    if query.date is not None:
+        ensure_in_window(query.date, now)
+    return await fasting_nisab.fasting(query, store=store, upstream=upstream, now=now)
