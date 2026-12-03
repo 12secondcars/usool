@@ -15,10 +15,48 @@ final class CatalogAuditTests: XCTestCase {
         return app
     }
 
+    /// Audit findings where the layout is correct and the audit's Dynamic Type heuristic disagrees. Approved by
+    /// Josh on 2 Dec 2026 (docs/HUMAN-PENDING.md H-28). Each entry is exact (page, issue type, element label) and
+    /// has its reason. Nothing else may be ignored, and an entry that stops occurring fails the test, so the
+    /// list can only shrink.
+    private struct KnownFalsePositive: Hashable {
+        let page: String
+        let type: XCUIAccessibilityAuditType.RawValue
+        let label: String
+
+        init(page: String, type: XCUIAccessibilityAuditType, label: String) {
+            self.page = page
+            self.type = type.rawValue
+            self.label = label
+        }
+    }
+
+    private static let tabLabelReason =
+        "03 §8: tab labels cap at AX1 and show the Large Content Viewer on long press (Apple's tab bar guidance)"
+
+    private static let knownFalsePositives: [KnownFalsePositive: String] = [
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Today"): tabLabelReason,
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Path"): tabLabelReason,
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Prayer"): tabLabelReason,
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Words"): tabLabelReason,
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Heart"): tabLabelReason,
+        KnownFalsePositive(page: "ArabicText", type: .textClipped, label: "ٱللَّهُ أَكْبَرُ"):
+            "Amiri shapes the takbir with the Allah ligature; it wraps without clipping at AX5 (ArabicTextTests)",
+        KnownFalsePositive(page: "LessonHeader", type: .textClipped, label: "STAGE 3 · WORSHIP · LESSON 1 OF 9"):
+            "tracked uppercase kicker; wraps without clipping at AX3 and AX5 (LessonHeaderTests)",
+    ]
+
+    private var seenFalsePositives: Set<KnownFalsePositive> = []
+
     /// Fails once per issue, naming the page and the element, so a failure says what to fix.
     @MainActor
     private func audit(_ app: XCUIApplication, page: String, scrolled: Bool) throws {
         try app.performAccessibilityAudit { issue in
+            let key = KnownFalsePositive(page: page, type: issue.auditType, label: issue.element?.label ?? "")
+            if Self.knownFalsePositives[key] != nil {
+                self.seenFalsePositives.insert(key)
+                return true
+            }
             let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' \($0.frame)" } ?? "no element"
             XCTFail("\(page)\(scrolled ? " (scrolled)" : ""): \(issue.compactDescription), \(element)")
             return true
@@ -48,6 +86,8 @@ final class CatalogAuditTests: XCTestCase {
             try audit(app, page: page, scrolled: true)
             app.navigationBars.buttons.firstMatch.tap()
         }
+        let stale = Set(Self.knownFalsePositives.keys).subtracting(seenFalsePositives)
+        XCTAssertTrue(stale.isEmpty, "approved false positives no longer reported, remove them: \(stale)")
     }
 
     @MainActor

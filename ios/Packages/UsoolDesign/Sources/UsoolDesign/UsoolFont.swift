@@ -3,6 +3,11 @@ import SwiftUI
 /// Type styles from 03 §3.2 and §3.3. Every font is `Font.custom(_:size:relativeTo:)`, so it scales with Dynamic Type.
 /// Nothing is below 12 pt.
 public enum UsoolFont {
+    /// A hairline of tracking for Latin styles that have none. Non-zero tracking turns off optional ligatures, so
+    /// transliterations keep the dotted i ("Hanafi", "Shafiʿi", "Fiqh", never "Hanafı"), which matters to a reader
+    /// learning the words, and the accessibility audit stops reading the fi/fl ligatures as clipped text.
+    public static let ligatureFreeTracking: CGFloat = 0.01
+
     /// Latin UI and body styles (03 §3.2).
     public enum Style: CaseIterable, Sendable {
         case display, titleL, titleM, titleS, headline

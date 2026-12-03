@@ -96,7 +96,7 @@ private struct TabBarItem: View {
                     alignment: .center
                 )
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)  // 03 §8: labels cap at AX1
             }
             .frame(
                 minWidth: UsoolTabBar.minimumTabSize.width, maxWidth: .infinity,

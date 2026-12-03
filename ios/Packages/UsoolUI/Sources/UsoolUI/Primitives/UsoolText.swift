@@ -59,7 +59,7 @@ public struct UsoolText: View {
     public var body: some View {
         content
             .font(UsoolFont.font(style, weight: weight, italic: italic))
-            .tracking(tracking)
+            .tracking(max(tracking, UsoolFont.ligatureFreeTracking))
             .lineSpacing(lineSpacing)
             .textCase(style.isUppercase ? .uppercase : nil)
             .foregroundStyle(color)
