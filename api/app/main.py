@@ -18,7 +18,7 @@ from app.logging_config import ACCESS_LOGGER, configure_logging
 from app.observability.sentry import init_sentry
 from app.routers import config, directory, fasting, health, nisab, prayer_times, report_content
 from app.services.upstream_probe import UpstreamProbe
-from app.settings import Settings
+from app.settings import ConfigError, Settings
 from app.upstream.client import IslamicApiClient, build_http_client
 from app.upstream.errors import UpstreamError
 
@@ -51,7 +51,9 @@ def create_app(
         active_upstream = upstream
         if active_upstream is None:
             http = build_http_client(active)
-            assert active.islamicapi_key is not None  # Settings.from_env guarantees it; tests build it explicitly
+            if active.islamicapi_key is None:
+                msg = "ISLAMICAPI_KEY is not set."
+                raise ConfigError(msg)
             active_upstream = IslamicApiClient(http, active.islamicapi_key)
         active_store = store or build_store(active)
         app.state.upstream = active_upstream
