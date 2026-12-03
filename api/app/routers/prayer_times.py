@@ -11,7 +11,10 @@ router = APIRouter()
 
 
 @router.get(
-    "/prayer-times", response_model=PrayerTimesResponse, responses=error_responses(429, 502), summary="Prayer times"
+    "/prayer-times",
+    response_model=PrayerTimesResponse,
+    responses=error_responses(429, 502, 503),
+    summary="Prayer times",
 )
 async def prayer_times(
     query: Annotated[PrayerTimesQuery, Query()], store: StoreDep, upstream: UpstreamDep, clock: ClockDep
