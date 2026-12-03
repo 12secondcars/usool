@@ -5,6 +5,7 @@ import Testing
 @Suite("Adhan Swift across daylight saving and a move")
 struct AdhanDaylightSavingTests {
     let calculator = AdhanPrayerCalculator()
+    static let toronto = TimeZone(identifier: "America/Toronto")!
 
     func days(from start: DateComponents, count: Int, latitude: Double, longitude: Double) throws
         -> [AdhanPrayerCalculator.Day] {
@@ -14,7 +15,9 @@ struct AdhanDaylightSavingTests {
         return try (0..<count).map { offset in
             let date = try #require(utc.date(byAdding: .day, value: offset, to: first))
             let civil = utc.dateComponents([.year, .month, .day], from: date)
-            return try #require(calculator.day(on: civil, latitude: latitude, longitude: longitude, method: .isna))
+            return try #require(calculator.day(
+                on: civil, latitude: latitude, longitude: longitude, timeZone: Self.toronto, method: .isna
+            ))
         }
     }
 
@@ -43,8 +46,13 @@ struct AdhanDaylightSavingTests {
     @Test("PR-7 a move to Vancouver recomputes from Vancouver's coordinates, not Toronto's")
     func movingRecomputes() throws {
         let date = DateComponents(year: 2026, month: 11, day: 29)
-        let toronto = try #require(calculator.day(on: date, latitude: 43.6532, longitude: -79.3832, method: .isna))
-        let vancouver = try #require(calculator.day(on: date, latitude: 49.2827, longitude: -123.1207, method: .isna))
+        let toronto = try #require(calculator.day(
+            on: date, latitude: 43.6532, longitude: -79.3832, timeZone: Self.toronto, method: .isna
+        ))
+        let vancouver = try #require(calculator.day(
+            on: date, latitude: 49.2827, longitude: -123.1207,
+            timeZone: TimeZone(identifier: "America/Vancouver")!, method: .isna
+        ))
         // Solar noon is about 2 h 55 min later in Vancouver (43.7° of longitude at 4 min a degree).
         let noonShift = vancouver.zuhr.timeIntervalSince(toronto.zuhr) / 60
         #expect(abs(noonShift - 175) <= 2)

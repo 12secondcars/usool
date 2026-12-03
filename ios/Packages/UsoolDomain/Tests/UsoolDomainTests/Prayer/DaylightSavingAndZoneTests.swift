@@ -237,7 +237,9 @@ struct DaylightSavingAndZoneTests {
 /// Device times that behave like the sun: the same UTC instants every day (Fajr 10:15Z ... ʿIshaʾ 00:40Z next day),
 /// so local clocks shift with daylight saving while the instants do not.
 struct SolarStub: DeviceCalculator {
-    func times(on date: CivilDate, at place: PrayerPlace, method: PrayerCalculationMethod) -> DeviceDayTimes? {
+    func times(
+        on date: CivilDate, at place: PrayerPlace, in timeZone: TimeZone, method: PrayerCalculationMethod
+    ) -> DeviceDayTimes? {
         let utc = Calendar.gregorian("UTC")
         func at(_ hour: Int, _ minute: Int) -> Date { utc.instant(date, hour, minute) }
         return DeviceDayTimes(

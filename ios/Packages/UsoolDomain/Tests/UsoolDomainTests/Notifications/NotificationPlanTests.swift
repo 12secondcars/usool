@@ -4,11 +4,30 @@ import Testing
 
 /// Summer-like local times with Fajr and ʿIshaʾ inside 22:00 to 05:00.
 struct SummerStub: DeviceCalculator {
-    func times(on date: CivilDate, at place: PrayerPlace, method: PrayerCalculationMethod) -> DeviceDayTimes? {
+    func times(
+        on date: CivilDate, at place: PrayerPlace, in timeZone: TimeZone, method: PrayerCalculationMethod
+    ) -> DeviceDayTimes? {
         func local(_ hour: Int, _ minute: Int) -> Date { Toronto.calendar.instant(date, hour, minute) }
         return DeviceDayTimes(
             fajr: local(3, 30), sunrise: local(5, 10), zuhr: local(13, 5), asr: local(17, 20),
             asrHanafi: local(18, 30), maghrib: local(21, 15), isha: local(22, 40)
+        )
+    }
+}
+
+/// Toronto local times that stay put, except Maghrib: 17:00 on 1 Dec 2026, then two minutes earlier each day, so
+/// a 12-day window can hold 13 Maghribs.
+struct EarlierMaghribStub: DeviceCalculator {
+    static let first = CivilDate(year: 2026, month: 12, day: 1)
+
+    func times(
+        on date: CivilDate, at place: PrayerPlace, in timeZone: TimeZone, method: PrayerCalculationMethod
+    ) -> DeviceDayTimes? {
+        func local(_ hour: Int, _ minute: Int) -> Date { Toronto.calendar.instant(date, hour, minute) }
+        let daysIn = date.daysSinceEpoch - Self.first.daysSinceEpoch
+        return DeviceDayTimes(
+            fajr: local(5, 0), sunrise: local(6, 30), zuhr: local(12, 0), asr: local(15, 0), asrHanafi: local(15, 40),
+            maghrib: local(17, 0).addingTimeInterval(TimeInterval(-120 * daysIn)), isha: local(18, 30)
         )
     }
 }
@@ -61,6 +80,88 @@ struct NotificationPlanTests {
         )
         #expect(plan.count == NotificationPlan.maxPending)
         #expect(NotificationPlan.maxPending == 60)
+    }
+
+    // ADR 007, PRD §7.2: the window is 12 days; turning prayers off or adding quiet hours leaves fewer reminders,
+    // never reminders further ahead.
+    @Test("NT-2 Fajr off with 30 days of times: 48 reminders, none more than 12 days ahead")
+    func fajrOffStaysInTwelveDays() {
+        let now = Toronto.at(0, 0)
+        let prefs = NotificationPrefs(enabled: [.zuhr, .asr, .maghrib, .isha], school: .maliki)
+        let plan = NotificationPlan.make(times: toronto(days: 30), prefs: prefs, now: now)
+        #expect(plan.count == 48)
+        #expect(plan.allSatisfy { $0.fireAt <= now.addingTimeInterval(12 * 86_400) })
+        #expect(plan.last?.date == Toronto.snapshotDay.adding(days: 11))
+        #expect(NotificationPlan.windowDays == 12)
+    }
+
+    @Test("NT-2 quiet hours with 30 days of times: 3 reminders a day for 12 days, not 60 reaching further")
+    func quietHoursStayInTwelveDays() {
+        let quiet = QuietHours(start: clock("22:00"), end: clock("05:00"))
+        let schedule = PrayerSchedule.build(
+            api: APIPrayerTimes(), device: SummerStub(),
+            dates: CivilDate.window(from: Toronto.snapshotDay, days: 30), context: Toronto.context
+        )
+        let plan = NotificationPlan.make(
+            times: schedule, prefs: NotificationPrefs(quietHours: quiet, school: .maliki), now: Toronto.at(0, 0)
+        )
+        #expect(plan.count == 36)
+        #expect(plan.last?.date == Toronto.snapshotDay.adding(days: 11))
+    }
+
+    @Test("The window is 12 × 24 hours from now: a prayer at its last instant is in, so only Zuhr on gives 12",
+          arguments: [(11, 59), (12, 0)])
+    func windowEdges(hour: Int, minute: Int) {
+        let first = CivilDate(year: 2026, month: 12, day: 1)
+        let schedule = PrayerSchedule.build(
+            api: APIPrayerTimes(), device: StubCalculator(), dates: CivilDate.window(from: first, days: 30),
+            context: Toronto.context
+        )
+        let now = Toronto.at(hour, minute, on: first)
+        let plan = NotificationPlan.make(
+            times: schedule, prefs: NotificationPrefs(enabled: [.zuhr], school: .maliki), now: now
+        )
+        // At 11:59, today's Zuhr (12:00) to the 12th; at 12:00 exactly, today's has begun, so the 2nd to the 13th,
+        // whose Zuhr is the window's last instant.
+        let startDay = minute == 0 ? first.adding(days: 1) : first
+        #expect(plan.map(\.date) == CivilDate.window(from: startDay, days: 12))
+        if minute == 0 {
+            #expect(plan.last?.fireAt == now.addingTimeInterval(12 * 86_400))
+        }
+    }
+
+    @Test("Never more than 60 inside the window either: when Maghrib comes earlier each day, the 61st waits")
+    func capInsideTheWindow() {
+        let first = EarlierMaghribStub.first
+        let schedule = PrayerSchedule.build(
+            api: APIPrayerTimes(), device: EarlierMaghribStub(), dates: CivilDate.window(from: first, days: 30),
+            context: Toronto.context
+        )
+        let now = Toronto.at(16, 59, on: first)
+        let plan = NotificationPlan.make(times: schedule, prefs: NotificationPrefs(school: .maliki), now: now)
+        // 1 Dec 17:00 to 13 Dec 16:36 holds 13 Maghribs, so 61 prayers begin in the 12 days.
+        #expect(plan.count == 60)
+        #expect(plan.last?.prayer == .asr)
+        #expect(plan.last?.date == first.adding(days: 12))
+        #expect(plan.filter { $0.prayer == .maghrib }.count == 12)
+    }
+
+    @Test("NT-5 across the autumn clock change the window is still 12 days of sun: 12 Fajr reminders, not 13")
+    func windowAcrossFallBack() {
+        let first = CivilDate(year: 2027, month: 11, day: 1)
+        let schedule = PrayerSchedule.build(
+            api: APIPrayerTimes(), device: SolarStub(), dates: CivilDate.window(from: first, days: 30),
+            context: Toronto.context
+        )
+        // 05:45 EDT, half an hour before Fajr (10:15 UTC every day: 06:15 EDT, then 05:15 EST from 7 Nov).
+        let now = Toronto.calendar.instant(first, 5, 45)
+        let plan = NotificationPlan.make(
+            times: schedule, prefs: NotificationPrefs(enabled: [.fajr], school: .maliki), now: now
+        )
+        #expect(plan.count == 12)
+        #expect(plan.map(\.date) == CivilDate.window(from: first, days: 12))
+        #expect(plan.first?.fireComponents.hour == 6)
+        #expect(plan.last?.fireComponents.hour == 5)
     }
 
     @Test("A prayer whose time has just begun is not reminded again")

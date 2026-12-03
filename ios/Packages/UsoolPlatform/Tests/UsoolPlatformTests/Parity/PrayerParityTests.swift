@@ -26,7 +26,7 @@ struct PrayerParityTests {
         let device = try #require(
             AdhanPrayerCalculator().day(
                 on: observation.date, latitude: observation.latitude, longitude: observation.longitude,
-                method: observation.method
+                timeZone: observation.zone, method: observation.method
             ),
             "\(observation.label): the device gave no times"
         )

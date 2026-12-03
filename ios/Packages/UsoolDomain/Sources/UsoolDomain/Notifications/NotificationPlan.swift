@@ -55,18 +55,24 @@ public struct PlannedNotification: Hashable, Sendable, Identifiable {
 public enum NotificationPlan {
     /// iOS keeps at most 64 pending local notifications; 12 days × 5 prayers = 60 leaves room (CLAUDE.md).
     public static let maxPending = 60
+    /// The rolling window ADR 007 and PRD §7.2 set: reminders for the prayers of the next 12 days.
+    public static let windowDays = 12
 
-    /// The next reminders after `now`, in time order: prayers whose start is strictly after `now`, skipping
-    /// prayers turned off and any time inside quiet hours (read in the schedule's zone), at most `maxPending`.
-    /// With all five prayers on, 60 reminders is 12 days, so pass at least 12 days from today; with prayers off,
-    /// any later days passed in are used up to 60. Each day's own times are used, so a daylight saving change in
-    /// the window keeps every reminder at its local time (NT-5).
+    /// Reminders for the prayers that begin in the 12 days after `now` (ADR 007's rolling window: strictly after
+    /// `now`, and no more than 12 × 24 hours later, so 12 of each prayer whatever the clocks do), in time order,
+    /// skipping prayers turned off and any time inside quiet hours (read in the schedule's zone), and never more
+    /// than `maxPending`. With all five prayers on that is 60; with prayers off or quiet hours it is fewer, never
+    /// further ahead. Pass a schedule covering today to today + 12 (the 30-day cache window does);
+    /// `PrayerSchedule.build` adds last night's ʿIshaʾ when it falls after midnight, so its reminder is kept.
+    /// Each day's own times are used, so a daylight saving change in the window keeps every reminder at its local
+    /// time (NT-5).
     public static func make(times: PrayerSchedule, prefs: NotificationPrefs, now: Date) -> [PlannedNotification] {
         let calendar = times.calendar
+        let end = now.addingTimeInterval(TimeInterval(windowDays * 86_400))
         let due = times.days
             .flatMap { $0.prayers(for: prefs.school) }
             .filter { prayer in
-                prayer.time > now
+                prayer.time > now && prayer.time <= end
                     && prefs.enabled.contains(prayer.name)
                     && prefs.quietHours?.contains(ClockTime.of(prayer.time, in: calendar)) != true
             }

@@ -1,8 +1,8 @@
 import Foundation
 
 /// How Fajr and ʿIshaʾ are bounded where twilight lasts much of the night (CLAUDE.md "High latitudes").
-/// Until Josh answers H-04 the device uses Adhan Swift's recommended rule: a seventh of the night above 48°,
-/// the middle of the night below.
+/// Until Josh answers H-04 the device uses Adhan Swift's recommended rule, read by distance from the equator: a
+/// seventh of the night beyond 48° north or south, the middle of the night nearer the equator.
 public enum HighLatitudeRule: String, CaseIterable, Sendable {
     /// Fajr no earlier, and ʿIshaʾ no later, than the middle of the night.
     case middleOfTheNight

@@ -35,7 +35,10 @@ enum Reminders {
         for offset in 0..<days {
             let date = place.zone.date(byAdding: .day, value: offset, to: first)!
             let civil = place.zone.dateComponents([.year, .month, .day], from: date)
-            let day = calculator.day(on: civil, latitude: place.latitude, longitude: place.longitude, method: .isna)!
+            let day = calculator.day(
+                on: civil, latitude: place.latitude, longitude: place.longitude, timeZone: place.zone.timeZone,
+                method: .isna
+            )!
             let prayers = [
                 ("fajr", day.fajr), ("zuhr", day.zuhr), ("asr", day.asr), ("maghrib", day.maghrib), ("isha", day.isha),
             ]
@@ -50,7 +53,8 @@ enum Reminders {
         return reminders.sorted { $0.fireAt < $1.fireAt }
     }
 
-    /// The next 60, as `NotificationPlan.make` gives them (15 days of times leaves 60 even a day later).
+    /// The next 60 with every prayer on, as `NotificationPlan.make`'s 12-day window gives them (15 days of times
+    /// leaves 60 even a day later).
     static func sixty(at place: Place, after: Date = now) -> [ReminderRequest] {
         Array(plan(at: place, days: 15, after: after).prefix(60))
     }

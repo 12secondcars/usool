@@ -4,7 +4,8 @@ import Foundation
 /// Adhan Swift (vendored, ADR 004) behind a Foundation-only surface: nothing outside this package sees Adhan.
 ///
 /// `UsoolPlatform` cannot depend on `UsoolDomain` (ST-5), so `UsoolFeatures` adapts this to the domain's
-/// `DeviceCalculator`: `Method(rawValue: method.rawValue)` in, a field-for-field copy of `Day` out.
+/// `DeviceCalculator`: the date's year, month and day, the place, the zone it was given and
+/// `Method(rawValue: method.rawValue)` in, a field-for-field copy of `Day` out.
 public struct AdhanPrayerCalculator: Sendable {
     /// islamicapi.com's method numbers (`Profile.calcMethod`), each mapped to Adhan's preset of the same name.
     public enum Method: Int, CaseIterable, Sendable {
@@ -37,27 +38,57 @@ public struct AdhanPrayerCalculator: Sendable {
 
     public init() {}
 
-    /// Times for the civil date in `date` (Gregorian year, month and day) at a place.
+    /// Times for the civil date in `date` (Gregorian year, month and day) on the place's own clock, `timeZone`
+    /// (PR-9): Fajr to ʿAsr fall on that date there, and Maghrib and ʿIshaʾ on it or, at high latitudes in
+    /// summer, just after its midnight.
     ///
-    /// Adhan applies its recommended high-latitude rule when none is set: a seventh of the night above 48°,
-    /// the middle of the night below (H-04's conservative default). Nil when `date` lacks a year, month or day,
-    /// or when the sun does not rise and set that day and rise again the next morning (around polar day and
-    /// polar night): nothing is invented.
-    public func day(on date: DateComponents, latitude: Double, longitude: Double, method: Method) -> Day? {
-        guard let year = date.year, let month = date.month, let dayOfMonth = date.day else { return nil }
-        let civil = DateComponents(year: year, month: month, day: dayOfMonth)
+    /// The high-latitude rule is `highLatitudeRule(latitude:)`: a seventh of the night beyond 48° north or south,
+    /// the middle of the night nearer the equator. Nil when `date` lacks a year, month or day, or when the sun
+    /// does not rise and set that day and rise again the next morning (around polar day and polar night):
+    /// nothing is invented.
+    public func day(
+        on date: DateComponents, latitude: Double, longitude: Double, timeZone: TimeZone, method: Method
+    ) -> Day? {
+        guard let adhanDate = Self.solarDay(for: date, longitude: longitude, in: timeZone) else { return nil }
         let coordinates = Coordinates(latitude: latitude, longitude: longitude)
-        let standard = method.adhanParameters
+        var standard = method.adhanParameters
+        standard.highLatitudeRule = Self.highLatitudeRule(latitude: latitude)
         var hanafi = standard
         hanafi.madhab = .hanafi
-        guard let times = PrayerTimes(coordinates: coordinates, date: civil, calculationParameters: standard),
-              let hanafiTimes = PrayerTimes(coordinates: coordinates, date: civil, calculationParameters: hanafi)
+        guard let times = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: standard),
+              let hanafiTimes = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: hanafi)
         else { return nil }
         return Day(
             fajr: times.fajr, sunrise: times.sunrise, zuhr: times.dhuhr, asr: times.asr, asrHanafi: hanafiTimes.asr,
             maghrib: times.maghrib, isha: times.isha,
-            highLatitude: Self.highLatitude(at: coordinates, on: civil, parameters: standard)
+            highLatitude: Self.highLatitude(at: coordinates, on: adhanDate, parameters: standard)
         )
+    }
+
+    /// Adhan's recommended high-latitude rule, read by distance from the equator: a seventh of the night beyond
+    /// 48° north or south, the middle of the night nearer. Adhan's own `recommended(for:)` tests `latitude > 48`,
+    /// so on its own the far south gets the middle of the night, and while nights lengthen each ʿIshaʾ lands at
+    /// or after the next Fajr (Punta Arenas, 53°S, January). This is the conservative default under H-04 until
+    /// Josh decides the rule (PRD §11 Q4).
+    static func highLatitudeRule(latitude: Double) -> HighLatitudeRule {
+        .recommended(for: Coordinates(latitude: abs(latitude), longitude: 0))
+    }
+
+    /// The date to hand Adhan so that its day is `date` on the place's clock. Adhan reads its date as a UTC day
+    /// and puts solar noon on it by longitude, so west of 180° on a clock 13 hours or more ahead of UTC (Apia,
+    /// Nukuʻalofa, Kiritimati, the Chatham Islands) the same date is the next local day. The answer is the date
+    /// that the place's local mean solar time shows when its civil clock reads noon on `date`: `date` itself
+    /// almost everywhere, the day before there. Nil when `date` lacks a year, month or day.
+    static func solarDay(for date: DateComponents, longitude: Double, in timeZone: TimeZone) -> DateComponents? {
+        var local = Calendar(identifier: .gregorian)
+        local.timeZone = timeZone
+        guard let year = date.year, let month = date.month, let day = date.day,
+              let civilNoon = local.date(from: DateComponents(year: year, month: month, day: day, hour: 12)),
+              let utcZone = TimeZone(secondsFromGMT: 0)
+        else { return nil }
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = utcZone
+        return utc.dateComponents([.year, .month, .day], from: civilNoon.addingTimeInterval(longitude / 15 * 3_600))
     }
 
     /// Whether the high-latitude rule set Fajr or ʿIshaʾ. Adhan does not say, so this asks it twice, to the
@@ -66,15 +97,15 @@ public struct AdhanPrayerCalculator: Sendable {
     /// rule in use is Adhan's recommended one (middle or seventh of the night), whose bound does not depend on
     /// the angle. ʿIshaʾ set as an interval after Maghrib (Umm al-Qura) is never the rule's.
     static func highLatitude(
-        at coordinates: Coordinates, on civil: DateComponents, parameters: CalculationParameters
+        at coordinates: Coordinates, on adhanDate: DateComponents, parameters: CalculationParameters
     ) -> HighLatitude? {
         var exact = parameters
         exact.rounding = .none
         var bound = exact
         bound.fajrAngle = 90
         bound.ishaAngle = 90
-        guard let actual = PrayerTimes(coordinates: coordinates, date: civil, calculationParameters: exact),
-              let rule = PrayerTimes(coordinates: coordinates, date: civil, calculationParameters: bound)
+        guard let actual = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: exact),
+              let rule = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: bound)
         else { return nil }
         let fajr = abs(actual.fajr.timeIntervalSince(rule.fajr)) < 1
         let isha = parameters.ishaInterval == 0 && abs(actual.isha.timeIntervalSince(rule.isha)) < 1

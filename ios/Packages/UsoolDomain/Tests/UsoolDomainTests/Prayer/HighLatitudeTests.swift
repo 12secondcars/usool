@@ -7,7 +7,9 @@ struct IqaluitStub: DeviceCalculator {
     static let calendar = Calendar.gregorian("America/Iqaluit")
     static let note = HighLatitudeNote(rule: .seventhOfTheNight, prayers: [.fajr, .isha])
 
-    func times(on date: CivilDate, at place: PrayerPlace, method: PrayerCalculationMethod) -> DeviceDayTimes? {
+    func times(
+        on date: CivilDate, at place: PrayerPlace, in timeZone: TimeZone, method: PrayerCalculationMethod
+    ) -> DeviceDayTimes? {
         func local(_ hour: Int, _ minute: Int) -> Date { Self.calendar.instant(date, hour, minute) }
         return DeviceDayTimes(
             fajr: local(1, 44), sunrise: local(2, 11), zuhr: local(12, 37), asr: local(17, 28),

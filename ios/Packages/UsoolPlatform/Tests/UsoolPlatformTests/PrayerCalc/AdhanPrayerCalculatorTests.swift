@@ -23,9 +23,12 @@ struct AdhanPrayerCalculatorTests {
     let calculator = AdhanPrayerCalculator()
     /// Toronto as in content/fixtures/toronto-2026-11-29.yaml: (43.6532, -79.3832), ISNA.
     let torontoDay = DateComponents(year: 2026, month: 11, day: 29)
+    static let torontoZone = TimeZone(identifier: "America/Toronto")!
 
     func toronto(_ method: AdhanPrayerCalculator.Method = .isna) throws -> AdhanPrayerCalculator.Day {
-        try #require(calculator.day(on: torontoDay, latitude: 43.6532, longitude: -79.3832, method: method))
+        try #require(calculator.day(
+            on: torontoDay, latitude: 43.6532, longitude: -79.3832, timeZone: Self.torontoZone, method: method
+        ))
     }
 
     struct Reading: Sendable, CustomTestStringConvertible {
@@ -62,9 +65,14 @@ struct AdhanPrayerCalculatorTests {
         #expect(clockText(day.isha, zone: "America/Toronto") == "6:08 PM")
     }
 
-    // Reported to the orchestrator, not tuned: Adhan's ISNA preset adds 1 min to Zuhr (transit 12:05:53 +1 min
-    // rounds to 12:07), and its ʿAsr times (2:22:55 and 2:59:58) round one minute earlier than the API's.
-    // If this test starts failing, the device and the API have moved; recheck parity (G1-07) before editing.
+    // Recorded for Josh (H-30), not tuned. Zuhr: Adhan's ISNA preset adds one minute to solar noon
+    // (`PrayerAdjustments(dhuhr: 1)` in Vendor/Adhan/Models/CalculationMethod.swift), so the transit at 12:05:53
+    // becomes 12:06:53 and reads 12:07. ʿAsr: Adhan takes the shadow angle from the sun's declination at 0h UTC on
+    // the date (`afternoon(shadowLength:)` in Vendor/Adhan/Astronomy/SolarTime.swift), not at noon or at the prayer.
+    // Here that makes ʿAsr 38 to 42 s early and Hanafi ʿAsr 19 to 22 s early (at most 61 s and 31 s in Toronto
+    // through 2027): ʿAsr is 2:22:55 instead of about 2:23:35, so it reads 2:23, not the API's 2:24. Hanafi ʿAsr
+    // reads 3:00 either way (2:59:58, or about 3:00:20), so part of its gap lies in the API's own calculation, still
+    // unknown (H-08). If this test starts failing, the device and the API have moved; recheck parity (G1-07).
     @Test("Toronto 2026-11-29, ISNA: Zuhr, ʿAsr and Hanafi ʿAsr are one minute off the prototype (known gap)")
     func torontoKnownOneMinuteGap() throws {
         let day = try toronto()
@@ -91,6 +99,8 @@ struct AdhanPrayerCalculatorTests {
     @Test("A date without year, month and day gives nothing")
     func incompleteDate() {
         let noYear = DateComponents(month: 11, day: 29)
-        #expect(calculator.day(on: noYear, latitude: 43.6532, longitude: -79.3832, method: .isna) == nil)
+        #expect(calculator.day(
+            on: noYear, latitude: 43.6532, longitude: -79.3832, timeZone: Self.torontoZone, method: .isna
+        ) == nil)
     }
 }
