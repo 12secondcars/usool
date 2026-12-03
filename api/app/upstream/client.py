@@ -4,6 +4,7 @@ Every failure leaves here as an `UpstreamError` raised outside any `except` bloc
 message holds the full URL, key included) is ever chained to it, logged, or sent to Sentry.
 """
 
+import asyncio
 import datetime as dt
 from typing import Any
 
@@ -18,6 +19,7 @@ PRAYER_TIME = "/api/v1/prayer-time/"
 FASTING = "/api/v1/fasting/"
 ZAKAT_NISAB = "/api/v1/zakat-nisab/"
 
+MAX_CONCURRENT_UPSTREAM_CALLS = 8  # across all requests: one burst of callers cannot spend the whole quota
 _HTTP_OK = 200
 _HTTP_BAD_REQUEST = 400
 
@@ -39,9 +41,12 @@ def build_http_client(settings: Settings) -> httpx.AsyncClient:
 
 
 class IslamicApiClient:
-    def __init__(self, http: httpx.AsyncClient, api_key: SecretStr) -> None:
+    def __init__(
+        self, http: httpx.AsyncClient, api_key: SecretStr, *, max_concurrent: int = MAX_CONCURRENT_UPSTREAM_CALLS
+    ) -> None:
         self._http = http
         self._api_key = api_key
+        self._gate = asyncio.Semaphore(max_concurrent)
 
     async def prayer_time(
         self, *, lat: float, lon: float, date: dt.date, method: int, school: int
@@ -71,7 +76,8 @@ class IslamicApiClient:
         failure: UpstreamFailure | None = None
         parsed: M | None = None
         try:
-            response = await self._http.get(path, params={**params, "api_key": self._api_key.get_secret_value()})
+            async with self._gate:
+                response = await self._http.get(path, params={**params, "api_key": self._api_key.get_secret_value()})
         except httpx.TimeoutException:
             failure = UpstreamFailure.TIMEOUT
         except httpx.HTTPError:

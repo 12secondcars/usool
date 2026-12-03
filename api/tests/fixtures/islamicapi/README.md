@@ -4,7 +4,9 @@ Empty until Josh runs the recorder (HUMAN-PENDING H-08):
 
 ```bash
 cd api
-ISLAMICAPI_KEY=<your key> uv run python -m tests.fixtures.record
+read -rs ISLAMICAPI_KEY && export ISLAMICAPI_KEY   # paste the key, press Return: nothing is echoed or kept in history
+uv run python -m tests.fixtures.record
+unset ISLAMICAPI_KEY
 ```
 
 Only that script writes here. It strips the key from every saved request and body, and

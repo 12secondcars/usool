@@ -23,6 +23,7 @@ class MemoryStore:
         self.partners: list[JsonObject] = list(partners)
         self.config: dict[str, Any] = dict(DEV_CONFIG if config is None else config)
         self.reports: list[dict[str, str]] = []
+        self.report_times: list[dt.datetime] = []
         self.prayer_writes = 0
         self.api_writes = 0
 
@@ -61,8 +62,9 @@ class MemoryStore:
     async def get_config(self) -> dict[str, Any]:
         return dict(self.config)
 
-    async def add_report(self, report: Mapping[str, str]) -> None:
+    async def add_report(self, report: Mapping[str, str], *, created_at: dt.datetime) -> None:
         self.reports.append(dict(report))
+        self.report_times.append(created_at)
 
     async def aclose(self) -> None:
         return None

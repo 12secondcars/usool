@@ -120,8 +120,8 @@ class PostgresStore:
         rows = await self._run(select(t.c.key, t.c.value))
         return {row.key: row.value for row in rows}
 
-    async def add_report(self, report: Mapping[str, str]) -> None:
-        await self._run(insert(tables.content_reports).values(dict(report)))
+    async def add_report(self, report: Mapping[str, str], *, created_at: dt.datetime) -> None:
+        await self._run(insert(tables.content_reports).values(**report, created_at=created_at))
 
     async def _run(self, statement: Any) -> list[Any]:
         failed = False

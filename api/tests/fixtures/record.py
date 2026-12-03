@@ -1,7 +1,8 @@
 """Records islamicapi.com responses as test fixtures. RUN BY JOSH ONLY, with the key in his own shell (H-08).
 
     cd api
-    ISLAMICAPI_KEY=... uv run python -m tests.fixtures.record
+    read -rs ISLAMICAPI_KEY && export ISLAMICAPI_KEY   # type it, press Return: nothing is echoed or kept in history
+    uv run python -m tests.fixtures.record
 
 The key is read from the environment, never from an argument or a file, and never printed. Saved files hold the
 request without the key and the response with any trace of the key scrubbed out. Progress lines name the city and

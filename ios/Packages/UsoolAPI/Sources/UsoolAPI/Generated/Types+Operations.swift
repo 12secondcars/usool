@@ -91,6 +91,22 @@ public enum Operations {
                 }
             }
             public struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/config/GET/responses/429/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/config/GET/responses/429/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.config_config_get.Output.TooManyRequests.Headers
                 /// - Remark: Generated from `#/paths/config/GET/responses/429/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/config/GET/responses/429/content/application\/json`.
@@ -113,8 +129,13 @@ public enum Operations {
                 /// Creates a new `TooManyRequests`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.config_config_get.Output.TooManyRequests.Body) {
+                public init(
+                    headers: Operations.config_config_get.Output.TooManyRequests.Headers = .init(),
+                    body: Operations.config_config_get.Output.TooManyRequests.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -142,6 +163,22 @@ public enum Operations {
                 }
             }
             public struct ServiceUnavailable: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/config/GET/responses/503/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/config/GET/responses/503/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.config_config_get.Output.ServiceUnavailable.Headers
                 /// - Remark: Generated from `#/paths/config/GET/responses/503/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/config/GET/responses/503/content/application\/json`.
@@ -164,8 +201,13 @@ public enum Operations {
                 /// Creates a new `ServiceUnavailable`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.config_config_get.Output.ServiceUnavailable.Body) {
+                public init(
+                    headers: Operations.config_config_get.Output.ServiceUnavailable.Headers = .init(),
+                    body: Operations.config_config_get.Output.ServiceUnavailable.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -305,6 +347,22 @@ public enum Operations {
                 }
             }
             public struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/directory/GET/responses/429/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/directory/GET/responses/429/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.directory_directory_get.Output.TooManyRequests.Headers
                 /// - Remark: Generated from `#/paths/directory/GET/responses/429/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/directory/GET/responses/429/content/application\/json`.
@@ -327,8 +385,13 @@ public enum Operations {
                 /// Creates a new `TooManyRequests`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.directory_directory_get.Output.TooManyRequests.Body) {
+                public init(
+                    headers: Operations.directory_directory_get.Output.TooManyRequests.Headers = .init(),
+                    body: Operations.directory_directory_get.Output.TooManyRequests.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -356,6 +419,22 @@ public enum Operations {
                 }
             }
             public struct ServiceUnavailable: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/directory/GET/responses/503/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/directory/GET/responses/503/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.directory_directory_get.Output.ServiceUnavailable.Headers
                 /// - Remark: Generated from `#/paths/directory/GET/responses/503/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/directory/GET/responses/503/content/application\/json`.
@@ -378,8 +457,13 @@ public enum Operations {
                 /// Creates a new `ServiceUnavailable`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.directory_directory_get.Output.ServiceUnavailable.Body) {
+                public init(
+                    headers: Operations.directory_directory_get.Output.ServiceUnavailable.Headers = .init(),
+                    body: Operations.directory_directory_get.Output.ServiceUnavailable.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -458,20 +542,27 @@ public enum Operations {
                 ///
                 /// - Remark: Generated from `#/paths/fasting/GET/query/method`.
                 public var method: Swift.Int?
+                /// The device's civil date. Defaults to today in UTC, which can be a day off.
+                ///
+                /// - Remark: Generated from `#/paths/fasting/GET/query/date`.
+                public var date: Swift.String?
                 /// Creates a new `Query`.
                 ///
                 /// - Parameters:
                 ///   - lat: Latitude, already rounded to 2 decimal places on the device.
                 ///   - lon: Longitude, already rounded to 2 decimal places on the device.
                 ///   - method: Calculation method. 2 is ISNA.
+                ///   - date: The device's civil date. Defaults to today in UTC, which can be a day off.
                 public init(
                     lat: Swift.Double,
                     lon: Swift.Double,
-                    method: Swift.Int? = nil
+                    method: Swift.Int? = nil,
+                    date: Swift.String? = nil
                 ) {
                     self.lat = lat
                     self.lon = lon
                     self.method = method
+                    self.date = date
                 }
             }
             public var query: Operations.fasting_fasting_get.Input.Query
@@ -604,6 +695,22 @@ public enum Operations {
                 }
             }
             public struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/fasting/GET/responses/429/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/fasting/GET/responses/429/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.fasting_fasting_get.Output.TooManyRequests.Headers
                 /// - Remark: Generated from `#/paths/fasting/GET/responses/429/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/fasting/GET/responses/429/content/application\/json`.
@@ -626,8 +733,13 @@ public enum Operations {
                 /// Creates a new `TooManyRequests`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.fasting_fasting_get.Output.TooManyRequests.Body) {
+                public init(
+                    headers: Operations.fasting_fasting_get.Output.TooManyRequests.Headers = .init(),
+                    body: Operations.fasting_fasting_get.Output.TooManyRequests.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -655,6 +767,22 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/fasting/GET/responses/502/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/fasting/GET/responses/502/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.fasting_fasting_get.Output.BadGateway.Headers
                 /// - Remark: Generated from `#/paths/fasting/GET/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/fasting/GET/responses/502/content/application\/json`.
@@ -677,8 +805,13 @@ public enum Operations {
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.fasting_fasting_get.Output.BadGateway.Body) {
+                public init(
+                    headers: Operations.fasting_fasting_get.Output.BadGateway.Headers = .init(),
+                    body: Operations.fasting_fasting_get.Output.BadGateway.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -816,6 +949,22 @@ public enum Operations {
                 }
             }
             public struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/health/GET/responses/429/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/health/GET/responses/429/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.health_health_get.Output.TooManyRequests.Headers
                 /// - Remark: Generated from `#/paths/health/GET/responses/429/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/health/GET/responses/429/content/application\/json`.
@@ -838,8 +987,13 @@ public enum Operations {
                 /// Creates a new `TooManyRequests`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.health_health_get.Output.TooManyRequests.Body) {
+                public init(
+                    headers: Operations.health_health_get.Output.TooManyRequests.Headers = .init(),
+                    body: Operations.health_health_get.Output.TooManyRequests.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -977,6 +1131,22 @@ public enum Operations {
                 }
             }
             public struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/health/upstream/GET/responses/429/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/health/upstream/GET/responses/429/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.health_upstream_health_upstream_get.Output.TooManyRequests.Headers
                 /// - Remark: Generated from `#/paths/health/upstream/GET/responses/429/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/health/upstream/GET/responses/429/content/application\/json`.
@@ -999,8 +1169,13 @@ public enum Operations {
                 /// Creates a new `TooManyRequests`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.health_upstream_health_upstream_get.Output.TooManyRequests.Body) {
+                public init(
+                    headers: Operations.health_upstream_health_upstream_get.Output.TooManyRequests.Headers = .init(),
+                    body: Operations.health_upstream_health_upstream_get.Output.TooManyRequests.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -1260,6 +1435,22 @@ public enum Operations {
                 }
             }
             public struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/nisab/GET/responses/429/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/nisab/GET/responses/429/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.nisab_nisab_get.Output.TooManyRequests.Headers
                 /// - Remark: Generated from `#/paths/nisab/GET/responses/429/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/nisab/GET/responses/429/content/application\/json`.
@@ -1282,8 +1473,13 @@ public enum Operations {
                 /// Creates a new `TooManyRequests`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.nisab_nisab_get.Output.TooManyRequests.Body) {
+                public init(
+                    headers: Operations.nisab_nisab_get.Output.TooManyRequests.Headers = .init(),
+                    body: Operations.nisab_nisab_get.Output.TooManyRequests.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -1311,6 +1507,22 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/nisab/GET/responses/502/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/nisab/GET/responses/502/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.nisab_nisab_get.Output.BadGateway.Headers
                 /// - Remark: Generated from `#/paths/nisab/GET/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/nisab/GET/responses/502/content/application\/json`.
@@ -1333,8 +1545,13 @@ public enum Operations {
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.nisab_nisab_get.Output.BadGateway.Body) {
+                public init(
+                    headers: Operations.nisab_nisab_get.Output.BadGateway.Headers = .init(),
+                    body: Operations.nisab_nisab_get.Output.BadGateway.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -1578,6 +1795,22 @@ public enum Operations {
                 }
             }
             public struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/prayer-times/GET/responses/429/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/prayer-times/GET/responses/429/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.prayer_times_prayer_times_get.Output.TooManyRequests.Headers
                 /// - Remark: Generated from `#/paths/prayer-times/GET/responses/429/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/prayer-times/GET/responses/429/content/application\/json`.
@@ -1600,8 +1833,13 @@ public enum Operations {
                 /// Creates a new `TooManyRequests`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.prayer_times_prayer_times_get.Output.TooManyRequests.Body) {
+                public init(
+                    headers: Operations.prayer_times_prayer_times_get.Output.TooManyRequests.Headers = .init(),
+                    body: Operations.prayer_times_prayer_times_get.Output.TooManyRequests.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -1629,6 +1867,22 @@ public enum Operations {
                 }
             }
             public struct BadGateway: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/prayer-times/GET/responses/502/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/prayer-times/GET/responses/502/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.prayer_times_prayer_times_get.Output.BadGateway.Headers
                 /// - Remark: Generated from `#/paths/prayer-times/GET/responses/502/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/prayer-times/GET/responses/502/content/application\/json`.
@@ -1651,8 +1905,13 @@ public enum Operations {
                 /// Creates a new `BadGateway`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.prayer_times_prayer_times_get.Output.BadGateway.Body) {
+                public init(
+                    headers: Operations.prayer_times_prayer_times_get.Output.BadGateway.Headers = .init(),
+                    body: Operations.prayer_times_prayer_times_get.Output.BadGateway.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -1905,6 +2164,22 @@ public enum Operations {
                 }
             }
             public struct TooManyRequests: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/report-content/POST/responses/429/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/report-content/POST/responses/429/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.report_content_report_content_post.Output.TooManyRequests.Headers
                 /// - Remark: Generated from `#/paths/report-content/POST/responses/429/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/report-content/POST/responses/429/content/application\/json`.
@@ -1927,8 +2202,13 @@ public enum Operations {
                 /// Creates a new `TooManyRequests`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.report_content_report_content_post.Output.TooManyRequests.Body) {
+                public init(
+                    headers: Operations.report_content_report_content_post.Output.TooManyRequests.Headers = .init(),
+                    body: Operations.report_content_report_content_post.Output.TooManyRequests.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
@@ -1956,6 +2236,22 @@ public enum Operations {
                 }
             }
             public struct ServiceUnavailable: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/report-content/POST/responses/503/headers`.
+                public struct Headers: Sendable, Hashable {
+                    /// Seconds to wait before trying again.
+                    ///
+                    /// - Remark: Generated from `#/paths/report-content/POST/responses/503/headers/Retry-After`.
+                    public var Retry_hyphen_After: Swift.Int?
+                    /// Creates a new `Headers`.
+                    ///
+                    /// - Parameters:
+                    ///   - Retry_hyphen_After: Seconds to wait before trying again.
+                    public init(Retry_hyphen_After: Swift.Int? = nil) {
+                        self.Retry_hyphen_After = Retry_hyphen_After
+                    }
+                }
+                /// Received HTTP response headers
+                public var headers: Operations.report_content_report_content_post.Output.ServiceUnavailable.Headers
                 /// - Remark: Generated from `#/paths/report-content/POST/responses/503/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/report-content/POST/responses/503/content/application\/json`.
@@ -1978,8 +2274,13 @@ public enum Operations {
                 /// Creates a new `ServiceUnavailable`.
                 ///
                 /// - Parameters:
+                ///   - headers: Received HTTP response headers
                 ///   - body: Received HTTP response body
-                public init(body: Operations.report_content_report_content_post.Output.ServiceUnavailable.Body) {
+                public init(
+                    headers: Operations.report_content_report_content_post.Output.ServiceUnavailable.Headers = .init(),
+                    body: Operations.report_content_report_content_post.Output.ServiceUnavailable.Body
+                ) {
+                    self.headers = headers
                     self.body = body
                 }
             }
