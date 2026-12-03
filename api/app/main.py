@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
 from app import __version__
+from app.body_limit import BodySizeLimitMiddleware
 from app.db.memory import MemoryStore
 from app.db.postgres import PostgresStore, normalise_url
 from app.db.store import Store, StoreUnavailableError
@@ -86,6 +87,8 @@ def create_app(
             status_code=503,
             headers={"Retry-After": RETRY_AFTER_S},
         )
+
+    app.add_middleware(BodySizeLimitMiddleware)  # inside the access log, so 413s are logged too
 
     @app.middleware("http")
     async def log_request(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:

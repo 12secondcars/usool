@@ -55,16 +55,21 @@ class Wire(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
 
-class NotImplementedBody(BaseModel):
-    detail: str = "Not implemented yet."
-
-
 class ErrorBody(BaseModel):
     """Every non-422 error body: a fixed sentence, never an echo of the request."""
 
     detail: str
 
 
-UPSTREAM_ERRORS: dict[int | str, dict[str, Any]] = {
-    502: {"model": ErrorBody, "description": "The data source did not answer correctly. Retry after the header."},
+_ERROR_DESCRIPTIONS = {
+    413: "The request body is larger than 8 KB.",
+    422: "The request or a parameter is not acceptable.",
+    429: "Too many requests from this address. Try again in a minute.",
+    502: "The data source did not answer correctly. Retry after the Retry-After seconds.",
+    503: "Temporarily unavailable. Retry after the Retry-After seconds.",
 }
+
+
+def error_responses(*codes: int) -> dict[int | str, dict[str, Any]]:
+    """OpenAPI `responses` for the listed error codes. 429 applies to every route, so every route lists it."""
+    return {code: {"model": ErrorBody, "description": _ERROR_DESCRIPTIONS[code]} for code in codes}

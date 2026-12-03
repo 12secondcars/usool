@@ -6,7 +6,7 @@ insert into public.partner_orgs
   (slug, name, type, city, lat, lon, jumuah, new_muslim_circle, contact_url, schools, verified_at, active)
 values
   ('example-masjid-one', 'EXAMPLE Masjid One (fake)', 'masjid', 'Toronto', 43.65, -79.38,
-   '[{"time": "13:30", "language": "English"}]'::jsonb, null,
+   '{"time": "13:30", "language": "English"}'::jsonb, null,  -- an object, as the /directory contract declares
    'https://example.invalid/masjid-one', array['hanafi', 'shafii'], current_date, true),
   ('example-circle-two', 'EXAMPLE New Muslim Circle Two (fake)', 'circle', 'Mississauga', 43.59, -79.64,
    null, '{"day": "Sunday", "time": "10:00", "frequency": "weekly"}'::jsonb,

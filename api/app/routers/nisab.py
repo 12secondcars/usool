@@ -3,16 +3,14 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 
 from app.deps import ClockDep, StoreDep, UpstreamDep
-from app.schemas.common import UPSTREAM_ERRORS, ErrorBody
+from app.schemas.common import error_responses
 from app.schemas.nisab import NisabQuery, NisabResponse
 from app.services import fasting_nisab
 
 router = APIRouter()
 
-RESPONSES = {**UPSTREAM_ERRORS, 422: {"model": ErrorBody, "description": "Unsupported currency."}}
 
-
-@router.get("/nisab", response_model=NisabResponse, responses=RESPONSES, summary="Zakah nisab")
+@router.get("/nisab", response_model=NisabResponse, responses=error_responses(429, 502), summary="Zakah nisab")
 async def nisab(
     query: Annotated[NisabQuery, Query()], store: StoreDep, upstream: UpstreamDep, clock: ClockDep
 ) -> NisabResponse:

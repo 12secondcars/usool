@@ -57,7 +57,7 @@ def test_prayer_times_rejects_invalid_input(client: TestClient, params: dict[str
 
 
 def test_directory_accepts_no_location(client: TestClient) -> None:
-    assert client.get("/directory").status_code == 501
+    assert client.get("/directory").status_code == 200
     assert client.get("/directory", params={"lat": "43.65", "lon": "-79.38"}).status_code == 422
 
 
@@ -73,12 +73,12 @@ def test_nisab_validates_currency(client: TestClient) -> None:
 
 
 def test_config_takes_no_parameters(client: TestClient) -> None:
-    assert client.get("/config").status_code == 501
+    assert client.get("/config").status_code == 200
     assert client.get("/config", params={"x": "1"}).status_code == 422
 
 
 def test_report_content_accepts_exact_body(client: TestClient) -> None:
-    assert client.post("/report-content", json=GOOD_REPORT).status_code == 501
+    assert client.post("/report-content", json=GOOD_REPORT).status_code == 202
 
 
 @pytest.mark.parametrize(
@@ -102,4 +102,4 @@ def test_report_content_requires_every_field(client: TestClient) -> None:
 
 
 def test_report_content_accepts_1000_chars(client: TestClient) -> None:
-    assert client.post("/report-content", json={**GOOD_REPORT, "message": "x" * 1000}).status_code == 501
+    assert client.post("/report-content", json={**GOOD_REPORT, "message": "x" * 1000}).status_code == 202
