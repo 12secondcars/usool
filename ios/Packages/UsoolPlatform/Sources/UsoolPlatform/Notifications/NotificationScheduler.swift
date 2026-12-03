@@ -8,6 +8,9 @@ import Foundation
 /// a time, in the order they arrive, so two triggers at once cannot leave a mix of two plans or pass 60 pending.
 /// It never asks for notification permission; `optedIn` is the user's own answer, passed in.
 public actor NotificationScheduler {
+    /// How many times the pending list is read back after a removal, waiting for it to land, before adding anyway.
+    public static let removalChecks = 5
+
     private let center: any NotificationCenterProtocol
     private let identifierPrefix: String
     private var latest: Task<Void, Never>?
@@ -44,9 +47,12 @@ public actor NotificationScheduler {
             desired: desired, pending: pending, optedIn: optedIn, now: now, calendar: calendar,
             identifierPrefix: identifierPrefix
         )
-        // Removals first, so the count never rises above what the diff allows on the way.
+        // Removals first, so the count never rises above what the diff allows on the way. Apple documents that
+        // `removePendingNotificationRequests` runs asynchronously, so wait until the pending list no longer shows
+        // them (at most `removalChecks` reads) before adding.
         if !diff.remove.isEmpty {
             await center.removePendingReminders(withIdentifiers: diff.remove)
+            await waitForRemoval(of: Set(diff.remove))
         }
         var failed: [String] = []
         for reminder in diff.add {
@@ -57,6 +63,16 @@ public actor NotificationScheduler {
             }
         }
         return NotificationSchedulerOutcome(diff: diff, failed: failed)
+    }
+
+    /// Reads the pending list until none of `removed` is in it, pausing 20 ms between reads, at most
+    /// `removalChecks` times. If they still show, the adds go ahead and the next apply removes them again.
+    private nonisolated func waitForRemoval(of removed: Set<String>) async {
+        for _ in 0..<Self.removalChecks {
+            let pending = await center.pendingReminders()
+            guard pending.contains(where: { removed.contains($0.identifier) }) else { return }
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
     }
 }
 
