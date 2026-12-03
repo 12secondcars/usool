@@ -1,0 +1,6 @@
+# Swift OpenAPI Generator 1.14.4, ahead-of-time mode (ADR 020 item 3).
+# The raw generated Client is internal on purpose: callers cannot pass unrounded coordinates
+# because they cannot reach it. See types-config.yaml.
+generate:
+  - client
+accessModifier: internal

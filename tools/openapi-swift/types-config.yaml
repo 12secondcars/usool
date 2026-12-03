@@ -1,0 +1,7 @@
+# Swift OpenAPI Generator 1.14.4, ahead-of-time mode (ADR 020 item 3).
+# Types are public so UsoolAPIClient can return them. The raw client is generated
+# separately and stays internal (client-config.yaml), so the only public way to call
+# the server is UsoolAPIClient, which takes a rounded AreaKey.
+generate:
+  - types
+accessModifier: public
