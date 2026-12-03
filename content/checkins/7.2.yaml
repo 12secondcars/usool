@@ -1,0 +1,30 @@
+# Copied from docs/09-content-spec.md §5.11 by tools/build_content/spec_import.py (G1-30).
+# Changes to meaning go through the content gate (CLAUDE.md rule 1).
+id: '7.2'
+lessonId: '7.2'
+questions:
+- topic: Pork
+  prompt: Which of these may contain pork and needs a label check?
+  options:
+  - Plain rice
+  - Sweets made with gelatin
+  - Fresh apples
+  answer: 1
+  why: Pork byproducts like gelatin are forbidden too; check sweets, desserts and medicines.
+- topic: Intoxicants
+  prompt: How much of an intoxicant is allowed?
+  options:
+  - A little, if it doesn't make you drunk
+  - None, in any amount
+  - Only at celebrations
+  answer: 1
+  why: Anything that clouds the mind is forbidden in any amount.
+- topic: Meat
+  prompt: Which meat does the lesson say you may also eat if it meets the conditions?
+  options:
+  - Any meat from a supermarket
+  - Meat prepared by Jews or Christians, like kosher meat
+  - Meat from animals that died naturally
+  answer: 1
+  why: Meat from people of the Book that meets the conditions is permitted; carrion never is.
+passMessage: Alhamdulillah. When eating out, vegetarian and seafood options are usually a safe choice, and you can always ask how the meat is prepared.

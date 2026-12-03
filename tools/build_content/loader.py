@@ -10,8 +10,8 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ValidationError
 
-from . import schema
-from .lessonfile import LessonFileError, parse_lesson
+from . import quran, schema
+from .lessonfile import LessonFileError, loads
 
 
 @dataclass
@@ -31,6 +31,12 @@ class Content:
     allowlist: schema.Allowlist | None = None
     check_ins: list[schema.CheckIn] = field(default_factory=list)
     reviews: dict[str, schema.ReviewRecord] = field(default_factory=dict)
+    snapshot: quran.QuranSnapshot | None = None
+    snapshot_problem: str | None = None
+    quran_unresolved: list[tuple[str, str]] = field(
+        default_factory=list
+    )  # (lesson id, block id) without snapshot Arabic
+    superseded: list[str] = field(default_factory=list)  # check-in files replaced by a content/checkins/ file
 
     @property
     def content_dir(self) -> Path:
@@ -76,15 +82,28 @@ def load_content(root: Path) -> Content:
     content.compared = _load(content, base / "schools-compared.yaml", schema.SchoolsComparedFile)
     content.imams = _load(content, base / "imams.yaml", schema.ImamsFile)
     content.allowlist = _load(content, base / "parity-allowlist.yaml", schema.Allowlist)
-    for path in sorted([*base.glob("quiz-*.yaml"), *(base / "checkins").glob("*.yaml")]):
+    content.snapshot, content.snapshot_problem = quran.load_snapshot(root)
+    for path in sorted((base / "checkins").glob("*.yaml")):
         check_in = _load(content, path, schema.CheckIn)
         if check_in:
+            content.check_ins.append(check_in)
+    # A prototype quiz file (content/quiz-<id>.yaml) is replaced by content/checkins/<id>.yaml when the spec
+    # version exists (09 §5.1 redistributes the 1.3 questions). The old file stays on disk, read-only.
+    have = {c.id for c in content.check_ins}
+    for path in sorted(base.glob("quiz-*.yaml")):
+        check_in = _load(content, path, schema.CheckIn)
+        if check_in and check_in.id in have:
+            content.superseded.append(path.relative_to(root).as_posix())
+        elif check_in:
             content.check_ins.append(check_in)
     for path in sorted((base / "lessons").glob("*.md"), key=lambda p: tuple(int(x) for x in p.stem.split("."))):
         content.files += 1
         raw = path.read_bytes()
         try:
-            lesson = parse_lesson(raw.decode("utf-8"))
+            data = loads(raw.decode("utf-8"))
+            for block_id in quran.fill_quran_blocks(data, content.snapshot):
+                content.quran_unresolved.append((str(data.get("id")), block_id))
+            lesson = schema.LessonFields.model_validate(data)
         except (ValidationError, LessonFileError, yaml.YAMLError) as error:
             content.errors.append(f"{path.relative_to(root)}: {_first_error(error)}")
             continue
