@@ -67,7 +67,8 @@ public enum Zakat {
         /// `due` rounded to cents (two decimal places), half away from zero, as the prototype shows it: its
         /// `toLocaleString` with two fraction digits uses ECMA-402's default `halfExpand`, so 1,500.20 gives 37.505,
         /// shown as $37.51. Show this value. `FormatStyle.Currency` rounds half to even by default and would show
-        /// the exact `due` as $37.50; a value already at two places is printed unchanged.
+        /// the exact `due` as $37.50; for a currency with cents (CAD, USD) a value already at two places prints
+        /// unchanged. A currency with other minor units would need its own rounding of `due`, not of this value.
         /// The prototype multiplies in binary floating point, so at a few half cents (1,192.60 gives 29.815) it shows
         /// the lower cent; this is exact `Decimal` maths and always rounds a true half cent up.
         public var roundedDue: Decimal {
