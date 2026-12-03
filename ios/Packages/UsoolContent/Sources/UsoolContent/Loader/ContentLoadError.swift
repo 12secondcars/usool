@@ -16,6 +16,8 @@ public enum ContentVerificationFailure: Error, Equatable, Sendable, CustomString
     /// Manifest and pack disagree about `version` or `lessonCount`.
     case manifestDisagrees(field: String)
     case duplicateId(kind: String, id: String)
+    /// A downloaded pack lacks an id the bundled pack has. A correction pack must hold every bundled id.
+    case missingId(kind: String, id: String)
 
     public var description: String {
         switch self {
@@ -28,6 +30,7 @@ public enum ContentVerificationFailure: Error, Equatable, Sendable, CustomString
         case let .notNewer(candidate, bundled): "pack \(candidate) is not newer than bundled \(bundled)"
         case let .manifestDisagrees(field): "manifest and pack disagree on \(field)"
         case let .duplicateId(kind, id): "duplicate \(kind) id \(id)"
+        case let .missingId(kind, id): "pack lacks \(kind) id \(id) that the bundled pack has"
         }
     }
 }

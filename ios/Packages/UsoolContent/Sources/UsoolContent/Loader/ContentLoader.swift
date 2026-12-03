@@ -27,8 +27,17 @@ public struct ContentLoadResult: Sendable {
 
 /// Loads and verifies content packs (ARCHITECTURE §5.4, CT-12).
 ///
-/// The bundled pack must verify or loading throws. A downloaded pack is used only if it verifies completely and
-/// is newer than the bundled one; any failure at all, whatever its cause, means the bundled pack (fail closed).
+/// The bundled pack must verify or loading throws. A downloaded pack is used only if it passes every check below
+/// and is newer than the bundled one; any failure at all, whatever its cause, means the bundled pack (fail closed).
+///
+/// What the SHA-256 check protects against: a truncated or corrupted download, a pack and manifest taken from
+/// different builds, and an edit to one of the two files. What it does not protect against: anyone who can write
+/// both files, because the manifest sits beside the pack and there is no signature. Whether packs are signed is
+/// an open decision.
+///
+/// Beyond the hash, a downloaded pack must also (a) decode with unknown block types as errors, whatever options
+/// the bundled pack uses, so no lesson is shown with a block cut out, and (b) hold every lesson, stage, word,
+/// name and check-in id the bundled pack holds, so a correction can change or add content but never remove it.
 public enum ContentLoader {
     /// Reads the bundled pack from `bundle` (the app's main bundle).
     public static func bundledFiles(in bundle: Bundle) throws(ContentLoadError) -> ContentPackFiles {
@@ -51,7 +60,8 @@ public enum ContentLoader {
     ///   - bundled: the pack shipped in the app.
     ///   - candidate: a downloaded pack, if one is stored.
     ///   - appVersion: the running app's version, for `minAppVersion`.
-    ///   - options: how unknown block types are handled; see `ContentDecodingOptions.standard`.
+    ///   - options: how unknown block types are handled in the bundled pack; see `ContentDecodingOptions.standard`.
+    ///     A downloaded pack ignores this and always fails on an unknown block type.
     public static func load(
         bundled: ContentPackFiles,
         candidate: ContentPackFiles? = nil,
@@ -68,7 +78,9 @@ public enum ContentLoader {
             return ContentLoadResult(store: base, source: .bundled, candidateRejection: nil)
         }
         do {
-            let store = try verify(candidate, options: options)
+            // Always strict: skipping an unknown block would show a lesson with part of it cut out.
+            let store = try verify(candidate, options: ContentDecodingOptions(unknownBlocks: .fail))
+            try requireSuperset(store, of: base)
             try requireUsable(store.manifest, appVersion: appVersion)
             try requireNewer(store.manifest.version, than: base.manifest.version)
             return ContentLoadResult(store: store, source: .downloaded, candidateRejection: nil)
@@ -106,6 +118,27 @@ public enum ContentLoader {
         guard pack.version == manifest.version else { throw .manifestDisagrees(field: "version") }
         guard pack.lessons.count == manifest.lessonCount else { throw .manifestDisagrees(field: "lessonCount") }
         return try ContentStore(pack: pack, manifest: manifest)
+    }
+
+    /// Every id in `base` must be in `candidate`. Names only the kind and id, never text.
+    private static func requireSuperset(
+        _ candidate: ContentStore, of base: ContentStore
+    ) throws(ContentVerificationFailure) {
+        for lesson in base.lessons where candidate.lesson(id: lesson.id) == nil {
+            throw .missingId(kind: "lesson", id: lesson.id)
+        }
+        for stage in base.stages where candidate.stage(id: stage.id) == nil {
+            throw .missingId(kind: "stage", id: stage.id)
+        }
+        for word in base.words where candidate.word(id: word.id) == nil {
+            throw .missingId(kind: "word", id: word.id)
+        }
+        for name in base.names where candidate.name(number: name.number) == nil {
+            throw .missingId(kind: "name", id: "\(name.number)")
+        }
+        for checkIn in base.pack.checkIns where candidate.checkIn(id: checkIn.id) == nil {
+            throw .missingId(kind: "check-in", id: checkIn.id)
+        }
     }
 
     private static func requireUsable(_ manifest: Manifest, appVersion: String) throws(ContentVerificationFailure) {
