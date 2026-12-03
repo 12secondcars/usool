@@ -49,19 +49,19 @@ public struct AdhanPrayerCalculator: Sendable {
     public func day(
         on date: DateComponents, latitude: Double, longitude: Double, timeZone: TimeZone, method: Method
     ) -> Day? {
-        guard let civil = Self.solarDay(for: date, longitude: longitude, in: timeZone) else { return nil }
+        guard let adhanDate = Self.solarDay(for: date, longitude: longitude, in: timeZone) else { return nil }
         let coordinates = Coordinates(latitude: latitude, longitude: longitude)
         var standard = method.adhanParameters
         standard.highLatitudeRule = Self.highLatitudeRule(latitude: latitude)
         var hanafi = standard
         hanafi.madhab = .hanafi
-        guard let times = PrayerTimes(coordinates: coordinates, date: civil, calculationParameters: standard),
-              let hanafiTimes = PrayerTimes(coordinates: coordinates, date: civil, calculationParameters: hanafi)
+        guard let times = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: standard),
+              let hanafiTimes = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: hanafi)
         else { return nil }
         return Day(
             fajr: times.fajr, sunrise: times.sunrise, zuhr: times.dhuhr, asr: times.asr, asrHanafi: hanafiTimes.asr,
             maghrib: times.maghrib, isha: times.isha,
-            highLatitude: Self.highLatitude(at: coordinates, on: civil, parameters: standard)
+            highLatitude: Self.highLatitude(at: coordinates, on: adhanDate, parameters: standard)
         )
     }
 
@@ -97,15 +97,15 @@ public struct AdhanPrayerCalculator: Sendable {
     /// rule in use is Adhan's recommended one (middle or seventh of the night), whose bound does not depend on
     /// the angle. ʿIshaʾ set as an interval after Maghrib (Umm al-Qura) is never the rule's.
     static func highLatitude(
-        at coordinates: Coordinates, on civil: DateComponents, parameters: CalculationParameters
+        at coordinates: Coordinates, on adhanDate: DateComponents, parameters: CalculationParameters
     ) -> HighLatitude? {
         var exact = parameters
         exact.rounding = .none
         var bound = exact
         bound.fajrAngle = 90
         bound.ishaAngle = 90
-        guard let actual = PrayerTimes(coordinates: coordinates, date: civil, calculationParameters: exact),
-              let rule = PrayerTimes(coordinates: coordinates, date: civil, calculationParameters: bound)
+        guard let actual = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: exact),
+              let rule = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: bound)
         else { return nil }
         let fajr = abs(actual.fajr.timeIntervalSince(rule.fajr)) < 1
         let isha = parameters.ishaInterval == 0 && abs(actual.isha.timeIntervalSince(rule.isha)) < 1
