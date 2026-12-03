@@ -1,8 +1,8 @@
 lessonId: '3.7'
-contentHash: sha256:63737846ada8a76298b9d0b2ea692c792d38c3e6a5d256bd2410485161c813e2
+contentHash: sha256:d05ffb80036fbd299d43043202c949edb1b25911d1f6743513aee6c6e3ba3f19
 status: pending
 reviewedBy: []
 reviewedAt: null
 sourceCheckedBy: null
 sources: []
-notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. No Content Spec §6.1 source row matched automatically; code-reviewer lists the sources at review.
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. No Content Spec §6.1 source row matched automatically; code-reviewer lists the sources at review. Front matter checkInId '3.7' added (G1-32 follow-up); the lesson body is unchanged.
