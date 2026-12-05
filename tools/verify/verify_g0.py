@@ -8,6 +8,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import os
 import re
 import socket
 import subprocess
@@ -114,6 +115,7 @@ def api_health(repo: Path) -> Problems:
     proc = subprocess.Popen(  # the same app `make api` serves, on a free localhost port
         ["/opt/homebrew/bin/uv", "run", "--quiet", "uvicorn", "app.main:app", "--port", str(port)],
         cwd=repo / "api",
+        env={**os.environ, "USOOL_UPSTREAM": "mock"},  # as `make api` sets it; without it the app refuses to start
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
