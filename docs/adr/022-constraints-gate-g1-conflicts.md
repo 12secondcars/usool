@@ -1,7 +1,7 @@
 # ADR 022: Three frozen gate checks amended so that G1 can pass them
 
 ## Status
-Proposed. Drafted at Josh's request on 5 Dec 2026 ("Yes, draft them"). A request to draft is not approval. The changes lift the `g0-complete` freeze on `tools/verify`, so under CONSTRAINTS.md §4 Josh approves this ADR in writing, merges the branch by hand and moves the tag. Until he does, nothing here is in force.
+Accepted (5 Dec 2026). Drafted at Josh's request ("Yes, draft them") and approved by him in chat the same day ("Approve, merge them"). The changes lift the `g0-complete` freeze on `tools/verify` (CONSTRAINTS.md §4). On his instruction the orchestrator merged the branch and moved the tag.
 
 ## Date
 5 Dec 2026

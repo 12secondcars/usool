@@ -1,7 +1,7 @@
 # ADR 021: The frozen G0 `api-health` check starts the API with the mock upstream
 
 ## Status
-Proposed. Josh chose this option in chat on 5 Dec 2026 ("Fix in the gate"). The change lifts the `g0-complete` freeze on one file, so under CONSTRAINTS.md §4 Josh merges it by hand and moves the tag. Until he does, nothing here is in force.
+Accepted (5 Dec 2026). Josh chose this option in chat ("Fix in the gate") and approved the merge in chat the same day ("Approve, merge them"). The change lifts the `g0-complete` freeze on one file (CONSTRAINTS.md §4). On his instruction the orchestrator merged the branch and moved the tag.
 
 ## Date
 5 Dec 2026
