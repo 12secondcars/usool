@@ -25,3 +25,4 @@ Decisions are listed in `ARCHITECTURE.md` §11. Each ADR has Status, Date, Conte
 | [019](019-lesson-finder.md) | Lesson finder with the on-device Foundation Models (Phase 2): ids from the pack only, keyword fallback | Proposed | 2 Dec 2026 |
 | [020](020-third-party-swift-packages.md) | Third-party Swift code for G1: Adhan Swift and the Swift OpenAPI Generator (exact pins, vendored local targets) | Accepted (2 Dec 2026) | 2 Dec 2026 |
 | [021](021-constraints-gate-api-health.md) | The frozen G0 `api-health` check starts the API with the mock upstream, as `make api` does (gate amendment, CONSTRAINTS §4) | Proposed | 5 Dec 2026 |
+| [022](022-constraints-gate-g1-conflicts.md) | Three frozen gate checks amended so that G1 can pass them: `content-extracted`, `forbidden-code`, `domain-coverage` (CONSTRAINTS §4) | Proposed | 5 Dec 2026 |
