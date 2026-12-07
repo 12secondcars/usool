@@ -22,21 +22,10 @@ struct AdhanTwilightAngleTests {
         }
     }
 
-    /// The sun's altitude in degrees at an instant and place, from the Astronomical Almanac's low-precision formulae
-    /// (about 0.01° from 1950 to 2050), so the checks below do not lean on Adhan's own astronomy. Longitude is east.
+    /// The sun's altitude in degrees at an instant and place, from `SolarOracle`, so the checks below lean neither on
+    /// Adhan's own astronomy nor on the device's guard (`SunAltitude`). Longitude is east.
     static func sunAltitude(at instant: Date, latitude: Double, longitude: Double) -> Double {
-        let days = instant.timeIntervalSince1970 / 86_400 - 10_957.5 // since J2000.0, 2000-01-01 12:00
-        let radians = Double.pi / 180
-        let meanAnomaly = (357.528 + 0.985_600_3 * days) * radians
-        let eclipticLongitude = (280.460 + 0.985_647_4 * days + 1.915 * sin(meanAnomaly)
-            + 0.020 * sin(2 * meanAnomaly)) * radians
-        let obliquity = (23.439 - 0.000_000_4 * days) * radians
-        let rightAscension = atan2(cos(obliquity) * sin(eclipticLongitude), cos(eclipticLongitude))
-        let declination = asin(sin(obliquity) * sin(eclipticLongitude))
-        let sidereal = (280.460_618_37 + 360.985_647_366_29 * days) * radians
-        let hourAngle = sidereal + longitude * radians - rightAscension
-        let phi = latitude * radians
-        return asin(sin(phi) * sin(declination) + cos(phi) * cos(declination) * cos(hourAngle)) / radians
+        SolarOracle.altitude(at: instant, latitude: latitude, longitude: longitude)
     }
 
     /// The lowest the sun gets over both nights of a day: from 12 hours before its Fajr to 12 hours after its
