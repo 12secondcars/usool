@@ -3,13 +3,15 @@ import Foundation
 /// Prayer times worked out on the phone, for dates the API did not give (ADR 004), and for days the API wrote a
 /// whole hour off the phone's clock (`WholeHourShift`, H-36).
 ///
-/// The live implementation is Adhan Swift in `UsoolPlatform`. `UsoolPlatform` cannot depend on `UsoolDomain`
-/// (ST-5), so `UsoolFeatures` adapts it to this protocol; tests use a stub.
+/// The live implementation is `AdhanPrayerCalculator` in `UsoolPlatform`: Adhan Swift, with ʿAsr solved against the
+/// sun. `UsoolPlatform` cannot depend on `UsoolDomain` (ST-5), so `UsoolFeatures` adapts it to this protocol; tests
+/// use a stub.
 public protocol DeviceCalculator: Sendable {
     /// Times for `date` on the place's own clock: `timeZone` is the place's zone (`PrayerContext.calendar`), and
     /// the day returned is the one that clock calls `date` (Zuhr on `date`; Maghrib and ʿIshaʾ on it or just
     /// after its midnight). Across the date line that is not the UTC day of the same name (Apia, UTC+13, PR-9).
-    /// Nil when the sun does not both rise and set that day at that place, so there is nothing to work from.
+    /// Nil when the sun does not both rise and set that day at that place, or when its centre stays below the
+    /// horizon at noon, so ʿAsr has no noon shadow to start from: there is nothing to work from.
     func times(
         on date: CivilDate, at place: PrayerPlace, in timeZone: TimeZone, method: PrayerCalculationMethod
     ) -> DeviceDayTimes?

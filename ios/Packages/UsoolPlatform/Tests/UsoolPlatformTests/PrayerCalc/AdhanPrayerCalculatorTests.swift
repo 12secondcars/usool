@@ -67,13 +67,12 @@ struct AdhanPrayerCalculatorTests {
 
     // Recorded for Josh (H-30), not tuned. Zuhr: Adhan's ISNA preset adds one minute to solar noon
     // (`PrayerAdjustments(dhuhr: 1)` in Vendor/Adhan/Models/CalculationMethod.swift), so the transit at 12:05:53
-    // becomes 12:06:53 and reads 12:07. ʿAsr: Adhan takes the shadow angle from the sun's declination at 0h UTC on
-    // the date (`afternoon(shadowLength:)` in Vendor/Adhan/Astronomy/SolarTime.swift), not at noon or at the prayer.
-    // Here that makes ʿAsr 38 to 42 s early and Hanafi ʿAsr 19 to 22 s early (at most 61 s and 31 s in Toronto
-    // through 2027): ʿAsr is 2:22:55 instead of about 2:23:35, so it reads 2:23, not the API's 2:24. Hanafi ʿAsr
-    // reads 3:00 either way (2:59:58, or about 3:00:20), so part of its gap lies in the API's own calculation, still
-    // unknown (H-08). If this test starts failing, the device and the API have moved; recheck parity (G1-07).
-    @Test("Toronto 2026-11-29, ISNA: Zuhr, ʿAsr and Hanafi ʿAsr are one minute off the prototype (known gap)")
+    // becomes 12:06:53 and reads 12:07. ʿAsr is no longer Adhan's (`AsrSolver`, H-36, 7 Dec 2026): the shadow rule
+    // solved against the sun gives ʿAsr at 2:23:35.7, which reads 2:24 as the prototype does (Adhan's one-step ʿAsr,
+    // 2:22:55, read 2:23), and Hanafi ʿAsr at 3:00:18.5, which reads 3:00 against the prototype's 3:01 (Adhan's,
+    // 2:59:58, read 3:00 too). The nearest minute to the sun's Hanafi ʿAsr is 3:00, so that gap comes from the API's
+    // own calculation (H-08). If this test starts failing, the device and the API have moved; recheck parity (G1-07).
+    @Test("Toronto 2026-11-29, ISNA: Zuhr and Hanafi ʿAsr are one minute off the prototype, ʿAsr matches (known gap)")
     func torontoKnownOneMinuteGap() throws {
         let day = try toronto()
         let gaps = [
@@ -81,7 +80,7 @@ struct AdhanPrayerCalculatorTests {
             (clockText(day.asr, zone: "America/Toronto"), "2:24 PM"),
             (clockText(day.asrHanafi, zone: "America/Toronto"), "3:01 PM"),
         ].map { device, prototype in minutesOfDay(device) - minutesOfDay(prototype) }
-        #expect(gaps == [1, -1, -1])
+        #expect(gaps == [1, 0, -1])
     }
 
     @Test("Each of the five methods gives an ordered day in Toronto", arguments: AdhanPrayerCalculator.Method.allCases)

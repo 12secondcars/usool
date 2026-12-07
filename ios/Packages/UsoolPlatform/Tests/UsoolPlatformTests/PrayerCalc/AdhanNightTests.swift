@@ -115,8 +115,10 @@ struct AdhanNightTests {
     // twilight angle puts 18.5/60 of the night before sunrise: from 64.9° north or south in 2027, and on 31 nights
     // at 65.7°N (7 June to 7 July), some of them after the next sunrise too. The four angle methods have no such
     // night anywhere from 65° south to 65° north (above).
-    // Separately, at 65.7°N every method has a few mid-December days whose ʿAsr is not after Zuhr (the noon sun is
-    // about 1° up); the domain refuses a day out of order, so those dates show no times rather than wrong ones.
+    // Separately, ʿAsr is solved against the sun (`AsrSolver`), so at 65.7°N it is after Zuhr every day of 2027, as
+    // Adhan's one-step ʿAsr was not on a few mid-December days. From about 66.5° the noon sun can be so low that ʿAsr
+    // falls at or before Zuhr's minute, or both ʿAsr times in one minute; the domain refuses a day out of order, so
+    // those dates show no times rather than wrong ones.
     @Test("PR-8 known gap (H-04): Umm al-Qura's ʿIshaʾ is at or after the next Fajr on 31 nights at 65.7°N in 2027")
     func ummAlQuraShortSummerNights() throws {
         let crossings = try nightProblems(

@@ -120,7 +120,21 @@ struct AdhanHighLatitudeTests {
         return nil
     }
 
-    @Test("From 66° to 70° every day with a sunrise and a sunset is defined; polar days and nights are not",
+    /// Whether the sun's centre is above the horizon at the noon of `noon`'s day, so that an object casts a noon
+    /// shadow for ʿAsr's shadow rule to add to (`AsrSolver`), with `margin` degrees to spare: nil when too close to
+    /// call.
+    static func castsANoonShadow(latitude: Double, noon: Date, margin: Double = 0.1) -> Bool? {
+        let highest = 90 - abs(latitude - declination(at: noon))
+        if highest > margin { return true }
+        if highest < -margin { return false }
+        return nil
+    }
+
+    /// Beyond about 66.5°, around midwinter, the sun's edge, lifted by refraction, can clear the horizon while its
+    /// centre stays below it all day: Adhan has a sunrise and a sunset, but there is no noon shadow, so ʿAsr's shadow
+    /// rule has nothing to add to and the day is refused (H-36, 7 Dec 2026). Before ʿAsr was solved against the sun,
+    /// Adhan gave those days an ʿAsr, almost always at or before Zuhr, so the domain refused them already.
+    @Test("From 66° to 70° every day with a sunrise, a sunset and a noon shadow is defined; the others are not",
           arguments: [66.0, 67.0, 68.0, 69.0, 70.0])
     func sweepAboveTheArcticCircle(latitude: Double) throws {
         var utc = Calendar(identifier: .gregorian)
@@ -143,13 +157,14 @@ struct AdhanHighLatitudeTests {
             let noon = date.addingTimeInterval((12 + 68.5170 / 15) * 3_600)
             let label = "\(civil.month ?? 0)/\(civil.day ?? 0)"
             switch (Self.risesAndSets(latitude: latitude, noon: noon),
-                    Self.risesAndSets(latitude: latitude, noon: noon.addingTimeInterval(86_400))) {
-            case (true?, true?):
+                    Self.risesAndSets(latitude: latitude, noon: noon.addingTimeInterval(86_400)),
+                    Self.castsANoonShadow(latitude: latitude, noon: noon)) {
+            case (true?, true?, true?):
                 judged += 1
-                if day == nil { wrong.append("\(label): the sun rises and sets, but no times") }
-            case (false?, _), (true?, false?):
+                if day == nil { wrong.append("\(label): the sun rises and sets and casts a noon shadow, but no times") }
+            case (false?, _, _), (true?, false?, _), (_, _, false?):
                 judged += 1
-                if day != nil { wrong.append("\(label): no sunrise or no sunset, but times") }
+                if day != nil { wrong.append("\(label): no sunrise, no sunset or no noon shadow, but times") }
             default:
                 break
             }

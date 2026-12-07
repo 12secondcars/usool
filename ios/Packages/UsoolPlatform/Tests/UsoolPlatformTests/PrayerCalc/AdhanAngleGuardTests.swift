@@ -61,7 +61,7 @@ struct AdhanAngleGuardTests {
           arguments: pinned)
     func ishaIsTheRulesLimit(_ place: Place) throws {
         let angle = try #require(AdhanTwilightAngleTests.angles(place.method).isha)
-        let adhan = try #require(Calculator.adhanRun(try place.request(), asr: .standard))
+        let adhan = try #require(Calculator.adhanRun(try place.request()))
         // Adhan's own ʿIshaʾ: unnoted, with the sun more than 2° short of the angle.
         #expect(adhan.highLatitude?.isha != true)
         #expect(place.altitude(adhan.isha) > -angle + 2, "the sun at Adhan's ʿIshaʾ: \(place.altitude(adhan.isha))°")
@@ -79,9 +79,9 @@ struct AdhanAngleGuardTests {
             from: today.maghrib, angle: angle, latitude: place.latitude, longitude: place.longitude, forward: true
         )
         #expect((reached ?? .distantFuture) > today.isha)
-        // Nothing else moved.
-        #expect([today.fajr, today.sunrise, today.zuhr, today.asr, today.maghrib]
-            == [adhan.fajr, adhan.sunrise, adhan.zuhr, adhan.asr, adhan.maghrib])
+        // Nothing else moved (ʿAsr is not Adhan's: `AsrSolver`).
+        #expect([today.fajr, today.sunrise, today.zuhr, today.maghrib]
+            == [adhan.fajr, adhan.sunrise, adhan.zuhr, adhan.maghrib])
         #expect(today.highLatitude?.fajr == (adhan.highLatitude?.fajr ?? false))
     }
 
@@ -96,7 +96,7 @@ struct AdhanAngleGuardTests {
     func fajrIsTheRulesLimit() throws {
         let place = Self.fajrMiss
         let angle = AdhanTwilightAngleTests.angles(place.method).fajr
-        let adhan = try #require(Calculator.adhanRun(try place.request(), asr: .standard))
+        let adhan = try #require(Calculator.adhanRun(try place.request()))
         #expect(adhan.highLatitude?.fajr != true)
         #expect(place.altitude(adhan.fajr) > -angle + 2, "the sun at Adhan's Fajr: \(place.altitude(adhan.fajr))°")
 
@@ -113,8 +113,8 @@ struct AdhanAngleGuardTests {
             from: today.sunrise, angle: angle, latitude: place.latitude, longitude: place.longitude, forward: false
         )
         #expect((reached ?? .distantPast) < today.fajr)
-        #expect([today.sunrise, today.zuhr, today.asr, today.maghrib, today.isha]
-            == [adhan.sunrise, adhan.zuhr, adhan.asr, adhan.maghrib, adhan.isha])
+        #expect([today.sunrise, today.zuhr, today.maghrib, today.isha]
+            == [adhan.sunrise, adhan.zuhr, adhan.maghrib, adhan.isha])
         #expect(today.highLatitude?.isha == (adhan.highLatitude?.isha ?? false))
     }
 
@@ -135,17 +135,17 @@ struct AdhanAngleGuardTests {
             Calculator.Request(date: date, latitude: 66, longitude: -68.5170, timeZone: zone, method: .isna)
         }
         let edge = try #require(zip(dates, dates.dropFirst()).first { today, next in
-            request(today).flatMap { Calculator.adhanRun($0, asr: .standard) } != nil
-                && request(next).flatMap { Calculator.adhanRun($0, asr: .standard) } == nil
+            request(today).flatMap { Calculator.adhanRun($0) } != nil
+                && request(next).flatMap { Calculator.adhanRun($0) } == nil
         }?.0, "no day at 66°N in 2027 is followed by one without times")
         let today = try #require(request(edge))
-        let adhan = try #require(Calculator.adhanRun(today, asr: .standard))
+        let adhan = try #require(Calculator.adhanRun(today))
         #expect(Calculator.limits(today) == nil)
         // As it stands, the guard has nothing to replace.
         #expect(Calculator.guarded(adhan, today) == adhan)
         // ʿIshaʾ five minutes after Maghrib, the sun barely below the horizon, and no note.
         let missed = Calculator.Run(
-            fajr: adhan.fajr, sunrise: adhan.sunrise, zuhr: adhan.zuhr, asr: adhan.asr, maghrib: adhan.maghrib,
+            fajr: adhan.fajr, sunrise: adhan.sunrise, zuhr: adhan.zuhr, maghrib: adhan.maghrib,
             isha: adhan.maghrib.addingTimeInterval(5 * 60), highLatitude: nil
         )
         #expect(Calculator.guarded(missed, today) == nil)
@@ -217,69 +217,59 @@ extension AdhanAngleGuardTests {
                 guard let request = Calculator.Request(
                           date: date, latitude: latitude, longitude: longitude, timeZone: zone, method: method
                       ),
-                      let adhan = Calculator.adhanRun(request, asr: .standard),
-                      let adhanHanafi = Calculator.adhanRun(request, asr: .hanafi)
+                      let adhan = Calculator.adhanRun(request)
                 else { continue }
                 sweep.days += 1
-                try judgeDay(place, request: request, adhan: (adhan, adhanHanafi), angles: angles, into: &sweep)
+                try judgeDay(place, request: request, adhan: adhan, angles: angles, into: &sweep)
             }
         }
         return sweep
     }
 
     static func inOrder(_ run: Calculator.Run) -> Bool {
-        let order = [run.fajr, run.sunrise, run.zuhr, run.asr, run.maghrib, run.isha]
+        let order = [run.fajr, run.sunrise, run.zuhr, run.maghrib, run.isha]
         return zip(order, order.dropFirst()).allSatisfy { $0 < $1 }
     }
 
     static func judgeDay(
-        _ place: Place, request: Calculator.Request, adhan: (standard: Calculator.Run, hanafi: Calculator.Run),
+        _ place: Place, request: Calculator.Request, adhan: Calculator.Run,
         angles: (fajr: Double, isha: Double?), into sweep: inout Sweep
     ) throws {
         let label = place.name
-        guard let shown = Calculator.guarded(adhan.standard, request),
-              let shownHanafi = Calculator.guarded(adhan.hanafi, request)
-        else {
+        guard let shown = Calculator.guarded(adhan, request) else {
             sweep.problems.append("\(label): refused")
             return
         }
-        // Both ʿAsr reckonings show the same Fajr and ʿIshaʾ, with the same note.
-        if shownHanafi.fajr != shown.fajr || shownHanafi.isha != shown.isha
-            || shownHanafi.highLatitude != shown.highLatitude {
-            sweep.problems.append("\(label): the Hanafi run's Fajr or ʿIshaʾ differs")
-        }
         // The guard moves only Fajr and ʿIshaʾ.
-        let others = [shown.sunrise, shown.zuhr, shown.asr, shown.maghrib, shownHanafi.asr]
-        let adhanOthers = [
-            adhan.standard.sunrise, adhan.standard.zuhr, adhan.standard.asr, adhan.standard.maghrib, adhan.hanafi.asr,
-        ]
-        if others != adhanOthers { sweep.problems.append("\(label): a time other than Fajr or ʿIshaʾ moved") }
-        if inOrder(adhan.standard), !inOrder(shown) {
+        if [shown.sunrise, shown.zuhr, shown.maghrib] != [adhan.sunrise, adhan.zuhr, adhan.maghrib] {
+            sweep.problems.append("\(label): a time other than Fajr or ʿIshaʾ moved")
+        }
+        if inOrder(adhan), !inOrder(shown) {
             sweep.problems.append("\(label): the guard put the day out of order")
-        } else if !inOrder(adhan.standard), inOrder(shown) {
+        } else if !inOrder(adhan), inOrder(shown) {
             sweep.putInOrder.append(label)
         }
         // Needed only where the rule set a time or the guard replaced one.
-        let limits = adhan.standard.highLatitude == nil && shown.highLatitude == nil ? nil : Calculator.limits(request)
+        let limits = adhan.highLatitude == nil && shown.highLatitude == nil ? nil : Calculator.limits(request)
         let fajr = Judged(
-            label: "\(label) Fajr", adhan: adhan.standard.fajr, shown: shown.fajr,
-            adhanNoted: adhan.standard.highLatitude?.fajr == true, shownNoted: shown.highLatitude?.fajr == true,
+            label: "\(label) Fajr", adhan: adhan.fajr, shown: shown.fajr,
+            adhanNoted: adhan.highLatitude?.fajr == true, shownNoted: shown.highLatitude?.fajr == true,
             angle: angles.fajr, morning: true
         )
-        try judge(fajr, place: place, limits: limits, from: adhan.standard, into: &sweep)
+        try judge(fajr, place: place, limits: limits, from: adhan, into: &sweep)
         guard let ishaAngle = angles.isha else {
             // ʿIshaʾ an interval after Maghrib (Umm al-Qura): never the rule's, never moved.
-            if shown.isha != adhan.standard.isha || shown.highLatitude?.isha == true {
+            if shown.isha != adhan.isha || shown.highLatitude?.isha == true {
                 sweep.problems.append("\(label) ʿIshaʾ: an interval after Maghrib, moved or noted")
             }
             return
         }
         let isha = Judged(
-            label: "\(label) ʿIshaʾ", adhan: adhan.standard.isha, shown: shown.isha,
-            adhanNoted: adhan.standard.highLatitude?.isha == true, shownNoted: shown.highLatitude?.isha == true,
+            label: "\(label) ʿIshaʾ", adhan: adhan.isha, shown: shown.isha,
+            adhanNoted: adhan.highLatitude?.isha == true, shownNoted: shown.highLatitude?.isha == true,
             angle: ishaAngle, morning: false
         )
-        try judge(isha, place: place, limits: limits, from: adhan.standard, into: &sweep)
+        try judge(isha, place: place, limits: limits, from: adhan, into: &sweep)
     }
 
     /// The rule's limit for the prayer: nil on the last day before polar day or night, when Adhan has no times for
