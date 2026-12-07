@@ -25,11 +25,11 @@ public struct AdhanPrayerCalculator: Sendable {
         public let asrHanafi: Date
         public let maghrib: Date
         public let isha: Date
-        /// Set when Adhan's high-latitude rule, not the sun's angle, gave Fajr or ʿIshaʾ.
+        /// Set when the high-latitude rule, not the sun's angle, gave Fajr or ʿIshaʾ.
         public let highLatitude: HighLatitude?
     }
 
-    /// Which high-latitude rule set Fajr or ʿIshaʾ (PR-8).
+    /// Which high-latitude rule set Fajr or ʿIshaʾ (PR-8): on the device, always the twilight angle.
     public struct HighLatitude: Hashable, Sendable {
         public let rule: AdhanHighLatitudeRule
         public let fajr: Bool
@@ -42,17 +42,18 @@ public struct AdhanPrayerCalculator: Sendable {
     /// (PR-9): Fajr to ʿAsr fall on that date there, and Maghrib and ʿIshaʾ on it or, at high latitudes in
     /// summer, just after its midnight.
     ///
-    /// The high-latitude rule is `highLatitudeRule(latitude:)`: a seventh of the night beyond 48° north or south,
-    /// the middle of the night nearer the equator. Nil when `date` lacks a year, month or day, or when the sun
-    /// does not rise and set that day and rise again the next morning (around polar day and polar night):
-    /// nothing is invented.
+    /// At every latitude the high-latitude rule is Adhan's twilight angle (H-36 (b), Josh, 7 Dec 2026): Fajr no
+    /// earlier than sunrise less angle/60 of the night, and ʿIshaʾ no later than Maghrib plus angle/60 of it, the
+    /// night being Maghrib to the next sunrise (a quarter of it for ISNA's 15°). Nil when `date` lacks a year,
+    /// month or day, or when the sun does not rise and set that day and rise again the next morning (around polar
+    /// day and polar night): nothing is invented.
     public func day(
         on date: DateComponents, latitude: Double, longitude: Double, timeZone: TimeZone, method: Method
     ) -> Day? {
         guard let adhanDate = Self.solarDay(for: date, longitude: longitude, in: timeZone) else { return nil }
         let coordinates = Coordinates(latitude: latitude, longitude: longitude)
         var standard = method.adhanParameters
-        standard.highLatitudeRule = Self.highLatitudeRule(latitude: latitude)
+        standard.highLatitudeRule = .twilightAngle
         var hanafi = standard
         hanafi.madhab = .hanafi
         guard let times = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: standard),
@@ -63,15 +64,6 @@ public struct AdhanPrayerCalculator: Sendable {
             maghrib: times.maghrib, isha: times.isha,
             highLatitude: Self.highLatitude(at: coordinates, on: adhanDate, parameters: standard)
         )
-    }
-
-    /// Adhan's recommended high-latitude rule, read by distance from the equator: a seventh of the night beyond
-    /// 48° north or south, the middle of the night nearer. Adhan's own `recommended(for:)` tests `latitude > 48`,
-    /// so on its own the far south gets the middle of the night, and while nights lengthen each ʿIshaʾ lands at
-    /// or after the next Fajr (Punta Arenas, 53°S, January). This is the conservative default under H-04 until
-    /// Josh decides the rule (PRD §11 Q4).
-    static func highLatitudeRule(latitude: Double) -> HighLatitudeRule {
-        .recommended(for: Coordinates(latitude: abs(latitude), longitude: 0))
     }
 
     /// The date to hand Adhan so that its day is `date` on the place's clock. Adhan reads its date as a UTC day
@@ -91,41 +83,35 @@ public struct AdhanPrayerCalculator: Sendable {
         return utc.dateComponents([.year, .month, .day], from: civilNoon.addingTimeInterval(longitude / 15 * 3_600))
     }
 
-    /// Whether the high-latitude rule set Fajr or ʿIshaʾ. Adhan does not say, so this asks it twice, to the
-    /// second: once as configured, and once with Fajr and ʿIshaʾ angles of 90°, which the sun never reaches, so
-    /// Adhan returns the rule's own bound. Where the two agree, the rule gave the time. This holds because the
-    /// rule in use is Adhan's recommended one (middle or seventh of the night), whose bound does not depend on
-    /// the angle. ʿIshaʾ set as an interval after Maghrib (Umm al-Qura) is never the rule's.
+    /// Whether the twilight-angle rule set Fajr or ʿIshaʾ, for `parameters` that use it (as `day(on:)` does).
+    /// Adhan does not say, so this asks it twice, to the second: once as configured, and once with the rule
+    /// loosened to the middle of the night. Adhan gives the later of the sun's Fajr and the rule's bound (for
+    /// ʿIshaʾ, the earlier). The twilight-angle bound is angle/60 of the night from sunrise or Maghrib, under half
+    /// the night for every method's angle (15° to 19.5°), so the middle of the night bounds less. Where the sun's
+    /// angle gave the time, it is inside both bounds and the two answers agree; where the rule gave it, the looser
+    /// bound moves it. A run with angles of 90°, which the sun never reaches, cannot find this rule's bound: the
+    /// bound grows with the angle. ʿIshaʾ set as an interval after Maghrib (Umm al-Qura) is never the rule's.
     static func highLatitude(
         at coordinates: Coordinates, on adhanDate: DateComponents, parameters: CalculationParameters
     ) -> HighLatitude? {
         var exact = parameters
         exact.rounding = .none
-        var bound = exact
-        bound.fajrAngle = 90
-        bound.ishaAngle = 90
+        var looser = exact
+        looser.highLatitudeRule = .middleOfTheNight
         guard let actual = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: exact),
-              let rule = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: bound)
+              let loose = PrayerTimes(coordinates: coordinates, date: adhanDate, calculationParameters: looser)
         else { return nil }
-        let fajr = abs(actual.fajr.timeIntervalSince(rule.fajr)) < 1
-        let isha = parameters.ishaInterval == 0 && abs(actual.isha.timeIntervalSince(rule.isha)) < 1
+        let fajr = abs(actual.fajr.timeIntervalSince(loose.fajr)) >= 1
+        let isha = parameters.ishaInterval == 0 && abs(actual.isha.timeIntervalSince(loose.isha)) >= 1
         guard fajr || isha else { return nil }
-        let used = parameters.highLatitudeRule ?? .recommended(for: coordinates)
-        return HighLatitude(rule: AdhanHighLatitudeRule(used), fajr: fajr, isha: isha)
+        return HighLatitude(rule: .twilightAngle, fajr: fajr, isha: isha)
     }
 }
 
-/// Adhan's high-latitude rules, by the same names as `UsoolDomain.HighLatitudeRule`.
+/// Adhan's high-latitude rules, by the same names as `UsoolDomain.HighLatitudeRule`. The device uses only
+/// `twilightAngle` (H-36 (b)); the other two keep the names in step with the domain's.
 public enum AdhanHighLatitudeRule: String, Sendable {
     case middleOfTheNight, seventhOfTheNight, twilightAngle
-
-    init(_ rule: HighLatitudeRule) {
-        switch rule {
-        case .middleOfTheNight: self = .middleOfTheNight
-        case .seventhOfTheNight: self = .seventhOfTheNight
-        case .twilightAngle: self = .twilightAngle
-        }
-    }
 }
 
 extension AdhanPrayerCalculator.Method {

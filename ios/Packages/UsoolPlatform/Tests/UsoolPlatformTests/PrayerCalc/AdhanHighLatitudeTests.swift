@@ -13,7 +13,7 @@ struct AdhanHighLatitudeTests {
         [day.fajr, day.sunrise, day.zuhr, day.asr, day.asrHanafi, day.maghrib, day.isha]
     }
 
-    @Test("PR-8 Iqaluit 2027-06-21: the seventh-of-the-night rule sets Fajr and ʿIshaʾ, and says so")
+    @Test("PR-8 Iqaluit 2027-06-21: the twilight-angle rule sets Fajr and ʿIshaʾ, and says so")
     func iqaluitMidsummer() throws {
         let date = DateComponents(year: 2027, month: 6, day: 21)
         let day = try #require(calculator.day(
@@ -22,19 +22,20 @@ struct AdhanHighLatitudeTests {
         ))
         let order = order(day)
         #expect(zip(order, order.dropFirst()).allSatisfy { $0 < $1 })
-        #expect(day.highLatitude == .init(rule: .seventhOfTheNight, fajr: true, isha: true))
+        #expect(day.highLatitude == .init(rule: .twilightAngle, fajr: true, isha: true))
 
-        // The sun never gets 15° below the horizon there in June; the night is sunset to tomorrow's sunrise.
+        // The sun never gets 15° below the horizon there in June; the night is sunset to tomorrow's sunrise, and
+        // ISNA's 15° makes the rule's share of it 15/60, a quarter.
         let tomorrow = try #require(calculator.day(
             on: DateComponents(year: 2027, month: 6, day: 22),
             latitude: Self.iqaluit.latitude, longitude: Self.iqaluit.longitude, timeZone: Self.iqaluitZone,
             method: .isna
         ))
-        let seventh = tomorrow.sunrise.timeIntervalSince(day.maghrib) / 7
-        #expect(abs(day.sunrise.timeIntervalSince(day.fajr) - seventh) <= 60)
-        #expect(abs(day.isha.timeIntervalSince(day.maghrib) - seventh) <= 60)
-        #expect(clockText(day.fajr, zone: "America/Iqaluit") == "1:44 AM")
-        #expect(clockText(day.isha, zone: "America/Iqaluit") == "11:28 PM")
+        let quarter = tomorrow.sunrise.timeIntervalSince(day.maghrib) / 4
+        #expect(abs(day.sunrise.timeIntervalSince(day.fajr) - quarter) <= 60)
+        #expect(abs(day.isha.timeIntervalSince(day.maghrib) - quarter) <= 60)
+        #expect(clockText(day.fajr, zone: "America/Iqaluit") == "1:23 AM")
+        #expect(clockText(day.isha, zone: "America/Iqaluit") == "11:48 PM")
     }
 
     @Test("Toronto keeps the sun's own Fajr and ʿIshaʾ: no rule, no note, in midsummer or midwinter", arguments: [
@@ -49,15 +50,16 @@ struct AdhanHighLatitudeTests {
     }
 
     // At the June solstice the sun gets no lower than 90 - 47.5 - 23.44 = 19.06° below the horizon, short of the
-    // Egyptian method's 19.5° Fajr angle, while ʿIshaʾ's 17.5° is still reached.
-    @Test("Below 48° the rule is the middle of the night, and it can still apply (Egyptian, 47.5°N in June)")
-    func middleOfTheNightBelow48() throws {
+    // Egyptian method's 19.5° Fajr angle. ʿIshaʾ's 17.5° is still reached, but after the rule's bound (Maghrib plus
+    // 17.5/60 of the night), so the rule sets ʿIshaʾ too.
+    @Test("Below 48° the rule is the same twilight angle, and it applies (Egyptian, 47.5°N in June)")
+    func twilightAngleBelow48() throws {
         let date = DateComponents(year: 2027, month: 6, day: 21)
         let day = try #require(calculator.day(
             on: date, latitude: 47.5, longitude: 9.7, timeZone: TimeZone(identifier: "Europe/Vienna")!,
             method: .egyptian
         ))
-        #expect(day.highLatitude == .init(rule: .middleOfTheNight, fajr: true, isha: false))
+        #expect(day.highLatitude == .init(rule: .twilightAngle, fajr: true, isha: true))
     }
 
     @Test("Umm al-Qura sets ʿIshaʾ 90 min after Maghrib, so only Fajr can be set by the rule")
@@ -67,7 +69,7 @@ struct AdhanHighLatitudeTests {
             on: date, latitude: Self.iqaluit.latitude, longitude: Self.iqaluit.longitude, timeZone: Self.iqaluitZone,
             method: .ummAlQura
         ))
-        #expect(day.highLatitude == .init(rule: .seventhOfTheNight, fajr: true, isha: false))
+        #expect(day.highLatitude == .init(rule: .twilightAngle, fajr: true, isha: false))
         #expect(day.isha.timeIntervalSince(day.maghrib) == 90 * 60)
     }
 

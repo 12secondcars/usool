@@ -50,6 +50,17 @@ struct AdhanNightTests {
     /// Maghrib at 22:05, under either rule. The domain refuses a day out of order, so that date shows no times.
     static let knownOutOfOrder = ["-55.0 isna": ["1/21 out of order"]]
 
+    /// Nights in the sweeps below whose Umm al-Qura ʿIshaʾ is at or after the next Fajr: the known gap recorded in
+    /// `ummAlQuraShortSummerNights`, which with the twilight angle starts at 64.9° north and south.
+    static let knownCrossings = [
+        "65.0 ummAlQura": crossings(month: 6, days: 15...28),
+        "-65.0 ummAlQura": crossings(month: 12, days: 16...28),
+    ]
+
+    static func crossings(month: Int, days: ClosedRange<Int>) -> [String] {
+        days.map { "\(month)/\($0) ʿIshaʾ at or after Fajr" }
+    }
+
     @Test("PR-8 40° to 65° south: every day of 2027 has times in order and each ʿIshaʾ is before the next Fajr",
           arguments: [-40.0, -44, -46, -48, -48.5, -49, -50, -52, -53.1638, -54, -55, -56, -58, -60, -62, -64, -65],
           AdhanPrayerCalculator.Method.allCases)
@@ -57,7 +68,9 @@ struct AdhanNightTests {
         let problems = try nightProblems(
             latitude: latitude, longitude: Self.puntaArenas.longitude, zone: Self.puntaArenas.zone, method: method
         )
-        #expect(problems == Self.knownOutOfOrder["\(latitude) \(method)"] ?? [], "\(problems.prefix(3))")
+        let known = (Self.knownOutOfOrder["\(latitude) \(method)"] ?? [])
+            + (Self.knownCrossings["\(latitude) \(method)"] ?? [])
+        #expect(problems == known, "\(problems.prefix(3))")
     }
 
     @Test("PR-8 48° to 65° north: every day of 2027 has times in order and each ʿIshaʾ is before the next Fajr",
@@ -67,11 +80,14 @@ struct AdhanNightTests {
         let problems = try nightProblems(
             latitude: latitude, longitude: Self.iqaluit.longitude, zone: Self.iqaluit.zone, method: method
         )
-        #expect(problems.isEmpty, "\(problems.count) days, first: \(problems.prefix(3))")
+        #expect(
+            problems == Self.knownCrossings["\(latitude) \(method)"] ?? [],
+            "\(problems.count) days, first: \(problems.prefix(3))"
+        )
     }
 
-    @Test("PR-8 the rule goes by distance from the equator: a seventh of the night at 53°S in January and 53°N in July")
-    func southUsesTheSeventh() throws {
+    @Test("PR-8 the rule is the same north and south: the twilight angle at 53°S in January and 53°N in July")
+    func sameRuleNorthAndSouth() throws {
         let south = try #require(calculator.day(
             on: DateComponents(year: 2027, month: 1, day: 2), latitude: Self.puntaArenas.latitude,
             longitude: Self.puntaArenas.longitude, timeZone: Self.puntaArenas.zone, method: .isna
@@ -81,35 +97,37 @@ struct AdhanNightTests {
             longitude: Self.iqaluit.longitude, timeZone: Self.iqaluit.zone, method: .isna
         ))
         // The sun gets no lower than about 14° below the horizon there, short of ISNA's 15°, so both are the rule's.
-        #expect(south.highLatitude == .init(rule: .seventhOfTheNight, fajr: true, isha: true))
-        #expect(north.highLatitude == .init(rule: .seventhOfTheNight, fajr: true, isha: true))
+        #expect(south.highLatitude == .init(rule: .twilightAngle, fajr: true, isha: true))
+        #expect(north.highLatitude == .init(rule: .twilightAngle, fajr: true, isha: true))
     }
 
-    // Mirror of "Below 48° the rule is the middle of the night" (47.5°N in June): the sun gets no lower than about
-    // 19.1° below the horizon at the December solstice, short of the Egyptian method's 19.5° Fajr angle.
-    @Test("Short of 48° south the rule is the middle of the night, and it can still apply (Egyptian, 47.5°S, December)")
-    func middleOfTheNightSouthOf48() throws {
+    // Mirror of "Below 48° the rule is the same twilight angle" (47.5°N in June): the sun gets no lower than about
+    // 19.1° below the horizon at the December solstice, short of the Egyptian method's 19.5° Fajr angle, and it
+    // reaches ʿIshaʾ's 17.5° only after the rule's bound.
+    @Test("Short of 48° south the rule is the same twilight angle, and it applies (Egyptian, 47.5°S, December)")
+    func twilightAngleSouthOf48() throws {
         let day = try #require(calculator.day(
             on: DateComponents(year: 2027, month: 12, day: 21), latitude: -47.5, longitude: -72.0,
             timeZone: TimeZone(identifier: "America/Santiago")!, method: .egyptian
         ))
-        #expect(day.highLatitude == .init(rule: .middleOfTheNight, fajr: true, isha: false))
+        #expect(day.highLatitude == .init(rule: .twilightAngle, fajr: true, isha: true))
     }
 
     // Recorded for Josh (H-04), not tuned. Umm al-Qura sets ʿIshaʾ 90 min after Maghrib and no high-latitude rule
-    // bounds an interval, so where the summer night is shorter than that, ʿIshaʾ falls at or after the next Fajr:
-    // from 65.2° north or south in 2027, and on 26 nights at 65.7°N (9 June to 4 July), some of them after the next
-    // sunrise too. The four angle methods have no such night anywhere from 65° south to 65° north (above).
+    // bounds an interval, so where the summer night is short, ʿIshaʾ falls at or after the next Fajr, which the
+    // twilight angle puts 18.5/60 of the night before sunrise: from 64.9° north or south in 2027, and on 31 nights
+    // at 65.7°N (7 June to 7 July), some of them after the next sunrise too. The four angle methods have no such
+    // night anywhere from 65° south to 65° north (above).
     // Separately, at 65.7°N every method has a few mid-December days whose ʿAsr is not after Zuhr (the noon sun is
     // about 1° up); the domain refuses a day out of order, so those dates show no times rather than wrong ones.
-    @Test("PR-8 known gap (H-04): Umm al-Qura's ʿIshaʾ is at or after the next Fajr on 26 nights at 65.7°N in 2027")
+    @Test("PR-8 known gap (H-04): Umm al-Qura's ʿIshaʾ is at or after the next Fajr on 31 nights at 65.7°N in 2027")
     func ummAlQuraShortSummerNights() throws {
         let crossings = try nightProblems(
             latitude: 65.7, longitude: Self.iqaluit.longitude, zone: Self.iqaluit.zone, method: .ummAlQura
         ).filter { $0.hasSuffix("ʿIshaʾ at or after Fajr") }
-        #expect(crossings.count == 26, "\(crossings)")
-        #expect(crossings.first == "6/9 ʿIshaʾ at or after Fajr")
-        #expect(crossings.last == "7/4 ʿIshaʾ at or after Fajr")
+        #expect(crossings.count == 31, "\(crossings)")
+        #expect(crossings.first == "6/7 ʿIshaʾ at or after Fajr")
+        #expect(crossings.last == "7/7 ʿIshaʾ at or after Fajr")
         let solstice = try #require(calculator.day(
             on: DateComponents(year: 2027, month: 6, day: 20), latitude: 65.7, longitude: Self.iqaluit.longitude,
             timeZone: Self.iqaluit.zone, method: .ummAlQura
@@ -121,7 +139,7 @@ struct AdhanNightTests {
         #expect(solstice.isha.timeIntervalSince(solstice.maghrib) == 90 * 60)
         #expect(solstice.isha > morning.sunrise)
         let below = try nightProblems(
-            latitude: 65.1, longitude: Self.iqaluit.longitude, zone: Self.iqaluit.zone, method: .ummAlQura
+            latitude: 64.8, longitude: Self.iqaluit.longitude, zone: Self.iqaluit.zone, method: .ummAlQura
         )
         #expect(below.isEmpty, "\(below.prefix(3))")
     }
