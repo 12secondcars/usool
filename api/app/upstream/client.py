@@ -19,6 +19,7 @@ from app.upstream.models import FastingResponse, NisabResponse, PrayerTimeRespon
 PRAYER_TIME = "/api/v1/prayer-time/"
 FASTING = "/api/v1/fasting/"
 ZAKAT_NISAB = "/api/v1/zakat-nisab/"
+GRAMS = frozenset({"g", "gram"})  # we ask for `unit=g`; the real service answers "gram" (recorded 7 Dec 2026)
 
 # Calls in flight across all requests. This bounds concurrency only; how many calls are made over time is bounded
 # by `UpstreamBudget`, which every call except the health probe spends from.
@@ -77,7 +78,7 @@ class IslamicApiClient:
     async def nisab(self, *, currency: str) -> NisabResponse:
         params = {"standard": "common", "currency": currency.lower(), "unit": "g"}
         result = await self._get(ZAKAT_NISAB, params, NisabResponse)
-        if result.currency.lower() != currency.lower() or result.weight_unit != "g":
+        if result.currency.lower() != currency.lower() or result.weight_unit not in GRAMS:
             raise UpstreamError(UpstreamFailure.BAD_SHAPE, ZAKAT_NISAB)
         return result
 

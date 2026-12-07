@@ -14,6 +14,7 @@ from app.upstream.client import IslamicApiClient
 from app.upstream.errors import UpstreamError, UpstreamFailure
 from app.upstream.models import to_clock, to_minutes
 from mock_upstream import synthetic
+from mock_upstream.fixtures import DEFAULT_FIXTURE_DIR, load_recorded
 
 pytestmark = pytest.mark.anyio
 
@@ -70,6 +71,20 @@ async def test_nisab_asks_for_common_standard_in_grams(client: IslamicApiClient)
     sent = route.calls.last.request.url.params
     assert (sent["standard"], sent["currency"], sent["unit"]) == ("common", "cad", "g")
     assert result.data.nisab_thresholds.gold.nisab_amount == 8542.5
+
+
+@pytest.mark.parametrize("currency", ["cad", "usd", "gbp", "eur"])
+async def test_the_recorded_nisab_answers_are_accepted(client: IslamicApiClient, currency: str) -> None:
+    """Asked for `unit=g`, the real service names the unit "gram". The recordings are the truth (H-08)."""
+    params = {"standard": "common", "currency": currency, "unit": "g"}
+    recorded = load_recorded(DEFAULT_FIXTURE_DIR, "/api/v1/zakat-nisab/", params)
+    assert recorded is not None, "the nisab recordings are committed"
+    with respx.mock(base_url=BASE) as mock:
+        mock.get("/api/v1/zakat-nisab/").respond(json=recorded)
+
+        result = await client.nisab(currency=currency.upper())
+
+    assert (result.data.nisab_thresholds.gold.weight, result.data.nisab_thresholds.silver.weight) == (85, 595)
 
 
 @pytest.mark.parametrize(
