@@ -1,6 +1,7 @@
 import Foundation
 
-/// Prayer times worked out on the phone, for dates the API did not give (ADR 004).
+/// Prayer times worked out on the phone, for dates the API did not give (ADR 004), and for days the API wrote a
+/// whole hour off the phone's clock (`WholeHourShift`, H-36).
 ///
 /// The live implementation is Adhan Swift in `UsoolPlatform`. `UsoolPlatform` cannot depend on `UsoolDomain`
 /// (ST-5), so `UsoolFeatures` adapts it to this protocol; tests use a stub.
@@ -49,13 +50,15 @@ public struct DeviceDayTimes: Hashable, Sendable {
 
 extension PrayerDay {
     /// A device day, refused if its times are out of order or if its Zuhr is not on `date` in the calendar's
-    /// zone: a day the calculator worked out for another date is never shown under this one.
-    init?(date: CivilDate, device times: DeviceDayTimes, calendar: Calendar) {
+    /// zone: a day the calculator worked out for another date is never shown under this one. Its Hijri date is
+    /// `hijri` (the API's for the civil date, when the API has the date) or else the phone's; its avoid windows
+    /// follow from its own times.
+    init?(date: CivilDate, device times: DeviceDayTimes, calendar: Calendar, hijri: HijriDate? = nil) {
         guard CivilDate.containing(times.zuhr, in: calendar) == date else { return nil }
         self.init(
             date: date, fajr: times.fajr, sunrise: times.sunrise, zuhr: times.zuhr, asr: times.asr,
             asrHanafi: times.asrHanafi, maghrib: times.maghrib, isha: times.isha, source: .device,
-            highLatitude: times.highLatitude
+            highLatitude: times.highLatitude, hijri: hijri
         )
     }
 }

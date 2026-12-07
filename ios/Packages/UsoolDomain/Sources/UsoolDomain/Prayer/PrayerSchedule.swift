@@ -22,6 +22,11 @@ public struct PrayerSchedule: Hashable, Sendable {
     /// The API's times where it has a sensible day for both ʿAsr schools; the device's for every other date,
     /// marked `source = device` (ARCHITECTURE §5.1, PR-9). A date neither can fill is listed in `unavailable`.
     ///
+    /// Where the API's sunrise, Zuhr and Maghrib are all a whole hour off the device's (`WholeHourShift`, H-36),
+    /// the API wrote that day's clocks in another offset, so the day is the device's (`source = device`, with its
+    /// high-latitude note and the avoid windows that follow from its times) and keeps the API's Hijri date for the
+    /// civil date, which the clock does not change. If the device has no day for that date, the API's is kept.
+    ///
     /// The day before each run of `dates` is filled the same way, from the API when `api` has it, and kept when
     /// one of its prayers begins after its own midnight (ʿIshaʾ at 00:22 in Anchorage, Maghrib at 00:04 in
     /// Reykjavik, in June). So a window that starts today still holds last night's prayer that has not begun
@@ -34,16 +39,18 @@ public struct PrayerSchedule: Hashable, Sendable {
     ) -> PrayerSchedule {
         let standard = Dictionary(api.standard.map { ($0.date, $0) }) { first, _ in first }
         let hanafi = Dictionary(api.hanafi.map { ($0.date, $0) }) { first, _ in first }
+        let calendar = context.calendar
         func fill(_ date: CivilDate) -> PrayerDay? {
-            if let standard = standard[date], let hanafi = hanafi[date],
-               let day = PrayerDay(standard: standard, hanafi: hanafi, calendar: context.calendar) {
-                return day
+            let fromAPI = standard[date].flatMap { schoolOne in
+                hanafi[date].flatMap { PrayerDay(standard: schoolOne, hanafi: $0, calendar: calendar) }
             }
-            let zone = context.calendar.timeZone
-            guard let times = device.times(on: date, at: context.place, in: zone, method: context.method) else {
-                return nil
+            let times = device.times(on: date, at: context.place, in: calendar.timeZone, method: context.method)
+            let fromDevice = times.flatMap {
+                PrayerDay(date: date, device: $0, calendar: calendar, hijri: fromAPI?.hijri)
             }
-            return PrayerDay(date: date, device: times, calendar: context.calendar)
+            guard let fromAPI else { return fromDevice }
+            guard let fromDevice, WholeHourShift.separates(api: fromAPI, device: fromDevice) else { return fromAPI }
+            return fromDevice
         }
         let requested = Set(dates)
         var days: [PrayerDay] = []
