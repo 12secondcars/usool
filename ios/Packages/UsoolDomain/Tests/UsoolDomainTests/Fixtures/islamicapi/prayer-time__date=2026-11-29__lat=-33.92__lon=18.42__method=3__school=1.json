@@ -1,0 +1,106 @@
+{
+  "request": {
+    "params": {
+      "date": "2026-11-29",
+      "lat": "-33.92",
+      "lon": "18.42",
+      "method": "3",
+      "school": "1"
+    },
+    "path": "/api/v1/prayer-time/"
+  },
+  "response": {
+    "code": 200,
+    "data": {
+      "date": {
+        "gregorian": {
+          "date": "2026-11-29",
+          "day": "29",
+          "designation": {
+            "abbreviated": "AD",
+            "expanded": "Anno Domini"
+          },
+          "format": "YYYY-MM-DD",
+          "month": {
+            "en": "November",
+            "number": 11
+          },
+          "weekday": {
+            "en": "Sunday"
+          },
+          "year": "2026"
+        },
+        "hijri": {
+          "adjustedHolidays": [],
+          "date": "1448-06-19",
+          "day": "19",
+          "designation": {
+            "abbreviated": "AH",
+            "expanded": "Anno Hegirae"
+          },
+          "format": "YYYY-MM-DD",
+          "holidays": [],
+          "method": "UAQ",
+          "month": {
+            "ar": "جُمَادَىٰ ٱلثَّانِيَة",
+            "days": 29,
+            "en": "Jumada al-Thani",
+            "number": 6
+          },
+          "shift": 0,
+          "weekday": {
+            "ar": "الأحد",
+            "en": "Sunday"
+          },
+          "year": "1448"
+        },
+        "readable": "29 Nov 2026",
+        "timestamp": "1795910400"
+      },
+      "prohibited_times": {
+        "noon": {
+          "end": "12:35",
+          "start": "12:25"
+        },
+        "sunrise": {
+          "end": "05:44",
+          "start": "05:29"
+        },
+        "sunset": {
+          "end": "19:41",
+          "start": "19:26"
+        }
+      },
+      "qibla": {
+        "direction": {
+          "clockwise": true,
+          "degrees": 23.36,
+          "from": "North"
+        },
+        "distance": {
+          "unit": "km",
+          "value": 6557.96
+        }
+      },
+      "times": {
+        "Asr": "16:19",
+        "Dhuhr": "12:35",
+        "Fajr": "03:48",
+        "Firstthird": "22:57",
+        "Imsak": "03:38",
+        "Isha": "21:15",
+        "Lastthird": "02:13",
+        "Maghrib": "19:41",
+        "Midnight": "00:35",
+        "Sunrise": "05:29",
+        "Sunset": "19:41"
+      },
+      "timezone": {
+        "abbreviation": "SAST",
+        "name": "Africa/Johannesburg",
+        "utc_offset": "+02:00"
+      }
+    },
+    "status": "success"
+  }
+}

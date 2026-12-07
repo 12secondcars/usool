@@ -1,0 +1,106 @@
+{
+  "request": {
+    "params": {
+      "date": "2027-03-21",
+      "lat": "6.52",
+      "lon": "3.38",
+      "method": "3",
+      "school": "2"
+    },
+    "path": "/api/v1/prayer-time/"
+  },
+  "response": {
+    "code": 200,
+    "data": {
+      "date": {
+        "gregorian": {
+          "date": "2027-03-21",
+          "day": "21",
+          "designation": {
+            "abbreviated": "AD",
+            "expanded": "Anno Domini"
+          },
+          "format": "YYYY-MM-DD",
+          "month": {
+            "en": "March",
+            "number": 3
+          },
+          "weekday": {
+            "en": "Sunday"
+          },
+          "year": "2027"
+        },
+        "hijri": {
+          "adjustedHolidays": [],
+          "date": "1448-10-13",
+          "day": "13",
+          "designation": {
+            "abbreviated": "AH",
+            "expanded": "Anno Hegirae"
+          },
+          "format": "YYYY-MM-DD",
+          "holidays": [],
+          "method": "UAQ",
+          "month": {
+            "ar": "شَوَّال",
+            "days": 30,
+            "en": "Shawwal",
+            "number": 10
+          },
+          "shift": 0,
+          "weekday": {
+            "ar": "الأحد",
+            "en": "Sunday"
+          },
+          "year": "1448"
+        },
+        "readable": "21 Mar 2027",
+        "timestamp": "1805587200"
+      },
+      "prohibited_times": {
+        "noon": {
+          "end": "12:54",
+          "start": "12:44"
+        },
+        "sunrise": {
+          "end": "07:05",
+          "start": "06:50"
+        },
+        "sunset": {
+          "end": "18:57",
+          "start": "18:42"
+        }
+      },
+      "qibla": {
+        "direction": {
+          "clockwise": true,
+          "degrees": 63.32,
+          "from": "North"
+        },
+        "distance": {
+          "unit": "km",
+          "value": 4251.63
+        }
+      },
+      "times": {
+        "Asr": "17:11",
+        "Dhuhr": "12:54",
+        "Fajr": "05:41",
+        "Firstthird": "22:55",
+        "Imsak": "05:31",
+        "Isha": "20:02",
+        "Lastthird": "02:53",
+        "Maghrib": "18:57",
+        "Midnight": "00:54",
+        "Sunrise": "06:50",
+        "Sunset": "18:57"
+      },
+      "timezone": {
+        "abbreviation": "WAT",
+        "name": "Africa/Lagos",
+        "utc_offset": "+01:00"
+      }
+    },
+    "status": "success"
+  }
+}

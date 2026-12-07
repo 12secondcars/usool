@@ -1,0 +1,38 @@
+{
+  "request": {
+    "params": {
+      "date": "2026-11-29",
+      "lat": "43.65",
+      "lon": "-79.38",
+      "method": "2"
+    },
+    "path": "/api/v1/fasting/"
+  },
+  "response": {
+    "code": 200,
+    "data": {
+      "fasting": [
+        {
+          "date": "2026-11-29",
+          "hijri": "1448-06-19",
+          "hijri_readable": "19 Jumada al-Thani 1448 AH",
+          "time": {
+            "duration": "10 hours 39 minutes",
+            "iftar": "16:43",
+            "sahur": "06:04"
+          }
+        }
+      ],
+      "white_days": {
+        "days": {
+          "13th": "2026-11-23",
+          "14th": "2026-11-24",
+          "15th": "2026-11-25"
+        },
+        "status": "next_month"
+      }
+    },
+    "range": "day",
+    "status": "success"
+  }
+}

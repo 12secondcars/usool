@@ -1,0 +1,816 @@
+{
+  "request": {
+    "params": {
+      "language": "en"
+    },
+    "path": "/api/v1/asma-ul-husna/"
+  },
+  "response": {
+    "code": 200,
+    "data": {
+      "arabic_title": "أسماء الله الحسنى",
+      "description": "An overview of the 99 Names (Attributes) of Allah as recognized in Islamic tradition.",
+      "hadith": "Prophet Muhammad (PBUH) said: \"Allah has ninety-nine names, one hundred minus one. Whoever memorizes them will enter Paradise.\" (Bukhari 2736 and Muslim 2677)",
+      "language": "English",
+      "language_code": "en",
+      "names": [
+        {
+          "audio": "/audio/asma-ul-husna/rahman.mp3",
+          "meaning": "The One who has plenty of mercy for the believers and the blasphemers in this world and especially for the believers in the hereafter.",
+          "name": "الرَّحْمَنُ",
+          "number": 1,
+          "translation": "The Most Merciful",
+          "transliteration": "Ar Rahmaan"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/rahim.mp3",
+          "meaning": "The One who has plenty of mercy for the believers.",
+          "name": "الرَّحِيمُ",
+          "number": 2,
+          "translation": "The Most Compassionate",
+          "transliteration": "Ar Raheem"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/malik.mp3",
+          "meaning": "The Sovereign Lord, The One who has absolute ownership and authority over all creation.",
+          "name": "الْمَلِكُ",
+          "number": 3,
+          "translation": "The King",
+          "transliteration": "Al Malik"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/quddus.mp3",
+          "meaning": "The One who is pure from any imperfection and clear from children and adversaries.",
+          "name": "الْقُدُّوسُ",
+          "number": 4,
+          "translation": "The Most Holy",
+          "transliteration": "Al Quddus"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/salam.mp3",
+          "meaning": "The One who grants peace and calm to all creation.",
+          "name": "السَّلاَمُ",
+          "number": 5,
+          "translation": "The Source of Peace",
+          "transliteration": "As Salaam"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/mumin.mp3",
+          "meaning": "The One who grants safety and security to His creation.",
+          "name": "الْمُؤْمِنُ",
+          "number": 6,
+          "translation": "The Guardian of Faith",
+          "transliteration": "Al Mu'min"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muhaimin.mp3",
+          "meaning": "The One who witnesses the saying and deeds of His creatures.",
+          "name": "الْمُهَيْمِنُ",
+          "number": 7,
+          "translation": "The Guardian",
+          "transliteration": "Al Muhaymin"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/aziz.mp3",
+          "meaning": "The strong, the defeater who is not defeated.",
+          "name": "الْعَزِيزُ",
+          "number": 8,
+          "translation": "The Almighty",
+          "transliteration": "Al Azeez"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/jabbar.mp3",
+          "meaning": "The One that nothing happens in His dominion except that which He willed.",
+          "name": "الْجَبَّارُ",
+          "number": 9,
+          "translation": "The Compeller",
+          "transliteration": "Al Jabbaar"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/mutakabbir.mp3",
+          "meaning": "The Supreme, The One who is supremely great and above all creation.",
+          "name": "الْمُتَكَبِّرُ",
+          "number": 10,
+          "translation": "The Supreme",
+          "transliteration": "Al Mutakabbir"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/khaliq.mp3",
+          "meaning": "The One who brings everything from non-existence to existence.",
+          "name": "الْخَالِقُ",
+          "number": 11,
+          "translation": "The Creator",
+          "transliteration": "Al Khaaliq"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/bari.mp3",
+          "meaning": "The Maker, The Creator who has the power to materialize and proportion His creation.",
+          "name": "الْبَارِئُ",
+          "number": 12,
+          "translation": "The Maker of Order",
+          "transliteration": "Al Baari"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/musawwir.mp3",
+          "meaning": "The Fashioner, The One who forms His creatures in different shapes and forms.",
+          "name": "الْمُصَوِّرُ",
+          "number": 13,
+          "translation": "The Shaper of Beauty",
+          "transliteration": "Al Musawwir"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/ghaffar.mp3",
+          "meaning": "The One who forgives the sins of His slaves time and time again.",
+          "name": "الْغَفَّارُ",
+          "number": 14,
+          "translation": "The Forgiving",
+          "transliteration": "Al Ghaffaar"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/qahhar.mp3",
+          "meaning": "The Subduer, The One who has perfect Power and absolute control over all things.",
+          "name": "الْقَهَّارُ",
+          "number": 15,
+          "translation": "The Subduer",
+          "transliteration": "Al Qahhaar"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/wahhab.mp3",
+          "meaning": "The One who is Generous in giving plenty without any return.",
+          "name": "الْوَهَّابُ",
+          "number": 16,
+          "translation": "The Bestower",
+          "transliteration": "Al Wahhaab"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/razzaq.mp3",
+          "meaning": "The One who provides all the creatures their needs.",
+          "name": "الرَّزَّاقُ",
+          "number": 17,
+          "translation": "The Provider",
+          "transliteration": "Ar Razzaaq"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/fattah.mp3",
+          "meaning": "The One who opens for His slaves the closed worldly and religious matters.",
+          "name": "الْفَتَّاحُ",
+          "number": 18,
+          "translation": "The Opener",
+          "transliteration": "Al Fattaah"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/alim.mp3",
+          "meaning": "The One nothing is absent from His knowledge.",
+          "name": "اَلْعَلِيْمُ",
+          "number": 19,
+          "translation": "The All-Knowing",
+          "transliteration": "Al 'Aleem"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/qabid.mp3",
+          "meaning": "The One who constricts the sustenance by His wisdom.",
+          "name": "الْقَابِضُ",
+          "number": 20,
+          "translation": "The Constrictor",
+          "transliteration": "Al Qaabid"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/basit.mp3",
+          "meaning": "The One who expands and widens.",
+          "name": "الْبَاسِطُ",
+          "number": 21,
+          "translation": "The Expander",
+          "transliteration": "Al Baasit"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/khafid.mp3",
+          "meaning": "The One who lowers whoever He willed by His Destruction.",
+          "name": "الْخَافِضُ",
+          "number": 22,
+          "translation": "The Abaser",
+          "transliteration": "Al Khaafid"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/rafi.mp3",
+          "meaning": "The One who raises whoever He willed by His endowment.",
+          "name": "الرَّافِعُ",
+          "number": 23,
+          "translation": "The Exalter",
+          "transliteration": "Ar Raafi'"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muizz.mp3",
+          "meaning": "He gives esteem to whoever He willed, hence there is no one to degrade Him.",
+          "name": "الْمُعِزُّ",
+          "number": 24,
+          "translation": "The Bestower of Honour",
+          "transliteration": "Al Mu'iz"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/mudhill.mp3",
+          "meaning": "The One who degrades whoever he willed, hence there is no one to give him esteem.",
+          "name": "المُذِلُّ",
+          "number": 25,
+          "translation": "The Humiliator",
+          "transliteration": "Al Mudhil"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/sami.mp3",
+          "meaning": "The One who Hears all things that are heard by His Eternal Hearing without an ear, instrument or organ.",
+          "name": "السَّمِيعُ",
+          "number": 26,
+          "translation": "The All-Hearing",
+          "transliteration": "As Samee'"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/basir.mp3",
+          "meaning": "The One who Sees all things that are seen by His Eternal Seeing without a pupil or any other instrument.",
+          "name": "الْبَصِيرُ",
+          "number": 27,
+          "translation": "The All-Seeing",
+          "transliteration": "Al Baseer"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/hakam.mp3",
+          "meaning": "The One who is the judge, the arbitrator, the One who has the complete authority to decide between the creatures.",
+          "name": "الْحَكَمُ",
+          "number": 28,
+          "translation": "The Judge",
+          "transliteration": "Al Hakam"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/adl.mp3",
+          "meaning": "The One who is entitled to do what He does.",
+          "name": "الْعَدْلُ",
+          "number": 29,
+          "translation": "The Just",
+          "transliteration": "Al 'Adl"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/latif.mp3",
+          "meaning": "The One who is kind to His slaves and endows upon them.",
+          "name": "اللَّطِيفُ",
+          "number": 30,
+          "translation": "The Subtle One",
+          "transliteration": "Al Lateef"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/khabir.mp3",
+          "meaning": "The One who knows the truth of things.",
+          "name": "الْخَبِيرُ",
+          "number": 31,
+          "translation": "The All-Aware",
+          "transliteration": "Al Khabeer"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/halim.mp3",
+          "meaning": "The One who delays the punishment for those who deserve it and then He might forgive them.",
+          "name": "الْحَلِيمُ",
+          "number": 32,
+          "translation": "The Forbearing",
+          "transliteration": "Al Haleem"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/azim.mp3",
+          "meaning": "The One deserving the attributes of Exaltment, Glory, Extolement, and complete Majesty.",
+          "name": "الْعَظِيمُ",
+          "number": 33,
+          "translation": "The Magnificent",
+          "transliteration": "Al 'Azeem"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/ghafur.mp3",
+          "meaning": "The One who forgives a lot.",
+          "name": "الْغَفُورُ",
+          "number": 34,
+          "translation": "The Great Forgiver",
+          "transliteration": "Al Ghafoor"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/shakur.mp3",
+          "meaning": "The One who gives a lot of reward for a little obedience.",
+          "name": "الشَّكُورُ",
+          "number": 35,
+          "translation": "The Rewarder of Thankfulness",
+          "transliteration": "Ash Shakoor"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/ali.mp3",
+          "meaning": "The One who is clear from the attributes of the creatures.",
+          "name": "الْعَلِيُّ",
+          "number": 36,
+          "translation": "The Most High",
+          "transliteration": "Al 'Aliyy"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/kabir.mp3",
+          "meaning": "The One who is greater than everything in status.",
+          "name": "الْكَبِيرُ",
+          "number": 37,
+          "translation": "The Most Great",
+          "transliteration": "Al Kabeer"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/hafiz.mp3",
+          "meaning": "The One who protects whatever and whoever He willed to protect.",
+          "name": "الْحَفِيظُ",
+          "number": 38,
+          "translation": "The Preserver",
+          "transliteration": "Al Hafeez"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muqit.mp3",
+          "meaning": "The One who has the Power.",
+          "name": "المُقيِت",
+          "number": 39,
+          "translation": "The Nourisher",
+          "transliteration": "Al Muqeet"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/hasib.mp3",
+          "meaning": "The One who gives the satisfaction.",
+          "name": "الْحسِيبُ",
+          "number": 40,
+          "translation": "The Reckoner",
+          "transliteration": "Al Haseeb"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/jalil.mp3",
+          "meaning": "The One who is attributed with greatness of Power and Glory of status.",
+          "name": "الْجَلِيلُ",
+          "number": 41,
+          "translation": "The Majestic",
+          "transliteration": "Al Jaleel"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/karim.mp3",
+          "meaning": "The One who is clear from abjectness.",
+          "name": "الْكَرِيمُ",
+          "number": 42,
+          "translation": "The Generous",
+          "transliteration": "Al Kareem"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/raqib.mp3",
+          "meaning": "The One that nothing is absent from Him.",
+          "name": "الرَّقِيبُ",
+          "number": 43,
+          "translation": "The Watchful One",
+          "transliteration": "Ar Raqeeb"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/mujib.mp3",
+          "meaning": "The One who answers the one in need if he asks Him and rescues the yearner if he calls upon Him.",
+          "name": "الْمُجِيبُ",
+          "number": 44,
+          "translation": "The Responder to Prayer",
+          "transliteration": "Al Mujeeb"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/wasi.mp3",
+          "meaning": "The Knowledgeable; The One nothing is absent from His knowledge.",
+          "name": "الْوَاسِعُ",
+          "number": 45,
+          "translation": "The All-Encompassing",
+          "transliteration": "Al Waasi'"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/hakim.mp3",
+          "meaning": "The One who is correct in His doings.",
+          "name": "الْحَكِيمُ",
+          "number": 46,
+          "translation": "The Perfectly Wise",
+          "transliteration": "Al Hakeem"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/wadud.mp3",
+          "meaning": "The One who loves His believing slaves and His believing slaves love Him.",
+          "name": "الْوَدُودُ",
+          "number": 47,
+          "translation": "The Loving One",
+          "transliteration": "Al Wudood"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/majeed.mp3",
+          "meaning": "The One who is with perfect Power, High Status, Compassion, Generosity and Kindness.",
+          "name": "الْمَجِيدُ",
+          "number": 48,
+          "translation": "The Most Glorious One",
+          "transliteration": "Al Majeed"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/baith.mp3",
+          "meaning": "The One who resurrects His slaves after death for reward and/or punishment.",
+          "name": "الْبَاعِثُ",
+          "number": 49,
+          "translation": "The Resurrector",
+          "transliteration": "Al Baa'ith"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/shahid.mp3",
+          "meaning": "The Witness, The One from whom nothing is hidden.",
+          "name": "الشَّهِيدُ",
+          "number": 50,
+          "translation": "The Witness",
+          "transliteration": "Ash Shaheed"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/haqq.mp3",
+          "meaning": "The One who truly exists.",
+          "name": "الْحَقُّ",
+          "number": 51,
+          "translation": "The Truth",
+          "transliteration": "Al Haqq"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/wakil.mp3",
+          "meaning": "The Trustee, The One who is relied upon for all affairs.",
+          "name": "الْوَكِيلُ",
+          "number": 52,
+          "translation": "The Trustee",
+          "transliteration": "Al Wakeel"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/qawi.mp3",
+          "meaning": "The One with the complete Power.",
+          "name": "الْقَوِيُّ",
+          "number": 53,
+          "translation": "The Possessor of all strength",
+          "transliteration": "Al Qawiyy"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/matin.mp3",
+          "meaning": "The Firm, The One with steadfast power who never tires.",
+          "name": "الْمَتِينُ",
+          "number": 54,
+          "translation": "The Forceful",
+          "transliteration": "Al Mateen"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/waliy.mp3",
+          "meaning": "The Protecting Friend, The One who supports and manages the affairs of His servants.",
+          "name": "الْوَلِيُّ",
+          "number": 55,
+          "translation": "The Protector",
+          "transliteration": "Al Waliyy"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/hamid.mp3",
+          "meaning": "The praised One who deserves to be praised.",
+          "name": "الْحَمِيدُ",
+          "number": 56,
+          "translation": "The Praiseworthy",
+          "transliteration": "Al Hameed"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muhsi.mp3",
+          "meaning": "The One who the count of things are known to him.",
+          "name": "الْمُحْصِي",
+          "number": 57,
+          "translation": "The Reckoner",
+          "transliteration": "Al Muhsi"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/mubdi.mp3",
+          "meaning": "The One who started the human being. That is, He created him.",
+          "name": "الْمُبْدِئُ",
+          "number": 58,
+          "translation": "The Originator",
+          "transliteration": "Al Mubdi"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muid.mp3",
+          "meaning": "The One who brings back the creatures after death.",
+          "name": "الْمُعِيدُ",
+          "number": 59,
+          "translation": "The Restorer",
+          "transliteration": "Al Mu'eed"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muhyi.mp3",
+          "meaning": "The One who took out a living human from semen that does not have a soul.",
+          "name": "الْمُحْيِي",
+          "number": 60,
+          "translation": "The Giver of Life",
+          "transliteration": "Al Muhiy"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/mumit.mp3",
+          "meaning": "The One who renders the living dead.",
+          "name": "اَلْمُمِيتُ",
+          "number": 61,
+          "translation": "The Bringer of Death",
+          "transliteration": "Al Mumeet"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/hayy.mp3",
+          "meaning": "The One attributed with a life that is neither born nor is it coming to an end.",
+          "name": "الْحَيُّ",
+          "number": 62,
+          "translation": "The Ever-Living",
+          "transliteration": "Al Haiyy"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/qayyum.mp3",
+          "meaning": "The One who remains and does not end.",
+          "name": "الْقَيُّومُ",
+          "number": 63,
+          "translation": "The Self-Sustaining",
+          "transliteration": "Al Qayyoom"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/wajid.mp3",
+          "meaning": "The Rich who is never poor. Al-Wajd is Richness.",
+          "name": "الْوَاجِدُ",
+          "number": 64,
+          "translation": "The Finder",
+          "transliteration": "Al Waajid"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/majid.mp3",
+          "meaning": "The One who is Majid.",
+          "name": "الْمَاجِدُ",
+          "number": 65,
+          "translation": "The Most Glorious",
+          "transliteration": "Al Maajid"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/wahid.mp3",
+          "meaning": "The One without a partner.",
+          "name": "الْواحِدُ",
+          "number": 66,
+          "translation": "The Only One",
+          "transliteration": "Al Waahid"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/ahad.mp3",
+          "meaning": "The One who is unique in His essence and attributes.",
+          "name": "اَلاَحَدُ",
+          "number": 67,
+          "translation": "The Unique",
+          "transliteration": "Al Ahad"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/samad.mp3",
+          "meaning": "The Master who is relied upon in matters and reverted to in ones needs.",
+          "name": "الصَّمَدُ",
+          "number": 68,
+          "translation": "The Eternal",
+          "transliteration": "As Samad"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/qadir.mp3",
+          "meaning": "The One attributed with Power.",
+          "name": "الْقَادِرُ",
+          "number": 69,
+          "translation": "The Capable",
+          "transliteration": "Al Qaadir"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muqtadir.mp3",
+          "meaning": "The One with the perfect Power that nothing is withheld from Him.",
+          "name": "الْمُقْتَدِرُ",
+          "number": 70,
+          "translation": "The Creator of all power",
+          "transliteration": "Al Muqtadir"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muqaddim.mp3",
+          "meaning": "The One who puts things in their right place. He makes ahead what He wills.",
+          "name": "الْمُقَدِّمُ",
+          "number": 71,
+          "translation": "The Expediter",
+          "transliteration": "Al Muqaddim"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muakhkhir.mp3",
+          "meaning": "The One who puts things in their right place. He makes behind what He wills.",
+          "name": "الْمُؤَخِّرُ",
+          "number": 72,
+          "translation": "The Delayer",
+          "transliteration": "Al Mu'akhir"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/awwal.mp3",
+          "meaning": "The One whose Existence is without a beginning.",
+          "name": "الأوَّلُ",
+          "number": 73,
+          "translation": "The First",
+          "transliteration": "Al Awwal"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/akhir.mp3",
+          "meaning": "The One whose Existence is without an end.",
+          "name": "الآخِرُ",
+          "number": 74,
+          "translation": "The Last",
+          "transliteration": "Al Aakhir"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/zahir.mp3",
+          "meaning": "The One that nothing is above Him and nothing is underneath Him, hence He exists without a place.",
+          "name": "الظَّاهِرُ",
+          "number": 75,
+          "translation": "The Manifest",
+          "transliteration": "Az Zaahir"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/batin.mp3",
+          "meaning": "The One that nothing is above Him and nothing is underneath Him, hence He exists without a place.",
+          "name": "الْبَاطِنُ",
+          "number": 76,
+          "translation": "The Hidden",
+          "transliteration": "Al Baatin"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/wali.mp3",
+          "meaning": "The One who owns things and manages them.",
+          "name": "الْوَالِي",
+          "number": 77,
+          "translation": "The Governor",
+          "transliteration": "Al Waali"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muta_ali.mp3",
+          "meaning": "The One who is clear from the attributes of the creation.",
+          "name": "الْمُتَعَالِي",
+          "number": 78,
+          "translation": "The Self Exalted",
+          "transliteration": "Al Muta'ali"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/barr.mp3",
+          "meaning": "The One who is kind to His creatures, who covered them with His sustenance and specified whoever He willed among them by His support, protection, and special mercy.",
+          "name": "الْبَرُّ",
+          "number": 79,
+          "translation": "The Source of All Goodness",
+          "transliteration": "Al Barr"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/tawwab.mp3",
+          "meaning": "The One who grants repentance to whoever He willed among His creatures and accepts his repentance.",
+          "name": "التَّوَابُ",
+          "number": 80,
+          "translation": "The Acceptor of Repentance",
+          "transliteration": "At Tawwaab"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muntaqim.mp3",
+          "meaning": "The One who victoriously prevails over His enemies and punishes them for their sins.",
+          "name": "الْمُنْتَقِمُ",
+          "number": 81,
+          "translation": "The Avenger",
+          "transliteration": "Al Muntaqim"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/afuw.mp3",
+          "meaning": "The One with wide forgiveness.",
+          "name": "العَفُوُّ",
+          "number": 82,
+          "translation": "The Pardoner",
+          "transliteration": "Al Afuww"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/rauf.mp3",
+          "meaning": "The One with extreme Mercy. The Mercy of Allah is His will to endow upon whoever He willed among His creatures.",
+          "name": "الرَّؤُوفُ",
+          "number": 83,
+          "translation": "The Most Kind",
+          "transliteration": "Ar Ra'oof"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/malik_ul_mulk.mp3",
+          "meaning": "The One who controls the Dominion and gives dominion to whoever He willed.",
+          "name": "مَالِكُ الْمُلْكِ",
+          "number": 84,
+          "translation": "Master of the Kingdom",
+          "transliteration": "Maalik Ul Mulk"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/dhu_l_jalali_wal_ikram.mp3",
+          "meaning": "The One who deserves to be Exalted and not denied.",
+          "name": "ذُوالْجَلاَلِ وَالإكْرَامِ",
+          "number": 85,
+          "translation": "Lord of Majesty and Bounty",
+          "transliteration": "Dhu Al Jalaali Wa Al Ikraam"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/muqsit.mp3",
+          "meaning": "The One who is Just in His judgment.",
+          "name": "الْمُقْسِطُ",
+          "number": 86,
+          "translation": "The Equitable",
+          "transliteration": "Al Muqsit"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/jami.mp3",
+          "meaning": "The One who gathers the creatures on a day that there is no doubt about, that is the Day of Judgment.",
+          "name": "الْجَامِعُ",
+          "number": 87,
+          "translation": "The Gatherer",
+          "transliteration": "Al Jaami'"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/ghaniy.mp3",
+          "meaning": "The One who does not need the creation.",
+          "name": "الْغَنِيُّ",
+          "number": 88,
+          "translation": "The Self-Sufficient",
+          "transliteration": "Al Ghaniyy"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/mughni.mp3",
+          "meaning": "The One who satisfies the necessities of the creatures.",
+          "name": "الْمُغْنِي",
+          "number": 89,
+          "translation": "The Enricher",
+          "transliteration": "Al Mughi"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/mani.mp3",
+          "meaning": "The Supporter who protects and gives victory to His pious believers.",
+          "name": "اَلْمَانِعُ",
+          "number": 90,
+          "translation": "The Preventer of harm",
+          "transliteration": "Al Maani'"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/darr.mp3",
+          "meaning": "The One who makes harm reach to whoever He willed and benefit to whoever He willed.",
+          "name": "الضَّارَّ",
+          "number": 91,
+          "translation": "The Harmer",
+          "transliteration": "Ad Daaarr"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/nafi.mp3",
+          "meaning": "The One who gives benefit to whoever He willed.",
+          "name": "النَّافِعُ",
+          "number": 92,
+          "translation": "The Benefactor",
+          "transliteration": "An Naafi'"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/nur.mp3",
+          "meaning": "The One who guides.",
+          "name": "النُّورُ",
+          "number": 93,
+          "translation": "The Light",
+          "transliteration": "An Noor"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/hadi.mp3",
+          "meaning": "The One who guides.",
+          "name": "الْهَادِي",
+          "number": 94,
+          "translation": "The Guider",
+          "transliteration": "Al Haadi"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/badi.mp3",
+          "meaning": "The One who created the creation and formed it without any preceding example.",
+          "name": "الْبَدِيعُ",
+          "number": 95,
+          "translation": "The Incomparable Originator",
+          "transliteration": "Al Badi'"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/baqi.mp3",
+          "meaning": "The One that the state of non-existence is impossible for Him.",
+          "name": "اَلْبَاقِي",
+          "number": 96,
+          "translation": "The Everlasting One",
+          "transliteration": "Al Baaqi"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/warith.mp3",
+          "meaning": "The One whose Existence remains.",
+          "name": "الْوَارِثُ",
+          "number": 97,
+          "translation": "The Inheritor",
+          "transliteration": "Al Waarith"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/rashid.mp3",
+          "meaning": "The One who guides.",
+          "name": "الرَّشِيدُ",
+          "number": 98,
+          "translation": "The Most Righteous Guide",
+          "transliteration": "Ar Rasheed"
+        },
+        {
+          "audio": "/audio/asma-ul-husna/sabur.mp3",
+          "meaning": "The One who does not quickly punish the sinners.",
+          "name": "الصَّبُورُ",
+          "number": 99,
+          "translation": "The Patient One",
+          "transliteration": "As Saboor"
+        }
+      ],
+      "recitation_benefits": "Reciting and understanding these names brings one closer to Allah and is a means of worship and remembrance (dhikr)",
+      "title": "The Beautiful Names of Allah",
+      "total": 99
+    },
+    "status": "success"
+  }
+}

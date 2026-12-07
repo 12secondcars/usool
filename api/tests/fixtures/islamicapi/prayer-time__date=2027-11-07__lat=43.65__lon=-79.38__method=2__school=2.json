@@ -1,0 +1,106 @@
+{
+  "request": {
+    "params": {
+      "date": "2027-11-07",
+      "lat": "43.65",
+      "lon": "-79.38",
+      "method": "2",
+      "school": "2"
+    },
+    "path": "/api/v1/prayer-time/"
+  },
+  "response": {
+    "code": 200,
+    "data": {
+      "date": {
+        "gregorian": {
+          "date": "2027-11-07",
+          "day": "07",
+          "designation": {
+            "abbreviated": "AD",
+            "expanded": "Anno Domini"
+          },
+          "format": "YYYY-MM-DD",
+          "month": {
+            "en": "November",
+            "number": 11
+          },
+          "weekday": {
+            "en": "Sunday"
+          },
+          "year": "2027"
+        },
+        "hijri": {
+          "adjustedHolidays": [],
+          "date": "1449-06-08",
+          "day": "8",
+          "designation": {
+            "abbreviated": "AH",
+            "expanded": "Anno Hegirae"
+          },
+          "format": "YYYY-MM-DD",
+          "holidays": [],
+          "method": "UAQ",
+          "month": {
+            "ar": "جُمَادَىٰ ٱلثَّانِيَة",
+            "days": 29,
+            "en": "Jumada al-Thani",
+            "number": 6
+          },
+          "shift": 0,
+          "weekday": {
+            "ar": "الأحد",
+            "en": "Sunday"
+          },
+          "year": "1449"
+        },
+        "readable": "07 Nov 2027",
+        "timestamp": "1825545600"
+      },
+      "prohibited_times": {
+        "noon": {
+          "end": "13:01",
+          "start": "12:51"
+        },
+        "sunrise": {
+          "end": "08:16",
+          "start": "08:01"
+        },
+        "sunset": {
+          "end": "18:01",
+          "start": "17:46"
+        }
+      },
+      "qibla": {
+        "direction": {
+          "clockwise": true,
+          "degrees": 54.58,
+          "from": "North"
+        },
+        "distance": {
+          "unit": "km",
+          "value": 10495.83
+        }
+      },
+      "times": {
+        "Asr": "16:19",
+        "Dhuhr": "13:01",
+        "Fajr": "06:40",
+        "Firstthird": "22:41",
+        "Imsak": "06:30",
+        "Isha": "19:22",
+        "Lastthird": "03:21",
+        "Maghrib": "18:01",
+        "Midnight": "01:01",
+        "Sunrise": "08:01",
+        "Sunset": "18:01"
+      },
+      "timezone": {
+        "abbreviation": "EST",
+        "name": "America/Toronto",
+        "utc_offset": "-05:00"
+      }
+    },
+    "status": "success"
+  }
+}

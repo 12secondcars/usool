@@ -1,0 +1,106 @@
+{
+  "request": {
+    "params": {
+      "date": "2027-06-21",
+      "lat": "30.04",
+      "lon": "31.24",
+      "method": "3",
+      "school": "1"
+    },
+    "path": "/api/v1/prayer-time/"
+  },
+  "response": {
+    "code": 200,
+    "data": {
+      "date": {
+        "gregorian": {
+          "date": "2027-06-21",
+          "day": "21",
+          "designation": {
+            "abbreviated": "AD",
+            "expanded": "Anno Domini"
+          },
+          "format": "YYYY-MM-DD",
+          "month": {
+            "en": "June",
+            "number": 6
+          },
+          "weekday": {
+            "en": "Monday"
+          },
+          "year": "2027"
+        },
+        "hijri": {
+          "adjustedHolidays": [],
+          "date": "1449-01-16",
+          "day": "16",
+          "designation": {
+            "abbreviated": "AH",
+            "expanded": "Anno Hegirae"
+          },
+          "format": "YYYY-MM-DD",
+          "holidays": [],
+          "method": "UAQ",
+          "month": {
+            "ar": "مُحَرَّم",
+            "days": 29,
+            "en": "Muharram",
+            "number": 1
+          },
+          "shift": 0,
+          "weekday": {
+            "ar": "الاثنين",
+            "en": "Monday"
+          },
+          "year": "1449"
+        },
+        "readable": "21 Jun 2027",
+        "timestamp": "1813536000"
+      },
+      "prohibited_times": {
+        "noon": {
+          "end": "12:57",
+          "start": "12:47"
+        },
+        "sunrise": {
+          "end": "06:09",
+          "start": "05:54"
+        },
+        "sunset": {
+          "end": "19:59",
+          "start": "19:44"
+        }
+      },
+      "qibla": {
+        "direction": {
+          "clockwise": true,
+          "degrees": 136.14,
+          "from": "North"
+        },
+        "distance": {
+          "unit": "km",
+          "value": 1286.58
+        }
+      },
+      "times": {
+        "Asr": "16:32",
+        "Dhuhr": "12:57",
+        "Fajr": "04:18",
+        "Firstthird": "23:18",
+        "Imsak": "04:08",
+        "Isha": "21:30",
+        "Lastthird": "02:36",
+        "Maghrib": "19:59",
+        "Midnight": "00:57",
+        "Sunrise": "05:54",
+        "Sunset": "19:59"
+      },
+      "timezone": {
+        "abbreviation": "EET",
+        "name": "Africa/Cairo",
+        "utc_offset": "+02:00"
+      }
+    },
+    "status": "success"
+  }
+}
