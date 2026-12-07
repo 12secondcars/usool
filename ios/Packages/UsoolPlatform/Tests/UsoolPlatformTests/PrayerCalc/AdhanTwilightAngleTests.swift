@@ -159,14 +159,6 @@ struct AdhanTwilightAngleTests {
     static let sweepNorth = [0, 21.42, 35, 43.65, 47.5, 48, 49.28, 51.5, 53.55, 55, 58, 60, 62, 63.75]
     static let sweepSouth = [-33.92, -47.5, -50, -53.16, -55]
 
-    /// Recorded for Josh (H-36), not tuned. Where the sun only just reaches the ʿIshaʾ angle, Adhan's one-step
-    /// solution for that angle can put ʿIshaʾ well before the sun gets there: Egyptian, 58°N, 14 Aug 2027 (day 225)
-    /// gives 10:34 PM with the sun 13.4° below the horizon, not 17.5°. That is earlier than the twilight-angle bound
-    /// (10:51 PM), so Adhan keeps it, and the note rightly does not name the rule. The twilight angle's looser bound
-    /// lets more of these through than the seventh of the night did: on a grid from 40° to 66° north and south
-    /// (every 0.25°, five methods, 2027) 24 ʿIshaʾ days, against 7 with the old rule; none for Fajr.
-    static let knownAngleMisses: [AdhanPrayerCalculator.Method: [String]] = [.egyptian: ["58.0° day 225 ʿIshaʾ"]]
-
     /// One prayer of one day in the sweep: the device's time, the twilight-angle bound worked out from the day's own
     /// sunrise, Maghrib and next sunrise, the method's angle, and whether the note names the prayer.
     struct Judged {
@@ -179,8 +171,9 @@ struct AdhanTwilightAngleTests {
 
     /// Judges one prayer of one day against the sun. Where the sun is well short of the angle at the device's time,
     /// the angle cannot have given that time: if it is the rule's bound, the rule gave it; if not, Adhan's angle
-    /// solution missed (recorded above). Where the sun is at the angle and the time is minutes from the rule's
-    /// bound, the angle gave it. Anything between is too close to call and is counted, not judged.
+    /// solution missed and the device's guard let it through (`AdhanAngleGuardTests`). Where the sun is at the angle
+    /// and the time is minutes from the rule's bound, the angle gave it. Anything between is too close to call and is
+    /// counted, not judged.
     static func judge(_ prayer: Judged, latitude: Double, longitude: Double, into tally: inout Tally) {
         let (label, angle, noted) = (prayer.label, prayer.angle, prayer.noted)
         let altitude = sunAltitude(at: prayer.time, latitude: latitude, longitude: longitude)
@@ -206,7 +199,10 @@ struct AdhanTwilightAngleTests {
     func noteIsExact(method: AdhanPrayerCalculator.Method) throws {
         let tally = try sweep(method)
         #expect(tally.wrong.isEmpty, "\(tally.wrong.count) wrong, first: \(tally.wrong.prefix(5))")
-        #expect(tally.angleMisses == Self.knownAngleMisses[method] ?? [])
+        // Egyptian, 58°N, 14 Aug 2027 (day 225) was one, before the guard (doubt review, 7 Dec 2026).
+        #expect(tally.angleMisses.isEmpty, "\(tally.angleMisses)")
+        // 55°S, ISNA, 21 Jan 2027 was out of order (ʿIshaʾ before Maghrib), before the guard.
+        #expect(tally.outOfOrder == 0, "\(tally.outOfOrder) days out of order")
         // Both answers occur, and almost every prayer is judged.
         #expect(tally.rule > 100, "\(tally.rule) times from the rule")
         #expect(tally.sun > 1_000, "\(tally.sun) times from the sun")
@@ -234,7 +230,7 @@ struct AdhanTwilightAngleTests {
             for (offset, pair) in zip(days, days.dropFirst()).enumerated() {
                 guard let today = pair.0, let tomorrow = pair.1 else { continue }
                 let order = [today.fajr, today.sunrise, today.zuhr, today.asr, today.maghrib, today.isha]
-                // The domain refuses a day out of order (AdhanNightTests.knownOutOfOrder), so it is never shown.
+                // The domain refuses a day out of order, so it is never shown; none is left (AdhanNightTests).
                 guard zip(order, order.dropFirst()).allSatisfy({ $0 < $1 }) else {
                     tally.outOfOrder += 1
                     continue

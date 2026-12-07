@@ -48,17 +48,22 @@ public struct AdhanPrayerCalculator: Sendable {
     ///
     /// At every latitude the high-latitude rule is Adhan's twilight angle (H-36 (b), Josh, 7 Dec 2026): Fajr no
     /// earlier than sunrise less angle/60 of the night, and ʿIshaʾ no later than Maghrib plus angle/60 of it, the
-    /// night being Maghrib to the next sunrise (a quarter of it for ISNA's 15°). Nil when `date` lacks a year,
-    /// month or day, or when the sun does not rise and set that day and rise again the next morning (around polar
-    /// day and polar night): nothing is invented.
+    /// night being Maghrib to the next sunrise (a quarter of it for ISNA's 15°). Each Fajr and ʿIshaʾ that Adhan
+    /// works out from the method's angle is checked against the sun, and where the sun has not reached the angle the
+    /// day shows the rule's limit instead, noted (`guarded`). Both ʿAsr runs are checked alike; Fajr and ʿIshaʾ come
+    /// from the standard one, as the API's do.
+    ///
+    /// Nil when `date` lacks a year, month or day, when the sun does not rise and set that day and rise again the
+    /// next morning (around polar day and polar night), or when a time the sun has not reached cannot be replaced
+    /// because Adhan has no times for the next day (`guarded`): nothing is invented.
     public func day(
         on date: DateComponents, latitude: Double, longitude: Double, timeZone: TimeZone, method: Method
     ) -> Day? {
         guard let request = Request(
                   date: date, latitude: latitude, longitude: longitude, timeZone: timeZone, method: method
               ),
-              let standard = Self.adhanRun(request, asr: .standard),
-              let hanafi = Self.adhanRun(request, asr: .hanafi)
+              let standard = Self.adhanRun(request, asr: .standard).flatMap({ Self.guarded($0, request) }),
+              let hanafi = Self.adhanRun(request, asr: .hanafi).flatMap({ Self.guarded($0, request) })
         else { return nil }
         return Day(
             fajr: standard.fajr, sunrise: standard.sunrise, zuhr: standard.zuhr, asr: standard.asr,
@@ -74,7 +79,8 @@ public struct AdhanPrayerCalculator: Sendable {
 
     /// What `day(on:)` hands Adhan: the place, the date Adhan reads for the civil date (`solarDay`), and the method.
     struct Request {
-        let coordinates: Coordinates
+        let latitude: Double
+        let longitude: Double
         let adhanDate: DateComponents
         let method: Method
 
@@ -82,9 +88,23 @@ public struct AdhanPrayerCalculator: Sendable {
         init?(date: DateComponents, latitude: Double, longitude: Double, timeZone: TimeZone, method: Method) {
             guard let adhanDate = AdhanPrayerCalculator.solarDay(for: date, longitude: longitude, in: timeZone)
             else { return nil }
-            coordinates = Coordinates(latitude: latitude, longitude: longitude)
+            self.latitude = latitude
+            self.longitude = longitude
             self.adhanDate = adhanDate
             self.method = method
+        }
+
+        var coordinates: Coordinates { Coordinates(latitude: latitude, longitude: longitude) }
+
+        /// The day after `adhanDate`, as Adhan counts it for the next sunrise: the next UTC day.
+        var nextAdhanDate: DateComponents? {
+            var utc = Calendar(identifier: .gregorian)
+            guard let zone = TimeZone(secondsFromGMT: 0) else { return nil }
+            utc.timeZone = zone
+            guard let today = utc.date(from: adhanDate),
+                  let next = utc.date(byAdding: .day, value: 1, to: today)
+            else { return nil }
+            return utc.dateComponents([.year, .month, .day], from: next)
         }
     }
 
@@ -130,6 +150,90 @@ public struct AdhanPrayerCalculator: Sendable {
         return utc.dateComponents([.year, .month, .day], from: civilNoon.addingTimeInterval(longitude / 15 * 3_600))
     }
 
+    /// How far short of a method's angle, in degrees, the sun may be at a Fajr or ʿIshaʾ that Adhan worked out from
+    /// that angle before `guarded` sets the time aside. The doubt review of 7 Dec 2026 chose it. Where Adhan's angle
+    /// solution is right, the sun at its time is within about 0.15° of the angle: the time is rounded to the minute,
+    /// half a minute either way, and the sun moves at most 0.25° a minute; `SunAltitude` is good to about 0.02°.
+    /// Where the solution is wrong, the sun is degrees short. Scans from the equator to 66° north and south (five
+    /// methods, 2026 to 2035 from 30°, 7 Dec 2026) found right solutions at most 0.13° short and wrong ones at least
+    /// 2.8° short, so the margin neither sets aside a right time nor lets a wrong one through.
+    static let angleMargin = 0.5
+
+    /// The device's rule's limits for one day, rounded to the minute as Adhan rounds: Fajr no earlier, ʿIshaʾ no
+    /// later. `isha` is nil where ʿIshaʾ is an interval after Maghrib (Umm al-Qura), which no rule bounds.
+    struct Limits: Hashable, Sendable {
+        let fajr: Date
+        let isha: Date?
+    }
+
+    /// `run` with each Fajr and ʿIshaʾ that Adhan worked out from an angle checked against the sun itself
+    /// (`SunAltitude`). Adhan solves for the angle in one step, and where the sun only just reaches it, that step can
+    /// land well short of it: ʿIshaʾ hours early, while the sun has not got there, or Fajr long after it has
+    /// (doubt review, 7 Dec 2026). Where the rule did not set the time and the sun there is more than `angleMargin`
+    /// short of the angle, the time becomes the rule's limit (`limits`) and the note says the rule set it. A sun that
+    /// only just reaches the angle does so near the middle of the night, after the ʿIshaʾ limit and before the Fajr
+    /// limit, so the limit is the rule's answer for that night. Nothing else in the run changes.
+    ///
+    /// Nil, so the day is refused, when a time has missed and Adhan has no times for the next day to find the night
+    /// from (the last day before the sun stops setting or rising): nothing is invented.
+    static func guarded(_ run: Run, _ request: Request) -> Run? {
+        let parameters = request.method.parameters(asr: .standard)
+        func short(_ time: Date, of angle: Double) -> Bool {
+            SunAltitude.degrees(at: time, latitude: request.latitude, longitude: request.longitude)
+                > -angle + angleMargin
+        }
+        let ruleFajr = run.highLatitude?.fajr ?? false
+        let ruleIsha = run.highLatitude?.isha ?? false
+        let fajrMissed = !ruleFajr && short(run.fajr, of: parameters.fajrAngle)
+        let ishaMissed = parameters.ishaInterval == 0 && !ruleIsha && short(run.isha, of: parameters.ishaAngle)
+        guard fajrMissed || ishaMissed else { return run }
+        guard let limits = limits(request) else { return nil }
+        var isha = run.isha
+        if ishaMissed {
+            guard let limit = limits.isha else { return nil }
+            isha = limit
+        }
+        return Run(
+            fajr: fajrMissed ? limits.fajr : run.fajr, sunrise: run.sunrise, zuhr: run.zuhr, asr: run.asr,
+            maghrib: run.maghrib, isha: isha,
+            highLatitude: HighLatitude(rule: rule, fajr: ruleFajr || fajrMissed, isha: ruleIsha || ishaMissed)
+        )
+    }
+
+    /// The device's rule's limits for `request`, worked out as Adhan's `PrayerTimes` works out its bounds: the night
+    /// is Maghrib to the next sunrise (Adhan's own, to the second, from a run that does not round), Fajr is no earlier
+    /// than sunrise less the rule's share of it and ʿIshaʾ no later than Maghrib plus that share (angle/60 for the
+    /// twilight angle). Adhan's presets for the five methods add no minutes to Fajr, sunrise, Maghrib or ʿIshaʾ (only
+    /// Zuhr's +1), so these are rounded as they stand. Where the rule set a time, Adhan's time is this limit to the
+    /// second (`AdhanAngleGuardTests`). Nil when Adhan has no times for this day or the next.
+    static func limits(_ request: Request) -> Limits? {
+        var exact = request.method.parameters(asr: .standard)
+        exact.rounding = .none
+        guard let next = request.nextAdhanDate,
+              let today = PrayerTimes(
+                  coordinates: request.coordinates, date: request.adhanDate, calculationParameters: exact
+              ),
+              let tomorrow = PrayerTimes(coordinates: request.coordinates, date: next, calculationParameters: exact)
+        else { return nil }
+        let night = tomorrow.sunrise.timeIntervalSince(today.maghrib)
+        let fajr = today.sunrise.addingTimeInterval(-(rule.portion(of: exact.fajrAngle) * night))
+        let isha = exact.ishaInterval == 0
+            ? today.maghrib.addingTimeInterval(rule.portion(of: exact.ishaAngle) * night) : nil
+        return Limits(fajr: roundedAsAdhan(fajr), isha: isha.map(roundedAsAdhan))
+    }
+
+    /// `instant` rounded to the nearest minute the way Adhan rounds every time (`Rounding.nearest`): its UTC clock's
+    /// whole seconds, then up from 30.
+    static func roundedAsAdhan(_ instant: Date) -> Date {
+        var utc = Calendar(identifier: .gregorian)
+        guard let zone = TimeZone(secondsFromGMT: 0) else { return instant }
+        utc.timeZone = zone
+        var clock = utc.dateComponents([.year, .month, .day, .hour, .minute, .second], from: instant)
+        clock.minute = (clock.minute ?? 0) + Int((Double(clock.second ?? 0) / 60).rounded())
+        clock.second = 0
+        return utc.date(from: clock) ?? instant
+    }
+
     /// Whether the device's rule (`rule`) set Fajr or ʿIshaʾ in Adhan's run for `request` with ʿAsr by `asr`. It
     /// builds that run's parameters itself and names the rule they use, so the note cannot name another rule.
     /// Adhan does not say, so this asks it twice, to the second: once as configured, and once with the rule
@@ -166,6 +270,16 @@ public enum AdhanHighLatitudeRule: String, Sendable {
         case .middleOfTheNight: .middleOfTheNight
         case .seventhOfTheNight: .seventhOfTheNight
         case .twilightAngle: .twilightAngle
+        }
+    }
+
+    /// The share of the night the rule allows before sunrise for Fajr, or after Maghrib for ʿIshaʾ, for a method's
+    /// angle in degrees, as Adhan's `CalculationParameters.nightPortions` gives it.
+    func portion(of angle: Double) -> Double {
+        switch self {
+        case .middleOfTheNight: 1.0 / 2
+        case .seventhOfTheNight: 1.0 / 7
+        case .twilightAngle: angle / 60
         }
     }
 }

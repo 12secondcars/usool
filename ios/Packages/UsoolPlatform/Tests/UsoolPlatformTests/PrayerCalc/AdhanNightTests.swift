@@ -45,10 +45,9 @@ struct AdhanNightTests {
         return problems
     }
 
-    /// Days Adhan gives out of order in the sweeps below, recorded rather than left out (reported for H-04). On the
-    /// first morning the sun gets 15° below the horizon at 55°S, Adhan's angle solution puts ʿIshaʾ at 21:57, before
-    /// Maghrib at 22:05, under either rule. The domain refuses a day out of order, so that date shows no times.
-    static let knownOutOfOrder = ["-55.0 isna": ["1/21 out of order"]]
+    // No day in the sweeps below is out of order. The one there was (55°S, ISNA, 21 Jan 2027: Adhan's angle solution
+    // put ʿIshaʾ at 21:57, before Maghrib at 22:05, with the sun still above the horizon) now shows the rule's limit,
+    // just after midnight (`AdhanAngleGuardTests`, doubt review, 7 Dec 2026).
 
     /// Nights in the sweeps below whose Umm al-Qura ʿIshaʾ is at or after the next Fajr: the known gap recorded in
     /// `ummAlQuraShortSummerNights`, which with the twilight angle starts at 64.9° north and south.
@@ -68,9 +67,7 @@ struct AdhanNightTests {
         let problems = try nightProblems(
             latitude: latitude, longitude: Self.puntaArenas.longitude, zone: Self.puntaArenas.zone, method: method
         )
-        let known = (Self.knownOutOfOrder["\(latitude) \(method)"] ?? [])
-            + (Self.knownCrossings["\(latitude) \(method)"] ?? [])
-        #expect(problems == known, "\(problems.prefix(3))")
+        #expect(problems == Self.knownCrossings["\(latitude) \(method)"] ?? [], "\(problems.prefix(3))")
     }
 
     @Test("PR-8 48° to 65° north: every day of 2027 has times in order and each ʿIshaʾ is before the next Fajr",
