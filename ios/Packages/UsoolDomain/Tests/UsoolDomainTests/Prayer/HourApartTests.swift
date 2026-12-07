@@ -160,6 +160,15 @@ struct HourApartTests {
         #expect(try #require(build(device).day(for: date)) == api)
     }
 
+    /// The limit of Josh's "an hour apart" (H-36): other whole shifts are left as the API wrote them, as before.
+    @Test("Half an hour or two hours apart is not this rule: the API's day", arguments: [30, -30, 120, -120])
+    func otherShiftsKeepTheAPIsDay(_ shift: Int) throws {
+        let device = OffsetStub(base: Toronto.api, shift: shift)
+        _ = try deviceDay(device)
+        let api = try apiDay()
+        #expect(try #require(build(device).day(for: date)) == api)
+    }
+
     @Test("Fajr, ʿIshaʾ or ʿAsr an hour apart while sunrise, Zuhr and Maghrib agree: the API's day", arguments: [
         MoveCase(why: "Fajr earlier, ʿIshaʾ later", shift: 0, moves: [.fajr: -60, .isha: 60]),
         MoveCase(why: "Fajr later, ʿIshaʾ earlier", shift: 0, moves: [.fajr: 60, .isha: -60]),
