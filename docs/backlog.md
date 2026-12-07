@@ -672,7 +672,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** scheduling itself (G1-08, G1-09)
 - **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, tests
 
-#### G1-05 · High-latitude rule (PR-8) · ✅ merged 3 Dec 2026; doubt review in progress
+#### G1-05 · High-latitude rule (PR-8) · ✅ merged 3 Dec 2026; rule changed to Adhan's twilight angle on 7 Dec 2026 (H-36 (b), Josh); guard for too-early ʿIshaʾ on threshold nights in progress
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-03; H-04 (rule choice, conservative default meanwhile)
 - **Skills:** test-driven-development, source-driven-development, doubt-driven-development
 - **Read:** QA PR-8; PRD §11 Q4; CLAUDE.md "High latitudes"
