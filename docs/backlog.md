@@ -700,7 +700,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** none
 - **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, tests
 
-#### G1-07 · Prayer-time parity against recorded fixtures (QA §4.5) · 🟡 suite merged 3 Dec 2026; fixtures recorded 7 Dec 2026 (H-08 ✅); 81 of 129 city-days within ±2 min, 48 outside and reported (H-36)
+#### G1-07 · Prayer-time parity against recorded fixtures (QA §4.5) · ✅ 9 Dec 2026: fixtures recorded 7 Dec (H-08), suite restated on Josh's approval of 8 Dec (H-36 (c), QA §4.5), passes in the full gates at `8f01949`; ADR 023 (CONSTRAINTS wording) awaits Josh
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-03, G1-05, G1-20; H-08 (Josh records fixtures)
 - **Skills:** test-driven-development, debugging-and-error-recovery, doubt-driven-development
 - **Read:** QA §4.5; ARCHITECTURE §5.1 (parity)
