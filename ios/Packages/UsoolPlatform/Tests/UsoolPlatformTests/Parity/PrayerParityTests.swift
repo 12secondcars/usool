@@ -4,15 +4,17 @@ import Testing
 
 /// G1-07 · Prayer-time parity (QA §4.5, ARCHITECTURE §5.1): Adhan Swift on the device against the API.
 ///
-/// Expected values come only from the files read by `ParityCorpus`: Josh's recordings (H-08) once copied in, and
-/// the prototype's Toronto snapshot meanwhile. A city outside tolerance fails here, by name; the fix is never to
-/// edit an expected value.
+/// Expected values come only from the files read by `ParityCorpus`: Josh's recordings (H-08), and the prototype's
+/// Toronto snapshot. They are compared as Josh restated the test on 8 Dec 2026 (H-36, `ParityRule.swift`): a day the
+/// API wrote a whole hour off is compared with its clock moved by exactly that hour, by the app's own rule; then every
+/// prayer must be within ±2 min, except ʿAsr on the cases pinned to their exact gap in `KnownAPIDifference.table`.
+/// A case outside that fails here, by name; the fix is never to edit an expected value.
 @Suite("G1-07 prayer-time parity")
 struct PrayerParityTests {
     /// QA §4.5: device within ±2 minutes of the API for every prayer.
     static let toleranceMinutes = 2
 
-    @Test("G1-07 parity: every prayer from Adhan Swift is within ±2 min of the API, per city, date, method and school",
+    @Test("G1-07 parity: every prayer within ±2 min of the API after its whole-hour move, ʿAsr off only where pinned",
           arguments: ParityCorpus.cases)
     func parity(_ parityCase: ParityCase) throws {
         let observation: ParityObservation
@@ -23,32 +25,11 @@ struct PrayerParityTests {
         case let .observation(read):
             observation = read
         }
-        let device = try #require(
-            AdhanPrayerCalculator().day(
-                on: observation.date, latitude: observation.latitude, longitude: observation.longitude,
-                timeZone: observation.zone, method: observation.method
-            ),
-            "\(observation.label): the device gave no times"
-        )
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = observation.zone
-        let deviceTimes: [ParityPrayer: Date] = [
-            .fajr: device.fajr, .sunrise: device.sunrise, .zuhr: device.zuhr,
-            .asr: observation.school == 2 ? device.asrHanafi : device.asr, .maghrib: device.maghrib, .isha: device.isha,
-        ]
+        let day = try #require(ParityVerdict.device(observation), "\(observation.label): the device gave no times")
+        let device = ParityVerdict.clocks(day, school: observation.school, zone: observation.zone)
         #expect(!observation.api.isEmpty)
-        for prayer in ParityPrayer.allCases {
-            guard let api = observation.api[prayer], let instant = deviceTimes[prayer] else { continue }
-            let clock = calendar.dateComponents([.hour, .minute], from: instant)
-            let deviceMinutes = (clock.hour ?? 0) * 60 + (clock.minute ?? 0)
-            let gap = minuteGap(device: deviceMinutes, api: api)
-            #expect(
-                abs(gap) <= Self.toleranceMinutes,
-                """
-                \(observation.label): \(prayer.rawValue) API \(APIClock.text(api)), \
-                device \(APIClock.text(deviceMinutes)) (\(gap > 0 ? "+" : "")\(gap) min)
-                """
-            )
+        for problem in ParityVerdict.problems(observation, device: device, known: KnownAPIDifference.table) {
+            Issue.record("\(problem)")
         }
     }
 
@@ -122,7 +103,7 @@ extension PrayerParityTests {
     }
 
     /// One test over the whole table, not one per entry, so an empty table is checked rather than reported skipped.
-    @Test("G1-07 every known API difference is recorded, and the sun's ʿAsr is the device's to 35 s, not the API's")
+    @Test("G1-07 each known API difference is recorded, and the sun puts the device within 35 s, the API over 60 s")
     func knownDifferences() {
         for entry in KnownAPIDifference.table {
             for problem in ParityJudge.problems(entry, recordings: Self.recorded) {

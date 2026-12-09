@@ -43,5 +43,15 @@ extension ParityWholeHour {
 }
 
 extension KnownAPIDifference {
-    static let table: [KnownAPIDifference] = []
+    /// ʿAsr cases where the API is over a minute from the sun's time and the device within 35 s (H-36, `ParityJudge`);
+    /// entries are added only with Josh's approval. Gaps are device minus API, after the whole-hour move.
+    static let table: [KnownAPIDifference] = [
+        .init(city: "Iqaluit", date: "2026-11-29", school: 1, gapMinutes: -6),
+        .init(city: "Iqaluit", date: "2026-11-29", school: 2, gapMinutes: -4),
+        .init(city: "Iqaluit", date: "2027-02-20", school: 1, gapMinutes: 4),
+        .init(city: "Iqaluit", date: "2027-03-14", school: 1, gapMinutes: 3),
+        .init(city: "Iqaluit", date: "2027-11-07", school: 1, gapMinutes: -5),
+        .init(city: "Iqaluit", date: "2027-11-07", school: 2, gapMinutes: -3),
+        .init(city: "Paris", date: "2027-10-31", school: 1, gapMinutes: -3),
+    ]
 }
