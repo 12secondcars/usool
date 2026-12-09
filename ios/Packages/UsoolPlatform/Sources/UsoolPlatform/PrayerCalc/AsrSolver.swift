@@ -8,7 +8,8 @@ import Foundation
 /// January to March), and at 66° can put it before Zuhr (H-36, measured 7 Dec 2026).
 ///
 /// - The noon altitude is the sun's altitude at the day's solar noon at the place: the highest `SunAltitude` gives
-///   (its geometric centre, no refraction) within `noonWindow` of the day's Zuhr, found by golden-section search.
+///   (its geometric centre, no refraction) within `noonWindow` of the day's mean solar noon, found by golden-section
+///   search. Nothing a method sets moves that search, so every method gets the same ʿAsr.
 /// - The target altitude is arccot(n + cot(noon altitude)), n the shadow factor: the altitude at which an object of
 ///   length 1 casts a shadow n + cot(noon altitude) long.
 /// - ʿAsr is the instant after solar noon and before sunset at which the sun's altitude equals the target, found by
@@ -23,31 +24,32 @@ struct AsrSolver: Sendable {
         case two = 2
     }
 
-    /// How far from the day's Zuhr the sun's highest point is looked for. Adhan's Zuhr is its transit plus the
-    /// preset's minute (none for Umm al-Qura), rounded to the minute, so the transit is within 90 s of it.
-    static let noonWindow: TimeInterval = 10 * 60
+    /// How far from the day's mean solar noon (`AdhanPrayerCalculator.Request.meanSolarNoon`) the sun's highest point
+    /// is looked for. The equation of time keeps the sun's transit within about 16.5 min of mean solar noon, and its
+    /// highest point is within seconds of its transit.
+    static let noonWindow: TimeInterval = 30 * 60
 
     /// How close each search brings its instant to the one it looks for (the sun's highest point, or the instant it
     /// reaches the target), in seconds.
     static let precision: TimeInterval = 0.001
 
-    /// The most steps either search takes, so that each ends by construction. Golden-section search narrows the noon
-    /// window to `precision` in 29 steps and bisection halves a whole day to it in 27, so a search still short of
-    /// `precision` at the cap has gone wrong, and gives nil rather than a guess.
+    /// The most steps either search takes, so that each ends by construction. Golden-section search narrows the hour
+    /// of the noon window to `precision` in 32 steps and bisection halves a whole day to it in 27, so a search still
+    /// short of `precision` at the cap has gone wrong, and gives nil rather than a guess.
     static let iterationCap = 64
 
     let latitude: Double
     let longitude: Double
-    /// The day's solar noon: the instant of the sun's highest altitude near the day's Zuhr.
+    /// The day's solar noon: the instant of the sun's highest altitude within `noonWindow` of the anchor.
     let noon: Date
     /// The sun's altitude at `noon`, in degrees.
     let noonAltitude: Double
 
-    /// The solver for the day whose Zuhr is `zuhr`, at a place (longitude east): finds that day's solar noon. Nil
-    /// when the search does not converge within `iterationCap` steps.
-    init?(noonNear zuhr: Date, latitude: Double, longitude: Double) {
+    /// The solver for the day whose mean solar noon is `anchor`, at a place (longitude east): finds that day's solar
+    /// noon. Nil when the search does not converge within `iterationCap` steps.
+    init?(noonNear anchor: Date, latitude: Double, longitude: Double) {
         guard let noon = Self.highest(
-            between: zuhr.addingTimeInterval(-Self.noonWindow), and: zuhr.addingTimeInterval(Self.noonWindow),
+            between: anchor.addingTimeInterval(-Self.noonWindow), and: anchor.addingTimeInterval(Self.noonWindow),
             altitude: { Self.altitude($0, latitude, longitude) }
         ) else { return nil }
         self.latitude = latitude

@@ -129,6 +129,25 @@ struct AdhanAsrTests {
         #expect(gap >= -30, "more than 30 s early: \(reading)")
         #expect(abs(gap) <= 30, "\(reading)")
     }
+
+    /// The doubt review of 8 Dec 2026 found 4 of 506,792 place-days whose ʿAsr was a minute apart between Umm al-Qura
+    /// and the other methods. The solver's search for the sun's highest point started from each method's own Zuhr,
+    /// which is a minute later for the four presets that add one, and where the sun reaches the target within a
+    /// millisecond of half past a minute that was enough to round it the other way. Here the sun reaches the Hanafi
+    /// target at 23:40:30.000 UTC.
+    @Test("34°N 113.5°W, 17 Feb 2028: ʿAsr and Hanafi ʿAsr are the same for every method")
+    func sameForEveryMethod() throws {
+        let zone = try #require(TimeZone(identifier: "America/Edmonton"))
+        let date = DateComponents(year: 2028, month: 2, day: 17)
+        var days: [Calculator.Day] = []
+        for method in Calculator.Method.allCases {
+            days.append(try #require(Calculator().day(
+                on: date, latitude: 34, longitude: -113.4938, timeZone: zone, method: method
+            )))
+        }
+        #expect(Set(days.map(\.asr)).count == 1, "\(days.map(\.asr))")
+        #expect(Set(days.map(\.asrHanafi)).count == 1, "\(days.map(\.asrHanafi))")
+    }
 }
 
 // MARK: The sweep
@@ -166,9 +185,10 @@ extension AdhanAsrTests {
         var problems: [String] = []
     }
 
-    /// Methods differ in Zuhr by a preset minute (none for Umm al-Qura, one for the other four), and ʿAsr starts from
-    /// the noon nearest Zuhr, so these two cover every way a method could reach ʿAsr. Each method's days are put in
-    /// order over the same sweep by `everyDayInOrderAndUnchanged`.
+    /// Methods differ in Zuhr by a preset minute (none for Umm al-Qura, one for the other four). ʿAsr's search for
+    /// noon starts from the day's mean solar noon, which no method moves (`Calculator.asrSolver`), and these two check
+    /// that it does not depend on the method. Each method's days are put in order over the same sweep by
+    /// `everyDayInOrderAndUnchanged`.
     static let zuhrPresets: [Calculator.Method] = [.isna, .ummAlQura]
 
     @Test("Every day of 2027, 66°S to 66°N, five meridians: ʿAsr by the sun, between Zuhr and Maghrib, same by method",
@@ -191,14 +211,19 @@ extension AdhanAsrTests {
                         on: date, latitude: latitude, longitude: meridian.longitude, timeZone: meridian.zone, method: $0
                     )
                 }
-                judgeDay(label, days: days, latitude: latitude, longitude: meridian.longitude, into: &tally)
+                let request = Calculator.Request(
+                    date: date, latitude: latitude, longitude: meridian.longitude, timeZone: meridian.zone,
+                    method: .isna
+                )
+                judgeDay(label, days: days, request: request, into: &tally)
             }
         }
         return tally
     }
 
+    /// Judges one place-day's ʿAsr; `request` is the day's, for the solver `day(on:)` uses (`Calculator.asrSolver`).
     static func judgeDay(
-        _ label: String, days: [Calculator.Day?], latitude: Double, longitude: Double, into tally: inout Tally
+        _ label: String, days: [Calculator.Day?], request: Calculator.Request?, into tally: inout Tally
     ) {
         let found = days.compactMap { $0 }
         // After Zuhr, Hanafi ʿAsr after ʿAsr, and before Maghrib.
@@ -209,10 +234,11 @@ extension AdhanAsrTests {
         if Set(found.map(\.asr)).count > 1 || Set(found.map(\.asrHanafi)).count > 1 {
             tally.problems.append("\(label): ʿAsr differs by method")
         }
-        guard let day = found.first else { return }
+        guard let day = found.first, let request else { return }
+        let (latitude, longitude) = (request.latitude, request.longitude)
         tally.placeDays += 1
         let noon = SolarOracle.noon(near: day.zuhr, latitude: latitude, longitude: longitude)
-        let solver = AsrSolver(noonNear: day.zuhr, latitude: latitude, longitude: longitude)
+        let solver = Calculator.asrSolver(request)
         for factor in AsrSolver.ShadowFactor.allCases.map(\.rawValue) {
             guard let judge = SolarOracle.asr(
                 factor: Double(factor), noon: noon, latitude: latitude, longitude: longitude

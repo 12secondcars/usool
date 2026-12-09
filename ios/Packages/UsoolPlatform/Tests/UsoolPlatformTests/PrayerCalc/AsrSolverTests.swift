@@ -40,7 +40,10 @@ struct AsrSolverTests {
         let day = try #require(Calculator().day(
             on: place.date, latitude: place.latitude, longitude: place.longitude, timeZone: zone, method: .isna
         ))
-        let solver = try #require(AsrSolver(noonNear: day.zuhr, latitude: place.latitude, longitude: place.longitude))
+        let request = try #require(Calculator.Request(
+            date: place.date, latitude: place.latitude, longitude: place.longitude, timeZone: zone, method: .isna
+        ))
+        let solver = try #require(Calculator.asrSolver(request))
         let noon = SolarOracle.noon(near: day.zuhr, latitude: place.latitude, longitude: place.longitude)
         #expect(abs(solver.noonAltitude - noon.altitude) <= AdhanAngleGuardTests.oracleSlack, "\(solver.noonAltitude)°")
         #expect(abs(solver.noon.timeIntervalSince(noon.instant)) <= 10, "\(solver.noon), the sun's \(noon.instant)")
@@ -65,7 +68,7 @@ struct AsrSolverTests {
         let run = try #require(Calculator.adhanRun(request))
         let noon = SolarOracle.noon(near: run.zuhr, latitude: latitude, longitude: longitude)
         #expect(noon.altitude < -0.3, "the sun's centre at noon: \(noon.altitude)°")
-        let solver = try #require(AsrSolver(noonNear: run.zuhr, latitude: latitude, longitude: longitude))
+        let solver = try #require(Calculator.asrSolver(request))
         #expect(solver.noonAltitude < 0)
         #expect(solver.asr(.one, before: run.maghrib) == nil)
         #expect(solver.asr(.two, before: run.maghrib) == nil)
@@ -111,7 +114,10 @@ struct AsrSolverTests {
         let day = try #require(Calculator().day(
             on: place.date, latitude: place.latitude, longitude: place.longitude, timeZone: zone, method: .isna
         ))
-        let solver = try #require(AsrSolver(noonNear: day.zuhr, latitude: place.latitude, longitude: place.longitude))
+        let request = try #require(Calculator.Request(
+            date: place.date, latitude: place.latitude, longitude: place.longitude, timeZone: zone, method: .isna
+        ))
+        let solver = try #require(Calculator.asrSolver(request))
         for factor in Factor.allCases {
             #expect(solver.asr(factor, before: solver.noon.addingTimeInterval(60 * 60)) == nil)
             #expect(solver.asr(factor, before: solver.noon.addingTimeInterval(-60)) == nil)

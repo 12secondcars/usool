@@ -74,7 +74,7 @@ public struct AdhanPrayerCalculator: Sendable {
               ),
               let adhan = Self.adhanRun(request), Self.risesAndSetsWithTheSun(adhan, request),
               let run = Self.guarded(adhan, request),
-              let solver = AsrSolver(noonNear: run.zuhr, latitude: latitude, longitude: longitude),
+              let solver = Self.asrSolver(request),
               let asr = solver.asr(.one, before: run.maghrib),
               let asrHanafi = solver.asr(.two, before: run.maghrib)
         else { return nil }
@@ -104,6 +104,15 @@ public struct AdhanPrayerCalculator: Sendable {
 
         var coordinates: Coordinates { Coordinates(latitude: latitude, longitude: longitude) }
 
+        /// 12:00 local mean solar time on `adhanDate` at the place (12:00 UTC less longitude/15 hours): the middle of
+        /// the day Adhan solves, set by the date and the longitude alone. Nil when `adhanDate` is not a date.
+        var meanSolarNoon: Date? {
+            var utc = Calendar(identifier: .gregorian)
+            guard let zone = TimeZone(secondsFromGMT: 0) else { return nil }
+            utc.timeZone = zone
+            return utc.date(from: adhanDate)?.addingTimeInterval((12 - longitude / 15) * 3_600)
+        }
+
         /// The day after `adhanDate`, as Adhan counts it for the next sunrise: the next UTC day.
         var nextAdhanDate: DateComponents? {
             var utc = Calendar(identifier: .gregorian)
@@ -126,6 +135,16 @@ public struct AdhanPrayerCalculator: Sendable {
         let maghrib: Date
         let isha: Date
         let highLatitude: HighLatitude?
+    }
+
+    /// The ʿAsr solver for `request`'s day. Its search for the sun's highest point starts from the day's mean solar
+    /// noon (`Request.meanSolarNoon`), not from the method's Zuhr, so no method's preset minute can move ʿAsr: started
+    /// from each method's Zuhr, the search put ʿAsr a minute apart between methods on 4 of 506,792 place-days (doubt
+    /// review, 8 Dec 2026). Nil as `AsrSolver` is.
+    static func asrSolver(_ request: Request) -> AsrSolver? {
+        request.meanSolarNoon.flatMap {
+            AsrSolver(noonNear: $0, latitude: request.latitude, longitude: request.longitude)
+        }
     }
 
     /// Adhan's own answer for `request`. Nil when the sun does not rise and set that day and rise again the next
