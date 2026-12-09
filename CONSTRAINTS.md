@@ -29,7 +29,7 @@ Every row is a floor, never a target to drift down to. "CI" rows name the workfl
 | Opening → Today interactive | ≤ 3.0 s | Perf job (signposts) | `perf-opening` | perf job (G4); `tools/verify/verify_g4.py` |
 | Lesson open | ≤ 300 ms | Perf job | `perf-lesson` | perf job (G4); `tools/verify/verify_g4.py` |
 | Scroll (99 Names, longest lesson) | Hitch time ratio < 5 ms/s | Perf job (`XCTOSSignpostMetric.scrollDecelerationMetric`) | `perf-scroll` | perf job (G4); `tools/verify/verify_g4.py` |
-| Prayer-time parity (device vs API) | ≤ 2 min for every prayer, every city in §4.5 | CI (recorded fixtures) + nightly (live) | `prayer-parity` | `ios.yml` (UsoolDomain parity tests); `tools/verify/verify_g1.py` |
+| Prayer-time parity (device vs API) | ≤ 2 min for every prayer, every city in §4.5, compared as QA §4.5 defines: the API's whole-hour clock error removed first; ʿAsr exceptions only in the suite's named, pinned table of known API differences | CI (recorded fixtures) + nightly (live) | `prayer-parity` | `ios.yml` (UsoolPlatform parity suite); `tools/verify/verify_g1.py` |
 | Qiblah bearing | ≤ 0.1° from reference values in §4.3 | CI | `qiblah-bearing` | `ios.yml` (QB suite); `tools/verify/verify_g1.py` |
 | Crash-free sessions (beta, production) | ≥ 99.5% | Sentry alert | `crash-free` | Sentry alert rule (G1-38); reported in G4 launch readiness |
 | Accessibility audit (`performAccessibilityAudit()`) | 0 issues on every screen | CI | `a11y-audit` | `ios.yml` → `make test-ui`; `tools/verify/verify_g2.py`, `verify_g3.py` |

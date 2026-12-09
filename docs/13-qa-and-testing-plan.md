@@ -47,7 +47,7 @@ Written in G0 by the orchestrator with `test-runner` (constraint-driven-developm
 | Opening → Today interactive | ≤ 3.0 s | Perf job (signposts) |
 | Lesson open | ≤ 300 ms | Perf job |
 | Scroll (99 Names, longest lesson) | Hitch time ratio < 5 ms/s | Perf job (`XCTOSSignpostMetric.scrollDecelerationMetric`) |
-| Prayer-time parity (device vs API) | ≤ 2 min for every prayer, every city in §4.5 | CI (recorded fixtures) + nightly (live) |
+| Prayer-time parity (device vs API) | ≤ 2 min for every prayer, every city in §4.5, compared as QA §4.5 defines: the API's whole-hour clock error removed first; ʿAsr exceptions only in the suite's named, pinned table of known API differences | CI (recorded fixtures) + nightly (live) |
 | Qiblah bearing | ≤ 0.1° from reference values in §4.3 | CI |
 | Crash-free sessions (beta, production) | ≥ 99.5% | Sentry alert |
 | Accessibility audit (`performAccessibilityAudit()`) | 0 issues on every screen | CI |
