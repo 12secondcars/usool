@@ -14,7 +14,8 @@ import Foundation
 /// - ʿAsr is the instant after solar noon and before sunset at which the sun's altitude equals the target, found by
 ///   bisection to `precision`.
 ///
-/// Pure: the same place and instants give the same answer. Nil, never a guess, when there is nothing to solve.
+/// Pure: the same place and instants give the same answer. Nil, never a guess, when there is nothing to solve or a
+/// search does not converge within `iterationCap` steps.
 struct AsrSolver: Sendable {
     /// How many lengths of an object its ʿAsr shadow adds to its noon shadow: one, or two by the Hanafi reckoning.
     enum ShadowFactor: Int, CaseIterable, Sendable {
@@ -26,8 +27,14 @@ struct AsrSolver: Sendable {
     /// preset's minute (none for Umm al-Qura), rounded to the minute, so the transit is within 90 s of it.
     static let noonWindow: TimeInterval = 10 * 60
 
-    /// How close the bisection brings ʿAsr to the instant the sun reaches the target, in seconds.
+    /// How close each search brings its instant to the one it looks for (the sun's highest point, or the instant it
+    /// reaches the target), in seconds.
     static let precision: TimeInterval = 0.001
+
+    /// The most steps either search takes, so that each ends by construction. Golden-section search narrows the noon
+    /// window to `precision` in 29 steps and bisection halves a whole day to it in 27, so a search still short of
+    /// `precision` at the cap has gone wrong, and gives nil rather than a guess.
+    static let iterationCap = 64
 
     let latitude: Double
     let longitude: Double
@@ -36,29 +43,58 @@ struct AsrSolver: Sendable {
     /// The sun's altitude at `noon`, in degrees.
     let noonAltitude: Double
 
-    /// The solver for the day whose Zuhr is `zuhr`, at a place (longitude east): finds that day's solar noon.
-    init(noonNear zuhr: Date, latitude: Double, longitude: Double) {
+    /// The solver for the day whose Zuhr is `zuhr`, at a place (longitude east): finds that day's solar noon. Nil
+    /// when the search does not converge within `iterationCap` steps.
+    init?(noonNear zuhr: Date, latitude: Double, longitude: Double) {
+        guard let noon = Self.highest(
+            between: zuhr.addingTimeInterval(-Self.noonWindow), and: zuhr.addingTimeInterval(Self.noonWindow),
+            altitude: { Self.altitude($0, latitude, longitude) }
+        ) else { return nil }
         self.latitude = latitude
         self.longitude = longitude
+        self.noon = noon
+        noonAltitude = Self.altitude(noon, latitude, longitude)
+    }
+
+    /// The instant of the highest `altitude` between `low` and `high`, by golden-section search to `precision`
+    /// seconds. Nil when `cap` steps do not get there.
+    static func highest(
+        between low: Date, and high: Date, precision: TimeInterval = precision, cap: Int = iterationCap,
+        altitude: (Date) -> Double
+    ) -> Date? {
         let ratio = (5.0.squareRoot() - 1) / 2
-        var (low, high) = (zuhr.addingTimeInterval(-Self.noonWindow), zuhr.addingTimeInterval(Self.noonWindow))
-        var left = Self.instant(between: high, low, at: ratio)
-        var right = Self.instant(between: low, high, at: ratio)
-        var (leftAltitude, rightAltitude) = (Self.altitude(left, latitude, longitude),
-                                             Self.altitude(right, latitude, longitude))
-        while high.timeIntervalSince(low) > Self.precision {
+        var (low, high) = (low, high)
+        var left = instant(between: high, low, at: ratio)
+        var right = instant(between: low, high, at: ratio)
+        var (leftAltitude, rightAltitude) = (altitude(left), altitude(right))
+        for _ in 0..<cap {
+            guard high.timeIntervalSince(low) > precision else { return instant(between: low, high, at: 0.5) }
             if leftAltitude > rightAltitude {
                 (high, right, rightAltitude) = (right, left, leftAltitude)
-                left = Self.instant(between: high, low, at: ratio)
-                leftAltitude = Self.altitude(left, latitude, longitude)
+                left = instant(between: high, low, at: ratio)
+                leftAltitude = altitude(left)
             } else {
                 (low, left, leftAltitude) = (left, right, rightAltitude)
-                right = Self.instant(between: low, high, at: ratio)
-                rightAltitude = Self.altitude(right, latitude, longitude)
+                right = instant(between: low, high, at: ratio)
+                rightAltitude = altitude(right)
             }
         }
-        noon = Self.instant(between: low, high, at: 0.5)
-        noonAltitude = Self.altitude(noon, latitude, longitude)
+        return high.timeIntervalSince(low) > precision ? nil : instant(between: low, high, at: 0.5)
+    }
+
+    /// The instant between `above` (where `altitude` is above `target`) and `below` (where it is not) at which it
+    /// reaches `target`, by bisection to `precision` seconds. Nil when `cap` steps do not get there.
+    static func crossing(
+        from above: Date, to below: Date, target: Double, precision: TimeInterval = precision,
+        cap: Int = iterationCap, altitude: (Date) -> Double
+    ) -> Date? {
+        var (above, below) = (above, below)
+        for _ in 0..<cap {
+            guard below.timeIntervalSince(above) > precision else { return instant(between: above, below, at: 0.5) }
+            let middle = instant(between: above, below, at: 0.5)
+            if altitude(middle) > target { above = middle } else { below = middle }
+        }
+        return below.timeIntervalSince(above) > precision ? nil : instant(between: above, below, at: 0.5)
     }
 
     /// The altitude in degrees at which an object's shadow is `factor` lengths longer than its noon shadow, when the
@@ -72,19 +108,14 @@ struct AsrSolver: Sendable {
     }
 
     /// The unrounded instant after `noon` and before `sunset` at which the sun reaches the target altitude for
-    /// `factor`. Nil when there is no noon shadow (`targetAltitude`) or the sun is not below the target by `sunset`,
-    /// so the crossing is not in between.
+    /// `factor`. Nil when there is no noon shadow (`targetAltitude`), when the sun is not below the target by
+    /// `sunset`, so the crossing is not in between, or when the bisection does not converge (`crossing`).
     func asr(_ factor: ShadowFactor, before sunset: Date) -> Date? {
         guard let target = Self.targetAltitude(noonAltitude: noonAltitude, factor: factor),
               sunset > noon, altitude(sunset) < target
         else { return nil }
         // The sun is above the target at noon and below it at sunset, and goes down all the way between.
-        var (above, below) = (noon, sunset)
-        while below.timeIntervalSince(above) > Self.precision {
-            let middle = Self.instant(between: above, below, at: 0.5)
-            if altitude(middle) > target { above = middle } else { below = middle }
-        }
-        return Self.instant(between: above, below, at: 0.5)
+        return Self.crossing(from: noon, to: sunset, target: target, altitude: altitude)
     }
 
     private func altitude(_ instant: Date) -> Double {

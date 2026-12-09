@@ -224,7 +224,7 @@ extension AdhanAsrTests {
             // The solver's own instant: the judge's to within the two suns' difference, and shown rounded as Adhan
             // rounds.
             guard let exact = AsrSolver.ShadowFactor(rawValue: factor).flatMap({
-                solver.asr($0, before: day.maghrib)
+                solver?.asr($0, before: day.maghrib)
             }) else {
                 tally.problems.append("\(label) factor \(factor): the solver found no ʿAsr")
                 continue

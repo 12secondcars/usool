@@ -40,7 +40,7 @@ struct AsrSolverTests {
         let day = try #require(Calculator().day(
             on: place.date, latitude: place.latitude, longitude: place.longitude, timeZone: zone, method: .isna
         ))
-        let solver = AsrSolver(noonNear: day.zuhr, latitude: place.latitude, longitude: place.longitude)
+        let solver = try #require(AsrSolver(noonNear: day.zuhr, latitude: place.latitude, longitude: place.longitude))
         let noon = SolarOracle.noon(near: day.zuhr, latitude: place.latitude, longitude: place.longitude)
         #expect(abs(solver.noonAltitude - noon.altitude) <= AdhanAngleGuardTests.oracleSlack, "\(solver.noonAltitude)°")
         #expect(abs(solver.noon.timeIntervalSince(noon.instant)) <= 10, "\(solver.noon), the sun's \(noon.instant)")
@@ -65,13 +65,43 @@ struct AsrSolverTests {
         let run = try #require(Calculator.adhanRun(request))
         let noon = SolarOracle.noon(near: run.zuhr, latitude: latitude, longitude: longitude)
         #expect(noon.altitude < -0.3, "the sun's centre at noon: \(noon.altitude)°")
-        let solver = AsrSolver(noonNear: run.zuhr, latitude: latitude, longitude: longitude)
+        let solver = try #require(AsrSolver(noonNear: run.zuhr, latitude: latitude, longitude: longitude))
         #expect(solver.noonAltitude < 0)
         #expect(solver.asr(.one, before: run.maghrib) == nil)
         #expect(solver.asr(.two, before: run.maghrib) == nil)
         #expect(Calculator().day(
             on: date, latitude: latitude, longitude: longitude, timeZone: zone, method: .isna
         ) == nil)
+    }
+
+    /// Termination is true by construction: each search stops after `iterationCap` steps whether or not it has
+    /// converged, and one that has not converged gives nil, never a guess. A precision below zero is one no interval
+    /// can meet, so without the cap these would never end.
+    @Test("Both searches stop at their cap: a precision no interval can meet gives nil, not an endless loop")
+    func searchesStopAtTheirCap() throws {
+        let place = AdhanAsrTests.pinned[4]
+        let zone = try #require(TimeZone(identifier: place.zone))
+        let noonish = try #require(Calculator().day(
+            on: place.date, latitude: place.latitude, longitude: place.longitude, timeZone: zone, method: .isna
+        )).zuhr
+        func altitude(_ instant: Date) -> Double {
+            SunAltitude.degrees(at: instant, latitude: place.latitude, longitude: place.longitude)
+        }
+        let (low, high) = (noonish.addingTimeInterval(-600), noonish.addingTimeInterval(600))
+        #expect(AsrSolver.highest(between: low, and: high, precision: -1, altitude: altitude) == nil)
+        #expect(AsrSolver.highest(between: low, and: high, cap: 5, altitude: altitude) == nil)
+        let noon = try #require(AsrSolver.highest(between: low, and: high, altitude: altitude))
+        #expect(abs(noon.timeIntervalSince(noonish)) <= 180)
+
+        let evening = noon.addingTimeInterval(6 * 3_600)
+        let target = altitude(noon) - 10
+        #expect(AsrSolver.crossing(from: noon, to: evening, target: target, precision: -1, altitude: altitude) == nil)
+        #expect(AsrSolver.crossing(from: noon, to: evening, target: target, cap: 5, altitude: altitude) == nil)
+        let crossing = try #require(AsrSolver.crossing(from: noon, to: evening, target: target, altitude: altitude))
+        #expect(abs(altitude(crossing) - target) < 1e-4)
+        // The real searches converge well inside the cap: golden section narrows a 20 min window to `precision` in
+        // 29 steps, and bisection halves a day to it in 27.
+        #expect(AsrSolver.iterationCap >= 40)
     }
 
     @Test("A bound the sun does not get down to the target by, or one before noon, gives no ʿAsr")
@@ -81,7 +111,7 @@ struct AsrSolverTests {
         let day = try #require(Calculator().day(
             on: place.date, latitude: place.latitude, longitude: place.longitude, timeZone: zone, method: .isna
         ))
-        let solver = AsrSolver(noonNear: day.zuhr, latitude: place.latitude, longitude: place.longitude)
+        let solver = try #require(AsrSolver(noonNear: day.zuhr, latitude: place.latitude, longitude: place.longitude))
         for factor in Factor.allCases {
             #expect(solver.asr(factor, before: solver.noon.addingTimeInterval(60 * 60)) == nil)
             #expect(solver.asr(factor, before: solver.noon.addingTimeInterval(-60)) == nil)

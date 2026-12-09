@@ -66,10 +66,9 @@ public struct AdhanPrayerCalculator: Sendable {
         guard let request = Request(
                   date: date, latitude: latitude, longitude: longitude, timeZone: timeZone, method: method
               ),
-              let run = Self.adhanRun(request).flatMap({ Self.guarded($0, request) })
-        else { return nil }
-        let solver = AsrSolver(noonNear: run.zuhr, latitude: latitude, longitude: longitude)
-        guard let asr = solver.asr(.one, before: run.maghrib),
+              let run = Self.adhanRun(request).flatMap({ Self.guarded($0, request) }),
+              let solver = AsrSolver(noonNear: run.zuhr, latitude: latitude, longitude: longitude),
+              let asr = solver.asr(.one, before: run.maghrib),
               let asrHanafi = solver.asr(.two, before: run.maghrib)
         else { return nil }
         return Day(
