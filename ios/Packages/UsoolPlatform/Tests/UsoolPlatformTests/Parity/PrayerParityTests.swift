@@ -113,6 +113,77 @@ struct PrayerParityTests {
     }
 }
 
+// MARK: The table of known API differences
+
+extension PrayerParityTests {
+    /// The recordings that were read; the unreadable fail in `parity`.
+    static let recorded: [ParityObservation] = ParityCorpus.recordings.compactMap {
+        if case let .observation(read) = $0 { read } else { nil }
+    }
+
+    /// One test over the whole table, not one per entry, so an empty table is checked rather than reported skipped.
+    @Test("G1-07 every known API difference is recorded, and the sun's ʿAsr is the device's to 35 s, not the API's")
+    func knownDifferences() {
+        for entry in KnownAPIDifference.table {
+            for problem in ParityJudge.problems(entry, recordings: Self.recorded) {
+                Issue.record("\(problem)")
+            }
+        }
+    }
+
+    @Test("G1-07 the table of known API differences names each case once, with a gap outside ±2 min")
+    func tableIsWellFormed() {
+        let keys = KnownAPIDifference.table.map { "\($0.city) \($0.date) school \($0.school)" }
+        #expect(Set(keys).count == keys.count, "a case is in the table twice: \(keys)")
+        for entry in KnownAPIDifference.table {
+            #expect(abs(entry.gapMinutes) > Self.toleranceMinutes, "\(entry.testDescription): inside ±2 min")
+        }
+    }
+}
+
+// MARK: The pinned whole-hour days
+
+extension PrayerParityTests {
+    @Test("G1-07 the whole-hour days are exactly the 28 pinned city-days, by name and direction, both schools alike")
+    func wholeHourDaysPinned() throws {
+        var shifts: [String: Set<Int>] = [:]
+        var detected: Set<WholeHourDay> = []
+        for case let .observation(observation) in ParityCorpus.recordings {
+            let day = try #require(ParityVerdict.device(observation), "\(observation.label): the device gave no times")
+            let device = ParityVerdict.clocks(day, school: observation.school, zone: observation.zone)
+            let shift = ParityWholeHour.shift(device: device, api: observation.api)
+            shifts["\(observation.city) \(observation.dateText)", default: []].insert(shift)
+            if shift != 0 {
+                detected.insert(WholeHourDay(city: observation.city, date: observation.dateText, shift: shift))
+            }
+        }
+        let split = shifts.filter { $0.value.count > 1 }.keys.sorted()
+        #expect(split.isEmpty, "the two schools disagree on: \(split)")
+        let pinned = Set(ParityWholeHour.pinnedDays)
+        #expect(pinned.count == ParityWholeHour.pinnedDays.count, "a city-day is pinned twice")
+        #expect(ParityWholeHour.pinnedDays.count == 28)
+        let newlyWholeHour = detected.subtracting(pinned).map(\.description).sorted()
+        let noLongerWholeHour = pinned.subtracting(detected).map(\.description).sorted()
+        #expect(newlyWholeHour.isEmpty, "whole-hour days not pinned: \(newlyWholeHour)")
+        #expect(noLongerWholeHour.isEmpty, "pinned but not whole-hour days: \(noLongerWholeHour)")
+    }
+
+    /// `ParityWholeHour` restates `UsoolDomain.WholeHourShift`, which this package cannot import (ST-5), so the two are
+    /// compared as text: a change to either that is not made to both fails here.
+    @Test("G1-07 ParityWholeHour restates UsoolDomain.WholeHourShift: the same band and the same three anchors")
+    func restatesWholeHourShift() throws {
+        let file = ParityPaths.repoRoot.appendingPathComponent(ParityPaths.wholeHourShiftFile)
+        let source = try String(contentsOf: file, encoding: .utf8)
+        let minimum = source.firstMatch(of: /static let minimumMinutes = (\d+)/).flatMap { Int($0.1) }
+        let maximum = source.firstMatch(of: /static let maximumMinutes = (\d+)/).flatMap { Int($0.1) }
+        let anchors = source.firstMatch(of: /let anchors: \[KeyPath<PrayerDay, Date>\] = \[([^\]]*)\]/)
+            .map { String($0.1).matches(of: /\\\.(\w+)/).map { String($0.1) } }
+        #expect(minimum == ParityWholeHour.minimumMinutes)
+        #expect(maximum == ParityWholeHour.maximumMinutes)
+        #expect(anchors == ParityWholeHour.anchors.map(\.rawValue))
+    }
+}
+
 @Suite("G1-07 parity readers")
 struct ParityReaderTests {
     @Test("API clocks read the way the API server's to_clock reads them", arguments: [

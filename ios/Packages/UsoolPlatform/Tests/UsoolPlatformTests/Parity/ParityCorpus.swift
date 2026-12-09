@@ -14,6 +14,8 @@ enum ParityPaths {
     /// Josh's recordings, copied by `tools/copy_prayer_fixtures` (H-08). Absent until then; nothing else goes here.
     static let recordingsFolder = "ios/Packages/UsoolDomain/Tests/UsoolDomainTests/Fixtures/islamicapi"
     static let snapshotFile = "content/fixtures/toronto-2026-11-29.yaml"
+    /// The app's whole-hour rule, which `ParityWholeHour` restates; read as text, never imported (ST-5).
+    static let wholeHourShiftFile = "ios/Packages/UsoolDomain/Sources/UsoolDomain/Prayer/WholeHourShift.swift"
 
     static var recordings: URL { repoRoot.appendingPathComponent(recordingsFolder) }
     static var snapshot: URL { repoRoot.appendingPathComponent(snapshotFile) }
