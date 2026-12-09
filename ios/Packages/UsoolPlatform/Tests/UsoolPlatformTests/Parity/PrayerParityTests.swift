@@ -125,7 +125,7 @@ extension PrayerParityTests {
 // MARK: The pinned whole-hour days
 
 extension PrayerParityTests {
-    @Test("G1-07 the whole-hour days are exactly the 28 pinned city-days, by name and direction, both schools alike")
+    @Test("G1-07 the whole-hour days are exactly the city-days pinned for this zone data, by name and direction")
     func wholeHourDaysPinned() throws {
         var shifts: [String: Set<Int>] = [:]
         var detected: Set<WholeHourDay> = []
@@ -140,13 +140,26 @@ extension PrayerParityTests {
         }
         let split = shifts.filter { $0.value.count > 1 }.keys.sorted()
         #expect(split.isEmpty, "the two schools disagree on: \(split)")
-        let pinned = Set(ParityWholeHour.pinnedDays)
-        #expect(pinned.count == ParityWholeHour.pinnedDays.count, "a city-day is pinned twice")
-        #expect(ParityWholeHour.pinnedDays.count == 28)
+        let zoneData = "zone data \(TimeZone.timeZoneDataVersion)"
+        let winter = try #require(
+            WesternCanadaWinter.current,
+            """
+            \(zoneData): on 2026-11-29 Vancouver and Edmonton are neither on UTC-7 and UTC-6 (daylight time all \
+            year) nor on UTC-8 and UTC-7 (standard time in winter). The pinned whole-hour days are known for \
+            those two only.
+            """
+        )
+        let pinnedList = ParityWholeHour.pinnedDays(winter)
+        let pinned = Set(pinnedList)
+        #expect(pinned.count == pinnedList.count, "a city-day is pinned twice")
+        #expect(ParityWholeHour.pinnedDays(.daylightAllYear).count == 28)
+        #expect(ParityWholeHour.pinnedDays(.standardTime).count == 24)
         let newlyWholeHour = detected.subtracting(pinned).map(\.description).sorted()
         let noLongerWholeHour = pinned.subtracting(detected).map(\.description).sorted()
-        #expect(newlyWholeHour.isEmpty, "whole-hour days not pinned: \(newlyWholeHour)")
-        #expect(noLongerWholeHour.isEmpty, "pinned but not whole-hour days: \(noLongerWholeHour)")
+        #expect(newlyWholeHour.isEmpty, "\(zoneData), \(winter): whole-hour days not pinned: \(newlyWholeHour)")
+        #expect(
+            noLongerWholeHour.isEmpty, "\(zoneData), \(winter): pinned but not whole-hour days: \(noLongerWholeHour)"
+        )
     }
 
     /// `ParityWholeHour` restates `UsoolDomain.WholeHourShift`, which this package cannot import (ST-5), so the two are

@@ -1,11 +1,46 @@
+import Foundation
+
 // The two lists the restated parity rule pins by name (H-36, Josh, 8 Dec 2026). Each is checked both ways by
 // `PrayerParityTests`: a recording that leaves or joins either list fails a test, by name.
 
+/// What the platform's zone data says about Vancouver and Edmonton in winter. The whole-hour days depend on it, so
+/// the pinned set does too. macOS with zone data 2026c or later keeps both on daylight time all year (UTC-7 and
+/// UTC-6); the iOS 26.5 simulator resolves zones from the data bundled with ICU, which still moves them to standard
+/// time in winter (UTC-8 and UTC-7). The API writes PST and MST in winter, so on the first the device is an hour
+/// later all winter, and on the second the two agree in winter and differ on the autumn clock-change day instead.
+enum WesternCanadaWinter: Sendable {
+    case daylightAllYear
+    case standardTime
+
+    /// Nil when the zone data is neither: one city changed without the other, or some third rule.
+    static let current: WesternCanadaWinter? = {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        guard let winterNoon = utc.date(from: DateComponents(year: 2026, month: 11, day: 29, hour: 12)),
+              let vancouver = TimeZone(identifier: "America/Vancouver"),
+              let edmonton = TimeZone(identifier: "America/Edmonton") else { return nil }
+        switch (vancouver.secondsFromGMT(for: winterNoon) / 3_600, edmonton.secondsFromGMT(for: winterNoon) / 3_600) {
+        case (-7, -6): return .daylightAllYear
+        case (-8, -7): return .standardTime
+        default: return nil
+        }
+    }()
+}
+
 extension ParityWholeHour {
-    /// The recorded city-days the API wrote a whole hour off the device's wall clock (H-36 (a)): the 2027 clock-change
-    /// days, where the API keeps the offset from the start of the day all day, and Vancouver and Edmonton in winter,
-    /// where the API is on PST and MST and the device's zone data (2026c) keeps UTC-7 and UTC-6 all year.
-    static let pinnedDays: [WholeHourDay] = [
+    /// The recorded city-days the API wrote a whole hour off the device's wall clock (H-36 (a)) under the zone data
+    /// this run has: the clock-change days every platform shares, plus the Vancouver and Edmonton days that follow
+    /// from `winter`. 28 city-days where they keep daylight time all year, 24 where they do not.
+    static func pinnedDays(_ winter: WesternCanadaWinter) -> [WholeHourDay] {
+        switch winter {
+        case .daylightAllYear: clockChangeDays + westernCanadaOnDaylightAllYear
+        case .standardTime: clockChangeDays + westernCanadaOnStandardTime
+        }
+    }
+
+    /// The 2027 clock-change days, where the API keeps the offset from the start of the day all day. The same under
+    /// either zone data: on 14 Mar the device in Vancouver and Edmonton is on daylight time both ways.
+    static let clockChangeDays: [WholeHourDay] = [
         // North America, 14 Mar 2027: the API stays on standard time all day.
         .init(city: "Toronto", date: "2027-03-14", shift: 60),
         .init(city: "Montreal", date: "2027-03-14", shift: 60),
@@ -16,8 +51,7 @@ extension ParityWholeHour {
         .init(city: "New York", date: "2027-03-14", shift: 60),
         .init(city: "Chicago", date: "2027-03-14", shift: 60),
         .init(city: "Houston", date: "2027-03-14", shift: 60),
-        // North America, 7 Nov 2027: the API stays on daylight time all day. Not Vancouver and Edmonton, where the
-        // API's daylight time is the device's offset all year.
+        // North America, 7 Nov 2027: the API stays on daylight time all day.
         .init(city: "Toronto", date: "2027-11-07", shift: -60),
         .init(city: "Montreal", date: "2027-11-07", shift: -60),
         .init(city: "Halifax", date: "2027-11-07", shift: -60),
@@ -32,13 +66,24 @@ extension ParityWholeHour {
         .init(city: "London", date: "2027-10-31", shift: -60),
         .init(city: "Birmingham", date: "2027-10-31", shift: -60),
         .init(city: "Paris", date: "2027-10-31", shift: -60),
-        // Vancouver and Edmonton in winter.
+    ]
+
+    /// Daylight time all year: the API's PST and MST are an hour behind the device every winter day, and on 7 Nov
+    /// 2027 the API's daylight time is the device's own offset, so that day is not a whole-hour day.
+    static let westernCanadaOnDaylightAllYear: [WholeHourDay] = [
         .init(city: "Vancouver", date: "2026-11-29", shift: 60),
         .init(city: "Edmonton", date: "2026-11-29", shift: 60),
         .init(city: "Vancouver", date: "2027-02-20", shift: 60),
         .init(city: "Edmonton", date: "2027-02-20", shift: 60),
         .init(city: "Vancouver", date: "2027-12-21", shift: 60),
         .init(city: "Edmonton", date: "2027-12-21", shift: 60),
+    ]
+
+    /// Standard time in winter: the device and the API agree all winter, and on 7 Nov 2027 the API stays on daylight
+    /// time all day like every other North American city.
+    static let westernCanadaOnStandardTime: [WholeHourDay] = [
+        .init(city: "Vancouver", date: "2027-11-07", shift: -60),
+        .init(city: "Edmonton", date: "2027-11-07", shift: -60),
     ]
 }
 
