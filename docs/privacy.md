@@ -1,11 +1,11 @@
 # Privacy notes and App Store privacy label draft · Usool
 
-**Owner:** `code-reviewer` · **Task:** G0-37 · **Written:** 1 Dec 2026 · **Status:** draft v1, finalised at G4-07 against observed traffic (SP-2 to SP-5, SP-7)
+**Owner:** `code-reviewer` · **Task:** G0-37 · **Written:** 1 Dec 2026 · **Updated:** 3 Dec 2026 (G1 privacy gate, second pass: the API fix round, the Swift API client, the prayer-times repository, location and heading, the notification scheduler, export and reset as merged at `f101610`) · **Status:** draft v1, finalised at G4-07 against observed traffic (SP-2 to SP-5, SP-7)
 **Reads with:** PRD §5.2, §5.3, §8 · 10 Onboarding §6 · ARCHITECTURE §7, §9 · `docs/threat-model.md` · 09 Content Spec §7.5
 
 Principles: no account, no user identifiers, precise location never leaves the device, analytics opt-in and anonymous. **Religious affiliation is sensitive personal data.** That a person uses Usool, their school, intention, reflections and prayer log can all reveal it. When unsure, collect nothing.
 
-Retention notes marked "proposed" are not stated in the product docs. They are conservative defaults for Josh to confirm at G4-07.
+Retention notes marked "proposed" are not stated in the product docs. They are conservative defaults for Josh to confirm at G4-07 (HUMAN-PENDING H-26, H-32); nothing here decides them. "As built" describes the merged code. Where the code falls short, the text says so and names the failing test that tracks it.
 
 ---
 
@@ -13,20 +13,24 @@ Retention notes marked "proposed" are not stated in the product docs. They are c
 
 ### 1.1 On the device: SwiftData `UsoolSchemaV1` (PRD §5.2)
 
-None of this leaves the device in the MVP. "Export my data" and "Reset progress" (Settings) let the user take or delete all of it. Deleting the app deletes it.
+None of this leaves the device in the MVP. Deleting the app deletes it.
+
+**File protection, as built (G0-09, G1-16).** The whole store uses `FileProtectionType.complete`, not only the notes. `UsoolModelContainer.onDisk` sets it on the store folder and on the store, `-wal` and `-shm` files through a seam (`FileProtectionControl`), and the migration backup folder is created with the same class. Tests prove the seam with a fake file system that remembers, or forgets, the class. The real class can only be read back on a physical iPhone: the simulator has no Data Protection and reports no class for any file, so `FileProtectionTests.realFileSystem` must be run on a device (H-32). If the store cannot be opened, the app uses an empty store in memory, so nothing is written to disk unprotected.
+
+**Export and reset, as built (G1-19).** **Export my data** writes JSON of the seven user models (`Profile`, `LessonProgress`, `CheckinAttempt`, `ReflectionNote`, `PrayerLogEntry`, `DhikrLog`, `HeartCheckin`) with an exact key set (DB-4). It leaves out `Profile.latitude` and `longitude`, `PrayerTimesCache`, `RemoteCache` (so every area key and the prayer-times marker rows below), `NotificationSchedule` and the settings (open item 7). **Reset progress** deletes all ten models, marker rows included, and every setting except `analyticsOptIn` (DB-5). It does not remove pending reminders itself: the reset flow must also run the notification scheduler with reminders off (§1.5, open item 13). `ProfileRecord`, the copy of the profile that views hold, never shows the intention, coordinates or place name through `description`, `debugDescription`, `dump` or its mirror (tested), and it is not `Codable`.
 
 | Model | What it holds | Purpose | Retention |
 |---|---|---|---|
-| `Profile` | `startPoint`, `school`, `intention` (private text), welcome and tour dates, `locationMode`, `placeName`, `latitude` and `longitude` (full precision, never sent), `timeZoneId`, `calcMethod` | Personalise order, school, prayer times and qiblah | Until reset or app deletion |
+| `Profile` | `startPoint`, `school`, `intention` (private text), welcome and tour dates, `locationMode`, `placeName`, `latitude` and `longitude`, `timeZoneId`, `calcMethod`. **As built the coordinates are 2 dp:** the location service rounds inside the Core Location callback and hands on only `RoundedCoordinate` (§1.6), and the city picker, when it lands, stores the chosen city's coordinates. `ProfileRepository` stores what it is given and does not round again. Never sent; the server only ever sees an area rounded from them | Personalise order, school, prayer times and qiblah | Until reset or app deletion |
 | `LessonProgress` | `lessonId`, `status`, `startedAt`, `completedAt`, `lastBlockId`, `contentVersion` | Progress, Continue card, Path | Until reset or app deletion |
 | `CheckinAttempt` | `lessonId`, `attemptNo`, `score`, `total`, `answers` | Check-in results and review | Until reset or app deletion |
 | `ReflectionNote` | `lessonId`, `text`, `updatedAt`. Private; behind the Face ID lock when it is on; file protection `.complete` | The user's own reflections | Until the user deletes it, resets or deletes the app |
 | `PrayerLogEntry` | Local date, prayer, `markedAt` | Daily prayer ticks | Until unmarked, reset or app deletion |
 | `DhikrLog` | `date`, `kind`, `count` | Daily dhikr counter | Until reset or app deletion |
 | `HeartCheckin` | `state` (`obey`, `slip`, `ease`, `hardship`), `createdAt` | The Heart page | Until reset or app deletion |
-| `PrayerTimesCache` | `date`, `areaKey` (2 dp), `method`, `school`, `payload`, `source`, `fetchedAt` | Offline prayer times (30 days) | Rolling window; old dates pruned (proposed) |
-| `RemoteCache` | `key`, `payload`, `fetchedAt`, `expiresAt` for nisab, directory and config | Offline copies of public data | Until `expiresAt` |
-| `NotificationSchedule` | `prayer`, `fireAt`, `requestId` | Which local reminders are scheduled | Rebuilt on change |
+| `PrayerTimesCache` | `date`, `areaKey` (2 dp), `method`, `school` (1 standard, 2 Hanafi ʿAsr), `payload` (the server's normalised times), `source`, `fetchedAt` | Offline prayer times (30 days, both ʿAsr schools) | As built (G1-18): rows for dates before today are deleted on every read, and every row for another area, method or time zone is deleted when the place changes. Only the current area's window is kept |
+| `RemoteCache` | `key`, `payload`, `fetchedAt`, `expiresAt`. Keys as built: `nisab.<currency>`, `directory`, `config`, `fasting.<areaKey>.<date>`, and two prayer-times markers: `prayerTimes.context` (the last area key, method and time zone; never expires) and `prayerTimes.attempt.<areaKey>.<method>.<zone>` (when the last refresh ran; it expires at local midnight after a success and one hour after a failure) | Offline copies of public data; at most one prayer-times refresh per day per area | As built: an expired row is kept, so it can be served stale offline, and overwritten by the next fetch. The markers are replaced when the place changes. **Fasting rows are never deleted:** one row per area per day builds up until reset, a dated list of ~1 km areas (finding, `PrivacyGate2FastingCacheTests`; expected: past dates pruned) |
+| `NotificationSchedule` | `prayer`, `fireAt`, `requestId` | Which local reminders are pending | Written by `UsoolFeatures` from the scheduler's outcome (G3, not built yet); removed by reset |
 
 `@AppStorage` keys (small settings behind the `Settings` repository): `showArabic`, `analyticsOptIn` (default false), `notesLockEnabled` (default false), `firstPrayerCelebrated`, `essentialsCardShown`, `pathFilter`, `currency`, per-prayer notification switches, quiet hours. Retention: until reset or app deletion.
 
@@ -36,33 +40,52 @@ RLS is enabled on every table with no policies for `anon` or `authenticated`; on
 
 | Table | What it holds | Purpose | Retention |
 |---|---|---|---|
-| `cache_prayer_times` | `area_key` (2 dp), `date`, `method`, `school`, `payload`, `fetched_at` | Cache of islamicapi.com responses | 400 days from the date (past times never change); pruned after (proposed) |
-| `cache_api` | `endpoint`, `params_hash`, `payload`, `fetched_at`, `ttl_s` | Cache for nisab, fasting and other public calls | Until TTL expires (12 h nisab, 400 days fasting) |
+| `cache_prayer_times` | `area_key` (2 dp), `date`, `method`, `school`, `payload` (our normalised times only), `fetched_at` | Cache of islamicapi.com responses | As built (G1-22 fix round): `fetched_at` is the UTC midnight of the day the row was written (the column default `now()` is never used). A row is used while `fetched_at` is under 400 days old, so for 399 to 400 days after the fetch. Nothing deletes rows yet; a prune job is proposed (H-26) |
+| `cache_api` | `endpoint`, `params_hash`, `payload`, `fetched_at`, `ttl_s` | Cache for nisab and fasting | As built: a fasting row is keyed by SHA-256 of the rounded area, method and the date asked for, stamped with the UTC day and used for 400 days. The nisab row is keyed by the currency, stamped to the microsecond (its 12 h expiry needs it; a currency is not a place) and used for 12 h. Expired rows are overwritten, not deleted. The hash hides nothing: there are few enough areas to try every one, so treat `params_hash` as the area itself |
 | `partner_orgs` | Public details of verified masjids and circles | Circle → Near you | Active while verified within 12 months |
-| `content_reports` | `lesson_id`, `block_id`, `content_version`, `message` (≤ 1000 chars), `app_version`, `created_at`. No user id, no IP | Fix content errors | Until resolved, then deleted within 90 days (proposed) |
+| `content_reports` | `id` (random UUID), `lesson_id`, `block_id`, `content_version`, `message` (≤ 1000 chars), `app_version`, `created_at`. No user id, no IP. As built (G1-24 fix round): the ids must have the pack's shapes, lesson `^[0-9]{1,2}\.[0-9]{1,2}$` and block `^b[0-9]{1,4}$` (all 49 lessons and 669 blocks fit), and both versions must be dotted numbers with an optional short `-suffix` of letters, digits and dots, so only `message` holds free text. All five fields are stripped of markup and control characters. `created_at` is the UTC midnight of the day. The API role can insert but not read rows | Fix content errors | Until resolved, then deleted within 90 days (proposed, H-26) |
 | `app_config` | `min_supported_version`, `content_version`, kill switches | Remote configuration | Current value only |
 
-Not stored anywhere: client IP (used only in memory by the rate limiter), coordinates beyond the 2 dp area key, device IDs, user IDs. Logs drop query strings and never contain coordinates, notes or quiz answers.
+Not stored anywhere: client IP (used only in memory by the rate limiter, for its 60-second window), coordinates beyond the 2 dp area key, device IDs, user IDs. Logs drop query strings and never contain coordinates, notes or quiz answers. As built (G1-25): the app logs method, path and status only; httpx, httpcore and SQLAlchemy loggers are held at WARNING because they print full URLs (key and coordinates) at INFO; the container runs uvicorn with `--no-access-log`. The API rejects coordinates with more than 2 decimal places, NaN and infinity (422), and rounds again, turning `-0.0` into `0.00`, before every upstream call and cache key.
+
+As built (G1-22 fix round): `from` on `/prayer-times` and `date` on `/fasting` must fall between 2 days before and 60 days after the server's UTC today, or the request is refused with 422 before any cache or upstream work. Upstream calls are capped at 8 in flight across the whole process (`MAX_CONCURRENT_UPSTREAM_CALLS`). That caps the rate, not the number of calls: there is no budget yet (finding, `test_sp_6_upstream_call_volume_is_bounded_not_only_its_concurrency`, open item 11).
+
+Day-level stamps stop a casual match by the second, not a determined one. Postgres keeps each row's inserting transaction id and its place on disk, so the rows written on one day can still be put in order. Someone holding both the database and the host's request log could match the n-th report of a day to the n-th accepted `POST /report-content`, or a new `cache_prayer_times` area to the request that missed the cache (open items 8 and 10).
 
 ### 1.3 What the API sends and receives
 
 | Call | App sends | Server learns |
 |---|---|---|
-| `GET /prayer-times`, `GET /fasting` | `lat`, `lon` rounded to 2 dp (about 1 km), method, school, dates | A rounded area; no identity |
+| `GET /prayer-times` | `lat`, `lon` rounded to 2 dp (about 1 km), `from` (the device's civil date), `days`, `method`, `school` | A rounded area and a date; no identity |
+| `GET /fasting` | `lat`, `lon` (2 dp), `method`, `date` (the device's civil date; the response echoes it) | The same |
 | `GET /nisab` | `currency` | A currency code |
-| `GET /directory`, `GET /config`, `GET /health` | nothing user-specific | Nothing (the phone filters partners by distance itself) |
+| `GET /directory`, `GET /config`, `GET /health`, `GET /health/upstream` | nothing user-specific (unknown parameters are refused with 422) | Nothing (the phone filters partners by distance itself) |
 | `POST /report-content` | `lessonId`, `blockId`, `contentVersion`, `message`, `appVersion` | The report text the user chose to write |
+
+As built (G1-26): every call goes through `UsoolAPIClient`. Its only way to take a place is `AreaKey`, which rounds to 2 dp when it is made; the generated client that takes raw numbers is internal to the module. It uses an ephemeral `URLSession` with no cookie store, URL cache or credential store, adds no headers of its own beyond `Accept` and `Content-Type`, holds no key or token and logs nothing. iOS itself adds `User-Agent` (app name and build, CFNetwork and Darwin versions), `Accept-Language` and `Accept-Encoding`. Errors are a typed enum carrying a status, a `Retry-After` value or a `URLError` code, never a URL or query. No production code creates the client yet (G2, G3); callers must keep the default session. The vendored runtime under `UsoolAPI/Vendor` is byte for byte upstream (checked 3 Dec 2026; `docs/threat-model.md` §4). Finding: `AreaKey` sends `-0.0` for a value just below zero, so the sign splits the 0.00 cell in two on the wire (`PrivacyGate2AreaKeyTests`; the server normalises it before any upstream call or cache key).
 
 ### 1.4 Third parties
 
 | Party | Receives | Purpose | Retention |
 |---|---|---|---|
 | islamicapi.com (via our server) | Rounded lat and lon, method, school, date, our `api_key`. Never the user's IP, since our server calls it | Prayer times, fasting, nisab | Per their terms, unchecked (H-07) |
-| Supabase | Everything in §1.2 | Postgres and Storage | As in §1.2 |
-| API host (ADR 014, Railway or Fly.io, not yet chosen) | Request metadata during transit | Run the container | Host logs: no query strings kept (control in G1-25) |
+| Supabase | Everything in §1.2. Later, correction pack downloads from Storage (the phone's IP and the time, in Supabase's own logs; not built yet) | Postgres and Storage | As in §1.2 |
+| API host (ADR 014, Railway or Fly.io, not yet chosen) | Request metadata during transit | Run the container | Our container writes no access log. The host's own edge logs may keep IP, path and time, and the query string, which holds the rounded area; check at H-06 (open item 10) |
 | PostHog (opt-in) | The events in §2 | Funnel and activation | 12 months (proposed) |
 | Sentry (app and API) | Crash and error fields in §3 | Stability | 90 days (proposed) |
 | Apple (App Store Connect analytics) | Install and retention counts under the user's own Apple settings | Installs and retention | Apple's policy |
+
+### 1.5 Local prayer reminders (G1-09, as built)
+
+`NotificationScheduler` schedules nothing unless the caller passes `optedIn: true`, the user's own answer. With `false` it removes every pending prayer reminder and adds none. It cannot ask for permission: its notification-centre protocol has no such call, and only the reminders prompt asks (G3-20). It manages only identifiers that start `prayer.` (the plan's ids, `prayer.<date>.<prayer>.<epoch seconds>`), never more than 60, and leaves every other pending request alone.
+
+Each reminder carries a title, a body and one `userInfo` value: a signature built from the title, body, sound flag, calendar id, time zone id and fire-time fields, used so an unchanged reminder is not rescheduled. No location, intention or free text. The text is filled in by `UsoolFeatures` from the String Catalog (09 §7.6): `notifications.prayerBegun.title` is "{prayer} has begun"; the body key is not in the catalog yet. The scheduler passes on whatever text it is given, so the G3 caller needs a test that only these strings reach it. Pending requests live in iOS's notification store on the device. When previews are shown, the lock screen says which prayer has begun (open item 14).
+
+### 1.6 Location and heading on the device (G1-15, as built)
+
+`LiveLocationProvider` asks only for When In Use, and only while the user has not answered; `currentLocation()` throws without that access and never asks. It makes one `requestLocation()` at kilometre accuracy, from a manager created on the main actor. The Core Location callback rounds the fix to 2 dp (`RoundedCoordinate`, never `-0`) before anything else sees it, so a full-precision position exists only inside that callback. Nothing logs a coordinate.
+
+`LiveHeadingProvider` starts location updates only when When In Use is already granted (true north needs them), drops every position unread, and stops when the compass stream ends. No code calls `requestAlwaysAuthorization`, sets `allowsBackgroundLocationUpdates`, monitors regions, visits or significant changes, or declares a background mode (searched 3 Dec 2026).
 
 ## 2. PostHog events (opt-in, anonymous)
 
@@ -104,6 +127,8 @@ Never in any event: free text, coordinates, intention text, reflection notes, qu
 | Session health (crash-free sessions) | App | Crash-free rate target |
 
 Not sent: IP address, user id, notes, intention, coordinates, quiz answers. Retention: 90 days (proposed).
+
+API as built (G1-25, sentry-sdk 3.0.2): off unless `SENTRY_DSN` is set. sentry-sdk 3 replaced `send_default_pii` with `data_collection`; ours sets `user_info` false, cookies, request headers, bodies and query parameters off, stack-frame variables off and source context lines 0. Breadcrumbs are off and tracing is off. `before_send` drops `user`, `breadcrumbs` and `server_name`, keeps only the request method and the URL without its query, and removes the key, `lat=`/`lon=`/`key=` parameters, coordinate pairs and IPv4 addresses from messages, exceptions, tags and extras. Upstream failures reach Sentry as an `UpstreamError` with only the endpoint and failure kind, never chained to the httpx error that holds the URL.
 
 ---
 
@@ -183,13 +208,22 @@ In-app permission copy from the same section (strings catalog, not Info.plist):
 | `faceID.settingFooter` | Your intention and reflection notes will ask for Face ID or your passcode before they open. |
 | `faceID.reason` | Unlock your private notes. |
 
-The compass needs no separate permission on iOS, so no motion purpose string is used. No `NSLocationAlwaysAndWhenInUseUsageDescription`, no background location mode (SP-8). Note: `location.body` says "about 1 km", which matches the 2 dp rounding.
+The compass needs no separate permission on iOS, so no motion purpose string is used. No `NSLocationAlwaysAndWhenInUseUsageDescription`, no background location mode (SP-8). Note: `location.body` says "about 1 km", which matches the 2 dp rounding. As built, `InfoPlist.xcstrings` holds both purpose strings, but neither `ios/Config/Usool-Info.plist` nor the target's build settings declare `NSLocationWhenInUseUsageDescription` or `NSFaceIDUsageDescription`. Apple's `requestWhenInUseAuthorization()` page says "the presence of that key is required when calling this method". Without it no location is granted, so this fails closed, not open; check it on a device before the permission flow ships (G2-18) and again at SP-8 (G4-05).
 
 ## 7. Open items for Josh and G4-07
 
-1. Confirm the proposed retention periods in §1 to §3 (90 days for reports and Sentry, 12 months for PostHog).
-2. Decide on the PostHog `school` property (see §4.1).
-3. Confirm the Precise Location declaration, or keep area precision below the Apple "coarse" threshold and declare Coarse.
+1. Confirm the proposed retention periods in §1 to §3 (90 days for reports and Sentry, 12 months for PostHog) and a prune job for the server caches (H-26).
+2. Decide on the PostHog `school` property (see §4.1, H-26).
+3. Confirm the Precise Location declaration, or keep area precision below the Apple "coarse" threshold and declare Coarse (H-26).
 4. Check islamicapi.com's terms on shared caching (H-07).
 5. Re-verify all required-reason codes and third-party manifests with the final SDK versions.
 6. Say in Settings → Privacy that notes can appear in the user's own device backups (G3-19).
+7. Export my data leaves out the profile's latitude and longitude (G1-19, H-32). They are 2 dp as built, but that is still a home area of about 1 km in a file shared through the share sheet. Josh decides: keep them out and say so in the Settings copy (recommended), or include them.
+8. Timestamps, as built: `cache_prayer_times.fetched_at`, fasting rows in `cache_api` and `content_reports.created_at` are stored to the UTC day. What is left is row order within a day (§1.2), so the real control is short host log retention (item 10).
+9. Reset progress keeps the analytics choice, as specified. If analytics is on, PostHog's anonymous id should be rotated on reset so new events are not joined to old ones (G2-24, H-32).
+10. At H-06, check what the chosen host's edge logs keep (IP, path, query string, time) and for how long; keep it as short as the host allows. Set the proxy trust so the rate limiter sees the real client (see `docs/threat-model.md` §4).
+11. Upstream budget: the API caps concurrent upstream calls at 8 but not their number (§1.2). How many calls a period may make depends on the islamicapi.com plan (H-07); Josh picks the number, `backend-builder` builds it.
+12. Fasting rows build up on the device, one per area per day (§1.1). Past dates should be deleted, as prayer-times rows already are (`swiftui-builder`).
+13. The reset flow (G3) must also run the scheduler with reminders off. Otherwise reminders already scheduled keep firing for up to 12 days after a reset.
+14. Prayer reminders name the prayer on the lock screen when previews are shown. For someone keeping their practice private, consider a line in the reminders prompt or Settings pointing to iOS's "Show Previews" setting (Josh, copy).
+15. PRD §5.2 and the `Profile` schema comment say the coordinates are full precision; the code keeps 2 dp. Recommended: the PRD says 2 dp, which is what this document now states (orchestrator, `schema-architect`).

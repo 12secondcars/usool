@@ -1,5 +1,5 @@
 lessonId: '3.5'
-contentHash: sha256:2a5af5528a47d8cf6db6a2dcdbc73d68a69e118ad53ee1f1da9eabeb97906386
+contentHash: sha256:7e046e447f4415c36f72747d01d32f34c19206ccacf9cc3eb2a4ee2d3b1ba63e
 status: pending
 reviewedBy: []
 reviewedAt: null
@@ -7,4 +7,4 @@ sourceCheckedBy: null
 sources:
 - 'Maliki rulings: Aisha Bewley''s translation of the Maliki Risala; Mukhtasar Ibn ʿAbd al-Hakam (ʿId takbir); SeekersGuidance Maliki answers'
 - 'Duʿaʾ text: islamicapi.com dua entries, each checked against its cited hadith'
-notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh.
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. Front matter checkInId '3.5' added (G1-32 follow-up); the lesson body is unchanged. The record's hash covers the lesson file and its check-in file (loader.review_hash).

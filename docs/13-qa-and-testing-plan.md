@@ -47,7 +47,7 @@ Written in G0 by the orchestrator with `test-runner` (constraint-driven-developm
 | Opening → Today interactive | ≤ 3.0 s | Perf job (signposts) |
 | Lesson open | ≤ 300 ms | Perf job |
 | Scroll (99 Names, longest lesson) | Hitch time ratio < 5 ms/s | Perf job (`XCTOSSignpostMetric.scrollDecelerationMetric`) |
-| Prayer-time parity (device vs API) | ≤ 2 min for every prayer, every city in §4.5 | CI (recorded fixtures) + nightly (live) |
+| Prayer-time parity (device vs API) | ≤ 2 min for every prayer, every city in §4.5, compared as QA §4.5 defines: the API's whole-hour clock error removed first; ʿAsr exceptions only in the suite's named, pinned table of known API differences | CI (recorded fixtures) + nightly (live) |
 | Qiblah bearing | ≤ 0.1° from reference values in §4.3 | CI |
 | Crash-free sessions (beta, production) | ≥ 99.5% | Sentry alert |
 | Accessibility audit (`performAccessibilityAudit()`) | 0 issues on every screen | CI |
@@ -194,7 +194,7 @@ Special cases: `AnswerOption` posts a VoiceOver announcement for correct/wrong; 
 Cities: Toronto, Montreal, Vancouver, Edmonton, Halifax, Iqaluit, New York, Chicago, Houston, London, Birmingham, Paris, Istanbul, Cairo, Riyadh, Makkah, Jakarta, Kuala Lumpur, Sydney, Cape Town, Lagos.
 Dates: 29 Nov 2026 (prototype day), 21 Mar 2027, 21 Jun 2027, 21 Dec 2027, both 2027 DST boundaries for North American and European cities, and a Ramadan day (≈ 20 Feb 2027).
 Methods: ISNA (2) for North America; Muslim World League elsewhere unless Josh decides otherwise; both ʿAsr schools.
-Pass: device (Adhan Swift) within ±2 min of the API for every prayer; Toronto 29 Nov 2026 equals the prototype exactly: Fajr 6:04, Sunrise 7:29, Zuhr 12:06, ʿAsr 2:24 (Hanafi 3:01), Maghrib 4:43, ʿIshaʾ 6:08.
+Pass (restated 8 Dec 2026, Josh, H-36 (c)): where the API's sunrise, Zuhr and Maghrib are each 55 to 65 min from the device's, the same way, the API wrote that day a whole hour off the wall clock and its clocks are moved by exactly 60 min before comparing (the rule the app uses, `WholeHourShift`); the set of such city-days is pinned by name. Then the device is within ±2 min of the API for every prayer. The only exceptions are ʿAsr on the city-days named in the suite's table of known API differences, each with its gap pinned exactly and each allowed only while an independent sun model puts the device within 35 s of the true ʿAsr and the API more than a minute from it; entries are added only with Josh's approval. The recorded Toronto 29 Nov 2026 day equals the prototype exactly: Fajr 6:04, Sunrise 7:29, Zuhr 12:06, ʿAsr 2:24 (Hanafi 3:01), Maghrib 4:43, ʿIshaʾ 6:08.
 Fixtures are recorded once from the live API by `backend-builder` (a script in `api/tests/fixtures/record.py`, run by Josh with the key) and committed as JSON; `formulas-engineer` reads them in Swift tests.
 
 ### 4.6 API tests (`api/tests`, pytest + respx, every PR)

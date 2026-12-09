@@ -1,0 +1,1040 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "banner.offline.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're offline. Lessons and guides still work."
+          }
+        }
+      }
+    },
+    "circle.nearYou.circle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New Muslims circle"
+          }
+        }
+      }
+    },
+    "circle.nearYou.jumuah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friday prayer (Jumuʿah)"
+          }
+        }
+      }
+    },
+    "circle.nearYou.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Near you"
+          }
+        }
+      }
+    },
+    "circle.tellUs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don't see your masjid? Tell us"
+          }
+        }
+      }
+    },
+    "empty.circleNoLocation.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a city"
+          }
+        }
+      }
+    },
+    "empty.circleNoLocation.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a city to see masjids and new-Muslim circles near you."
+          }
+        }
+      }
+    },
+    "empty.circleNoLocation.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find people near you"
+          }
+        }
+      }
+    },
+    "empty.circleNoPartners.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We're adding masjids and new-Muslim circles as they join. You can still find Friday prayer near you."
+          }
+        }
+      }
+    },
+    "empty.circleNoPartners.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No partner masjids near you yet"
+          }
+        }
+      }
+    },
+    "empty.mentor.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mentor is a friend and guide who has walked this path. Partner masjids match new Muslims with mentors they know and trust."
+          }
+        }
+      }
+    },
+    "empty.mentor.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a mentor"
+          }
+        }
+      }
+    },
+    "empty.noLocation.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your location to see today's prayer times and the qiblah."
+          }
+        }
+      }
+    },
+    "empty.noLocation.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add your location"
+          }
+        }
+      }
+    },
+    "empty.pathDone.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Today"
+          }
+        }
+      }
+    },
+    "empty.pathDone.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've reached the end of the path"
+          }
+        }
+      }
+    },
+    "error.compassMagnetic.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        }
+      }
+    },
+    "error.compassMagnetic.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location is off, so the compass is using magnetic north, which can be a few degrees off. Turn on location for true north."
+          }
+        }
+      }
+    },
+    "error.compassNone.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device didn't share a compass reading. Move away from metal and try again, or turn the dial below to see how it works."
+          }
+        }
+      }
+    },
+    "error.compassUnavailable.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This iPhone can't read a compass heading right now. Use the dial below and the bearing in degrees."
+          }
+        }
+      }
+    },
+    "error.nisabFailed.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "error.nisabFailed.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing the last value we had, from {date}."
+          }
+        }
+      }
+    },
+    "error.nisabFailed.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't update the nisab"
+          }
+        }
+      }
+    },
+    "error.timesFailed.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "error.timesFailed.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check your connection and try again. Times calculated on your phone are shown for now."
+          }
+        }
+      }
+    },
+    "error.timesFailed.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't load prayer times"
+          }
+        }
+      }
+    },
+    "error.timesOffline.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculated on your phone. We'll update from the internet when you're back online."
+          }
+        }
+      }
+    },
+    "notifications.friday.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Friday prayer starts after the call at midday."
+          }
+        }
+      }
+    },
+    "notifications.friday.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's Jumuʿah"
+          }
+        }
+      }
+    },
+    "notifications.nudge.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About {minutes} minutes: {lessonTitle}."
+          }
+        }
+      }
+    },
+    "notifications.nudge.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your next lesson"
+          }
+        }
+      }
+    },
+    "notifications.prayerBegun.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{prayer} has begun"
+          }
+        }
+      }
+    },
+    "opening.begin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bismillah, let's begin"
+          }
+        }
+      }
+    },
+    "opening.bismillah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+          }
+        }
+      }
+    },
+    "opening.dedication": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This app is built as a form of **Sadaqah** on behalf of the Rehman family, please keep them in your dua."
+          }
+        }
+      }
+    },
+    "opening.firstTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First time here? **Start with Welcome**"
+          }
+        }
+      }
+    },
+    "opening.loadingLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading Usool"
+          }
+        }
+      }
+    },
+    "opening.sadaqahJariyah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صَدَقَةٌ جَارِيَةٌ"
+          }
+        }
+      }
+    },
+    "permissions.compass.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your phone's compass shows which way to turn. Hold it flat and away from metal."
+          }
+        }
+      }
+    },
+    "permissions.faceID.reason": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock your private notes."
+          }
+        }
+      }
+    },
+    "permissions.faceID.settingFooter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your intention and reflection notes will ask for Face ID or your passcode before they open."
+          }
+        }
+      }
+    },
+    "permissions.faceID.settingLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock my notes with Face ID"
+          }
+        }
+      }
+    },
+    "permissions.location.allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use my location"
+          }
+        }
+      }
+    },
+    "permissions.location.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usool uses your location to work out today's prayer times and the direction of the qiblah. It stays on your phone; we only send a rounded area (about 1 km) to look up prayer times."
+          }
+        }
+      }
+    },
+    "permissions.location.city": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a city instead"
+          }
+        }
+      }
+    },
+    "permissions.location.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prayer times for where you are"
+          }
+        }
+      }
+    },
+    "permissions.notes.locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        }
+      }
+    },
+    "permissions.notes.unlock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock"
+          }
+        }
+      }
+    },
+    "permissions.notifications.allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on reminders"
+          }
+        }
+      }
+    },
+    "permissions.notifications.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a quiet notification when each prayer time begins. You can choose which prayers in Settings, and turn them off any time."
+          }
+        }
+      }
+    },
+    "permissions.notifications.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        }
+      }
+    },
+    "permissions.notifications.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A gentle reminder at each prayer?"
+          }
+        }
+      }
+    },
+    "report.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell us what looks wrong. We read every report, and a teacher checks anything about a ruling."
+          }
+        }
+      }
+    },
+    "report.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What did you notice?"
+          }
+        }
+      }
+    },
+    "report.privacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We only receive the lesson and what you write here."
+          }
+        }
+      }
+    },
+    "report.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send"
+          }
+        }
+      }
+    },
+    "report.sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thank you. JazakAllahu khayran."
+          }
+        }
+      }
+    },
+    "report.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report an issue with this lesson"
+          }
+        }
+      }
+    },
+    "settings.about.content": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lessons follow the order of Being Muslim: A Practical Guide by Asad Tarsin. Step-by-step guides follow the Maliki school, as the book does, and show the Hanafi, Shafiʿi and Hanbali rulings wherever they differ. Every lesson is checked against classical sources and reviewed by {reviewer}. Found something that looks wrong? Use \"Report an issue\" at the end of any lesson."
+          }
+        }
+      }
+    },
+    "settings.about.why": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usool is built as a form of Sadaqah on behalf of the Rehman family. Please keep them in your duʿa. It is free, with no ads, and always will be."
+          }
+        }
+      }
+    },
+    "settings.privacy.reset.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all progress? This clears your lessons, prayer log and notes on this phone. It can't be undone."
+          }
+        }
+      }
+    },
+    "settings.share.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I've been using Usool to learn the basics of Islam, step by step. It's free and has no ads: {storeLink}"
+          }
+        }
+      }
+    },
+    "today.dhikrA11y": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Count one blessing. {count} of 10."
+          }
+        }
+      }
+    },
+    "today.dhikrKicker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily remembrance"
+          }
+        }
+      }
+    },
+    "today.dhikrSalawat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send blessings on the Prophet ﷺ, ten times"
+          }
+        }
+      }
+    },
+    "today.dimensionsTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The three dimensions"
+          }
+        }
+      }
+    },
+    "today.essentialsDoneBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everything else can be learned at your own pace. When you started, you wrote: \"{intention}\""
+          }
+        }
+      }
+    },
+    "today.essentialsDoneTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You've learned the essentials."
+          }
+        }
+      }
+    },
+    "today.firstPrayerLine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "May God accept it from you."
+          }
+        }
+      }
+    },
+    "today.fridayCard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's Jumuʿah. Read about the Friday prayer before you go."
+          }
+        }
+      }
+    },
+    "today.markedA11y": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{prayer}, {time}, prayed"
+          }
+        }
+      }
+    },
+    "today.nextPrayerKicker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next prayer"
+          }
+        }
+      }
+    },
+    "today.notStartedToast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{prayer} starts at {time}."
+          }
+        }
+      }
+    },
+    "today.openWalkthrough": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the prayer walkthrough"
+          }
+        }
+      }
+    },
+    "today.prayerDesc.asr": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 prayer-units, recited silently. Its time begins when an object's shadow equals its own length (twice its length for Hanafis: {hanafiAsr})."
+          }
+        }
+      }
+    },
+    "today.prayerDesc.asrHanafi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 prayer-units, recited silently. In the Hanafi school its time begins when a shadow is twice its object's length (other schools: {standardAsr})."
+          }
+        }
+      }
+    },
+    "today.prayerDesc.fajr": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 prayer-units, the Quran recited aloud. Its time ends at sunrise ({sunrise})."
+          }
+        }
+      }
+    },
+    "today.prayerDesc.isha": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 prayer-units, the first two aloud. Its time begins when the red twilight fades."
+          }
+        }
+      }
+    },
+    "today.prayerDesc.maghrib": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 prayer-units, the first two aloud. Pray it soon after sunset."
+          }
+        }
+      }
+    },
+    "today.prayerDesc.zuhr": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 prayer-units, recited silently. Its time begins just after the sun passes its highest point."
+          }
+        }
+      }
+    },
+    "today.undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marked {prayer} as prayed. **Undo**"
+          }
+        }
+      }
+    },
+    "today.unmarkedA11y": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{prayer}, {time}, not marked yet. Double-tap to mark as prayed."
+          }
+        }
+      }
+    },
+    "today.welcomeBack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome back. Pick up where you left off, or start the day with the prayer."
+          }
+        }
+      }
+    },
+    "welcome.bismillahMeaning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In God's name, the Most Merciful"
+          }
+        }
+      }
+    },
+    "welcome.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're in this for the long run. Learn at a pace that suits you, keep God at the center, and don't try to change everything at once."
+          }
+        }
+      }
+    },
+    "welcome.cta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Begin the path"
+          }
+        }
+      }
+    },
+    "welcome.intention": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before you begin, set your intention. The Prophet ﷺ taught that actions are judged by their intentions. Why are you learning this?"
+          }
+        }
+      }
+    },
+    "welcome.intentionPlaceholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For example: to pray with confidence, and to grow closer to God."
+          }
+        }
+      }
+    },
+    "welcome.intentionPrivacy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only you can see this. It stays on your phone."
+          }
+        }
+      }
+    },
+    "welcome.schoolQuestion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which school of law do you follow?"
+          }
+        }
+      }
+    },
+    "welcome.startQuestion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where are you starting from?"
+          }
+        }
+      }
+    },
+    "welcome.stepLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step {n} of 3"
+          }
+        }
+      }
+    },
+    "welcome.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome. We'll take this one step at a time."
+          }
+        }
+      }
+    },
+    "welcome.whatsThis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's this?"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

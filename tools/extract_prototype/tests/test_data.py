@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from build_content.cli import main as build_content_main
 from build_content.framemap import ALL_FRAMES
 from extract_prototype import data
 from extract_prototype.dom import Frame, load
@@ -101,9 +102,20 @@ def test_committed_txt_matches_the_generator(name: str) -> None:
 
 
 def test_a_fresh_run_reproduces_the_committed_content(tmp_path: Path) -> None:
+    """A fresh extraction plus the scripted G1 steps (spec import, Quran snapshot, check-in links) is byte-identical
+    to the committed content. Nothing is skipped except the review records (their timestamps and stamps are not
+    content), the build output and the exported schema."""
     root = tmp_path / "repo"
     shutil.copytree(PROTOTYPE, root / "prototype", ignore=shutil.ignore_patterns("txt"))
     assert main(["--root", str(root)]) == 0
+    # Inputs of the scripted steps, copied from the repo (no network): the reviewed spec and the pinned snapshot.
+    (root / "docs").mkdir()
+    shutil.copy(REPO / "docs" / "09-content-spec.md", root / "docs" / "09-content-spec.md")
+    (root / "content" / "sources").mkdir(parents=True, exist_ok=True)
+    for name in ("quran-uthmani.json", "SOURCES.md"):
+        shutil.copy(REPO / "content" / "sources" / name, root / "content" / "sources" / name)
+    for step in (["import-spec"], ["reviews"], ["quran-snapshot"], ["link-check-ins"]):
+        assert build_content_main([*step, "--root", str(root)]) == 0, step
     for path in sorted((REPO / "content").rglob("*")):
         rel = path.relative_to(REPO / "content")
         if path.is_dir() or rel.parts[0] in ("reviews", "build") or rel.name == "content-schema.json":

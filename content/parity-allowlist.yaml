@@ -159,3 +159,124 @@ entries:
   reason: 'H-15: lesson 3.13''s ''Ask a teacher'' button is dropped; its prose stays'
   decision: H-15
   reviewRecord: content/reviews/3.13.yaml
+- lessonId: '1.4'
+  kind: replaced
+  prototype:
+  - أَوۡ لَٰمَسۡتُمُ ٱلنِّسَآءَ
+  content:
+  - أَوۡ لَٰمَسۡتُمُ ٱلنِّسَآءَ
+  reason: Arabic sourced from the pinned Quran snapshot (CLAUDE.md rule 1, G0-31), block b12, Quran 5:6
+  reviewRecord: content/reviews/1.4.yaml
+- lessonId: '5.7'
+  kind: replaced
+  prototype:
+  - قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّـٰثَٰتِ فِي ٱلۡعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ
+  content:
+  - قُلۡ أَعُوذُ بِرَبِّ ٱلۡفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِي ٱلۡعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ
+  reason: Arabic sourced from the pinned Quran snapshot (CLAUDE.md rule 1, G0-31), block b3, Quran 113
+  reviewRecord: content/reviews/5.7.yaml
+- lessonId: '5.7'
+  kind: replaced
+  prototype:
+  - وَٱلۡعَصۡرِ ۝ إِنَّ ٱلۡإِنسَٰنَ لَفِي خُسۡرٍ ۝ إِلَّا ٱلَّذِينَ ءَامَنُواْ وَعَمِلُواْ ٱلصَّـٰلِحَٰتِ وَتَوَاصَوۡاْ بِٱلۡحَقِّ وَتَوَاصَوۡاْ بِٱلصَّبۡرِ
+  content:
+  - وَٱلۡعَصۡرِ ۝ إِنَّ ٱلۡإِنسَٰنَ لَفِي خُسۡرٍ ۝ إِلَّا ٱلَّذِينَ ءَامَنُواْ وَعَمِلُواْ ٱلصَّٰلِحَٰتِ وَتَوَاصَوۡاْ بِٱلۡحَقِّ وَتَوَاصَوۡاْ بِٱلصَّبۡرِ
+  reason: Arabic sourced from the pinned Quran snapshot (CLAUDE.md rule 1, G0-31), block b6, Quran 103
+  reviewRecord: content/reviews/5.7.yaml
+- lessonId: '5.7'
+  kind: replaced
+  prototype:
+  - قُلۡ يَـٰٓأَيُّهَا ٱلۡكَٰفِرُونَ ۝ لَآ أَعۡبُدُ مَا تَعۡبُدُونَ ۝ وَلَآ أَنتُمۡ عَٰبِدُونَ مَآ أَعۡبُدُ ۝ وَلَآ أَنَا۠ عَابِدٞ مَّا عَبَدتُّمۡ ۝ وَلَآ أَنتُمۡ عَٰبِدُونَ مَآ أَعۡبُدُ ۝ لَكُمۡ دِينُكُمۡ وَلِيَ دِينِ
+  content:
+  - قُلۡ يَٰٓأَيُّهَا ٱلۡكَٰفِرُونَ ۝ لَآ أَعۡبُدُ مَا تَعۡبُدُونَ ۝ وَلَآ أَنتُمۡ عَٰبِدُونَ مَآ أَعۡبُدُ ۝ وَلَآ أَنَا۠ عَابِدٞ مَّا عَبَدتُّمۡ ۝ وَلَآ أَنتُمۡ عَٰبِدُونَ مَآ أَعۡبُدُ ۝ لَكُمۡ دِينُكُمۡ وَلِيَ دِينِ
+  reason: Arabic sourced from the pinned Quran snapshot (CLAUDE.md rule 1, G0-31), block b8, Quran 109
+  reviewRecord: content/reviews/5.7.yaml
+- lessonId: '2.1'
+  kind: replaced
+  prototype:
+  - 'Next: The oneness of God'
+  content:
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
+  reviewRecord: content/reviews/2.1.yaml
+- lessonId: '2.2'
+  kind: replaced
+  prototype:
+  - 'Next: Faith built on reason'
+  content:
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
+  reviewRecord: content/reviews/2.2.yaml
+- lessonId: '3.2'
+  kind: replaced
+  prototype:
+  - 'Next: Wudu: the ritual washing'
+  content:
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
+  reviewRecord: content/reviews/3.2.yaml
+- lessonId: '3.3'
+  kind: replaced
+  prototype:
+  - 'Next: Ghusl, the ritual bath'
+  content:
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
+  reviewRecord: content/reviews/3.3.yaml
+- lessonId: '3.4'
+  kind: replaced
+  prototype:
+  - 'Next: The prayer, step by step'
+  content:
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
+  reviewRecord: content/reviews/3.4.yaml
+- lessonId: '3.5'
+  kind: replaced
+  prototype:
+  - 'Next: prayer reference'
+  content:
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
+  reviewRecord: content/reviews/3.5.yaml
+- lessonId: '3.7'
+  kind: replaced
+  prototype:
+  - 'Covered: men navel to knee; women all but face and hands (Hanafis also allow the feet)'
+  content:
+  - 'Covered: men navel to knee; women all but face and hands (Hanafis also allow the feet)'
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding''; this prototype frame ends without a Next link, so the button follows its last line'
+  reviewRecord: content/reviews/3.7.yaml
+- lessonId: '5.7'
+  kind: replaced
+  prototype:
+  - 'Stage complete: back to the path'
+  content:
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
+  reviewRecord: content/reviews/5.7.yaml
+- lessonId: '6.2'
+  kind: replaced
+  prototype:
+  - 'Next: Ramadan and ʿId al-Fitr'
+  content:
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
+  reviewRecord: content/reviews/6.2.yaml
+- lessonId: '7.2'
+  kind: replaced
+  prototype:
+  - 'Next: Dress, modesty and hygiene'
+  content:
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
+  reviewRecord: content/reviews/7.2.yaml
+- lessonId: '7.5'
+  kind: replaced
+  prototype:
+  - 'Next: Men, women and marriage'
+  content:
+  - Check your understanding
+  reason: 'Primary button (PRD 6.5): a lesson with a check-in shows ''Check your understanding'' where the prototype frame shows its Next link'
+  reviewRecord: content/reviews/7.5.yaml

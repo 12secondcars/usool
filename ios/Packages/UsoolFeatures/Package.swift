@@ -23,7 +23,11 @@ let package = Package(
         ),
         .testTarget(
             name: "UsoolFeaturesTests",
-            dependencies: ["UsoolFeatures"]
+            dependencies: [
+                "UsoolFeatures",
+                .product(name: "UsoolContent", package: "UsoolContent"),
+                .product(name: "UsoolUI", package: "UsoolUI"),
+            ]
         ),
     ]
 )

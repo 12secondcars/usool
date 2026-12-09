@@ -8,6 +8,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import os
 import re
 import socket
 import subprocess
@@ -47,6 +48,8 @@ DESIGN = "ios/Packages/UsoolDesign"
 UI = "ios/Packages/UsoolUI"
 TOKENS = f"{DESIGN}/Sources/UsoolDesign/Tokens.swift"
 FONT_SOURCES = "ios/Usool/Resources/Fonts/SOURCES.md"
+SPEC_LESSONS = {"1.1.md", "1.2.md"}  # G1 writes these from docs/09 §4; the prototype has no frame to extract them from
+LESSON_RENDERER = "ios/Packages/UsoolFeatures/Sources/UsoolFeatures/Lesson/Renderer/"  # G1-45, G1-48: not a screen
 
 
 # 1 · Repository layout, build, API, Supabase ---------------------------------------------------------------------
@@ -114,6 +117,7 @@ def api_health(repo: Path) -> Problems:
     proc = subprocess.Popen(  # the same app `make api` serves, on a free localhost port
         ["/opt/homebrew/bin/uv", "run", "--quiet", "uvicorn", "app.main:app", "--port", str(port)],
         cwd=repo / "api",
+        env={**os.environ, "USOOL_UPSTREAM": "mock"},  # as `make api` sets it; without it the app refuses to start
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
@@ -359,9 +363,9 @@ def _items(data: object, *keys: str) -> list[object]:
 
 def content_extracted(repo: Path) -> Problems:
     problems = []
-    lessons = sorted((repo / "content/lessons").glob("*.md"))
-    if len(lessons) != 47:
-        problems.append(f"{len(lessons)} lesson files, expected 47 extracted")
+    extracted = [p for p in (repo / "content/lessons").glob("*.md") if p.name not in SPEC_LESSONS]
+    if len(extracted) != 47:
+        problems.append(f"{len(extracted)} extracted lesson files (1.1 and 1.2 not counted), expected 47")
     words = _items(_yaml(repo, "content/words.yaml"), "words")
     tiers: dict[str, int] = {}
     for word in words:
@@ -511,7 +515,8 @@ def forbidden_code(repo: Path) -> Problems:
     hits = grep_files(repo, ["ios/**/*.swift", "api/**/*.py"], pattern)
     problems = [f"{p.relative_to(repo)}:{n}: forbidden in the MVP: {ln}" for p, n, ln in hits]
     screens = grep_files(repo, ["ios/Packages/UsoolFeatures/Sources/**/*.swift"], r":\s*View\b")
-    problems += [f"{p.relative_to(repo)}:{n}: feature screen before G3" for p, n, _ in screens]
+    paths = [(p.relative_to(repo).as_posix(), n) for p, n, _ in screens]
+    problems += [f"{rel}:{n}: feature screen before G3" for rel, n in paths if not rel.startswith(LESSON_RENDERER)]
     return problems
 
 

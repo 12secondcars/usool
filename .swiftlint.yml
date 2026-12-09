@@ -9,6 +9,8 @@ excluded:
   - build
   - ios/Packages/*/.build
   - ios/Packages/*/.swiftpm
+  - ios/Packages/*/Vendor
+  - ios/Packages/UsoolAPI/Sources/UsoolAPI/Generated
 
 # Multi-line literals end with a comma (smaller diffs; the Package.swift convention).
 trailing_comma:

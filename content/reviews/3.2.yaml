@@ -1,5 +1,5 @@
 lessonId: '3.2'
-contentHash: sha256:4aae4254fb62dff93aedae2a126d5352e5eb0fc14269de62f3a0a2825ad22767
+contentHash: sha256:7b2c5378ca6515a872b249782930cb727b907faa2da2682fcb4696d6055bd88a
 status: pending
 reviewedBy: []
 reviewedAt: null
@@ -12,4 +12,4 @@ schoolsCovered:
 - maliki
 - shafii
 - hanbali
-notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh.
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. Front matter checkInId '3.2' added (G1-32 follow-up); the lesson body is unchanged. The record's hash covers the lesson file and its check-in file (loader.review_hash).

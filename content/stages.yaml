@@ -106,10 +106,4 @@ stages:
   - '7.6'
   - '7.7'
   - '7.8'
-pending:
-- id: '1.1'
-  title: Advice for the journey
-  reason: No prototype frame; text is in docs/09 §4 (G1-29)
-- id: '1.2'
-  title: The human story
-  reason: No prototype frame; text is in docs/09 §4 (G1-29)
+pending: []

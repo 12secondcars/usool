@@ -1,0 +1,43 @@
+[
+  {"type": "heading", "id": "b1", "level": 2, "text": "A heading"},
+  {"type": "heading", "id": "b2", "level": 2, "text": "A heading", "kicker": "Small label"},
+  {"type": "paragraph", "id": "b3", "text": "Plain text with **bold** and *italic*."},
+  {"type": "list", "id": "b4", "style": "bullet", "items": ["One", "Two"]},
+  {"type": "list", "id": "b5", "style": "numbered", "items": ["One"], "title": "Steps"},
+  {"type": "phrase", "id": "b6", "ar": "ar-placeholder", "translit": "translit-placeholder", "en": "English placeholder.", "source": "Test source"},
+  {"type": "quran", "id": "b7", "ref": "ref-placeholder", "ar": "ar-placeholder", "translit": "translit-placeholder", "en": "English placeholder."},
+  {"type": "quote", "id": "b8", "text": "A quotation.", "ref": "ref-placeholder"},
+  {
+    "type": "steps",
+    "id": "b9",
+    "steps": [
+      {"n": 1, "title": "First", "count": "Once", "tag": "essential", "body": "Begin."},
+      {
+        "n": 2,
+        "title": "Second",
+        "body": "Continue.",
+        "posture": "bowing",
+        "phrase": {"ar": "ar-placeholder", "translit": "translit-placeholder", "en": "English placeholder."}
+      }
+    ]
+  },
+  {"type": "checklist", "id": "b10", "title": "Before you begin", "items": ["First item"]},
+  {"type": "table", "id": "b11", "columns": ["Name", "Count"], "rows": [["A", "2"]], "note": "A note."},
+  {
+    "type": "schoolDiff",
+    "id": "b12",
+    "topic": "A topic",
+    "rows": [
+      {"schools": ["hanafi", "maliki"], "text": "First position."},
+      {"schools": ["shafii", "hanbali"], "text": "Second position."}
+    ]
+  },
+  {"type": "callout", "id": "b13", "tone": "note", "text": "A note."},
+  {"type": "callout", "id": "b14", "tone": "aid", "text": "A learning aid.", "title": "Note"},
+  {"type": "imams", "id": "b15"},
+  {"type": "nisab", "id": "b16"},
+  {"type": "zakatCalculator", "id": "b17"},
+  {"type": "recipients", "id": "b18", "items": ["First recipient"]},
+  {"type": "link", "id": "b19", "label": "Open a screen", "to": "names"},
+  {"type": "terms", "id": "b20", "items": [{"term": "Term", "ar": "ar-placeholder", "gloss": "a gloss", "text": "A definition."}]}
+]

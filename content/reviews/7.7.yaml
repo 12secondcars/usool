@@ -5,7 +5,7 @@ reviewedBy: []
 reviewedAt: null
 sourceCheckedBy: null
 sources:
-- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
-- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); the snapshot is pinned in content/sources/quran-uthmani.json (its hash is in content/sources/SOURCES.md); only the download, not the content, was approved, on 2 Dec 2026 (H-16)'
+- 'Quran English: our own renderings, checked through the content gate (Content Spec §6.3); this record''s status says where that stands'
 - 'Hadith references: collection and number (sunnah.com numbering)'
 notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: (2:187); (30:21); Quran 17:23–24.'

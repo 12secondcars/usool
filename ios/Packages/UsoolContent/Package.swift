@@ -17,7 +17,8 @@ let package = Package(
         ),
         .testTarget(
             name: "UsoolContentTests",
-            dependencies: ["UsoolContent"]
+            dependencies: ["UsoolContent"],
+            resources: [.copy("Fixtures")]
         ),
     ]
 )

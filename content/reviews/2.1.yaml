@@ -1,11 +1,11 @@
 lessonId: '2.1'
-contentHash: sha256:9db24b87347d66532799c092afcff9c5017bde014d298514b3dd7ee59a2e84a8
+contentHash: sha256:e8e4a5e256034cecdc44bd05901bcef6caf367903991f091420db0c56ef663a3
 status: pending
 reviewedBy: []
 reviewedAt: null
 sourceCheckedBy: null
 sources:
-- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); pinned snapshot pending (G0-29)'
-- 'Quran English: our own renderings, source-checked by code-reviewer and approved by Josh'
+- 'Quran Arabic: Uthmani text, Noble Qur''an Encyclopedia (quranenc.com); the snapshot is pinned in content/sources/quran-uthmani.json (its hash is in content/sources/SOURCES.md); only the download, not the content, was approved, on 2 Dec 2026 (H-16)'
+- 'Quran English: our own renderings, checked through the content gate (Content Spec §6.3); this record''s status says where that stands'
 - 'Duʿaʾ text: islamicapi.com dua entries, each checked against its cited hadith'
-notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: (7:172).'
+notes: 'Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. References cited in the text: (7:172). Front matter checkInId ''2.1'' added (G1-32 follow-up); the lesson body is unchanged. The record''s hash covers the lesson file and its check-in file (loader.review_hash).'

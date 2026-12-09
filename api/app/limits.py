@@ -11,7 +11,7 @@ from slowapi import Limiter
 from slowapi.util import get_remote_address
 
 DEFAULT_LIMIT = "60/minute"
-REPORT_CONTENT_LIMIT = "5/minute"  # applied to POST /report-content in G1
+REPORT_CONTENT_LIMIT = "5/minute"  # POST /report-content, on top of the default
 
 
 def build_limiter() -> Limiter:
@@ -27,3 +27,7 @@ def _hit(request: Request, spec: str, scope: str) -> None:
 
 def enforce_default_limit(request: Request) -> None:
     _hit(request, DEFAULT_LIMIT, "default")
+
+
+def enforce_report_limit(request: Request) -> None:
+    _hit(request, REPORT_CONTENT_LIMIT, "report-content")

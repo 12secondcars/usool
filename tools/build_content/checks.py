@@ -12,7 +12,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import expected
+from . import expected, quran
 from .loader import Content, load_content
 from .parity import check_lesson
 from .render import plain, render_lesson
@@ -56,10 +56,17 @@ def ct1_schema(content: Content) -> CheckResult:
 
 
 def ct2_counts(content: Content, phase: str = expected.PHASE) -> CheckResult:
+    from .framemap import LESSON_FRAMES
+
     want = expected.BY_PHASE[phase]
     problems: list[str] = []
+    notes: list[str] = []
     stages = content.stages.stages if content.stages else []
-    pending = [p.id for p in content.stages.pending] if content.stages else []
+    listed_pending = [p.id for p in content.stages.pending] if content.stages else []
+    pending = [lesson_id for lesson_id in listed_pending if lesson_id not in content.lessons]
+    stale = [lesson_id for lesson_id in listed_pending if lesson_id in content.lessons]
+    if stale:
+        notes.append(f"stages.yaml still lists {', '.join(stale)} under pending although the lesson file exists")
     slots = sum(len(s.lesson_ids) for s in stages)
     if len(stages) != expected.STAGES:
         problems.append(f"{len(stages)} stages, expected {expected.STAGES}")
@@ -69,7 +76,8 @@ def ct2_counts(content: Content, phase: str = expected.PHASE) -> CheckResult:
         problems.append(f"{len(content.lessons)} lesson files, expected {want.extracted} in {phase}")
     if tuple(pending) != want.pending:
         problems.append(f"pending lessons {pending}, expected {list(want.pending)} in {phase}")
-    essential = sum(1 for lesson in content.lessons.values() if lesson.essential)
+    essential_ids = sorted(lesson_id for lesson_id, lesson in content.lessons.items() if lesson.essential)
+    essential = len(essential_ids)
     if essential != expected.ESSENTIAL:
         problems.append(f"{essential} essential lessons, expected {expected.ESSENTIAL}")
     sets = Counter(w.set for w in content.words.words) if content.words else Counter()
@@ -82,23 +90,30 @@ def ct2_counts(content: Content, phase: str = expected.PHASE) -> CheckResult:
     stops = len(content.tour.stops) if content.tour else 0
     if (profiles, stops) != (expected.TOUR_PROFILES, expected.TOUR_STOPS):
         problems.append(f"tour {profiles}×{stops}, expected {expected.TOUR_PROFILES}×{expected.TOUR_STOPS}")
+    steps_found = {}
     for (lesson_id, count), label in ((expected.PRAYER_STEPS, "prayer"), (expected.WUDU_STEPS, "wudu")):
         lesson = content.lessons.get(lesson_id)
         got = sum(len(b.steps) for b in lesson.blocks if b.type == "steps") if lesson else 0
+        steps_found[label] = got
         if got != count:
             problems.append(f"{got} {label} steps in {lesson_id}, expected {count}")
     if len(content.check_ins) != want.check_ins:
         problems.append(f"{len(content.check_ins)} check-ins, expected {want.check_ins} in {phase}")
+    if phase == "G1" and sorted(c.lesson_id for c in content.check_ins) != essential_ids:
+        problems.append("the check-ins are not one per Essential lesson")
     for check_in in content.check_ins:
         if len(check_in.questions) != expected.CHECK_IN_QUESTIONS:
             problems.append(f"check-in {check_in.id} has {len(check_in.questions)} questions")
+    prototype = sum(1 for lesson_id in content.lessons if lesson_id in LESSON_FRAMES)
     summary = (
-        f"{len(stages)} stages · {slots} lesson slots: {len(content.lessons)} extracted + {len(pending)} pending "
-        f"({', '.join(pending) or 'none'}) · {essential} essential · {sum(sets.values())} words "
-        f"{sets['iman']}/{sets['islam']}/{sets['ihsan']} · {names} names · tour {profiles}×{stops} · "
-        f"check-ins {len(content.check_ins)} of 12 ({phase})"
+        f"{len(stages)} stages · {slots} lesson slots · {len(content.lessons)} lessons ({prototype} from the "
+        f"prototype, {len(content.lessons) - prototype} from Content Spec §4; {len(pending)} pending) · "
+        f"{essential} essential · {sum(sets.values())} words {sets['iman']}/{sets['islam']}/{sets['ihsan']} · "
+        f"{names} names · tour {profiles}×{stops} · {steps_found['prayer']} prayer steps · "
+        f"{steps_found['wudu']} wudu steps · check-ins {len(content.check_ins)} of {want.check_ins}, "
+        f"{expected.CHECK_IN_QUESTIONS} questions each ({phase})"
     )
-    return _result("CT-2", "counts", problems, summary)
+    return _result("CT-2", "counts", problems, summary, notes)
 
 
 # --- CT-3 ------------------------------------------------------------------------------------------------
@@ -130,24 +145,52 @@ def ct3_references(content: Content) -> CheckResult:
     for check_in in content.check_ins:
         if check_in.lesson_id not in known:
             problems.append(f"check-in {check_in.id}: lesson {check_in.lesson_id} doesn't exist")
-    summary = f"{len(content.lessons)} lessons linked; {len(notes)} chips without a Words entry"
+        elif check_in.lesson_id in content.lessons and content.lessons[check_in.lesson_id].check_in_id is None:
+            notes.append(
+                f"{check_in.lesson_id}: check-in {check_in.id} exists but the lesson has no checkInId "
+                "(TODO(content): link it; that changes the lesson file, so it needs re-review)"
+            )
+    chips = sum(1 for n in notes if " chip " in n)
+    summary = f"{len(content.lessons)} lessons linked; {chips} chips without a Words entry"
     return _result("CT-3", "references", problems, summary, notes)
 
 
-# --- CT-4 (blocked) --------------------------------------------------------------------------------------
+# --- CT-4 -----------------------------------------------------------------------------------------------
 
 
-def ct4_quran(content: Content) -> CheckResult:
-    """Blocked until the pinned Uthmani snapshot exists (G0-29 waits on Josh's download approval, H-16)."""
-    blocks = sum(1 for lesson in content.lessons.values() for b in lesson.blocks if b.type == "quran")
-    snapshot = content.content_dir / "sources" / "quran-uthmani.json"
-    if snapshot.exists():
-        return _result(
-            "CT-4", "Quran text", ["snapshot found, but the comparison lands with G0-31"], f"{blocks} blocks"
+def ct4_quran(content: Content, launch: bool = False) -> CheckResult:
+    """Every quran block's Arabic is the pinned Uthmani snapshot's text for its reference (G0-29).
+
+    Without the snapshot (Josh has not approved the download, H-16) the check is BLOCKED, never PASS, and it
+    fails at the launch gate. A snapshot whose hash is not the one recorded in SOURCES.md fails.
+    """
+    blocks = [(lesson.id, b) for lesson in content.lessons.values() for b in lesson.blocks if b.type == "quran"]
+    if content.snapshot_problem:
+        return _result("CT-4", "Quran text", [content.snapshot_problem], f"{len(blocks)} blocks unchecked")
+    if content.snapshot is None:
+        waiting = len(content.quran_unresolved)
+        summary = (
+            f"no pinned snapshot yet (G0-29, H-16); {len(blocks)} quran blocks unchecked "
+            f"({len(blocks) - waiting} typed in extracted lessons, {waiting} awaiting the snapshot)"
         )
-    result = _result("CT-4", "Quran text", [], f"no pinned snapshot yet (G0-29, H-16); {blocks} quran blocks unchecked")
-    result.blocked = True
-    return result
+        problems = ["no pinned snapshot (launch gate)"] if launch else []
+        result = _result("CT-4", "Quran text", problems, summary)
+        result.blocked = True
+        return result
+    problems = []
+    for lesson_id, block in blocks:
+        try:
+            if block.ar == quran.QURAN_PLACEHOLDER:
+                raise KeyError(block.ref)
+            span = content.quran_spans.get((lesson_id, block.id))
+            message = quran.compare_block(block.ar, content.snapshot.segments(quran.parse_ref(block.ref), span))
+        except (KeyError, ValueError):
+            problems.append(f"{lesson_id} {block.id}: {block.ref} is not in the snapshot")
+            continue
+        if message:
+            problems.append(f"{lesson_id} {block.id}: {block.ref} {message}")
+    summary = f"{len(blocks) - len(problems)}/{len(blocks)} blocks match the snapshot"
+    return _result("CT-4", "Quran text", problems, summary)
 
 
 # --- CT-5, CT-6 ------------------------------------------------------------------------------------------
@@ -207,6 +250,34 @@ def ct6_schools(content: Content) -> CheckResult:
         if sorted(seen) != sorted(ALL_SCHOOLS) or any(v != 1 for v in seen.values()):
             problems.append(f"{where}: '{topic}' covers {dict(seen)}")
     return _result("CT-6", "four schools", problems, f"{count - len(problems)}/{count} differences cover all four once")
+
+
+# --- CT-7 ------------------------------------------------------------------------------------------------
+
+
+def ct7_school_footer(content: Content) -> CheckResult:
+    """Every lesson with a ruling has ``followsSchool`` set, and the standard footer exists for the app to show.
+
+    A lesson carries a ruling when it has a four-school block or follows one school. The footer text is not
+    repeated in each lesson: it lives once in schools-compared.yaml (every part must hold the same words) and
+    the app draws it under every lesson whose ``followsSchool`` is set.
+    """
+    problems: list[str] = []
+    footers = {part.footer for part in content.compared.parts} if content.compared else set()
+    if len(footers) != 1 or not next(iter(footers)).strip():
+        problems.append(
+            f"the standard footer must be one non-empty text in schools-compared.yaml, found {len(footers)}"
+        )
+    rulings = [
+        lesson
+        for lesson in content.lessons.values()
+        if lesson.follows_school != "all" or any(b.type == "schoolDiff" for b in lesson.blocks)
+    ]
+    for lesson in rulings:
+        if lesson.follows_school not in (*ALL_SCHOOLS, "all"):
+            problems.append(f"{lesson.id}: has rulings but followsSchool is {lesson.follows_school!r}")
+    summary = f"{len(rulings)} lessons with rulings have followsSchool; the standard footer is present"
+    return _result("CT-7", "school footer", problems, summary)
 
 
 # --- CT-8 ------------------------------------------------------------------------------------------------
@@ -306,7 +377,12 @@ def ct9_reviews(content: Content, launch: bool = False) -> CheckResult:
         problems.append(f"content/reviews/{lesson_id}.yaml has no lesson")
     total = len(content.lesson_hashes)
     summary = f"{total - len(problems)}/{total} current; {pending} pending Josh's approval"
-    return _result("CT-9", "reviews", problems, summary)
+    covered = len(content.covered_check_ins)
+    notes = [
+        f"check-ins are covered: each record's hash is over the lesson file plus its check-in file ({covered} lessons "
+        "have one); changing a check-in makes that lesson's record stale"
+    ]
+    return _result("CT-9", "reviews", problems, summary, notes)
 
 
 def ct10_check_ins(content: Content) -> CheckResult:
@@ -318,7 +394,8 @@ def ct10_check_ins(content: Content) -> CheckResult:
             if not question.why.strip():
                 problems.append(f"check-in {check_in.id} Q{n}: empty 'why'")
     count = sum(len(c.questions) for c in content.check_ins)
-    return _result("CT-10", "check-ins", problems, f"{count - len(problems)}/{count} questions")
+    notes = [f"{path} is superseded by content/checkins/ (09 §5); it is not loaded" for path in content.superseded]
+    return _result("CT-10", "check-ins", problems, f"{count - len(problems)}/{count} questions", notes)
 
 
 # --- CT-11 -----------------------------------------------------------------------------------------------
@@ -391,6 +468,7 @@ CHECKS: tuple[Callable[[Content], CheckResult], ...] = (
     ct4_quran,
     ct5_phrases,
     ct6_schools,
+    ct7_school_footer,
     ct8_style,
     ct10_check_ins,
     ct11_parity,
@@ -401,7 +479,8 @@ CHECKS: tuple[Callable[[Content], CheckResult], ...] = (
 def run_checks(root: Path, launch: bool = False, verbose: bool = True) -> bool:
     content = load_content(root)
     results = [check(content) for check in CHECKS]
-    results.insert(7, ct9_reviews(content, launch=launch))
+    results[3] = ct4_quran(content, launch=launch)
+    results.insert(8, ct9_reviews(content, launch=launch))
     for result in results:
         print(result.line())
         if verbose:
@@ -409,7 +488,6 @@ def run_checks(root: Path, launch: bool = False, verbose: bool = True) -> bool:
                 print(f"    ✗ {problem}")
             for note in result.notes[:60]:
                 print(f"    · {note}")
-    print("CT-7 school footer: not in G0 (G0-31)")
     ok = all(r.ok for r in results)
     print("content check: " + ("PASS" if ok else "FAIL"))
     return ok

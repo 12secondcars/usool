@@ -30,6 +30,25 @@ Open item: CI selects Xcode 26.6 while the local machine has Xcode 27.2, so loca
 
 No third-party Swift package is added in G0 (see ADR 012).
 
+Third-party Swift code added in G1 (2 Dec 2026, decision and reasons in ADR 020):
+
+| Library | Exact version | Licence | May be used by |
+|---|---|---|---|
+| Adhan Swift | 1.5.0 | MIT | `UsoolPlatform` only |
+| Swift OpenAPI Generator | 1.14.4 | Apache-2.0 | Build tool for `make openapi` only; no Usool package |
+| Swift OpenAPI Runtime | 1.13.4 | Apache-2.0 | `UsoolAPI` only |
+| Swift HTTP Types | 1.8.0 | Apache-2.0 | `UsoolAPI` only |
+| Swift OpenAPI URLSession | 1.4.0 | Apache-2.0 | `UsoolAPI` only (ADR 020 prefers an in-house transport) |
+
+Python runtime dependencies added to `api/` in G1 (G1-21, recorded 3 Dec 2026). Versions are the ones `api/uv.lock` resolves; licences are read from each wheel's `METADATA`.
+
+| Package | Specifier in `api/pyproject.toml` | Locked version | Licence | Why | May be used by |
+|---|---|---|---|---|---|
+| `sentry-sdk` | `>=3.0,<4` | 3.0.2 | MIT | Crash and error reports from the API, off unless `SENTRY_DSN` is set (ARCHITECTURE §3). The upper bound is there because `app/observability/sentry.py` is written against the 3.x `data_collection` option, which replaced `send_default_pii`; a 4.x release needs a new line here | `api/app/observability/` (init and scrubbing) and `api/app/main.py` (reporting an upstream failure); `api/tests` |
+| `psycopg[binary]` | `>=3.2` | 3.3.9 (with `psycopg-binary` 3.3.9) | LGPL-3.0-only | The async Postgres driver SQLAlchemy uses for the API's tables (`postgresql+psycopg://` in `app/db/postgres.py`). Moved from the dev group to the runtime dependencies because the deployed API now connects to Postgres. Used unmodified as a library on the server; never shipped in the app | `api/app/db/` only; `api/tests` (the RLS and startup tests connect directly) |
+
+New transitive package: `urllib3` 2.8.0 (MIT), required by `sentry-sdk`. Its other requirement, `certifi`, was already locked through `httpx`. sentry-sdk 3.0.2 declares no `fastapi` extra; its FastAPI and Starlette integrations ship in the core package and switch on when FastAPI is installed, so `sentry-sdk` without an extra is the complete install.
+
 ## Consequences
 - Upgrades need an ADR line.
 - Versions must be re-checked against the official docs when a dependency is added (source-driven-development).

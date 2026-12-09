@@ -139,7 +139,7 @@ usool/
 |---|---|---|
 | `Opening` | Opening | `Opening.shouldRoute(elapsed:ready:)` |
 | `Onboarding` | Welcome, Tour | `Tour.profile(for:)` |
-| `Today` | Today | `PrayerSchedule.next(after:)`, `Progress.dimensions(_:)`, `Progress.continueLesson(_:)` |
+| `Today` | Today | `PrayerSchedule.next(after:)`, `PathProgress.dimensions(_:)`, `PathProgress.continueLesson(_:)` |
 | `Path` | Path | `PathView.build(stages:progress:filter:)` |
 | `Lesson` | Lesson renderer, templates, Check-in | `Checkin.reduce(_:_:)` |
 | `Prayer` | Prayer tab, How to pray, Large steps, Reference | `PrayerSchedule.build(...)`, `PrayerSchedule.avoidWindows(...)` |
@@ -350,6 +350,9 @@ Recorded in `docs/adr/` (index in `docs/adr/README.md`). 001 to 010 were accepte
 | 015 | Content tools in Python with Pydantic; JSON Schema is the contract with Swift | Accepted (1 Dec 2026) |
 | 016 | Free forever: no StoreKit, no in-app purchases, no subscriptions; no AI chat at launch | Accepted (1 Dec 2026) |
 | 017 | Pinned versions (Xcode, Swift, Python, uv, tools, CI pins) | Accepted (1 Dec 2026) |
+| 018 | Optional account and sync with Clerk (Phase 2, designed, not built) | Proposed |
+| 019 | Lesson finder with the on-device Foundation Models (Phase 2, designed, not built) | Proposed |
+| 020 | Third-party Swift code for G1: Adhan Swift 1.5.0 (`UsoolPlatform`), Swift OpenAPI Generator 1.14.4 (build tool), Runtime 1.13.4 and HTTP Types 1.8.0 (`UsoolAPI`), as vendored local targets | Accepted (2 Dec 2026) |
 
 New decisions follow the template in the `documentation-and-adrs` skill.
 

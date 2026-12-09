@@ -1,0 +1,38 @@
+{
+  "request": {
+    "params": {
+      "date": "2027-02-20",
+      "lat": "43.65",
+      "lon": "-79.38",
+      "method": "2"
+    },
+    "path": "/api/v1/fasting/"
+  },
+  "response": {
+    "code": 200,
+    "data": {
+      "fasting": [
+        {
+          "date": "2027-02-20",
+          "hijri": "1448-09-13",
+          "hijri_readable": "13 Ramadan 1448 AH",
+          "time": {
+            "duration": "12 hours 4 minutes",
+            "iftar": "17:54",
+            "sahur": "05:50"
+          }
+        }
+      ],
+      "white_days": {
+        "days": {
+          "13th": "2027-02-20",
+          "14th": "2027-02-21",
+          "15th": "2027-02-22"
+        },
+        "status": "observing"
+      }
+    },
+    "range": "day",
+    "status": "success"
+  }
+}

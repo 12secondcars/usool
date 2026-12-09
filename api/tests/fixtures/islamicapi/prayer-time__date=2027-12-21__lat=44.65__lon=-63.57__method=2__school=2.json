@@ -1,0 +1,106 @@
+{
+  "request": {
+    "params": {
+      "date": "2027-12-21",
+      "lat": "44.65",
+      "lon": "-63.57",
+      "method": "2",
+      "school": "2"
+    },
+    "path": "/api/v1/prayer-time/"
+  },
+  "response": {
+    "code": 200,
+    "data": {
+      "date": {
+        "gregorian": {
+          "date": "2027-12-21",
+          "day": "21",
+          "designation": {
+            "abbreviated": "AD",
+            "expanded": "Anno Domini"
+          },
+          "format": "YYYY-MM-DD",
+          "month": {
+            "en": "December",
+            "number": 12
+          },
+          "weekday": {
+            "en": "Tuesday"
+          },
+          "year": "2027"
+        },
+        "hijri": {
+          "adjustedHolidays": [],
+          "date": "1449-07-23",
+          "day": "23",
+          "designation": {
+            "abbreviated": "AH",
+            "expanded": "Anno Hegirae"
+          },
+          "format": "YYYY-MM-DD",
+          "holidays": [],
+          "method": "UAQ",
+          "month": {
+            "ar": "رَجَب",
+            "days": 30,
+            "en": "Rajab",
+            "number": 7
+          },
+          "shift": 0,
+          "weekday": {
+            "ar": "الثلاثاء",
+            "en": "Tuesday"
+          },
+          "year": "1449"
+        },
+        "readable": "21 Dec 2027",
+        "timestamp": "1829347200"
+      },
+      "prohibited_times": {
+        "noon": {
+          "end": "12:12",
+          "start": "12:02"
+        },
+        "sunrise": {
+          "end": "08:03",
+          "start": "07:48"
+        },
+        "sunset": {
+          "end": "16:37",
+          "start": "16:22"
+        }
+      },
+      "qibla": {
+        "direction": {
+          "clockwise": true,
+          "degrees": 65.57,
+          "from": "North"
+        },
+        "distance": {
+          "unit": "km",
+          "value": 9348.58
+        }
+      },
+      "times": {
+        "Asr": "14:54",
+        "Dhuhr": "12:12",
+        "Fajr": "06:19",
+        "Firstthird": "21:40",
+        "Imsak": "06:09",
+        "Isha": "18:05",
+        "Lastthird": "02:44",
+        "Maghrib": "16:37",
+        "Midnight": "00:12",
+        "Sunrise": "07:48",
+        "Sunset": "16:37"
+      },
+      "timezone": {
+        "abbreviation": "AST",
+        "name": "America/Halifax",
+        "utc_offset": "-04:00"
+      }
+    },
+    "status": "success"
+  }
+}

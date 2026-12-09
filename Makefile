@@ -79,8 +79,15 @@ content-check: ## Content validation only (counts, links, parity, style, reviews
 content-schema: ## Export content/content-schema.json from the Pydantic models
 	$(TOOLS) python -m build_content schema
 
-openapi: ## Export api/openapi.json
+OPENAPI_GEN = swift run --quiet --package-path tools/openapi-swift swift-openapi-generator generate
+OPENAPI_OUT = ios/Packages/UsoolAPI/Sources/UsoolAPI/Generated
+
+openapi: ## Export api/openapi.json, then regenerate the UsoolAPI client (ADR 020)
 	cd api && uv run python -m app.export_openapi
+	mkdir -p $(OPENAPI_OUT)
+	python3 -I tools/openapi-swift/normalize_contract.py api/openapi.json tools/openapi-swift/.build/contract.json
+	$(OPENAPI_GEN) tools/openapi-swift/.build/contract.json --config tools/openapi-swift/types-config.yaml --output-directory $(OPENAPI_OUT)
+	$(OPENAPI_GEN) tools/openapi-swift/.build/contract.json --config tools/openapi-swift/client-config.yaml --output-directory $(OPENAPI_OUT)
 
 secrets-scan: ## gitleaks on the working tree and history
 	gitleaks git --redact --verbose --exit-code 1 .

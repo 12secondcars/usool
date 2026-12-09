@@ -1,0 +1,106 @@
+{
+  "request": {
+    "params": {
+      "date": "2027-02-20",
+      "lat": "24.71",
+      "lon": "46.68",
+      "method": "3",
+      "school": "2"
+    },
+    "path": "/api/v1/prayer-time/"
+  },
+  "response": {
+    "code": 200,
+    "data": {
+      "date": {
+        "gregorian": {
+          "date": "2027-02-20",
+          "day": "20",
+          "designation": {
+            "abbreviated": "AD",
+            "expanded": "Anno Domini"
+          },
+          "format": "YYYY-MM-DD",
+          "month": {
+            "en": "February",
+            "number": 2
+          },
+          "weekday": {
+            "en": "Saturday"
+          },
+          "year": "2027"
+        },
+        "hijri": {
+          "adjustedHolidays": [],
+          "date": "1448-09-13",
+          "day": "13",
+          "designation": {
+            "abbreviated": "AH",
+            "expanded": "Anno Hegirae"
+          },
+          "format": "YYYY-MM-DD",
+          "holidays": [],
+          "method": "UAQ",
+          "month": {
+            "ar": "رَمَضَان",
+            "days": 29,
+            "en": "Ramadan",
+            "number": 9
+          },
+          "shift": 0,
+          "weekday": {
+            "ar": "السبت",
+            "en": "Saturday"
+          },
+          "year": "1448"
+        },
+        "readable": "20 Feb 2027",
+        "timestamp": "1803081600"
+      },
+      "prohibited_times": {
+        "noon": {
+          "end": "12:07",
+          "start": "11:57"
+        },
+        "sunrise": {
+          "end": "06:39",
+          "start": "06:24"
+        },
+        "sunset": {
+          "end": "17:50",
+          "start": "17:35"
+        }
+      },
+      "qibla": {
+        "direction": {
+          "clockwise": true,
+          "degrees": 243.84,
+          "from": "North"
+        },
+        "distance": {
+          "unit": "km",
+          "value": 790.56
+        }
+      },
+      "times": {
+        "Asr": "16:13",
+        "Dhuhr": "12:07",
+        "Fajr": "05:08",
+        "Firstthird": "22:02",
+        "Imsak": "04:58",
+        "Isha": "19:02",
+        "Lastthird": "02:13",
+        "Maghrib": "17:50",
+        "Midnight": "00:07",
+        "Sunrise": "06:24",
+        "Sunset": "17:50"
+      },
+      "timezone": {
+        "abbreviation": "",
+        "name": "Asia/Riyadh",
+        "utc_offset": "+03:00"
+      }
+    },
+    "status": "success"
+  }
+}

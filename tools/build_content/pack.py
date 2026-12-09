@@ -106,6 +106,11 @@ def build(root: Path) -> str:
         lines.append(f"copied {PACK} and {MANIFEST} into {APP_RESOURCES}")
     else:
         lines.append(f"{APP_RESOURCES} doesn't exist; nothing copied")
+    if content.quran_unresolved:
+        lines.append(
+            f"WARNING: {len(content.quran_unresolved)} quran blocks carry the snapshot placeholder instead of Arabic "
+            "(CT-4 is BLOCKED until Josh approves the Quran download, H-16); do not ship this pack"
+        )
     return "\n".join(lines)
 
 

@@ -64,8 +64,28 @@
         "title": "DirectoryResponse",
         "type": "object"
       },
+      "ErrorBody": {
+        "description": "Every non-422 error body: a fixed sentence, never an echo of the request.",
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
       "FastingResponse": {
         "properties": {
+          "date": {
+            "description": "The date these times are for.",
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
           "iftar": {
             "description": "Local time, HH:MM, 24 hour.",
             "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
@@ -84,6 +104,7 @@
           }
         },
         "required": [
+          "date",
           "suhurEnds",
           "iftar",
           "lengthMinutes"
@@ -194,17 +215,6 @@
           "updatedAt"
         ],
         "title": "NisabResponse",
-        "type": "object"
-      },
-      "NotImplementedBody": {
-        "properties": {
-          "detail": {
-            "default": "Not implemented yet.",
-            "title": "Detail",
-            "type": "string"
-          }
-        },
-        "title": "NotImplementedBody",
         "type": "object"
       },
       "PartnerOrg": {
@@ -391,24 +401,28 @@
           "appVersion": {
             "maxLength": 32,
             "minLength": 1,
+            "pattern": "^[0-9]+(\\.[0-9]+){0,3}(-[0-9A-Za-z.]+)?$",
             "title": "Appversion",
             "type": "string"
           },
           "blockId": {
             "maxLength": 64,
             "minLength": 1,
+            "pattern": "^b[0-9]{1,4}$",
             "title": "Blockid",
             "type": "string"
           },
           "contentVersion": {
             "maxLength": 32,
             "minLength": 1,
+            "pattern": "^[0-9]+(\\.[0-9]+){0,3}(-[0-9A-Za-z.]+)?$",
             "title": "Contentversion",
             "type": "string"
           },
           "lessonId": {
             "maxLength": 32,
             "minLength": 1,
+            "pattern": "^[0-9]{1,2}\\.[0-9]{1,2}$",
             "title": "Lessonid",
             "type": "string"
           },
@@ -473,6 +487,41 @@
         "title": "TimeSpan",
         "type": "object"
       },
+      "UpstreamHealthResponse": {
+        "description": "Whether islamicapi.com is answering with a shape we accept. Never the payload, never the key.",
+        "properties": {
+          "checkedAt": {
+            "format": "date-time",
+            "title": "Checkedat",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "down"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "checkedAt"
+        ],
+        "title": "UpstreamHealthResponse",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -523,6 +572,7 @@
   "paths": {
     "/config": {
       "get": {
+        "description": "Minimum app version, content version and kill switches, exactly as stored. Missing or malformed is 503.",
         "operationId": "config_config_get",
         "responses": {
           "200": {
@@ -535,15 +585,41 @@
             },
             "description": "Successful Response"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Remote config"
@@ -551,6 +627,7 @@
     },
     "/directory": {
       "get": {
+        "description": "Every active partner verified in the last 12 months. No location in, none used: the phone filters by distance.",
         "operationId": "directory_directory_get",
         "responses": {
           "200": {
@@ -563,15 +640,41 @@
             },
             "description": "Successful Response"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Partner directory"
@@ -618,6 +721,25 @@
               "title": "Method",
               "type": "integer"
             }
+          },
+          {
+            "description": "The device's civil date. Defaults to today in UTC, which can be a day off.",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The device's civil date. Defaults to today in UTC, which can be a day off.",
+              "title": "Date"
+            }
           }
         ],
         "responses": {
@@ -641,15 +763,59 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The data source did not answer correctly. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Suhur, iftar and length"
@@ -668,9 +834,73 @@
               }
             },
             "description": "Successful Response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Liveness"
+      }
+    },
+    "/health/upstream": {
+      "get": {
+        "operationId": "health_upstream_health_upstream_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpstreamHealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpstreamHealthResponse"
+                }
+              }
+            },
+            "description": "The data source is not answering correctly."
+          }
+        },
+        "summary": "Is the data source answering? Cached 15 minutes."
       }
     },
     "/nisab": {
@@ -711,15 +941,59 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The data source did not answer correctly. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Zakah nisab"
@@ -831,15 +1105,59 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The data source did not answer correctly. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Prayer times"
@@ -847,6 +1165,7 @@
     },
     "/report-content": {
       "post": {
+        "description": "Stores the five fields as plain text. The sender's address is never read here, so it cannot be stored.",
         "operationId": "report_content_report_content_post",
         "requestBody": {
           "content": {
@@ -869,6 +1188,16 @@
             },
             "description": "Successful Response"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "The request body is larger than 8 KB."
+          },
           "422": {
             "content": {
               "application/json": {
@@ -879,15 +1208,41 @@
             },
             "description": "Validation Error"
           },
-          "501": {
+          "429": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NotImplementedBody"
+                  "$ref": "#/components/schemas/ErrorBody"
                 }
               }
             },
-            "description": "Not implemented yet."
+            "description": "Too many requests from this address. Try again in a minute.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Temporarily unavailable. Retry after the Retry-After seconds.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Report an issue with a lesson"

@@ -10,6 +10,8 @@ dependencies = [
   "httpx>=0.28",
   "slowapi>=0.1.9",
   "sqlalchemy[asyncio]>=2.0",
+  "sentry-sdk>=3.0,<4",
+  "psycopg[binary]>=3.2",
 ]
 
 [dependency-groups]
@@ -19,7 +21,6 @@ dev = [
   "respx>=0.22",
   "ruff>=0.8",
   "mypy>=1.13",
-  "psycopg[binary]>=3.2",
 ]
 
 [tool.uv]

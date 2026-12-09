@@ -270,7 +270,7 @@ Lanes (AGENTS.md §5 Wave 0): Repo and CI (`test-runner`) · Decisions (`schema-
 - **Out of scope:** validators beyond the schema (G0-30 to G0-33)
 - **Write:** `tools/build_content/schema.py`, `tools/build_content/tests/test_schema.py`, `tools/build_content/tests/fixtures/**`, `content/content-schema.json`
 
-#### G0-11 · Mirror the content schema as Codable types in `UsoolContent` · ⬜
+#### G0-11 · Mirror the content schema as Codable types in `UsoolContent` · ✅
 - **Owner:** schema-architect · **Gate:** none · **Depends:** G0-03, G0-10
 - **Skills:** api-and-interface-design, test-driven-development
 - **Read:** PRD §5.1; QA §4.2 CT-13
@@ -471,7 +471,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** check-ins for the 12 Essentials (G1-30)
 - **Write:** `tools/extract_prototype/**`, `content/*.yaml`, `content/fixtures/**`
 
-#### G0-29 · Pin the Quran Uthmani snapshot · ⛔ blocked on H-16 (Quran download)
+#### G0-29 · Pin the Quran Uthmani snapshot · ✅ pinned 2 Dec 2026 (H-16 approved)
 - **Owner:** backend-builder · **Gate:** content, founder (Josh approves the download, H-16) · **Depends:** G0-10
 - **Skills:** source-driven-development, security-and-hardening, test-driven-development
 - **Read:** 09 §0, §6.1; QA CT-4
@@ -500,7 +500,7 @@ Component tasks follow the 11 UI Kit §4 contract: snapshot test first (light, d
 - **Out of scope:** Arabic and style checks (G0-31)
 - **Write:** `tools/build_content/**` except `schema.py`
 
-#### G0-31 · Content validators: Arabic integrity, phrases, schools and style lint (CT-4 to CT-8) · 🟡 CT-4 blocked on G0-29; CT-7 not built yet
+#### G0-31 · Content validators: Arabic integrity, phrases, schools and style lint (CT-4 to CT-8) · ✅ CT-4 13/13 against the snapshot; CT-7 built
 - **Owner:** backend-builder · **Gate:** content · **Depends:** G0-29, G0-30
 - **Skills:** test-driven-development, security-and-hardening
 - **Read:** QA §4.2; 09 §2.2, §3; CLAUDE.md §1, §6
@@ -615,7 +615,7 @@ Lanes (AGENTS.md §5 Wave 1): Domain (`formulas-engineer`) · API (`backend-buil
 
 Every formulas-engineer task: tests first with injected clock, time zone and calendar; parameterised `@Test(arguments:)` for tables; property-style edge tests (midnight, DST, poles, date line); ≥ 95% line coverage on `UsoolDomain`; **doubt** gate on every change (AGENTS.md §4).
 
-#### G1-01 · Prayer schedule types and `next(after:)` (PR-1, PR-3, PR-4) · ⬜
+#### G1-01 · Prayer schedule types and `next(after:)` (PR-1, PR-3, PR-4) · ✅ merged 3 Dec 2026; doubt review in progress
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G0-03, G0-28 (Toronto fixture)
 - **Skills:** test-driven-development, source-driven-development, doubt-driven-development
 - **Read:** PRD §5.4 (next prayer), §6.3; QA §4.3 Prayer selection; CLAUDE.md "Known gotchas"
@@ -630,7 +630,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** Hanafi ʿAsr (G1-02), device fallback (G1-03)
 - **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, `ios/Packages/UsoolDomain/Tests/Prayer/**`
 
-#### G1-02 · Hanafi ʿAsr merge and prayer descriptions (PR-2) · ⬜
+#### G1-02 · Hanafi ʿAsr merge and prayer descriptions (PR-2) · ✅ merged 3 Dec 2026; doubt review in progress
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-01
 - **Skills:** test-driven-development, doubt-driven-development
 - **Read:** PRD §5.4 (ʿAsr shown), §6.3; 09 §7.4 (`today.prayerDesc.*`); CLAUDE.md "Hanafi ʿAsr"
@@ -644,7 +644,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** UI copy rendering
 - **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, tests
 
-#### G1-03 · Adhan Swift fallback and gap filling (PR-9) · ⬜
+#### G1-03 · Adhan Swift fallback and gap filling (PR-9) · ✅ merged 3 Dec 2026; doubt review in progress; device path is 1 min off the prototype for Zuhr and both ʿAsr times (H-30)
 - **Owner:** formulas-engineer (schema-architect adds the ADR line for Adhan Swift) · **Gate:** doubt · **Depends:** G1-01, G0-06
 - **Skills:** test-driven-development, source-driven-development, doubt-driven-development
 - **Read:** ARCHITECTURE §5.1; PRD §3 (prayer times); ADR 004
@@ -658,7 +658,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** parity across cities (G1-07)
 - **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, `ios/Packages/UsoolPlatform/Sources/PrayerCalc/**`, tests
 
-#### G1-04 · Daylight saving and time zone changes (PR-5, PR-7) · ⬜
+#### G1-04 · Daylight saving and time zone changes (PR-5, PR-7) · ✅ merged 3 Dec 2026; doubt review in progress
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-03
 - **Skills:** test-driven-development, debugging-and-error-recovery, doubt-driven-development
 - **Read:** QA PR-5, PR-7; CLAUDE.md "After ʿIshaʾ" and DST dates
@@ -672,7 +672,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** scheduling itself (G1-08, G1-09)
 - **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, tests
 
-#### G1-05 · High-latitude rule (PR-8) · ⬜
+#### G1-05 · High-latitude rule (PR-8) · ✅ merged 3 Dec 2026; rule changed to Adhan's twilight angle on 7 Dec 2026 (H-36 (b), Josh); guard against Adhan's wrong angle solutions merged 7 Dec 2026 after doubt review, low follow-ups in H-36
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-03; H-04 (rule choice, conservative default meanwhile)
 - **Skills:** test-driven-development, source-driven-development, doubt-driven-development
 - **Read:** QA PR-8; PRD §11 Q4; CLAUDE.md "High latitudes"
@@ -686,7 +686,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** UI note styling
 - **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, `ios/Packages/UsoolPlatform/Sources/PrayerCalc/**`, tests
 
-#### G1-06 · Avoid windows and the Hijri date (PR-6) · ⬜
+#### G1-06 · Avoid windows and the Hijri date (PR-6) · ✅ merged 3 Dec 2026; doubt review in progress
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-01
 - **Skills:** test-driven-development, source-driven-development
 - **Read:** QA PR-6; PRD §3 (Hijri), §6.10; CLAUDE.md "Hijri date"
@@ -700,7 +700,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** none
 - **Write:** `ios/Packages/UsoolDomain/Sources/Prayer/**`, tests
 
-#### G1-07 · Prayer-time parity against recorded fixtures (QA §4.5) · ⬜
+#### G1-07 · Prayer-time parity against recorded fixtures (QA §4.5) · ✅ 9 Dec 2026: fixtures recorded 7 Dec (H-08), suite restated on Josh's approval of 8 Dec (H-36 (c), QA §4.5), passes in the full gates at `8f01949`; ADR 023 (CONSTRAINTS wording) accepted by Josh and applied 9 Dec 2026
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-03, G1-05, G1-20; H-08 (Josh records fixtures)
 - **Skills:** test-driven-development, debugging-and-error-recovery, doubt-driven-development
 - **Read:** QA §4.5; ARCHITECTURE §5.1 (parity)
@@ -708,14 +708,14 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Inputs:** `api/tests/fixtures/islamicapi/*.json`
 - **Deliverable:** parity suite over 21 cities × the QA dates × methods × both ʿAsr schools
 - **Acceptance criteria:**
-  - [ ] Every prayer within ±2 min of the API
+  - [ ] Every prayer within ±2 min of the API, as restated in QA §4.5 on 8 Dec 2026 (H-36 (c)): whole-hour days compared after moving the API by 60 min; ʿAsr exceptions only in the named, pinned table of known API differences
   - [ ] Toronto 29 Nov 2026 equals the prototype exactly (Fajr 6:04, Sunrise 7:29, Zuhr 12:06, ʿAsr 2:24 / Hanafi 3:01, Maghrib 4:43, ʿIshaʾ 6:08)
   - [ ] Any city outside tolerance is reported, never "fixed" by adjusting the expected value
 - **Tests to write first:** the parameterised parity suite (fails until fixtures and fallback exist)
 - **Out of scope:** nightly live run (G3-22)
 - **Write:** `ios/Packages/UsoolPlatform/Tests/Parity/**`
 
-#### G1-08 · `NotificationPlan.make()` (NT-1, NT-2, NT-5) · ⬜
+#### G1-08 · `NotificationPlan.make()` (NT-1, NT-2, NT-5) · ✅ merged 3 Dec 2026; doubt rounds 1 and 2 fixed and merged
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G1-04
 - **Skills:** test-driven-development, doubt-driven-development
 - **Read:** ARCHITECTURE §5.2; PRD §7.2; CLAUDE.md "64 pending"; 09 §7.6
@@ -730,7 +730,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** `UNUserNotificationCenter` (G1-09)
 - **Write:** `ios/Packages/UsoolDomain/Sources/Notifications/**`, tests
 
-#### G1-09 · `NotificationScheduler` diff in `UsoolPlatform` (NT-3, NT-4) · ⬜
+#### G1-09 · `NotificationScheduler` diff in `UsoolPlatform` (NT-3, NT-4) · ✅ merged 3 Dec 2026; doubt round 2 fixed; real-device checks in H-35
 - **Owner:** formulas-engineer · **Gate:** doubt, privacy · **Depends:** G1-08, G0-09
 - **Skills:** test-driven-development, source-driven-development, doubt-driven-development
 - **Read:** ARCHITECTURE §5.2; PRD §7.2
@@ -745,7 +745,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** permission UI (G3-20)
 - **Write:** `ios/Packages/UsoolPlatform/Sources/Notifications/**`, tests
 
-#### G1-10 · Qiblah bearing, distance and turn (QB-1 to QB-15) · ⬜
+#### G1-10 · Qiblah bearing, distance and turn (QB-1 to QB-15) · ✅
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G0-03
 - **Skills:** test-driven-development, source-driven-development, doubt-driven-development
 - **Read:** PRD §6.11 (maths); QA §4.3 Qiblah; ARCHITECTURE §5.3
@@ -760,7 +760,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** heading smoothing (G1-15)
 - **Write:** `ios/Packages/UsoolDomain/Sources/Qiblah/**`, tests
 
-#### G1-11 · `Zakat.result` (ZK-1 to ZK-5) · ⬜
+#### G1-11 · `Zakat.result` (ZK-1 to ZK-5) · ✅
 - **Owner:** formulas-engineer · **Gate:** doubt · **Depends:** G0-03
 - **Skills:** test-driven-development
 - **Read:** PRD §6.12; QA ZK; 09 §8
@@ -773,7 +773,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** UI
 - **Write:** `ios/Packages/UsoolDomain/Sources/Zakat/**`, tests
 
-#### G1-12 · Check-in reducer (CI-1 to CI-4) · ⬜
+#### G1-12 · Check-in reducer (CI-1 to CI-4) · ✅
 - **Owner:** formulas-engineer · **Gate:** none · **Depends:** G0-03
 - **Skills:** test-driven-development
 - **Read:** PRD §6.6; QA CI
@@ -786,7 +786,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** UI
 - **Write:** `ios/Packages/UsoolDomain/Sources/Checkin/**`, tests
 
-#### G1-13 · Progress, Continue and Path view (PG-1 to PG-4) · ⬜
+#### G1-13 · Progress, Continue and Path view (PG-1 to PG-4) · ✅
 - **Owner:** formulas-engineer · **Gate:** none · **Depends:** G0-11
 - **Skills:** test-driven-development
 - **Read:** PRD §5.4, §6.3, §6.4; QA PG
@@ -799,7 +799,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** UI
 - **Write:** `ios/Packages/UsoolDomain/Sources/Progress/**`, tests
 
-#### G1-14 · Tour profiles and Opening timing (PG-5, OP-1, OP-2) · ⬜
+#### G1-14 · Tour profiles and Opening timing (PG-5, OP-1, OP-2) · ✅
 - **Owner:** formulas-engineer · **Gate:** none · **Depends:** G0-28
 - **Skills:** test-driven-development
 - **Read:** PRD §6.0, §6.2; QA PG-5, OP; ARCHITECTURE §4.4
@@ -812,7 +812,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** UI
 - **Write:** `ios/Packages/UsoolDomain/Sources/{Tour,Opening}/**`, tests
 
-#### G1-15 · Location and heading services in `UsoolPlatform` · ⬜
+#### G1-15 · Location and heading services in `UsoolPlatform` · ✅ merged 3 Dec 2026
 - **Owner:** formulas-engineer · **Gate:** doubt, privacy · **Depends:** G1-10
 - **Skills:** test-driven-development, source-driven-development, doubt-driven-development
 - **Read:** ARCHITECTURE §5.3; CLAUDE.md "Compass", "Swift 6 strict concurrency"; 09 §7.5
@@ -829,7 +829,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 
 ### Local data (`UsoolData`)
 
-#### G1-16 · Repositories: Profile, LessonProgress, CheckinAttempt, ReflectionNote · ⬜
+#### G1-16 · Repositories: Profile, LessonProgress, CheckinAttempt, ReflectionNote · ✅
 - **Owner:** swiftui-builder · **Gate:** privacy · **Depends:** G0-09
 - **Skills:** test-driven-development, incremental-implementation
 - **Read:** PRD §5.2; ARCHITECTURE §4.3, §7 (local data)
@@ -843,7 +843,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** export and reset (G1-19)
 - **Write:** `ios/Packages/UsoolData/Sources/Repositories/**`, tests
 
-#### G1-17 · Repositories: PrayerLog, Dhikr, HeartCheckin and Settings · ⬜
+#### G1-17 · Repositories: PrayerLog, Dhikr, HeartCheckin and Settings · ✅
 - **Owner:** swiftui-builder · **Gate:** privacy · **Depends:** G0-09
 - **Skills:** test-driven-development, incremental-implementation
 - **Read:** PRD §5.2 (`@AppStorage` keys); CLAUDE.md "reset at local midnight"
@@ -857,7 +857,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** UI
 - **Write:** `ios/Packages/UsoolData/Sources/Repositories/**`, tests
 
-#### G1-18 · `PrayerTimesRepository` and `RemoteCache` · ⬜
+#### G1-18 · `PrayerTimesRepository` and `RemoteCache` · ✅
 - **Owner:** swiftui-builder · **Gate:** privacy · **Depends:** G1-03, G1-26
 - **Skills:** test-driven-development, incremental-implementation
 - **Read:** ARCHITECTURE §5.1 (flow, one call per day per area), §5.5; PRD §7.1 TTLs
@@ -872,7 +872,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** UI states
 - **Write:** `ios/Packages/UsoolData/Sources/Repositories/**`, tests
 
-#### G1-19 · Export my data and Reset progress (DB-4, DB-5) · ⬜
+#### G1-19 · Export my data and Reset progress (DB-4, DB-5) · ✅
 - **Owner:** swiftui-builder · **Gate:** privacy · **Depends:** G1-16, G1-17
 - **Skills:** test-driven-development
 - **Read:** PRD §6.17 (Privacy); QA DB-4, DB-5
@@ -885,7 +885,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** share sheet UI (G3-19)
 - **Write:** `ios/Packages/UsoolData/Sources/**`, tests
 
-#### G1-46 · Migration test harness (DB-2, DB-3) · ⬜
+#### G1-46 · Migration test harness (DB-2, DB-3) · ✅
 - **Owner:** schema-architect · **Gate:** doubt · **Depends:** G0-09
 - **Skills:** deprecation-and-migration, test-driven-development, doubt-driven-development
 - **Read:** QA DB-2, DB-3; ARCHITECTURE §10 (migration failure); CLAUDE.md "SwiftData"
@@ -901,7 +901,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 
 ### API (`api/`, pytest + respx, privacy gate on every route)
 
-#### G1-20 · Fixture recorder and `mock_upstream` · ⬜
+#### G1-20 · Fixture recorder and `mock_upstream` · ✅
 - **Owner:** backend-builder · **Gate:** privacy · **Depends:** G0-07; H-08 (Josh runs the recorder with the key)
 - **Skills:** test-driven-development, security-and-hardening
 - **Read:** QA §4.5 (fixtures); ARCHITECTURE §8 (dev)
@@ -915,7 +915,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** running the recorder (Josh, H-08)
 - **Write:** `api/tests/fixtures/**`, `api/mock_upstream/**`
 
-#### G1-21 · Upstream client with Pydantic models and the 502 path (API-4) · ⬜
+#### G1-21 · Upstream client with Pydantic models and the 502 path (API-4) · ✅
 - **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-20, G0-12
 - **Skills:** test-driven-development, security-and-hardening, observability-and-instrumentation
 - **Read:** ARCHITECTURE §5.1; PRD §7.1; QA API-4
@@ -929,7 +929,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** routes
 - **Write:** `api/app/upstream/**`, tests
 
-#### G1-22 · `GET /prayer-times` with the Postgres cache (API-1, API-2, API-3) · ⬜
+#### G1-22 · `GET /prayer-times` with the Postgres cache (API-1, API-2, API-3) · ✅
 - **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-21, G0-08
 - **Skills:** test-driven-development, api-and-interface-design
 - **Read:** PRD §7.1; ARCHITECTURE §5.1
@@ -942,7 +942,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** limits (G1-25)
 - **Write:** `api/app/routers/prayer_times.py`, `api/app/db/**`, tests
 
-#### G1-23 · `GET /fasting` and `GET /nisab` · ⬜
+#### G1-23 · `GET /fasting` and `GET /nisab` · ✅
 - **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-21, G0-08
 - **Skills:** test-driven-development
 - **Read:** PRD §7.1; 09 §8
@@ -956,7 +956,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** none
 - **Write:** `api/app/routers/{fasting,nisab}.py`, tests
 
-#### G1-24 · `/directory`, `/config` and `/report-content` (API-7, API-9) · ⬜
+#### G1-24 · `/directory`, `/config` and `/report-content` (API-7, API-9) · ✅
 - **Owner:** backend-builder · **Gate:** privacy · **Depends:** G0-08, G0-12
 - **Skills:** test-driven-development, security-and-hardening
 - **Read:** PRD §5.3, §7.1; ARCHITECTURE §5.5, §5.6
@@ -971,7 +971,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** daily digest email (G4-15)
 - **Write:** `api/app/routers/{directory,config,report_content}.py`, tests
 
-#### G1-25 · Rate limits, logging hygiene and Sentry (API-5, API-6) · ⬜
+#### G1-25 · Rate limits, logging hygiene and Sentry (API-5, API-6) · ✅
 - **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-22, G1-24
 - **Skills:** security-and-hardening, observability-and-instrumentation, test-driven-development
 - **Read:** PRD §7.1; ARCHITECTURE §7, §9
@@ -985,7 +985,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** alerting config (G4-15)
 - **Write:** `api/app/{main,limits}.py`, `api/app/observability/**`, tests
 
-#### G1-26 · `UsoolAPI` client generated from `openapi.json` · ⬜
+#### G1-26 · `UsoolAPI` client generated from `openapi.json` · ✅
 - **Owner:** swiftui-builder (schema-architect adds the ADR line for the generator) · **Gate:** privacy · **Depends:** G0-12
 - **Skills:** test-driven-development, source-driven-development, incremental-implementation
 - **Read:** ARCHITECTURE §3 (`UsoolAPI`); PRD §7.1
@@ -999,7 +999,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** repositories (G1-18)
 - **Write:** `ios/Packages/UsoolAPI/**`, `Makefile` (with test-runner's review)
 
-#### G1-27 · Dockerfile and staging deploy · ⬜
+#### G1-27 · Dockerfile and staging deploy · 🟡 Dockerfile merged; deploy ⛔ blocked on H-06 and H-09
 - **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-25; H-06 (host), H-09 (Supabase staging + secrets)
 - **Skills:** security-and-hardening, ci-cd-and-automation, observability-and-instrumentation
 - **Read:** ARCHITECTURE §8; ADR 014
@@ -1013,7 +1013,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** production promotion (G4-15)
 - **Write:** `api/Dockerfile`, `api/.dockerignore`; `.github/workflows/api-deploy.yml` via test-runner
 
-#### G1-28 · `/health/upstream` synthetic check · ⬜
+#### G1-28 · `/health/upstream` synthetic check · ✅
 - **Owner:** backend-builder · **Gate:** privacy · **Depends:** G1-21
 - **Skills:** observability-and-instrumentation, test-driven-development
 - **Read:** ARCHITECTURE §9
@@ -1028,7 +1028,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 
 ### Content
 
-#### G1-29 · Add lessons 1.1 and 1.2 from Content Spec §4 · ⬜
+#### G1-29 · Add lessons 1.1 and 1.2 from Content Spec §4 · ✅
 - **Owner:** backend-builder · **Gate:** content · **Depends:** G0-30
 - **Skills:** incremental-implementation, test-driven-development
 - **Read:** 09 §4.1, §4.2, §6.4
@@ -1042,7 +1042,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** check-ins for 1.1 and 1.2 (Phase 2)
 - **Write:** `content/lessons/1.1.md`, `content/lessons/1.2.md`
 
-#### G1-30 · Add the 12 Essential check-ins from Content Spec §5 · ⬜
+#### G1-30 · Add the 12 Essential check-ins from Content Spec §5 · ✅
 - **Owner:** backend-builder · **Gate:** content · **Depends:** G0-30
 - **Skills:** incremental-implementation, test-driven-development
 - **Read:** 09 §5; QA CT-2, CT-10
@@ -1056,7 +1056,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** check-ins for other lessons (Phase 2)
 - **Write:** `content/checkins/**`
 
-#### G1-31 · Source-check the duʿaʾ texts and the 99 Names against islamicapi.com snapshots · ⬜
+#### G1-31 · Source-check the duʿaʾ texts and the 99 Names against islamicapi.com snapshots · ⛔ blocked on H-08 (snapshots); Quran side checked in docs/review-packets/g1-source-check.md
 - **Owner:** code-reviewer · **Gate:** content · **Depends:** G0-28, G1-20; H-08 (Josh records the asma-ul-husna and dua snapshots)
 - **Skills:** source-driven-development, code-review-and-quality
 - **Read:** 09 §0, §6.1, §6.2
@@ -1069,7 +1069,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** changing any text
 - **Write:** `docs/review-packets/**`, `content/reviews/**`
 
-#### G1-32 · Full content pack: 49 lessons, every CT check green · ⬜
+#### G1-32 · Full content pack: 49 lessons, every CT check green · ✅
 - **Owner:** backend-builder · **Gate:** content · **Depends:** G0-31, G0-32, G0-33, G1-29, G1-30
 - **Skills:** test-driven-development, incremental-implementation
 - **Read:** QA §4.2
@@ -1083,7 +1083,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** sign-off
 - **Write:** `ios/Usool/Resources/content-pack.json`, `manifest.json`, `tools/build_content/**`
 
-#### G1-33 · Review packets for the 12 Essential lessons · ⬜
+#### G1-33 · Review packets for the 12 Essential lessons · 🟡 source check done (docs/review-packets/g1-source-check.md); per-lesson packets wait on G1-45
 - **Owner:** code-reviewer · **Gate:** content · **Depends:** G1-32, G1-45
 - **Skills:** source-driven-development, code-review-and-quality, doubt-driven-development
 - **Read:** 09 §6.3; QA §9
@@ -1110,7 +1110,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** sign-off
 - **Write:** `docs/review-packets/**`
 
-#### G1-35 · String Catalogs from Content Spec §7 · ⬜
+#### G1-35 · String Catalogs from Content Spec §7 · ✅
 - **Owner:** swiftui-builder · **Gate:** content, founder (Opening copy) · **Depends:** G0-02
 - **Skills:** frontend-ui-engineering, test-driven-development
 - **Read:** 09 §7 (all), §3; CLAUDE.md §6
@@ -1126,7 +1126,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 
 ### Content pack loader, block components and the lesson renderer
 
-#### G1-36 · Content pack loader with SHA-256 and the correction-pack rule · ⬜
+#### G1-36 · Content pack loader with SHA-256 and the correction-pack rule · ✅
 - **Owner:** swiftui-builder · **Gate:** doubt · **Depends:** G0-11, G0-32
 - **Skills:** test-driven-development, security-and-hardening
 - **Read:** ARCHITECTURE §4.3 (content), §5.4 (correction pack rule), §10
@@ -1140,7 +1140,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** download scheduling (G3-21 wires `/config`)
 - **Write:** `ios/Packages/UsoolContent/Sources/Loader/**`, tests
 
-#### G1-37 · `PhraseBlock` · ⬜
+#### G1-37 · `PhraseBlock` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-20, G0-22
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.4; PRD §6.5 (Show Arabic off); QA §4.4 special cases
@@ -1155,7 +1155,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** none
 - **Write:** `ios/Packages/UsoolUI/Sources/Blocks/PhraseBlock.swift`, tests, `docs/11` row
 
-#### G1-38 · `QuranBlock` and `QuoteBlock` · ⬜
+#### G1-38 · `QuranBlock` and `QuoteBlock` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-37
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.4
@@ -1169,7 +1169,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** none
 - **Write:** `ios/Packages/UsoolUI/Sources/Blocks/{QuranBlock,QuoteBlock}.swift`, tests, `docs/11` rows
 
-#### G1-39 · `StepCard`, `ChecklistCard` and `Callout` · ⬜
+#### G1-39 · `StepCard`, `ChecklistCard` and `Callout` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-22
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.4
@@ -1183,7 +1183,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** guide mode (G3-09)
 - **Write:** `ios/Packages/UsoolUI/Sources/Blocks/**`, tests, `docs/11` rows
 
-#### G1-40 · `KeyPoints`, `WordLinks`, `NextLessonButton` and `SectionHeading` · ⬜
+#### G1-40 · `KeyPoints`, `WordLinks`, `NextLessonButton` and `SectionHeading` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-21, G0-22
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.2, §3.3
@@ -1197,7 +1197,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** none
 - **Write:** `ios/Packages/UsoolUI/Sources/{Learning,Navigation}/**`, tests, `docs/11` rows
 
-#### G1-41 · `ReflectCard`, `SchoolDiffCard` and `SchoolFooter` · ⬜
+#### G1-41 · `ReflectCard`, `SchoolDiffCard` and `SchoolFooter` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-22
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.3, §3.5; PRD §6.5 (user's school, notes lock)
@@ -1211,7 +1211,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** `NotesLockGate` (G2-21)
 - **Write:** `ios/Packages/UsoolUI/Sources/{Learning,Schools}/**`, tests, `docs/11` rows
 
-#### G1-42 · `DataTable`, `LessonTopBar` and `UsoolDivider` · ⬜
+#### G1-42 · `DataTable`, `LessonTopBar` and `UsoolDivider` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-21
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.1, §3.2, §3.4; PRD §6.9 (stacked at AX1+)
@@ -1226,7 +1226,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** none
 - **Write:** `ios/Packages/UsoolUI/Sources/**`, tests, `docs/11` rows
 
-#### G1-43 · `PrayerStep`, `PrayerStructureTable` and `ImamCard` · ⬜
+#### G1-43 · `PrayerStep`, `PrayerStructureTable` and `ImamCard` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-37, G1-42
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.4, §3.5, §3.6; PRD §6.8, §6.9, §6.13
@@ -1240,7 +1240,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** large-steps mode (G3-10)
 - **Write:** `ios/Packages/UsoolUI/Sources/**`, tests, `docs/11` rows
 
-#### G1-44 · `NisabCard`, `ZakatCalculator` and `RecipientGrid` · ⬜
+#### G1-44 · `NisabCard`, `ZakatCalculator` and `RecipientGrid` · ✅
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-22, G1-11
 - **Skills:** frontend-ui-engineering, test-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §3.6; PRD §6.12
@@ -1254,7 +1254,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** live nisab (G3-13)
 - **Write:** `ios/Packages/UsoolUI/Sources/Tools/**`, tests, `docs/11` rows
 
-#### G1-45 · Lesson renderer: `article` and `guide` templates · ⬜
+#### G1-45 · Lesson renderer: `article` and `guide` templates · ✅ merged 3 Dec 2026; fidelity gate owed
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-36 to G1-42
 - **Skills:** frontend-ui-engineering, test-driven-development, incremental-implementation, performance-optimization
 - **Read:** PRD §6.5, §6.7; ARCHITECTURE §6.1
@@ -1268,7 +1268,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** lesson screen wiring (G3-07)
 - **Write:** `ios/Packages/UsoolFeatures/Sources/Lesson/Renderer/**`, tests
 
-#### G1-48 · Lesson renderer: `prayerSteps`, `schools`, `prayerTimes` and `zakat` templates · ⬜
+#### G1-48 · Lesson renderer: `prayerSteps`, `schools`, `prayerTimes` and `zakat` templates · ✅ merged 3 Dec 2026; fidelity gate owed
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-43, G1-44, G1-45
 - **Skills:** frontend-ui-engineering, test-driven-development
 - **Read:** PRD §6.8, §6.10, §6.12, §6.13
@@ -1281,7 +1281,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** live data
 - **Write:** `ios/Packages/UsoolFeatures/Sources/Lesson/Renderer/**`, tests
 
-#### G1-47 · Phase 2 proposed ADRs (Clerk sync, lesson finder) · ⬜
+#### G1-47 · Phase 2 proposed ADRs (Clerk sync, lesson finder) · ✅
 - **Owner:** schema-architect · **Gate:** privacy · **Depends:** G0-06
 - **Skills:** documentation-and-adrs, api-and-interface-design
 - **Read:** ARCHITECTURE §6.3, §12

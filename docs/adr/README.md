@@ -21,3 +21,9 @@ Decisions are listed in `ARCHITECTURE.md` §11. Each ADR has Status, Date, Conte
 | [015](015-python-content-tools.md) | Content tools in Python with Pydantic; JSON Schema is the contract with Swift | Accepted (1 Dec 2026) | 1 Dec 2026 |
 | [016](016-free-forever-no-storekit-no-ai-chat.md) | Free forever: no StoreKit, no in-app purchases, no subscriptions; no AI chat at launch | Accepted (1 Dec 2026) | 1 Dec 2026 |
 | [017](017-pinned-versions.md) | Pinned versions | Accepted (1 Dec 2026) | 1 Dec 2026 |
+| [018](018-clerk-sync.md) | Optional account and sync with Clerk (Phase 2): opt-in, minimum data, FastAPI only, RLS on the Clerk subject | Proposed | 2 Dec 2026 |
+| [019](019-lesson-finder.md) | Lesson finder with the on-device Foundation Models (Phase 2): ids from the pack only, keyword fallback | Proposed | 2 Dec 2026 |
+| [020](020-third-party-swift-packages.md) | Third-party Swift code for G1: Adhan Swift and the Swift OpenAPI Generator (exact pins, vendored local targets) | Accepted (2 Dec 2026) | 2 Dec 2026 |
+| [021](021-constraints-gate-api-health.md) | The frozen G0 `api-health` check starts the API with the mock upstream, as `make api` does (gate amendment, CONSTRAINTS §4) | Accepted (5 Dec 2026) | 5 Dec 2026 |
+| [022](022-constraints-gate-g1-conflicts.md) | Three frozen gate checks amended so that G1 can pass them: `content-extracted`, `forbidden-code`, `domain-coverage` (CONSTRAINTS §4) | Accepted (5 Dec 2026) | 5 Dec 2026 |
+| [023](023-constraints-prayer-parity-wording.md) | The prayer-time parity row in CONSTRAINTS.md reworded to say what the restated test checks; no number changes (CONSTRAINTS §4) | Accepted (9 Dec 2026) | 9 Dec 2026 |
