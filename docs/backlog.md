@@ -708,7 +708,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Inputs:** `api/tests/fixtures/islamicapi/*.json`
 - **Deliverable:** parity suite over 21 cities × the QA dates × methods × both ʿAsr schools
 - **Acceptance criteria:**
-  - [ ] Every prayer within ±2 min of the API
+  - [ ] Every prayer within ±2 min of the API, as restated in QA §4.5 on 8 Dec 2026 (H-36 (c)): whole-hour days compared after moving the API by 60 min; ʿAsr exceptions only in the named, pinned table of known API differences
   - [ ] Toronto 29 Nov 2026 equals the prototype exactly (Fajr 6:04, Sunrise 7:29, Zuhr 12:06, ʿAsr 2:24 / Hanafi 3:01, Maghrib 4:43, ʿIshaʾ 6:08)
   - [ ] Any city outside tolerance is reported, never "fixed" by adjusting the expected value
 - **Tests to write first:** the parameterised parity suite (fails until fixtures and fallback exist)
