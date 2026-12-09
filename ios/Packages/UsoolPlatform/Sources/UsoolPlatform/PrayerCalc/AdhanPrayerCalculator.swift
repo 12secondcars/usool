@@ -198,10 +198,13 @@ public struct AdhanPrayerCalculator: Sendable {
     /// `run` with each Fajr and ʿIshaʾ that Adhan worked out from an angle checked against the sun itself
     /// (`SunAltitude`). Adhan solves for the angle in one step, and where the sun only just reaches it, that step can
     /// land well short of it: ʿIshaʾ hours early, while the sun has not got there, or Fajr long after it has
-    /// (doubt review, 7 Dec 2026). Where the rule did not set the time and the sun there is more than `angleMargin`
-    /// short of the angle, the time becomes the rule's limit (`limits`) and the note says the rule set it. A sun that
-    /// only just reaches the angle does so near the middle of the night, after the ʿIshaʾ limit and before the Fajr
-    /// limit, so the limit is the rule's answer for that night. Nothing else in the run changes.
+    /// (doubt review, 7 Dec 2026). It can also land on the wrong night, with the sun at the angle: ʿIshaʾ in the small
+    /// hours before Maghrib, where the sun crossed the angle the night before (doubt review, 8 Dec 2026). Where the
+    /// rule did not set the time and the sun there is more than `angleMargin` short of the angle, or ʿIshaʾ is not
+    /// after Maghrib, or Fajr is not before sunrise, the time becomes the rule's limit (`limits`) and the note says the
+    /// rule set it. A sun that only just reaches the angle does so near the middle of the night, after the ʿIshaʾ
+    /// limit and before the Fajr limit, so the limit is the rule's answer for that night. Nothing else in the run
+    /// changes.
     ///
     /// Nil, so the day is refused, when a time has missed and Adhan has no times for the next day to find the night
     /// from (the last day before the sun stops setting or rising): nothing is invented.
@@ -213,8 +216,9 @@ public struct AdhanPrayerCalculator: Sendable {
         }
         let ruleFajr = run.highLatitude?.fajr ?? false
         let ruleIsha = run.highLatitude?.isha ?? false
-        let fajrMissed = !ruleFajr && short(run.fajr, of: parameters.fajrAngle)
-        let ishaMissed = parameters.ishaInterval == 0 && !ruleIsha && short(run.isha, of: parameters.ishaAngle)
+        let fajrMissed = !ruleFajr && (short(run.fajr, of: parameters.fajrAngle) || run.fajr >= run.sunrise)
+        let ishaMissed = parameters.ishaInterval == 0 && !ruleIsha
+            && (short(run.isha, of: parameters.ishaAngle) || run.isha <= run.maghrib)
         guard fajrMissed || ishaMissed else { return run }
         guard let limits = limits(request) else { return nil }
         var isha = run.isha

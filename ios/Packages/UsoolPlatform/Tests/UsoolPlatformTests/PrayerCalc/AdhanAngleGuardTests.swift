@@ -118,6 +118,42 @@ struct AdhanAngleGuardTests {
         #expect(today.highLatitude?.isha == (adhan.highLatitude?.isha ?? false))
     }
 
+    /// The doubt review of 8 Dec 2026: Adhan's one-step solution can land on the wrong night. Here its ʿIshaʾ is 01:25
+    /// on the morning of the same date, where the sun crossed the angle the night before, so the sun is at the angle
+    /// and the check on the angle alone keeps it, twenty hours before Maghrib. An unnoted ʿIshaʾ that is not after
+    /// Maghrib, or Fajr that is not before sunrise, now counts as missed, and becomes the rule's limit, noted.
+    static let wrongNight = Place(
+        name: "61°S 176.5°W on Chatham Islands time, Egyptian, 20 Feb 2036", latitude: -61, longitude: -176.5,
+        zone: "Pacific/Chatham", date: DateComponents(year: 2036, month: 2, day: 20), method: .egyptian
+    )
+
+    @Test("Where Adhan put ʿIshaʾ on the night before Maghrib, with the sun at the angle, ʿIshaʾ is the rule's limit")
+    func wrongNightIshaIsTheRulesLimit() throws {
+        let place = Self.wrongNight
+        let angle = try #require(AdhanTwilightAngleTests.angles(place.method).isha)
+        let adhan = try #require(Calculator.adhanRun(try place.request()))
+        // Adhan's own ʿIshaʾ: unnoted, the sun at the angle, and before Maghrib.
+        #expect(adhan.highLatitude?.isha != true)
+        #expect(abs(place.altitude(adhan.isha) + angle) < 0.3, "the sun at it: \(place.altitude(adhan.isha))°")
+        #expect(adhan.isha < adhan.maghrib)
+
+        let today = try place.day(place.date)
+        let tomorrow = try place.day(place.nextDate)
+        let night = tomorrow.sunrise.timeIntervalSince(today.maghrib)
+        let limit = today.maghrib.addingTimeInterval(angle / 60 * night)
+        #expect(abs(today.isha.timeIntervalSince(limit)) <= 90, "ʿIshaʾ \(today.isha), the rule's limit \(limit)")
+        #expect(today.isha > today.maghrib)
+        #expect(today.highLatitude?.isha == true)
+        // The sun does not get to the angle that night before the limit, so the rule, applied to the sun, gives it.
+        let reached = SolarOracle.crossing(
+            from: today.maghrib, angle: angle, latitude: place.latitude, longitude: place.longitude, forward: true
+        )
+        #expect((reached ?? .distantFuture) > today.isha)
+        #expect([today.fajr, today.sunrise, today.zuhr, today.maghrib]
+            == [adhan.fajr, adhan.sunrise, adhan.zuhr, adhan.maghrib])
+        #expect(today.highLatitude?.fajr == (adhan.highLatitude?.fajr ?? false))
+    }
+
     /// The rule's limit needs the next sunrise. On the last day before the sun stops setting (or rising), Adhan has
     /// times for the day but none for the next, so a missed angle cannot be replaced: the day is refused, as
     /// `day(on:)` refuses any day it cannot work out, rather than shown with a time the sun has not reached. Adhan
