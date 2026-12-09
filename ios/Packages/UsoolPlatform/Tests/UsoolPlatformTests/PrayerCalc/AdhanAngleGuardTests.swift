@@ -221,12 +221,19 @@ extension AdhanAngleGuardTests {
 
     static let sweepLatitudes = stride(from: 40.0, through: 66.0, by: 0.5).flatMap { [$0, -$0] }
 
-    @Test("Every day of 2027, 40° to 66° N and S: no Fajr or ʿIshaʾ short of the angle unless noted",
+    /// Each latitude's places, on their own clocks: Iqaluit's or Punta Arenas's meridian, and at whole degrees one by
+    /// the date line.
+    static func sweepPlaces(_ latitude: Double) -> [(longitude: Double, zone: String)] {
+        let own = latitude > 0 ? (-68.5170, "America/Iqaluit") : (-70.9171, "America/Punta_Arenas")
+        return latitude.rounded() == latitude ? [own, (177.5, "Asia/Anadyr")] : [own]
+    }
+
+    @Test("Every day of 2027, 40° to 66° N and S: no unnoted Fajr or ʿIshaʾ off the angle or on the wrong night",
           arguments: AdhanPrayerCalculator.Method.allCases)
     func sweep(method: AdhanPrayerCalculator.Method) throws {
         let found = try Self.sweep(method)
         #expect(found.problems.isEmpty, "\(found.problems.count) problems, first: \(found.problems.prefix(5))")
-        #expect(found.days > 30_000, "\(found.days) days")
+        #expect(found.days > 55_000, "\(found.days) days")
         #expect(found.keptAtAngle > 20_000, "\(found.keptAtAngle) kept at the angle")
         #expect(found.limitsChecked > 5_000, "\(found.limitsChecked) rule times checked against limits()")
         // The sweep meets the defect: each method with an ʿIshaʾ angle has days whose ʿIshaʾ the guard replaced.
@@ -240,23 +247,23 @@ extension AdhanAngleGuardTests {
         let start = try #require(utc.date(from: DateComponents(year: 2027, month: 1, day: 1)))
         var sweep = Sweep()
         for latitude in sweepLatitudes {
-            let (longitude, zoneName) = latitude > 0
-                ? (-68.5170, "America/Iqaluit") : (-70.9171, "America/Punta_Arenas")
-            let zone = try #require(TimeZone(identifier: zoneName))
-            for offset in 0..<365 {
-                let instant = start.addingTimeInterval(Double(offset) * 86_400)
-                let date = utc.dateComponents([.year, .month, .day], from: instant)
-                let place = Place(
-                    name: "\(latitude)° \(date.month ?? 0)/\(date.day ?? 0)", latitude: latitude, longitude: longitude,
-                    zone: zoneName, date: date, method: method
-                )
-                guard let request = Calculator.Request(
-                          date: date, latitude: latitude, longitude: longitude, timeZone: zone, method: method
-                      ),
-                      let adhan = Calculator.adhanRun(request)
-                else { continue }
-                sweep.days += 1
-                try judgeDay(place, request: request, adhan: adhan, angles: angles, into: &sweep)
+            for (longitude, zoneName) in sweepPlaces(latitude) {
+                let zone = try #require(TimeZone(identifier: zoneName))
+                for offset in 0..<365 {
+                    let instant = start.addingTimeInterval(Double(offset) * 86_400)
+                    let date = utc.dateComponents([.year, .month, .day], from: instant)
+                    let place = Place(
+                        name: "\(latitude)° \(longitude)° \(date.month ?? 0)/\(date.day ?? 0)", latitude: latitude,
+                        longitude: longitude, zone: zoneName, date: date, method: method
+                    )
+                    guard let request = Calculator.Request(
+                              date: date, latitude: latitude, longitude: longitude, timeZone: zone, method: method
+                          ),
+                          let adhan = Calculator.adhanRun(request)
+                    else { continue }
+                    sweep.days += 1
+                    try judgeDay(place, request: request, adhan: adhan, angles: angles, into: &sweep)
+                }
             }
         }
         return sweep
@@ -337,12 +344,17 @@ extension AdhanAngleGuardTests {
         if prayer.shown != prayer.adhan || prayer.shownNoted != prayer.adhanNoted {
             try judgeMoved(prayer, place: place, limits: limits, from: adhan, into: &sweep)
         } else {
-            judgeKept(prayer, place: place, limits: limits, into: &sweep)
+            judgeKept(prayer, place: place, limits: limits, from: adhan, into: &sweep)
         }
     }
 
-    /// A time the guard replaced: Adhan's was unnoted with the sun more than the margin short, and the device's is the
-    /// rule's limit, noted, and the rule applied to the sun itself.
+    /// Whether a Fajr is not before sunrise, or an ʿIshaʾ not after Maghrib: on the wrong night.
+    static func onTheWrongNight(_ prayer: Judged, at instant: Date, _ adhan: Calculator.Run) -> Bool {
+        prayer.morning ? instant >= adhan.sunrise : instant <= adhan.maghrib
+    }
+
+    /// A time the guard replaced: Adhan's was unnoted, with the sun more than the margin short or on the wrong night,
+    /// and the device's is the rule's limit, noted, and the rule applied to the sun itself.
     static func judgeMoved(
         _ prayer: Judged, place: Place, limits: Calculator.Limits?, from adhan: Calculator.Run,
         into sweep: inout Sweep
@@ -351,7 +363,7 @@ extension AdhanAngleGuardTests {
         sweep.moved.append(label)
         if prayer.adhanNoted { sweep.problems.append("\(label): moved a time the rule set") }
         let wasShort = short(prayer, at: prayer.adhan, place)
-        if wasShort <= Calculator.angleMargin - oracleSlack {
+        if wasShort <= Calculator.angleMargin - oracleSlack, !onTheWrongNight(prayer, at: prayer.adhan, adhan) {
             sweep.problems.append("\(label): moved, though the sun was only \(wasShort)° short at Adhan's time")
         }
         if !prayer.shownNoted { sweep.problems.append("\(label): moved without the note") }
@@ -363,17 +375,24 @@ extension AdhanAngleGuardTests {
         }
     }
 
-    /// A time the guard left, note and all: a time the rule set is `limits` to the second; any other time has the sun
-    /// no more than the margin short of the angle.
-    static func judgeKept(_ prayer: Judged, place: Place, limits: Calculator.Limits?, into sweep: inout Sweep) {
+    /// A time the guard left, note and all: a time the rule set is `limits` to the second; any other time is on its
+    /// own night and has the sun no more than the margin from the angle, neither short of it nor past it (an early
+    /// Fajr or a late ʿIshaʾ).
+    static func judgeKept(
+        _ prayer: Judged, place: Place, limits: Calculator.Limits?, from adhan: Calculator.Run, into sweep: inout Sweep
+    ) {
         let label = prayer.label
         let isShort = short(prayer, at: prayer.shown, place)
         if prayer.adhanNoted {
             guard let limit = limit(prayer, limits) else { return }
             sweep.limitsChecked += 1
             if prayer.adhan != limit { sweep.problems.append("\(label): Adhan's rule time is not limits()") }
+        } else if onTheWrongNight(prayer, at: prayer.shown, adhan) {
+            sweep.problems.append("\(label): on the wrong night, unnoted")
         } else if isShort > Calculator.angleMargin + oracleSlack {
             sweep.problems.append("\(label): the sun is \(isShort)° short of the angle, unnoted")
+        } else if isShort < -(Calculator.angleMargin + oracleSlack) {
+            sweep.problems.append("\(label): the sun is \(-isShort)° past the angle, unnoted")
         } else if abs(isShort) <= 0.3 {
             sweep.keptAtAngle += 1
         }
