@@ -112,7 +112,10 @@ struct AdhanAsrTests {
                date: DateComponents(year: 2026, month: 11, day: 29)),
     ]
 
-    @Test("Pinned cities, both shadow factors: the shown ʿAsr is within 30 s of the sun's, never more than 30 s early",
+    /// In general the shown ʿAsr can be up to about 32 s before the sun's: 30 s from rounding to the minute and about
+    /// 2 s from the device's sun (30.3 s at most against PyEphem over 90,945 place-days, doubt review of 8 Dec 2026).
+    /// On these five it is within 30 s either way.
+    @Test("Pinned cities, both shadow factors: the shown ʿAsr is within 30 s of the sun's either way",
           arguments: pinned, [1, 2])
     func pinnedCities(_ place: Pinned, factor: Int) throws {
         let zone = try #require(TimeZone(identifier: place.zone))

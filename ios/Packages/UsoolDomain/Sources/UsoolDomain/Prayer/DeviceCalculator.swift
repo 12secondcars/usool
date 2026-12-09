@@ -10,8 +10,15 @@ public protocol DeviceCalculator: Sendable {
     /// Times for `date` on the place's own clock: `timeZone` is the place's zone (`PrayerContext.calendar`), and
     /// the day returned is the one that clock calls `date` (Zuhr on `date`; Maghrib and ʿIshaʾ on it or just
     /// after its midnight). Across the date line that is not the UTC day of the same name (Apia, UTC+13, PR-9).
-    /// Nil when the sun does not both rise and set that day at that place, or when its centre stays below the
-    /// horizon at noon, so ʿAsr has no noon shadow to start from: there is nothing to work from.
+    /// Nil, never a guess, when there is nothing sound to work from:
+    /// - the calculator's library has no times for the date or the next one (around polar day and polar night): it
+    ///   needs the sun to rise and set, as it reckons it, on the date and the two after it, and an ʿAsr of its own on
+    ///   the date and the next, although that ʿAsr is not the one shown;
+    /// - the library's sunrise, its Maghrib or the next sunrise is not where the sun crosses the horizon (near the
+    ///   days polar day begins and ends, where the sun only just sets);
+    /// - the sun's centre stays below the horizon at noon, so ʿAsr has no noon shadow to start from, or ʿAsr would not
+    ///   fall before Maghrib;
+    /// - a search for the sun's noon or for ʿAsr does not settle.
     func times(
         on date: CivilDate, at place: PrayerPlace, in timeZone: TimeZone, method: PrayerCalculationMethod
     ) -> DeviceDayTimes?

@@ -25,8 +25,10 @@ struct AsrSolver: Sendable {
     }
 
     /// How far from the day's mean solar noon (`AdhanPrayerCalculator.Request.meanSolarNoon`) the sun's highest point
-    /// is looked for. The equation of time keeps the sun's transit within about 16.5 min of mean solar noon, and its
-    /// highest point is within seconds of its transit.
+    /// is looked for. The equation of time keeps the sun's transit within about 16.5 min of mean solar noon, and from
+    /// 66°S to 66°N over 2026 to 2028 and 2045 the highest point was 17.0 min before it to 14.7 min after it (8 Dec
+    /// 2026). The search used to start from Zuhr, which the doubt review of 8 Dec 2026 found up to about 129 s from the
+    /// sun's highest point.
     static let noonWindow: TimeInterval = 30 * 60
 
     /// How close each search brings its instant to the one it looks for (the sun's highest point, or the instant it

@@ -58,14 +58,21 @@ public struct AdhanPrayerCalculator: Sendable {
     ///
     /// ʿAsr and Hanafi ʿAsr are not Adhan's: `AsrSolver` solves the shadow rule for the instant against the sun, with
     /// shadow factor 1 and 2, after the day's solar noon and before its Maghrib, and each is rounded as Adhan rounds
-    /// its other times (`roundedAsAdhan`). Adhan's presets for the five methods add no minutes to ʿAsr.
+    /// its other times (`roundedAsAdhan`). Adhan's presets for the five methods add no minutes to ʿAsr. The ʿAsr shown
+    /// is at most about 32 s before the sun's: up to 30 s from rounding to the minute, and about 2 s from the sun
+    /// model (30.3 s at most against PyEphem over 90,945 place-days, doubt review of 8 Dec 2026).
     ///
-    /// Nil when `date` lacks a year, month or day, when the sun does not rise and set that day and rise again the
-    /// next morning (around polar day and polar night), when Adhan's sunrise, Maghrib or next sunrise is not the
-    /// sun's (`risesAndSetsWithTheSun`, near the days polar day begins and ends), when a time the sun has not reached
-    /// cannot be replaced because Adhan has no times for the next day (`guarded`), or when the sun's centre is not
-    /// above the horizon at noon, so there is no noon shadow for ʿAsr (beyond about 66.5°, around midwinter):
-    /// nothing is invented.
+    /// Nil, so nothing is invented, when:
+    /// - `date` lacks a year, month or day;
+    /// - Adhan has no times for the day (`adhanRun`): it needs a sunrise and a sunset on the day and the next, and an
+    ///   ʿAsr of its own (its one-step solution, which the device does not show), around polar day and polar night;
+    /// - Adhan's sunrise, Maghrib or next sunrise is not the sun's, or Adhan has no times for the next day, so the
+    ///   night's end cannot be checked (`risesAndSetsWithTheSun`, near the days polar day begins and ends);
+    /// - a Fajr or ʿIshaʾ the sun has not reached cannot be replaced because Adhan has no times for the next day
+    ///   (`guarded`; the check above refuses such a day first);
+    /// - the sun's centre is not above the horizon at noon, so there is no noon shadow for ʿAsr (beyond about 66.5°,
+    ///   around midwinter), or the sun is not below the ʿAsr altitude by Maghrib (`AsrSolver.asr`);
+    /// - a search for the sun's noon or for ʿAsr does not converge within `AsrSolver.iterationCap` steps.
     public func day(
         on date: DateComponents, latitude: Double, longitude: Double, timeZone: TimeZone, method: Method
     ) -> Day? {
@@ -183,9 +190,11 @@ public struct AdhanPrayerCalculator: Sendable {
     /// that angle before `guarded` sets the time aside. The doubt review of 7 Dec 2026 chose it. Where Adhan's angle
     /// solution is right, the sun at its time is within about 0.15° of the angle: the time is rounded to the minute,
     /// half a minute either way, and the sun moves at most 0.25° a minute; `SunAltitude` is good to about 0.02°.
-    /// Where the solution is wrong, the sun is degrees short. Scans from the equator to 66° north and south (five
-    /// methods, 2026 to 2035 from 30°, 7 Dec 2026) found right solutions at most 0.13° short and wrong ones at least
-    /// 2.8° short, so the margin neither sets aside a right time nor lets a wrong one through.
+    /// Where the solution is wrong on the right night, the sun is degrees short. Scans from the equator to 66° north
+    /// and south (five methods, 2026 to 2035 from 30°, 7 Dec 2026) found right solutions at most 0.13° short and wrong
+    /// ones on the right night at least 2.8° short, so the margin neither sets aside a right time nor lets such a
+    /// wrong one through. A solution on the wrong night can have the sun at the angle; `guarded` tells those by their
+    /// order instead.
     static let angleMargin = 0.5
 
     /// The device's rule's limits for one day, rounded to the minute as Adhan rounds: Fajr no earlier, ʿIshaʾ no
