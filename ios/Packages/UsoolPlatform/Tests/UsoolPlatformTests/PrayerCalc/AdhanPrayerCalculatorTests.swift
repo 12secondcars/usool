@@ -95,6 +95,61 @@ struct AdhanPrayerCalculatorTests {
         #expect(AdhanPrayerCalculator.Method.allCases.map(\.rawValue) == [1, 2, 3, 4, 5])
     }
 
+    /// The minutes an Adhan preset adds to each prayer.
+    struct PresetMinutes: Decodable, Equatable {
+        let fajr: Int
+        let sunrise: Int
+        let dhuhr: Int
+        let asr: Int
+        let maghrib: Int
+        let isha: Int
+    }
+
+    /// What the calculator assumes about each Adhan preset, read from the preset itself through its `Codable` form,
+    /// which carries the minutes Adhan adds per prayer (`adjustments`, and the preset's own `methodAdjustments`) and
+    /// its rounding.
+    struct PresetSettings: Decodable {
+        let adjustments: PresetMinutes
+        let methodAdjustments: PresetMinutes
+        let rounding: String
+
+        init(_ parameters: some Encodable) throws {
+            self = try JSONDecoder().decode(Self.self, from: JSONEncoder().encode(parameters))
+        }
+
+        /// What the device relies on: no minutes added to ʿAsr (it shows the solved ʿAsr rounded as Adhan rounds,
+        /// `AsrSolver`), none to Fajr, sunrise, Maghrib or ʿIshaʾ (`limits` and the sun checks read Adhan's times as
+        /// the sun's), and rounding to the nearest minute (`roundedAsAdhan`).
+        var problems: [String] {
+            var found: [String] = []
+            for (name, minutes) in [("adjustments", adjustments), ("methodAdjustments", methodAdjustments)] {
+                if minutes.asr != 0 { found.append("\(name) adds \(minutes.asr) min to ʿAsr") }
+                if [minutes.fajr, minutes.sunrise, minutes.maghrib, minutes.isha] != [0, 0, 0, 0] {
+                    found.append("\(name) adds minutes to Fajr, sunrise, Maghrib or ʿIshaʾ")
+                }
+            }
+            if rounding != "nearest" { found.append("rounds \(rounding)") }
+            return found
+        }
+    }
+
+    @Test("Every method's preset adds no minutes to ʿAsr (nor Fajr, sunrise, Maghrib, ʿIshaʾ) and rounds to the minute",
+          arguments: AdhanPrayerCalculator.Method.allCases)
+    func presetAssumptions(method: AdhanPrayerCalculator.Method) throws {
+        for parameters in [method.adhanParameters, method.parameters] {
+            let settings = try PresetSettings(parameters)
+            #expect(settings.problems.isEmpty, "\(method): \(settings.problems)")
+            #expect(settings.adjustments.dhuhr == 0)
+        }
+        // The check sees a preset that breaks an assumption.
+        var asrMinute = method.adhanParameters
+        asrMinute.adjustments.asr = 1
+        #expect(try PresetSettings(asrMinute).problems == ["adjustments adds 1 min to ʿAsr"])
+        var roundedUp = method.adhanParameters
+        roundedUp.rounding = .up
+        #expect(try PresetSettings(roundedUp).problems == ["rounds up"])
+    }
+
     @Test("A date without year, month and day gives nothing")
     func incompleteDate() {
         let noYear = DateComponents(month: 11, day: 29)
