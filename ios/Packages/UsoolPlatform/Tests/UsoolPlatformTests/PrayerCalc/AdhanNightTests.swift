@@ -112,31 +112,36 @@ struct AdhanNightTests {
 
     // Recorded for Josh (H-04), not tuned. Umm al-Qura sets ʿIshaʾ 90 min after Maghrib and no high-latitude rule
     // bounds an interval, so where the summer night is short, ʿIshaʾ falls at or after the next Fajr, which the
-    // twilight angle puts 18.5/60 of the night before sunrise: from 64.9° north or south in 2027, and on 31 nights
-    // at 65.7°N (7 June to 7 July), some of them after the next sunrise too. The four angle methods have no such
-    // night anywhere from 65° south to 65° north (above).
+    // twilight angle puts 18.5/60 of the night before sunrise: from 64.9° north or south in 2027, and at 65.7°N on 16
+    // shown nights (7 to 12 June and 28 June to 7 July), some of them after the next sunrise too. Between them, 13 to
+    // 26 June, the sun dips at most about 0.2° below the line it sets at, too slowly for the sun check on sunrise and
+    // Maghrib to place it within two minutes, so those days are refused (`AdhanHorizonTests`, 8 Dec 2026; before it,
+    // 31 such nights were shown). The four angle methods have no such night anywhere from 65° south to 65° north
+    // (above).
     // Separately, ʿAsr is solved against the sun (`AsrSolver`), so at 65.7°N it is after Zuhr every day of 2027, as
     // Adhan's one-step ʿAsr was not on a few mid-December days. From about 66.5° the noon sun can be so low that ʿAsr
     // falls at or before Zuhr's minute, or both ʿAsr times in one minute; the domain refuses a day out of order, so
     // those dates show no times rather than wrong ones.
-    @Test("PR-8 known gap (H-04): Umm al-Qura's ʿIshaʾ is at or after the next Fajr on 31 nights at 65.7°N in 2027")
+    @Test("PR-8 known gap (H-04): Umm al-Qura's ʿIshaʾ is at or after the next Fajr on 16 nights at 65.7°N in 2027")
     func ummAlQuraShortSummerNights() throws {
-        let crossings = try nightProblems(
+        let problems = try nightProblems(
             latitude: 65.7, longitude: Self.iqaluit.longitude, zone: Self.iqaluit.zone, method: .ummAlQura
-        ).filter { $0.hasSuffix("ʿIshaʾ at or after Fajr") }
-        #expect(crossings.count == 31, "\(crossings)")
+        )
+        let crossings = problems.filter { $0.hasSuffix("ʿIshaʾ at or after Fajr") }
+        #expect(crossings.count == 16, "\(crossings)")
         #expect(crossings.first == "6/7 ʿIshaʾ at or after Fajr")
         #expect(crossings.last == "7/7 ʿIshaʾ at or after Fajr")
-        let solstice = try #require(calculator.day(
-            on: DateComponents(year: 2027, month: 6, day: 20), latitude: 65.7, longitude: Self.iqaluit.longitude,
+        #expect(problems.filter { $0.hasSuffix("no times") } == (13...26).map { "6/\($0) no times" })
+        let evening = try #require(calculator.day(
+            on: DateComponents(year: 2027, month: 6, day: 28), latitude: 65.7, longitude: Self.iqaluit.longitude,
             timeZone: Self.iqaluit.zone, method: .ummAlQura
         ))
         let morning = try #require(calculator.day(
-            on: DateComponents(year: 2027, month: 6, day: 21), latitude: 65.7, longitude: Self.iqaluit.longitude,
+            on: DateComponents(year: 2027, month: 6, day: 29), latitude: 65.7, longitude: Self.iqaluit.longitude,
             timeZone: Self.iqaluit.zone, method: .ummAlQura
         ))
-        #expect(solstice.isha.timeIntervalSince(solstice.maghrib) == 90 * 60)
-        #expect(solstice.isha > morning.sunrise)
+        #expect(evening.isha.timeIntervalSince(evening.maghrib) == 90 * 60)
+        #expect(evening.isha > morning.sunrise)
         let below = try nightProblems(
             latitude: 64.8, longitude: Self.iqaluit.longitude, zone: Self.iqaluit.zone, method: .ummAlQura
         )

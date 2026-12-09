@@ -274,15 +274,20 @@ extension AdhanAsrTests {
     }
 
     /// Recorded from the calculator as it stood before ʿAsr was solved against the sun (commit 4b6d929, 7 Dec 2026),
-    /// by running `unchanged` on it; never edited to make the test pass.
+    /// by running `unchanged` on it; never edited to make the test pass. Since 8 Dec 2026 the sun check on sunrise and
+    /// Maghrib (`AdhanHorizonTests`) refuses 54 of each method's place-days here, all noted and all at 66°N (9 to 12
+    /// June, 1 to 6 July) and 66°S (9 to 13 December, 31 December to 3 January), and changes no time on any other day
+    /// (compared day by day with 975cbdb), so these are 4b6d929's values less those days. 4b6d929's own: 81,940 days
+    /// for each method; noted 8,483, 7,684, 8,426, 8,601 and 8,918; fingerprints 0x3c52b395a83a3a90,
+    /// 0xd51bb5c532fc2763, 0xa5a8e0b18189ff35, 0xca7372ad351df7cb and 0x1c10224cfa9f9c53, in the order below.
     static let beforeTheChange: [Calculator.Method: Unchanged] = [
-        .karachi: Unchanged(days: 81_940, noted: 8_483, fingerprint: Fingerprint(value: 0x3c52_b395_a83a_3a90)),
-        .isna: Unchanged(days: 81_940, noted: 7_684, fingerprint: Fingerprint(value: 0xd51b_b5c5_32fc_2763)),
+        .karachi: Unchanged(days: 81_886, noted: 8_429, fingerprint: Fingerprint(value: 0x1818_f437_9ad8_2e71)),
+        .isna: Unchanged(days: 81_886, noted: 7_630, fingerprint: Fingerprint(value: 0x9fb9_53fa_6f4e_fa89)),
         .muslimWorldLeague: Unchanged(
-            days: 81_940, noted: 8_426, fingerprint: Fingerprint(value: 0xa5a8_e0b1_8189_ff35)
+            days: 81_886, noted: 8_372, fingerprint: Fingerprint(value: 0x33ca_7558_fcc0_6ef8)
         ),
-        .ummAlQura: Unchanged(days: 81_940, noted: 8_601, fingerprint: Fingerprint(value: 0xca73_72ad_351d_f7cb)),
-        .egyptian: Unchanged(days: 81_940, noted: 8_918, fingerprint: Fingerprint(value: 0x1c10_224c_fa9f_9c53)),
+        .ummAlQura: Unchanged(days: 81_886, noted: 8_547, fingerprint: Fingerprint(value: 0x17e0_eae5_4576_6715)),
+        .egyptian: Unchanged(days: 81_886, noted: 8_864, fingerprint: Fingerprint(value: 0x56f3_aec3_5178_da25)),
     ]
 
     /// One method over the whole sweep: what is unchanged, and the days whose seven times are not in order, labelled

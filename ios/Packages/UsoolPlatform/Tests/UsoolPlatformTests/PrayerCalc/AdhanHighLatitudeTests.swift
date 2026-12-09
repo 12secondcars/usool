@@ -130,10 +130,19 @@ struct AdhanHighLatitudeTests {
         return nil
     }
 
+    /// Days the sun check on sunrise and Maghrib refuses in the sweep below although the sun rises and sets and casts a
+    /// noon shadow (`AdhanHorizonTests`, 8 Dec 2026): on each, Adhan's Maghrib is more than a minute before the sun
+    /// sets (68 to 217 s, by NOAA's equations), with the sun moving so slowly there that it is still less than 0.02°
+    /// below the line two minutes after it. Before the check these days were shown.
+    static let refusedBySunCheck: [Double: [String]] = [
+        66: [], 67: ["7/13"], 68: ["5/23", "7/19", "7/20"], 69: ["7/24", "7/25"], 70: ["5/13", "7/29", "7/30"],
+    ]
+
     /// Beyond about 66.5°, around midwinter, the sun's edge, lifted by refraction, can clear the horizon while its
     /// centre stays below it all day: Adhan has a sunrise and a sunset, but there is no noon shadow, so ʿAsr's shadow
     /// rule has nothing to add to and the day is refused (H-36, 7 Dec 2026). Before ʿAsr was solved against the sun,
-    /// Adhan gave those days an ʿAsr, almost always at or before Zuhr, so the domain refused them already.
+    /// Adhan gave those days an ʿAsr, almost always at or before Zuhr, so the domain refused them already. A day whose
+    /// Maghrib Adhan put early is refused too (`refusedBySunCheck`).
     @Test("From 66° to 70° every day with a sunrise, a sunset and a noon shadow is defined; the others are not",
           arguments: [66.0, 67.0, 68.0, 69.0, 70.0])
     func sweepAboveTheArcticCircle(latitude: Double) throws {
@@ -142,6 +151,7 @@ struct AdhanHighLatitudeTests {
         let start = try #require(utc.date(from: DateComponents(year: 2027, month: 1, day: 1)))
         var undefinedMonths = Set<Int>()
         var wrong: [String] = []
+        var refusedBySunCheck: [String] = []
         var judged = 0
         for offset in 0..<365 {
             let date = try #require(utc.date(byAdding: .day, value: offset, to: start))
@@ -161,7 +171,11 @@ struct AdhanHighLatitudeTests {
                     Self.castsANoonShadow(latitude: latitude, noon: noon)) {
             case (true?, true?, true?):
                 judged += 1
-                if day == nil { wrong.append("\(label): the sun rises and sets and casts a noon shadow, but no times") }
+                if day == nil, try maghribEarly(civil, latitude: latitude) {
+                    refusedBySunCheck.append(label)
+                } else if day == nil {
+                    wrong.append("\(label): the sun rises and sets and casts a noon shadow, but no times")
+                }
             case (false?, _, _), (true?, false?, _), (_, _, false?):
                 judged += 1
                 if day != nil { wrong.append("\(label): no sunrise, no sunset or no noon shadow, but times") }
@@ -170,12 +184,29 @@ struct AdhanHighLatitudeTests {
             }
         }
         #expect(wrong.isEmpty, "\(wrong.count) days, first: \(wrong.prefix(3))")
+        #expect(refusedBySunCheck == Self.refusedBySunCheck[latitude], "\(refusedBySunCheck)")
         // Only days too close to call are left out: at 66° about three weeks either side of midsummer, fewer above.
         #expect(judged >= 300, "\(judged) days judged")
         // The sun rises and sets every day from February to April and August to October.
         #expect(undefinedMonths.isDisjoint(with: [2, 3, 4, 8, 9, 10]), "\(undefinedMonths.sorted())")
         // Midsummer has no sunset at 66° and above, so there is no Maghrib to work from: nothing is invented.
         #expect(undefinedMonths.contains(6))
+    }
+
+    /// Whether the sun check refused the day at the sweep's meridian because Adhan's Maghrib is more than a minute
+    /// before the sun sets, by the tests' sun.
+    func maghribEarly(_ date: DateComponents, latitude: Double) throws -> Bool {
+        let longitude = -68.5170
+        let request = try #require(AdhanPrayerCalculator.Request(
+            date: date, latitude: latitude, longitude: longitude, timeZone: Self.iqaluitZone, method: .isna
+        ))
+        guard let adhan = AdhanPrayerCalculator.adhanRun(request),
+              !AdhanPrayerCalculator.risesAndSetsWithTheSun(adhan, request),
+              let sunset = SolarOracle.crossing(
+                  from: adhan.maghrib, angle: 50.0 / 60, latitude: latitude, longitude: longitude, forward: true
+              )
+        else { return false }
+        return sunset.timeIntervalSince(adhan.maghrib) > 60
     }
 
     func noteCounts(latitude: Double, month: Int, days: ClosedRange<Int>) throws -> (fajr: Int, isha: Int) {
