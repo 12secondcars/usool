@@ -17,6 +17,7 @@ enum SnapshotRenderer {
             .background(background)
             .environment(\.dynamicTypeSize, textSize.dynamicType)
             .environment(\.locale, SnapshotSettings.locale)
+            .environment(\.timeZone, SnapshotSettings.timeZone)
             .environment(\.layoutDirection, .leftToRight)
             .environment(\.colorScheme, .light)
             .environment(\.legibilityWeight, .regular)

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Device widths and text sizes the snapshot tests use (QA §4.4, §4.9).
-/// Scale is always 3, appearance light, locale `en_CA`.
+/// Scale is always 3, appearance light, locale `en_CA`, time zone Toronto.
 enum SnapshotDevice: String, CaseIterable {
     case iPhone17 = ""        // 402 pt, the default (no suffix in the file name)
     case iPhoneSE = "_se"     // 375 pt (iPhone SE, 3rd generation)
@@ -30,6 +30,8 @@ enum SnapshotSettings {
     /// Per-channel difference (0 to 255) below which two pixels count as equal (anti-aliasing noise).
     static let channelTolerance = 2
     static let locale = Locale(identifier: "en_CA")
+    /// Fixed, so a view that shows a date renders the same day on every machine (CI runs in UTC).
+    static let timeZone = TimeZone(identifier: "America/Toronto")!
     /// `make snapshots RECORD=1` passes this through `TEST_RUNNER_SNAPSHOT_RECORD`. Nothing else records.
     static var isRecording: Bool { ProcessInfo.processInfo.environment["SNAPSHOT_RECORD"] == "1" }
 }
