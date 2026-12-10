@@ -23,6 +23,7 @@ public struct NisabCard: View {
     let gold: Metal
     let silver: Metal
     @Environment(\.locale) private var locale
+    @Environment(\.timeZone) private var timeZone
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     public init(currencyCode: String, updated: Date, gold: Metal, silver: Metal) {
@@ -46,6 +47,13 @@ public struct NisabCard: View {
 
     static func perGram(_ value: Decimal, code: String, locale: Locale) -> String {
         value.formatted(.currency(code: code).locale(locale))
+    }
+
+    /// The day the figures were updated, in the time zone of the environment (the user's, unless a parent sets one).
+    static func day(_ date: Date, locale: Locale, timeZone: TimeZone) -> String {
+        var style = Date.FormatStyle(date: .abbreviated).locale(locale)
+        style.timeZone = timeZone
+        return date.formatted(style)
     }
 
     /// One sentence for VoiceOver: the metal, its weight, the total and the price per gram.
@@ -98,8 +106,7 @@ public struct NisabCard: View {
                 if !stacked { Spacer(minLength: 0) }
                 UsoolText(
                     verbatim: String(
-                        localized: "Updated \(updated.formatted(Date.FormatStyle(date: .abbreviated).locale(locale)))",
-                        bundle: .module
+                        localized: "Updated \(Self.day(updated, locale: locale, timeZone: timeZone))", bundle: .module
                     ),
                     style: .micro, weight: .regular, color: UsoolColor.Text.onDarkMuted
                 )

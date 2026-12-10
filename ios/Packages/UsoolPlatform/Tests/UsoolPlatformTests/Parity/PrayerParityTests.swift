@@ -57,17 +57,16 @@ struct PrayerParityTests {
         let snapshot = ParityCorpus.snapshot.compactMap { if case let .observation(read) = $0 { read } else { nil } }
         let standard = try #require(snapshot.first { $0.school == 1 }).api
         let hanafiAsr = try #require(snapshot.first { $0.school == 2 }?.api[.asr])
-        let recorded = ParityCorpus.recordings.compactMap { if case let .observation(read) = $0 { read } else { nil } }
-            .filter { $0.city == "Toronto" && $0.date == DateComponents(year: 2026, month: 11, day: 29)
-                && $0.method == .isna }
-        guard !recorded.isEmpty else {
+        let day = DateComponents(year: 2026, month: 11, day: 29)
+        let toronto = Self.recorded.filter { $0.city == "Toronto" && $0.date == day && $0.method == .isna }
+        guard !toronto.isEmpty else {
             Issue.record(
                 "0 Toronto 2026-11-29 recordings found (H-08): compared nothing; the exact check waits for them",
                 severity: .warning
             )
             return
         }
-        for recording in recorded {
+        for recording in toronto {
             var expected = standard
             if recording.school == 2 { expected[.asr] = hanafiAsr }
             #expect(recording.api == expected, "\(recording.label)")
