@@ -1056,7 +1056,7 @@ Every formulas-engineer task: tests first with injected clock, time zone and cal
 - **Out of scope:** check-ins for other lessons (Phase 2)
 - **Write:** `content/checkins/**`
 
-#### G1-31 · Source-check the duʿaʾ texts and the 99 Names against islamicapi.com snapshots · ⛔ blocked on H-08 (snapshots); Quran side checked in docs/review-packets/g1-source-check.md
+#### G1-31 · Source-check the duʿaʾ texts and the 99 Names against islamicapi.com snapshots · 🟡 compared 10 Dec 2026 against the H-08 recordings of 7 Dec (`tools/source_check`, report in docs/review-packets/g1-source-check.md §10, not in a separate sources-names-duas.md): 83 of 99 Names and 1 of 46 phrases codepoint-identical, 16 Names and 23 phrases differ, 22 phrases have no entry in the recording; no text changed; awaiting Josh's answers to questions 7 to 11
 - **Owner:** code-reviewer · **Gate:** content · **Depends:** G0-28, G1-20; H-08 (Josh records the asma-ul-husna and dua snapshots)
 - **Skills:** source-driven-development, code-review-and-quality
 - **Read:** 09 §0, §6.1, §6.2
