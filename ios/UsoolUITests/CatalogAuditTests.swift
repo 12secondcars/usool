@@ -37,9 +37,10 @@ final class CatalogAuditTests: XCTestCase {
     }
 
     /// Audit findings where the layout is correct and the audit's Dynamic Type heuristic disagrees. Approved by
-    /// Josh on 2 Dec 2026 (docs/HUMAN-PENDING.md H-28). Each entry is exact (page, issue type, element label) and
-    /// has its reason. Nothing else may be ignored, and an entry that stops occurring fails the test, so the
-    /// list can only shrink.
+    /// Josh: seven on 2 Dec 2026 (docs/HUMAN-PENDING.md H-28) and the takbir on the PhraseBlock and PrayerStep
+    /// pages on 10 Dec 2026 (H-34). Each entry is exact (page, issue type, element label) and has its reason.
+    /// Nothing else may be ignored, and an entry that stops occurring fails the test, so the list only grows
+    /// when Josh approves an entry.
     private struct KnownFalsePositive: Hashable {
         let page: String
         let type: XCUIAccessibilityAuditType.RawValue
@@ -55,14 +56,21 @@ final class CatalogAuditTests: XCTestCase {
     private static let tabLabelReason =
         "03 §8: tab labels cap at AX1 and show the Large Content Viewer on long press (Apple's tab bar guidance)"
 
+    /// The takbir as the audit reports it: the label of `PreviewSamples.takbir` in UsoolUI.
+    private static let takbir = "ٱللَّهُ أَكْبَرُ"
+
     private static let knownFalsePositives: [KnownFalsePositive: String] = [
         KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Today"): tabLabelReason,
         KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Path"): tabLabelReason,
         KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Prayer"): tabLabelReason,
         KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Words"): tabLabelReason,
         KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Heart"): tabLabelReason,
-        KnownFalsePositive(page: "ArabicText", type: .textClipped, label: "ٱللَّهُ أَكْبَرُ"):
+        KnownFalsePositive(page: "ArabicText", type: .textClipped, label: takbir):
             "Amiri shapes the takbir with the Allah ligature; it wraps without clipping at AX5 (ArabicTextTests)",
+        KnownFalsePositive(page: "PhraseBlock", type: .textClipped, label: takbir):
+            "H-34: the ArabicText takbir in Amiri; drawn in full in phraseblock_short_default (PhraseBlockTests)",
+        KnownFalsePositive(page: "PrayerStep", type: .textClipped, label: takbir):
+            "H-34: the ArabicText takbir in Amiri; drawn in full in prayerstep_standing_bowing (PrayerStepTests)",
         KnownFalsePositive(page: "LessonHeader", type: .textClipped, label: "STAGE 3 · WORSHIP · LESSON 1 OF 9"):
             "tracked uppercase kicker; wraps without clipping at AX3 and AX5 (LessonHeaderTests)",
     ]
