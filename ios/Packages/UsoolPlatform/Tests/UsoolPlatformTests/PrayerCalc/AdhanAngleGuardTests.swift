@@ -367,9 +367,9 @@ extension AdhanAngleGuardTests {
             sweep.problems.append("\(label): moved, though the sun was only \(wasShort)° short at Adhan's time")
         }
         if !prayer.shownNoted { sweep.problems.append("\(label): moved without the note") }
-        let limit = try #require(limit(prayer, limits), "\(label): moved, with no limits to move to")
-        if prayer.shown != limit { sweep.problems.append("\(label): moved, but not to the rule's limit") }
-        let fromIntended = prayer.shown.timeIntervalSince(intended(prayer, limit: limit, place: place, from: adhan))
+        let ruleLimit = try #require(limit(prayer, limits), "\(label): moved, with no limits to move to")
+        if prayer.shown != ruleLimit { sweep.problems.append("\(label): moved, but not to the rule's limit") }
+        let fromIntended = prayer.shown.timeIntervalSince(intended(prayer, limit: ruleLimit, place: place, from: adhan))
         if abs(fromIntended) > 90 {
             sweep.problems.append("\(label): \(fromIntended) s from the rule applied to the sun")
         }
