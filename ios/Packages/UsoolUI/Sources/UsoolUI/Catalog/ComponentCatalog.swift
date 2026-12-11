@@ -183,6 +183,10 @@ private struct AuditSectionsPage<Content: View>: View {
                     // Breathing room above the section: an element flush with the top edge of the visible area
                     // is measured against the bar's edge pixels as well, and fails contrast on them.
                     .padding(.top, UsoolSpace.scale[11])
+                    // The audit test reads this container's frame to prove the whole section is on screen
+                    // before it audits it. Numbered from 1, as the Next section button counts.
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("catalogSection.\(index + 1)")
                     .id(index)
                     .onAppear { sectionCount = subviews.count }
                 if index < subviews.count - 1 {
