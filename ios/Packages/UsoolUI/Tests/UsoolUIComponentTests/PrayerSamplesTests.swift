@@ -78,4 +78,21 @@ struct PrayerSamplesTests {
         let wrong = filled(todo, PreviewSamples.prayerNames[0], PreviewSamples.prayerTimes[0])
         #expect(PreviewSamples.prayerSpokenDone[0] != wrong)
     }
+
+    @Test("G2-12 the fasting and avoid-times samples are lines of the fixture (frame text, no catalog key)")
+    func timesSamplesAreTheFixtures() throws {
+        let fixture = try Self.fixtureText()
+        let lines = Set(fixture.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) })
+        let strings = [
+            PreviewSamples.fastingTitle, PreviewSamples.fastingSuhurLabel, PreviewSamples.fastingSuhur,
+            PreviewSamples.fastingIftarLabel, PreviewSamples.fastingIftar, PreviewSamples.fastingLengthLabel,
+            PreviewSamples.fastingLength, PreviewSamples.fastingNote, PreviewSamples.avoidTitle,
+        ] + PreviewSamples.avoidLabels + PreviewSamples.avoidSpans
+        for string in strings {
+            #expect(lines.contains("- \(string)"), "\(string)")
+        }
+        #expect(!lines.contains("- Not a fixture line"), "positive control: the reader can say no")
+        #expect(PreviewSamples.fastingSuhur == PreviewSamples.prayerTimes[0], "suhur ends at Fajr")
+        #expect(PreviewSamples.fastingIftar == PreviewSamples.prayerTimes[3], "iftar is Maghrib")
+    }
 }
