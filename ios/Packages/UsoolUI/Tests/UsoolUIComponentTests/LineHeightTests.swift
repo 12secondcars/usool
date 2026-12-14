@@ -191,6 +191,25 @@ struct LineHeightTests {
         }
     }
 
+    /// G2-34: the step title is an `<h2>` with `line-height` declared (Prayer.dc.html:44), so a wrapped title is set on
+    /// the table's `titleS` pitch, not the font's own line. A third line adds exactly one pitch to the step's height
+    /// (the title is the tallest part of the heading at both sizes once it has two lines).
+    @Test func aPrayerStepTitleHasTheDeclaredPitchOfTitleS() {
+        for textSize in Self.sizes {
+            let step = { (title: String) in
+                PrayerStep(label: "Step 1 of 12 · Standing", posture: .standing, title: title, text: "Body")
+            }
+            let pitch = Self.height(step("A\nA\nA"), at: textSize.type) - Self.height(step("A\nA"), at: textSize.type)
+            let style = UsoolFont.Style.titleS
+            let size = Self.scaledSize(style.size, relativeTo: style.relativeTo, at: textSize.category)
+            let expected = style.lineHeight * size
+            #expect(
+                abs(pitch - expected) <= Self.tolerance,
+                "step title at \(textSize.label): expected \(expected) pt between baselines, measured \(pitch)"
+            )
+        }
+    }
+
     @Test func schoolFooterUsesTheCaptionSPitch() {
         let measured = Self.pitch({ SchoolFooter($0) }, at: .large)
         let expected = UsoolFont.Style.captionS.lineHeight * UsoolFont.Style.captionS.size

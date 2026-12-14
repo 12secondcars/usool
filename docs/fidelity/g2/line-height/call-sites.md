@@ -2,9 +2,9 @@
 
 Rule B: a label keeps the font's own line (`.natural`, the default); text the frame declares a `line-height` for (on the element itself or on an ancestor it inherits from) gets the table's (`.declared`). The oracle is the prototype frame; "declared" means an inline `line-height` on the element or an ancestor. `RichText` and `SchoolFooter` are always declared (every frame declares a line height for their prose), and the lesson renderer's prose goes through `RichText`, so UsoolFeatures has no `.declared` `UsoolText` site of its own.
 
-Frame lines are in `prototype/*.dc.html`. 102 `UsoolText(` call sites: 21 `.declared`, 81 `.natural`.
+Frame lines are in `prototype/*.dc.html`. 102 `UsoolText(` call sites: 22 `.declared`, 80 `.natural`.
 
-## Opted in to `lineHeight: .declared` (21)
+## Opted in to `lineHeight: .declared` (22)
 
 | Site | Draws | Frame checked | Declared? | Line height |
 |---|---|---|---|---|
@@ -29,10 +29,11 @@ Frame lines are in `prototype/*.dc.html`. 102 `UsoolText(` call sites: 21 `.decl
 | Tools/ZakatCalculator.swift:196 | input error message | no frame (new state); nearest is the result note, Zakat.dc.html:62 12.5px, 1.45 | declared (nearest) | declared |
 | Tools/ZakatCalculator.swift:214 | result note | Zakat.dc.html:62 `<span>` 12.5px, line-height 1.45 | declared | declared |
 | Tools/ZakatCalculator.swift:231 | field hint | Zakat.dc.html:57 `<span>` 12.5px, line-height 1.45 | declared | declared |
+| Prayer/PrayerStep.swift:144 | step title | Prayer.dc.html:44 `<h2>` 19px/800, line-height 1.2 (the other eleven step titles in the frame declare it too; the table's `titleS` is 1.25, the pitch differs by 0.95 px at 19 px) | declared | declared |
 
 Note for the reviewer: the frames' table header cells (`th`, 12px) inherit `line-height` from the `<table>`, so they count as declared. They are label-like; if you would rather keep them natural, it is a one-word change at `PrayerStructureTable.swift:62`, `DataTable.swift:46` and the two stacked column names. `Worship8.dc.html:42` and `Worship12.dc.html:41` are simple three-column tables with no `line-height` on the table (CSS `normal`); the Life and Year tables, which `DataTable` is built from, declare one.
 
-## Left `lineHeight: .natural` (81)
+## Left `lineHeight: .natural` (80)
 
 | Site | Draws | Frame checked | Declared? |
 |---|---|---|---|
@@ -44,8 +45,7 @@ Note for the reviewer: the frames' table header cells (`th`, 12px) inherit `line
 | Blocks/PhraseBlock.swift:113 | source line | Wudu.dc.html:119 `<span>` 12px/600 | normal |
 | Blocks/QuoteBlock.swift:18 | reference | Quran1.dc.html:36 `<span>` 12px/700 | normal |
 | Blocks/QuranBlock.swift:60 | reference | Quran3.dc.html:39 `<span>` 12px/700 (chapter kicker) | normal |
-| Prayer/PrayerStep.swift:143 | label (kicker-like) | Wudu.dc.html:~29 `<span>` 12px/700 | normal |
-| Prayer/PrayerStep.swift:144 | step title | Wudu.dc.html:~42 `<span>` 18px/800 | normal |
+| Prayer/PrayerStep.swift:143 | label (kicker-like) | Prayer.dc.html:43 `<span>` 12px/700, no line-height on it or its parent | normal |
 | Tools/RecipientGrid.swift:23 | heading "Who can receive it" | Zakat.dc.html:67 `<span>` 14px/800 | normal |
 | Tools/RecipientGrid.swift:28 | recipient chip | Zakat.dc.html:69 `<span>` 12.5px/600 | normal |
 | Tools/ZakatCalculator.swift:154 | static field value | Zakat.dc.html `<input>` 20px/700 (inputs are normal) | normal |
