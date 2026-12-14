@@ -8,6 +8,8 @@ struct PressableSurfaceChrome<Content: View>: View {
     let isPressed: Bool
     let content: Content
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// An ancestor's `.disabled(true)` stops the dim, as it does for `Chip` and `OptionCard`.
+    @Environment(\.isEnabled) private var environmentEnabled
 
     init(shape: AnyShape, isPressed: Bool, @ViewBuilder content: () -> Content) {
         self.shape = shape
@@ -26,7 +28,9 @@ struct PressableSurfaceChrome<Content: View>: View {
         content
             .contentShape(shape)
             .usoolFocusRing(shape)
-            .opacity(PressableSurfaceStyle.opacity(isPressed: isPressed))
+            // One layer: faded child by child, a border over a fill would blend twice where they overlap.
+            .compositingGroup()
+            .opacity(PressableSurfaceStyle.opacity(isPressed: isPressed, isEnabled: environmentEnabled))
             .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
     }
 }
@@ -42,8 +46,8 @@ struct PressableSurfaceStyle: ButtonStyle {
         self.shape = shape
     }
 
-    static func opacity(isPressed: Bool) -> Double {
-        isPressed ? UsoolMotion.pressOpacity : 1
+    static func opacity(isPressed: Bool, isEnabled: Bool = true) -> Double {
+        isEnabled && isPressed ? UsoolMotion.pressOpacity : 1
     }
 
     func makeBody(configuration: Configuration) -> some View {
