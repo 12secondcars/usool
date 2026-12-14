@@ -48,4 +48,19 @@ struct OfflineBannerCatalogPage: View {
         OfflineBanner(message: Samples.resource(Samples.bannerOffline))
     }
 }
+
+struct SkeletonCatalogPage: View {
+    var body: some View {
+        Skeleton(.line)
+        Skeleton(.card)
+        Card {
+            UsoolText(verbatim: Samples.circleNearYouJumuah, style: .bodyS, weight: .bold)
+            UsoolText(
+                verbatim: "\(Samples.syntheticPartnerName) · \(Samples.syntheticJumuahTime)", style: .captionS,
+                color: UsoolColor.Text.muted
+            )
+        }
+        .skeleton(true)
+    }
+}
 #endif
