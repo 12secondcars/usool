@@ -12,7 +12,7 @@ public struct PrayerTimeCard: View {
     let time: String
     let window: String
     let units: Int
-    let aloudCount: Int
+    let firstTwoAloud: Bool
     let isNext: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale
@@ -24,11 +24,11 @@ public struct PrayerTimeCard: View {
     ///   - time: the time, already formatted for the user's region.
     ///   - window: the text on when the prayer's window runs, from the content.
     ///   - units: how many prayer-units.
-    ///   - aloudCount: how many of the first units are recited aloud.
+    ///   - firstTwoAloud: the first two units are recited aloud (false: all silent).
     ///   - isNext: this is the next prayer.
     public init(
         name: String, englishName: String, arabicName: String, time: String, window: String,
-        units: Int, aloudCount: Int, isNext: Bool = false
+        units: Int, firstTwoAloud: Bool, isNext: Bool = false
     ) {
         self.name = name
         self.englishName = englishName
@@ -36,7 +36,7 @@ public struct PrayerTimeCard: View {
         self.time = time
         self.window = window
         self.units = units
-        self.aloudCount = aloudCount
+        self.firstTwoAloud = firstTwoAloud
         self.isNext = isNext
     }
 
@@ -64,7 +64,7 @@ public struct PrayerTimeCard: View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
             title.fixedSize(horizontal: false, vertical: true)
             UsoolText(
-                verbatim: UnitBlocks.line(units: units, aloudCount: aloudCount, locale: locale),
+                verbatim: UnitBlocks.line(units: units, firstTwoAloud: firstTwoAloud, locale: locale),
                 style: .captionS, weight: .regular, color: UsoolColor.Text.muted
             )
         }
@@ -73,7 +73,7 @@ public struct PrayerTimeCard: View {
         .accessibilityLabel(
             Text(
                 verbatim: Self.headerLabel(name: name, englishName: englishName, isNext: isNext) + ". "
-                    + UnitBlocks.summary(units: units, aloudCount: aloudCount, locale: locale)
+                    + UnitBlocks.summary(units: units, firstTwoAloud: firstTwoAloud, locale: locale)
             )
         )
     }
@@ -106,7 +106,7 @@ public struct PrayerTimeCard: View {
                     timeText
                 }
             }
-            UnitBlocks(units: units, aloudCount: aloudCount)
+            UnitBlocks(units: units, firstTwoAloud: firstTwoAloud)
                 .accessibilityHidden(true)
             UsoolText(verbatim: window, style: .micro, weight: .regular, color: UsoolColor.Text.secondary)
         }
@@ -120,7 +120,7 @@ private extension PrayerTimeCard {
             name: PreviewSamples.prayerNames[index], englishName: PreviewSamples.prayerEnglish[index],
             arabicName: PreviewSamples.prayerArabic[index], time: PreviewSamples.prayerTimes[index],
             window: PreviewSamples.prayerWindows[index], units: PreviewSamples.prayerUnits[index],
-            aloudCount: PreviewSamples.prayerAloud[index] ? 2 : 0, isNext: isNext
+            firstTwoAloud: PreviewSamples.prayerAloud[index], isNext: isNext
         )
     }
 }

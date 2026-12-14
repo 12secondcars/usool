@@ -333,9 +333,9 @@
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "all silent" } } }
     },
-    "first %@ aloud" : {
+    "first two aloud" : {
       "extractionState" : "manual",
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "first %@ aloud" } } }
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "first two aloud" } } }
     },
     "Quran aloud" : {
       "extractionState" : "manual",

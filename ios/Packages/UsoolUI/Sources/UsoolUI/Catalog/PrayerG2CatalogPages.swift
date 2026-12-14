@@ -46,10 +46,10 @@ struct PrayerTickCatalogPage: View {
 struct UnitBlocksCatalogPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[6]) {
-            UnitBlocks(units: 2, aloudCount: 2)
-            UnitBlocks(units: 4, aloudCount: 0)
-            UnitBlocks(units: 3, aloudCount: 2)
-            UnitBlocks(units: 4, aloudCount: 2)
+            UnitBlocks(units: 2, firstTwoAloud: true)
+            UnitBlocks(units: 4, firstTwoAloud: false)
+            UnitBlocks(units: 3, firstTwoAloud: true)
+            UnitBlocks(units: 4, firstTwoAloud: true)
         }
         UnitBlocksLegend()
     }
@@ -62,7 +62,7 @@ struct PrayerTimeCardCatalogPage: View {
                 name: PreviewSamples.prayerNames[index], englishName: PreviewSamples.prayerEnglish[index],
                 arabicName: PreviewSamples.prayerArabic[index], time: PreviewSamples.prayerTimes[index],
                 window: PreviewSamples.prayerWindows[index], units: PreviewSamples.prayerUnits[index],
-                aloudCount: PreviewSamples.prayerAloud[index] ? 2 : 0, isNext: index == 2
+                firstTwoAloud: PreviewSamples.prayerAloud[index], isNext: index == 2
             )
         }
     }

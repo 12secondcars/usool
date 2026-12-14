@@ -12,20 +12,21 @@ public struct UnitBlocks: View {
     static var silentColor: Color { UsoolColor.Brand.green.opacity(0.25) }
 
     private let units: Int
-    private let aloudCount: Int
+    private let firstTwoAloud: Bool
     @ScaledMetric(relativeTo: .caption) private var blockWidth: CGFloat = 22
     @ScaledMetric(relativeTo: .caption) private var blockHeight: CGFloat = 10
 
     /// - Parameters:
     ///   - units: how many blocks to draw (negative counts as none).
-    ///   - aloudCount: how many of the first blocks are aloud; clamped to `0...units`.
-    public init(units: Int, aloudCount: Int) {
+    ///   - firstTwoAloud: the first two units are recited aloud; false means all are silent. Those are the only two
+    ///     cases the prototype, the content and lesson 3.6 know.
+    public init(units: Int, firstTwoAloud: Bool) {
         self.units = max(0, units)
-        self.aloudCount = min(max(0, aloudCount), max(0, units))
+        self.firstTwoAloud = firstTwoAloud
     }
 
     /// For each block, whether it is aloud.
-    var isAloud: [Bool] { (0..<units).map { $0 < aloudCount } }
+    var isAloud: [Bool] { (0..<units).map { firstTwoAloud && $0 < 2 } }
 
     // MARK: Words
 
@@ -33,29 +34,23 @@ public struct UnitBlocks: View {
         String(localized: "\(units) units", bundle: .module, locale: locale)
     }
 
-    /// "first two aloud" or "all silent", as the prototype words it (two units both aloud read "first two aloud").
-    static func voiceText(units: Int, aloudCount: Int, locale: Locale = .current) -> String {
-        let aloud = min(max(0, aloudCount), max(0, units))
-        if aloud == 0 { return String(localized: "all silent", bundle: .module, locale: locale) }
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .spellOut
-        formatter.locale = locale
-        let spoken = formatter.string(from: NSNumber(value: aloud)) ?? "\(aloud)"
-        return String(localized: "first \(spoken) aloud", bundle: .module, locale: locale)
+    /// "first two aloud" or "all silent", the prototype's words.
+    static func voiceText(firstTwoAloud: Bool, locale: Locale = .current) -> String {
+        firstTwoAloud
+            ? String(localized: "first two aloud", bundle: .module, locale: locale)
+            : String(localized: "all silent", bundle: .module, locale: locale)
     }
 
     /// The text alternative: "4 units, first two aloud".
-    static func summary(units: Int, aloudCount: Int, locale: Locale = .current) -> String {
+    static func summary(units: Int, firstTwoAloud: Bool, locale: Locale = .current) -> String {
         let count = unitsText(units: units, locale: locale)
-        let voice = voiceText(units: units, aloudCount: aloudCount, locale: locale)
-        return "\(count), \(voice)"
+        return "\(count), \(voiceText(firstTwoAloud: firstTwoAloud, locale: locale))"
     }
 
     /// The visible line under a prayer's name: "4 units · first two aloud".
-    static func line(units: Int, aloudCount: Int, locale: Locale = .current) -> String {
+    static func line(units: Int, firstTwoAloud: Bool, locale: Locale = .current) -> String {
         let count = unitsText(units: units, locale: locale)
-        let voice = voiceText(units: units, aloudCount: aloudCount, locale: locale)
-        return "\(count) · \(voice)"
+        return "\(count) · \(voiceText(firstTwoAloud: firstTwoAloud, locale: locale))"
     }
 
     @Environment(\.locale) private var locale
@@ -69,7 +64,7 @@ public struct UnitBlocks: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: Self.summary(units: units, aloudCount: aloudCount, locale: locale)))
+        .accessibilityLabel(Text(verbatim: Self.summary(units: units, firstTwoAloud: firstTwoAloud, locale: locale)))
     }
 }
 
@@ -116,10 +111,10 @@ public struct UnitBlocksLegend: View {
 #if DEBUG
 #Preview("Aloud, silent, mixed") {
     VStack(alignment: .leading, spacing: 12) {
-        UnitBlocks(units: 2, aloudCount: 2)
-        UnitBlocks(units: 4, aloudCount: 0)
-        UnitBlocks(units: 3, aloudCount: 2)
-        UnitBlocks(units: 4, aloudCount: 2)
+        UnitBlocks(units: 2, firstTwoAloud: true)
+        UnitBlocks(units: 4, firstTwoAloud: false)
+        UnitBlocks(units: 3, firstTwoAloud: true)
+        UnitBlocks(units: 4, firstTwoAloud: true)
     }
     .padding(20)
     .background(UsoolColor.Surface.canvas)
@@ -131,7 +126,7 @@ public struct UnitBlocksLegend: View {
 
 #Preview("AX3") {
     VStack(alignment: .leading, spacing: 12) {
-        UnitBlocks(units: 4, aloudCount: 2)
+        UnitBlocks(units: 4, firstTwoAloud: true)
         UnitBlocksLegend()
     }
     .padding(20)

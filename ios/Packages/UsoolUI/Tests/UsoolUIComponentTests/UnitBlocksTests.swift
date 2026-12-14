@@ -6,21 +6,22 @@ import UsoolDesign
 @MainActor
 @Suite("UnitBlocks")
 struct UnitBlocksTests {
-    private static let locale = Locale(identifier: "en_CA")
+    private typealias Samples = PreviewSamples
+    private static let locale = SnapshotSettings.locale
 
     private var gallery: some View {
         VStack(alignment: .leading, spacing: 12) {
-            UnitBlocks(units: 2, aloudCount: 2)
-            UnitBlocks(units: 4, aloudCount: 0)
-            UnitBlocks(units: 3, aloudCount: 2)
-            UnitBlocks(units: 4, aloudCount: 2)
+            UnitBlocks(units: 2, firstTwoAloud: true)
+            UnitBlocks(units: 4, firstTwoAloud: false)
+            UnitBlocks(units: 3, firstTwoAloud: true)
+            UnitBlocks(units: 4, firstTwoAloud: true)
             UnitBlocksLegend()
         }
         .padding(20)
     }
 
-    @Test func blocksAndLegendAtDefaultAndAX3() {
-        assertSnapshot(of: gallery, name: "unitblocks_gallery")
+    @Test func blocksAndLegendAtDefaultAndAX3OnBothPhones() {
+        assertSnapshot(of: gallery, name: "unitblocks_gallery", devices: [.iPhone17, .iPhoneSE])
     }
 
     @Test func atAX5OnBothPhones() {
@@ -31,40 +32,54 @@ struct UnitBlocksTests {
         assertSnapshot(of: gallery, name: "unitblocks_small", sizes: [.standard], devices: [.iPhoneSE])
     }
 
-    @Test("G2-09 the first aloudCount blocks are aloud, the rest silent")
+    @Test("G2-09 when the first two are aloud, blocks 1 and 2 are dark and the rest light; otherwise all light")
     func blockStates() {
-        #expect(UnitBlocks(units: 4, aloudCount: 2).isAloud == [true, true, false, false])
-        #expect(UnitBlocks(units: 3, aloudCount: 2).isAloud == [true, true, false])
-        #expect(UnitBlocks(units: 4, aloudCount: 0).isAloud == [false, false, false, false])
+        #expect(UnitBlocks(units: 4, firstTwoAloud: true).isAloud == [true, true, false, false])
+        #expect(UnitBlocks(units: 3, firstTwoAloud: true).isAloud == [true, true, false])
+        #expect(UnitBlocks(units: 2, firstTwoAloud: true).isAloud == [true, true])
+        #expect(UnitBlocks(units: 4, firstTwoAloud: false).isAloud == [false, false, false, false])
     }
 
-    @Test("G2-09 out-of-range inputs are clamped, never crash")
+    @Test("G2-09 a negative count draws no blocks and never crashes")
     func clamping() {
-        #expect(UnitBlocks(units: 2, aloudCount: 9).isAloud == [true, true])
-        #expect(UnitBlocks(units: 2, aloudCount: -1).isAloud == [false, false])
-        #expect(UnitBlocks(units: 0, aloudCount: 0).isAloud.isEmpty)
+        #expect(UnitBlocks(units: 0, firstTwoAloud: true).isAloud.isEmpty)
+        #expect(UnitBlocks(units: -3, firstTwoAloud: false).isAloud.isEmpty)
     }
 
-    @Test("A11Y-3 the text alternative says it in words, built from the inputs")
-    func textAlternative() {
-        #expect(UnitBlocks.summary(units: 4, aloudCount: 2, locale: Self.locale) == "4 units, first two aloud")
-        #expect(UnitBlocks.summary(units: 3, aloudCount: 2, locale: Self.locale) == "3 units, first two aloud")
-        #expect(UnitBlocks.summary(units: 4, aloudCount: 0, locale: Self.locale) == "4 units, all silent")
-        #expect(UnitBlocks.summary(units: 2, aloudCount: 2, locale: Self.locale) == "2 units, first two aloud")
+    /// The prototype's `Times` frame writes, for each prayer, "{units} units · first two aloud" or "all silent".
+    private static func prototypeLine(_ index: Int) -> String {
+        let voice = Samples.prayerAloud[index] ? "first two aloud" : "all silent"
+        return "\(Samples.prayerUnits[index]) units · \(voice)"
     }
 
-    @Test("A11Y-3 plurals are right: one unit, not 1 units")
+    @Test("A11Y-3 for every prayer the visible line equals what the prototype shows")
+    func visibleLinePerPrayer() {
+        for index in 0..<5 {
+            let line = UnitBlocks.line(
+                units: Samples.prayerUnits[index], firstTwoAloud: Samples.prayerAloud[index], locale: Self.locale
+            )
+            #expect(line == Self.prototypeLine(index), "prayer \(Samples.prayerNames[index])")
+        }
+    }
+
+    @Test("A11Y-3 for every prayer the spoken text says the same as the visible line, with a comma")
+    func textAlternativePerPrayer() {
+        for index in 0..<5 {
+            let spoken = UnitBlocks.summary(
+                units: Samples.prayerUnits[index], firstTwoAloud: Samples.prayerAloud[index], locale: Self.locale
+            )
+            #expect(
+                spoken == Self.prototypeLine(index).replacingOccurrences(of: " · ", with: ", "),
+                "prayer \(Samples.prayerNames[index])"
+            )
+        }
+    }
+
+    @Test("A11Y-3 plurals are right: one unit, not 1 units (in the fixed snapshot locale)")
     func plurals() {
-        #expect(UnitBlocks.unitsText(units: 1) == "1 unit")
-        #expect(UnitBlocks.unitsText(units: 2) == "2 units")
-        #expect(UnitBlocks.summary(units: 1, aloudCount: 0, locale: Self.locale) == "1 unit, all silent")
-        #expect(UnitBlocks.summary(units: 4, aloudCount: 1, locale: Self.locale) == "4 units, first one aloud")
-    }
-
-    @Test("A11Y-3 the visible line reads like the prototype: units, a dot, then the voice")
-    func visibleLine() {
-        #expect(UnitBlocks.line(units: 4, aloudCount: 0, locale: Self.locale) == "4 units · all silent")
-        #expect(UnitBlocks.line(units: 3, aloudCount: 2, locale: Self.locale) == "3 units · first two aloud")
+        #expect(UnitBlocks.unitsText(units: 1, locale: Self.locale) == "1 unit")
+        #expect(UnitBlocks.unitsText(units: 2, locale: Self.locale) == "2 units")
+        #expect(UnitBlocks.summary(units: 1, firstTwoAloud: false, locale: Self.locale) == "1 unit, all silent")
     }
 
     @Test("A11Y-6 aloud and silent blocks differ by more than hue: 3:1 against each other and the legend says which")

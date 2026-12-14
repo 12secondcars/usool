@@ -13,7 +13,7 @@ struct PrayerTimeCardTests {
             name: Samples.prayerNames[index], englishName: Samples.prayerEnglish[index],
             arabicName: Samples.prayerArabic[index], time: Samples.prayerTimes[index],
             window: Samples.prayerWindows[index], units: Samples.prayerUnits[index],
-            aloudCount: Samples.prayerAloud[index] ? 2 : 0, isNext: isNext
+            firstTwoAloud: Samples.prayerAloud[index], isNext: isNext
         )
     }
 
@@ -60,7 +60,7 @@ struct PrayerTimeCardTests {
     @Test("A11Y-3 the unit line and the blocks agree for Maghrib (3 units, first two aloud)")
     func unitLine() {
         let locale = Locale(identifier: "en_CA")
-        #expect(UnitBlocks.line(units: 3, aloudCount: 2, locale: locale) == "3 units · first two aloud")
-        #expect(UnitBlocks(units: 3, aloudCount: 2).isAloud == [true, true, false])
+        #expect(UnitBlocks.line(units: 3, firstTwoAloud: true, locale: locale) == "3 units · first two aloud")
+        #expect(UnitBlocks(units: 3, firstTwoAloud: true).isAloud == [true, true, false])
     }
 }
