@@ -1,6 +1,13 @@
 import SwiftUI
 import UsoolDesign
 
+/// The one rule for "is this control enabled": its own flag and every ancestor's `.disabled`. The shared pressable
+/// modifier applies it for the fade, the hit shape and the focus ring; the button chrome needs the answer for its
+/// colours too, so it calls the same function and the rule is written once.
+enum UsoolEnabled {
+    static func combined(_ own: Bool, _ environment: Bool) -> Bool { own && environment }
+}
+
 /// The one pressed state for every tappable control (03 §6). The prototype's `button:active { opacity: .82 }` fades
 /// the whole control as one layer, so the control is composited first (`compositingGroup()`, declared in SwiftUICore
 /// as `func compositingGroup() -> some View`) and only then given the pressed opacity. Without it SwiftUI fades the
@@ -18,7 +25,9 @@ struct UsoolPressable<PressShape: Shape>: ViewModifier {
         content
             .contentShape(shape)
             .usoolFocusRing(shape)
-            .modifier(UsoolPressFade(isPressed: isPressed, isEnabled: isEnabled && environmentEnabled))
+            .modifier(
+                UsoolPressFade(isPressed: isPressed, isEnabled: UsoolEnabled.combined(isEnabled, environmentEnabled))
+            )
     }
 }
 

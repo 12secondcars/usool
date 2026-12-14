@@ -57,7 +57,7 @@ struct ImamCardTests {
     @Test func theSchoolTagHasTenPointsOnEachSideOfItsText() throws {
         let probe = try #require(PixelProbe(card().padding(20)))
         let fill = PixelProbe.RGB(UsoolColor.School.hanafi.fill)
-        // The Arabic name on the same row antialiases through the fill colour, so look only at the tag's end of the row.
+        // The Arabic name on the same row antialiases through the fill colour: look only at the tag's end of the row.
         let all = probe.points(near: fill, tolerance: 2)
         let minX = try #require(all.map(\.x).min())
         UsoolFonts.register()

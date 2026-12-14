@@ -60,45 +60,107 @@ struct UsoolButtonTests {
         #expect(UsoolPressFade.opacity(isPressed: false, isEnabled: false) == 1)
     }
 
+    /// Where the pixel tests look. The view is the button with `inset` points of canvas around it, so the button's
+    /// shape is the rendered size less the inset on every side, and the points below come from that, not from numbers.
+    private let inset: CGFloat = 20
+
+    private func shape(in probe: PixelProbe) -> CGRect {
+        CGRect(
+            x: inset, y: inset, width: probe.pointSize.width - 2 * inset, height: probe.pointSize.height - 2 * inset
+        )
+    }
+
     /// The prototype's `button:active{opacity:.82}` fades the whole control as one layer: the fill and the label
     /// are each the unpressed colour blended at 0.82 over the canvas, and the label is not tinted twice.
     @Test func aPressedPrimaryButtonFadesAsOneLayer() throws {
         let canvas = PixelProbe.RGB(UsoolColor.Surface.canvas)
         let view = UsoolButtonBody(title: "Continue", variant: .primary, isPressed: true, isEnabled: true)
-            .padding(20)
+            .padding(inset)
         let probe = try #require(PixelProbe(view))
+        let button = shape(in: probe)
+        // Half way along the left padding, on the middle row: fill, clear of the label and of the corner.
+        let padding = UsoolButtonChrome<EmptyView>.horizontalPadding(isAccessibilitySize: false)
+        let fillPoint = CGPoint(x: button.minX + padding / 2, y: button.midY)
         let fill = PixelProbe.RGB(UsoolColor.Green.s700).blended(UsoolMotion.pressOpacity, over: canvas)
-        #expect(probe.color(x: 40, y: 48).isClose(to: fill), "fill drew \(probe.color(x: 40, y: 48)), want \(fill)")
-        // The label is white on green: the brightest pixel inside the button is the label's core.
-        let label = try #require(brightestPixel(in: probe, columns: 120..<280, rows: 30..<66))
+        let drawnFill = probe.color(x: fillPoint.x, y: fillPoint.y)
+        #expect(drawnFill.isClose(to: fill), "fill drew \(drawnFill), want \(fill)")
+        // The label is white on green: the brightest pixel inside the button is the label's core. It is centred, so
+        // look at the middle of the button, between the two paddings.
+        let label = try #require(
+            brightestPixel(in: probe, within: button.insetBy(dx: padding + button.width / 4, dy: 0))
+        )
         let wantLabel = PixelProbe.RGB(UsoolColor.Text.onDark).blended(UsoolMotion.pressOpacity, over: canvas)
         #expect(label.isClose(to: wantLabel), "label drew \(label), want \(wantLabel)")
     }
 
+    /// Secondary has a 1 pt border on a white fill. Pressed, the whole button is one layer at 0.82, so the border pixel
+    /// is the border colour at 0.82 over what is behind the button. On black that is far from what a per-layer fade
+    /// gives (the border at 0.82 over the faded white fill), so the test can tell them apart.
     @Test func aPressedButtonLeavesNoDarkerEdge() throws {
-        let canvas = PixelProbe.RGB(UsoolColor.Surface.canvas)
-        let view = UsoolButtonBody(title: "Not now", variant: .secondary, isPressed: true, isEnabled: true).padding(20)
+        let black = PixelProbe.RGB(red: 0, green: 0, blue: 0)
+        let view = UsoolButtonBody(title: "Not now", variant: .secondary, isPressed: true, isEnabled: true)
+            .padding(inset)
+        let probe = try #require(PixelProbe(view, background: .black))
+        let button = shape(in: probe)
+        let border = PixelProbe.RGB(UsoolColor.Border.default).blended(UsoolMotion.pressOpacity, over: black)
+        let fadedFill = PixelProbe.RGB(UsoolColor.Surface.card).blended(UsoolMotion.pressOpacity, over: black)
+        let perLayer = PixelProbe.RGB(UsoolColor.Border.default).blended(UsoolMotion.pressOpacity, over: fadedFill)
+        #expect(abs(border.red - perLayer.red) >= 20, "the fades must differ widely: \(border), \(perLayer)")
+        // The middle of the top edge, in the border's own 1 pt row (the button is centred, its top is the inset).
+        let edge = probe.color(x: probe.pointSize.width / 2, y: button.minY + 0.5)
+        #expect(edge.isClose(to: border, tolerance: 3), "edge drew \(edge), want \(border), per layer \(perLayer)")
+    }
+
+    private typealias Ring = FocusRing<RoundedRectangle>
+
+    /// 03 §6: a focused control has a 3 pt ring 2 pt outside its shape. The press fade composites the control as one
+    /// layer; this checks the compositing does not clip the ring, which is drawn outside the shape.
+    @Test func aFocusedPrimaryButtonShowsTheWholeRing() throws {
+        let view = UsoolButtonBody(title: "Continue", variant: .primary, isPressed: false, isEnabled: true)
+            .environment(\.usoolForcesFocusRing, true)
+            .padding(inset)
         let probe = try #require(PixelProbe(view))
-        // Secondary has a 1 pt border on a white fill. As one faded layer the border is the border colour at 0.82.
-        let border = PixelProbe.RGB(UsoolColor.Border.default).blended(UsoolMotion.pressOpacity, over: canvas)
-        let edge = probe.color(x: 201, y: 20.5)
-        #expect(edge.isClose(to: border, tolerance: 3), "edge drew \(edge), want \(border)")
+        let button = shape(in: probe)
+        let ring = PixelProbe.RGB(UsoolColor.Ring.focus)
+        let points = probe.points(near: ring, tolerance: 12)
+        #expect(!points.isEmpty, "no ring pixels drawn")
+        // The ring reaches offset + line width beyond the shape on every side.
+        let reach = Ring.offset + Ring.lineWidth
+        let outer = button.insetBy(dx: -reach, dy: -reach)
+        let columns = points.map(\.x), rows = points.map(\.y)
+        let spanX = (columns.min() ?? 0)...(columns.max() ?? 0), spanY = (rows.min() ?? 0)...(rows.max() ?? 0)
+        #expect(abs(spanX.lowerBound - outer.minX) <= 1 && abs(spanX.upperBound - outer.maxX) <= 1, "x \(spanX)")
+        #expect(abs(spanY.lowerBound - outer.minY) <= 1 && abs(spanY.upperBound - outer.maxY) <= 1, "y \(spanY)")
+        // Whole: the ring's area is near a 3 pt stroke along the centre line (antialiased edge pixels fall outside the
+        // colour tolerance, so the drawn count is a little under).
+        let radius = UsoolButton.Variant.primary.height / 2
+        let line = reach - Ring.lineWidth / 2
+        let centre = button.insetBy(dx: -line, dy: -line)
+        let length = 2 * (centre.width - 2 * radius) + 2 * (centre.height - 2 * radius) + 2 * .pi * radius
+        let expectedArea = length * Ring.lineWidth
+        let drawnArea = CGFloat(points.count) / (probe.scale * probe.scale)
+        #expect(abs(drawnArea - expectedArea) / expectedArea <= 0.15, "ring \(drawnArea) pt², want \(expectedArea)")
+        // The middle of the top and of the left side are in the ring.
+        let top = probe.color(x: button.midX, y: button.minY - line)
+        let left = probe.color(x: button.minX - line, y: button.midY)
+        #expect(top.isClose(to: ring, tolerance: 12), "top \(top)")
+        #expect(left.isClose(to: ring, tolerance: 12), "left \(left)")
     }
 
     @Test func aButtonInsideDisabledDrawsItsDisabledState() throws {
         let canvas = PixelProbe.RGB(UsoolColor.Surface.canvas)
         let view = UsoolButtonBody(title: "Continue", variant: .primary, isPressed: true, isEnabled: true)
             .disabled(true)
-            .padding(20)
+            .padding(inset)
         let probe = try #require(PixelProbe(view))
+        let button = shape(in: probe)
+        let padding = UsoolButtonChrome<EmptyView>.horizontalPadding(isAccessibilitySize: false)
         let want = PixelProbe.RGB(UsoolButton.Variant.disabledFill)
-        let drawn = probe.color(x: 40, y: 48)
+        let drawn = probe.color(x: button.minX + padding / 2, y: button.midY)
         #expect(drawn == want, "drew \(drawn), want \(want) not faded over \(canvas)")
-        let live = try #require(PixelProbe(UsoolButton("Continue", action: {}).disabled(true).padding(20)))
-        #expect(live.color(x: 40, y: 48) == want)
+        let live = try #require(PixelProbe(UsoolButton("Continue", action: {}).disabled(true).padding(inset)))
+        #expect(live.color(x: button.minX + padding / 2, y: button.midY) == want)
     }
-
-    private let inset: CGFloat = 20
 
     // MARK: The title with the widest word
 
@@ -126,7 +188,7 @@ struct UsoolButtonTests {
             let title = try CatalogReader.english(key, in: strings)
             for word in title.split(separator: " ").map(String.init) {
                 let width = PillLabelCheck.width(of: word, at: .accessibility5)
-                if best == nil || width > best!.width { best = WidestWord(key: key, title: title, word: word, width: width) }
+                if width > best?.width ?? 0 { best = WidestWord(key: key, title: title, word: word, width: width) }
             }
         }
         return try #require(best)
@@ -154,7 +216,7 @@ struct UsoolButtonTests {
         )
         #expect(
             widest.width <= check.labelWidth,
-            "\(widest.key) \"\(widest.title)\": \"\(widest.word)\" is \(widest.width) pt, the label is \(check.labelWidth)"
+            "\(widest.key): \"\(widest.word)\" is \(widest.width) pt, the label is \(check.labelWidth)"
         )
         #expect(check.outsideShape == 0, "\(check.outsideShape) label pixels outside the shape \(check.shape)")
         #expect(check.outsideFill == 0, "\(check.outsideFill) label pixels outside the drawn fill")
@@ -167,13 +229,12 @@ struct UsoolButtonTests {
         )
     }
 
-    private func brightestPixel(
-        in probe: PixelProbe, columns: Range<Int>, rows: Range<Int>
-    ) -> PixelProbe.RGB? {
+    private func brightestPixel(in probe: PixelProbe, within area: CGRect) -> PixelProbe.RGB? {
         var best: PixelProbe.RGB?
-        for row in rows {
-            for column in columns {
-                let color = probe.color(x: CGFloat(column), y: CGFloat(row))
+        let step = 1 / probe.scale
+        for row in 0..<Int(area.height / step) {
+            for column in 0..<Int(area.width / step) {
+                let color = probe.color(x: area.minX + CGFloat(column) * step, y: area.minY + CGFloat(row) * step)
                 if best == nil || color.red + color.green + color.blue > best!.red + best!.green + best!.blue {
                     best = color
                 }

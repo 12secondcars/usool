@@ -88,7 +88,7 @@ struct UsoolButtonChrome<Label: View>: View {
 
     var body: some View {
         // An ancestor's `.disabled` counts too, so a fixed-state face drawn inside one shows the disabled look.
-        let isEnabled = isEnabled && environmentEnabled
+        let isEnabled = UsoolEnabled.combined(isEnabled, environmentEnabled)
         // The corner radius is half the single-line height at every size, so when the title wraps the corners do
         // not swallow the first and last lines (a capsule would grow its radius with the height).
         let shape = RoundedRectangle(cornerRadius: variant.height / 2, style: .continuous)
@@ -140,7 +140,8 @@ private struct ButtonTitle: View {
     var body: some View {
         UsoolText(
             title, style: variant.textStyle, weight: .bold,
-            color: variant.foreground(isEnabled: (isEnabled ?? true) && environmentEnabled), alignment: .center
+            color: variant.foreground(isEnabled: UsoolEnabled.combined(isEnabled ?? true, environmentEnabled)),
+            alignment: .center
         )
     }
 }
