@@ -18,4 +18,19 @@ struct QiblahDialCatalogPage: View {
         )
     }
 }
+
+struct QiblahStatsCatalogPage: View {
+    var body: some View {
+        QiblahStats(
+            bearingDegrees: PreviewSamples.qiblahBearing, direction: .northEast,
+            distanceKm: PreviewSamples.qiblahDistanceKm, placeName: PreviewSamples.qiblahPlace,
+            placeNote: PreviewSamples.qiblahPlaceNote
+        )
+        QiblahStats(
+            bearingDegrees: PreviewSamples.qiblahBearing, direction: .northEast,
+            distanceKm: PreviewSamples.qiblahDistanceKm, placeName: PreviewSamples.qiblahLongPlace,
+            placeNote: PreviewSamples.qiblahPlaceNote
+        )
+    }
+}
 #endif
