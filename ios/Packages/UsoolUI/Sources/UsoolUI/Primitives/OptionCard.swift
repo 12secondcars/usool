@@ -11,6 +11,7 @@ public struct OptionCard: View {
     private let isSelected: Bool
     private let isEnabled: Bool
     private let action: () -> Void
+    @Environment(\.isEnabled) private var environmentEnabled
 
     public init(
         label: String,
@@ -26,30 +27,29 @@ public struct OptionCard: View {
         self.action = action
     }
 
-    static func traits(isSelected: Bool) -> AccessibilityTraits {
-        isSelected ? [.isButton, .isSelected] : .isButton
-    }
-
     /// What VoiceOver says: the label, then the sub-label after a pause (a comma).
     static func spokenText(label: String, subLabel: String?) -> String {
         guard let subLabel, !subLabel.isEmpty else { return label }
         return "\(label), \(subLabel)"
     }
 
-    /// Guarded here as well as by `.disabled`, so the rule holds wherever the card is hosted.
-    func trigger() {
-        guard isEnabled else { return }
+    /// What the button calls. The card is live only when its own flag and its environment (an ancestor's
+    /// `.disabled(true)`) both allow it, so the rule holds wherever the card is hosted.
+    func trigger(environmentEnabled: Bool) {
+        guard ChoiceControl.isActive(isEnabled: isEnabled, environmentEnabled: environmentEnabled) else { return }
         action()
     }
 
     public var body: some View {
-        Button(action: trigger) {
-            OptionCardContent(label: label, subLabel: subLabel, isSelected: isSelected, isEnabled: isEnabled)
+        Button {
+            trigger(environmentEnabled: environmentEnabled)
+        } label: {
+            OptionCardContent(label: label, subLabel: subLabel, isSelected: isSelected, isEnabled: nil)
         }
-        .buttonStyle(OptionCardStyle(isSelected: isSelected, isEnabled: isEnabled))
+        .buttonStyle(OptionCardStyle(isSelected: isSelected))
         .disabled(!isEnabled)
         .accessibilityLabel(Self.spokenText(label: label, subLabel: subLabel))
-        .accessibilityAddTraits(Self.traits(isSelected: isSelected))
+        .accessibilityAddTraits(ChoiceControl.traits(isSelected: isSelected))
     }
 }
 
@@ -63,14 +63,14 @@ enum OptionCardPalette {
         isEnabled ? UsoolColor.Text.primary : UsoolColor.Text.muted
     }
 
-    static func subLabel(isEnabled: Bool) -> Color { UsoolColor.Text.muted }
+    static var subLabel: Color { UsoolColor.Text.muted }
 
     static func border(isSelected: Bool, isEnabled: Bool) -> Color {
         guard isSelected else { return UsoolColor.Border.default }
         return isEnabled ? UsoolColor.Brand.green : UsoolColor.Text.muted
     }
 
-    static func borderWidth(isSelected: Bool, isEnabled: Bool) -> CGFloat { isSelected ? 2 : 1 }
+    static func borderWidth(isSelected: Bool) -> CGFloat { isSelected ? 2 : 1 }
 
     static func radio(isSelected: Bool, isEnabled: Bool) -> Color {
         guard isSelected else { return UsoolColor.Border.radioOff }
@@ -97,27 +97,28 @@ private struct RadioMark: View {
     }
 }
 
+/// The content. `isEnabled` is explicit on a face (previews and snapshots) and `nil` on the real card, which follows
+/// the environment so an ancestor's `.disabled` greys it too.
 private struct OptionCardContent: View {
     let label: String
     let subLabel: String?
     let isSelected: Bool
-    let isEnabled: Bool
+    let isEnabled: Bool?
+    @Environment(\.isEnabled) private var environmentEnabled
 
     var body: some View {
+        let active = isEnabled ?? environmentEnabled
         HStack(spacing: UsoolSpace.scale[6]) {
             VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
                 UsoolText(
-                    verbatim: label, style: .body, weight: .bold, color: OptionCardPalette.label(isEnabled: isEnabled)
+                    verbatim: label, style: .body, weight: .bold, color: OptionCardPalette.label(isEnabled: active)
                 )
                 if let subLabel, !subLabel.isEmpty {
-                    UsoolText(
-                        verbatim: subLabel, style: .captionS,
-                        color: OptionCardPalette.subLabel(isEnabled: isEnabled)
-                    )
+                    UsoolText(verbatim: subLabel, style: .captionS, color: OptionCardPalette.subLabel)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            RadioMark(isSelected: isSelected, isEnabled: isEnabled)
+            RadioMark(isSelected: isSelected, isEnabled: active)
         }
     }
 }
@@ -140,7 +141,7 @@ struct OptionCardChrome<Label: View>: View {
             .overlay(
                 shape.strokeBorder(
                     OptionCardPalette.border(isSelected: isSelected, isEnabled: isEnabled),
-                    lineWidth: OptionCardPalette.borderWidth(isSelected: isSelected, isEnabled: isEnabled)
+                    lineWidth: OptionCardPalette.borderWidth(isSelected: isSelected)
                 )
             )
             .contentShape(shape)
@@ -150,16 +151,21 @@ struct OptionCardChrome<Label: View>: View {
     }
 }
 
+/// The card's `.disabled(!isEnabled)` wraps this style, so the environment's `isEnabled` already holds the card's own
+/// flag and an ancestor's; the style reads only that.
 struct OptionCardStyle: ButtonStyle {
     let isSelected: Bool
-    let isEnabled: Bool
+    @Environment(\.isEnabled) private var environmentEnabled
 
     static func opacity(isPressed: Bool, isEnabled: Bool) -> Double {
         isEnabled && isPressed ? UsoolMotion.pressOpacity : 1
     }
 
     func makeBody(configuration: Configuration) -> some View {
-        OptionCardChrome(isSelected: isSelected, isPressed: configuration.isPressed, isEnabled: isEnabled) {
+        OptionCardChrome(
+            isSelected: isSelected, isPressed: configuration.isPressed,
+            isEnabled: environmentEnabled
+        ) {
             configuration.label
         }
     }

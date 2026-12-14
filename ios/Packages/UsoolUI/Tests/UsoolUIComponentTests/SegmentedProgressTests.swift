@@ -48,14 +48,42 @@ struct SegmentedProgressTests {
         #expect(SegmentedProgress.State.todo.fill == UsoolColor.Border.default)
     }
 
-    @Test func segmentsAreFivePointsTall() {
-        #expect(SegmentedProgress.segmentHeight == 5)
+    @Test(arguments: [SnapshotTextSize.standard, .ax3, .ax5])
+    func theBarIsFivePointsTallAndFillsTheWidthAtEveryTextSize(size: SnapshotTextSize) {
+        let fitted = fittedSize(of: SegmentedProgress(count: 3, current: 1), width: 300, textSize: size)
+        #expect(fitted.height == 5)
+        #expect(fitted.width == 300)
     }
 
     // Colour is never the only signal: the position is also spoken.
     @Test func theValueIsSpokenInWords() {
-        #expect(SegmentedProgress(count: 3, current: 1).accessibilityText == "Question 2 of 3")
-        #expect(SegmentedProgress(count: 3, current: 0).accessibilityText == "Question 1 of 3")
-        #expect(SegmentedProgress(count: 3, current: 3).accessibilityText == "All 3 questions answered")
+        let locale = SnapshotSettings.locale
+        #expect(SegmentedProgress.spokenValue(count: 3, current: 1, locale: locale) == "Question 2 of 3")
+        #expect(SegmentedProgress.spokenValue(count: 3, current: 0, locale: locale) == "Question 1 of 3")
+        #expect(SegmentedProgress.spokenValue(count: 3, current: 3, locale: locale) == "All 3 questions answered")
+    }
+
+    @Test func theCompletedValueReadsNaturallyForOneAndForMany() {
+        let locale = SnapshotSettings.locale
+        #expect(SegmentedProgress.spokenValue(count: 1, current: 1, locale: locale) == "1 question answered")
+        #expect(SegmentedProgress.spokenValue(count: 2, current: 2, locale: locale) == "All 2 questions answered")
+        #expect(SegmentedProgress.spokenValue(count: 3, current: 3, locale: locale) == "All 3 questions answered")
+    }
+
+    @Test func aBarWithNoSegmentsSpeaksNoValue() {
+        #expect(SegmentedProgress.spokenValue(count: 0, current: 0, locale: SnapshotSettings.locale).isEmpty)
+    }
+
+    // A bar with no segments has nothing to say, so VoiceOver skips it; one with segments is a single element.
+    @Test func aBarWithNoSegmentsIsHiddenFromVoiceOver() {
+        #expect(SegmentedProgress(count: 0, current: 0).isHiddenFromVoiceOver)
+        #expect(SegmentedProgress(count: -3, current: 0).isHiddenFromVoiceOver)
+        #expect(!SegmentedProgress(count: 1, current: 0).isHiddenFromVoiceOver)
+        #expect(!SegmentedProgress(count: 3, current: 3).isHiddenFromVoiceOver)
+    }
+
+    @Test func aBarWithNoSegmentsDrawsNothingAndTakesNoHeight() {
+        let fitted = fittedSize(of: SegmentedProgress(count: 0, current: 0), width: 300)
+        #expect(fitted.height == 0)
     }
 }

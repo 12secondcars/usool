@@ -43,6 +43,10 @@ public struct ComponentCatalog: View {
         case chip = "Chip"
         case optionCard = "OptionCard"
         case textArea = "TextArea"
+        case continueCard = "ContinueCard"
+        case dimensionCard = "DimensionCard"
+        case dhikrCounter = "DhikrCounter"
+        case lessonCompleteToast = "LessonCompleteToast"
 
         var id: String { rawValue }
     }
@@ -137,6 +141,10 @@ private struct CatalogPageView: View {
         case .chip: ChipCatalogPage()
         case .optionCard: OptionCardCatalogPage()
         case .textArea: TextAreaCatalogPage()
+        case .continueCard: ContinueCardCatalogPage()
+        case .dimensionCard: DimensionCardCatalogPage()
+        case .dhikrCounter: DhikrCounterCatalogPage()
+        case .lessonCompleteToast: LessonCompleteToastCatalogPage()
         }
     }
 }

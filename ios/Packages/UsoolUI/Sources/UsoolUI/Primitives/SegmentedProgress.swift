@@ -2,7 +2,8 @@ import SwiftUI
 import UsoolDesign
 
 /// A row of short segments, one per step (the quiz): finished steps are green, the current one gold, the rest grey.
-/// Colour is never the only signal: VoiceOver reads the position in words ("Question 2 of 3").
+/// Colour is never the only signal: VoiceOver reads the position in words ("Question 2 of 3"), in the environment's
+/// locale. A bar with no segments is hidden from VoiceOver.
 public struct SegmentedProgress: View {
     public enum State: Equatable, Sendable {
         case done, current, todo
@@ -20,12 +21,13 @@ public struct SegmentedProgress: View {
 
     private let count: Int
     private let current: Int
-    private let label: LocalizedStringKey?
+    private let label: LocalizedStringResource?
+    @Environment(\.locale) private var locale
 
     /// - Parameters:
     ///   - count: how many segments.
     ///   - current: the zero-based index of the current step. Pass `count` (or more) when every step is done.
-    public init(count: Int, current: Int, accessibilityLabel: LocalizedStringKey? = nil) {
+    public init(count: Int, current: Int, accessibilityLabel: LocalizedStringResource? = nil) {
         self.count = max(count, 0)
         self.current = max(current, 0)
         self.label = accessibilityLabel
@@ -41,11 +43,18 @@ public struct SegmentedProgress: View {
 
     var states: [State] { Self.states(count: count, current: current) }
 
-    var accessibilityText: String {
-        if current >= count {
-            return String(localized: "All \(count) questions answered", bundle: .module)
+    /// A bar with no segments has nothing to say, so VoiceOver skips it.
+    var isHiddenFromVoiceOver: Bool { count == 0 }
+
+    /// What VoiceOver reads as the value. A bar with no segments has nothing to say, so it speaks nothing (zero
+    /// never reaches the plural string).
+    static func spokenValue(count: Int, current: Int, locale: Locale) -> String {
+        let total = max(count, 0)
+        guard total > 0 else { return "" }
+        if max(current, 0) >= total {
+            return String(localized: "All \(total) questions answered", bundle: .module, locale: locale)
         }
-        return String(localized: "Question \(current + 1) of \(count)", bundle: .module)
+        return String(localized: "Question \(max(current, 0) + 1) of \(total)", bundle: .module, locale: locale)
     }
 
     public var body: some View {
@@ -59,7 +68,8 @@ public struct SegmentedProgress: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isStaticText)
         .accessibilityLabel(label.map { Text($0) } ?? Text("Progress", bundle: .module))
-        .accessibilityValue(accessibilityText)
+        .accessibilityValue(Self.spokenValue(count: count, current: current, locale: locale))
+        .accessibilityHidden(isHiddenFromVoiceOver)
     }
 }
 
