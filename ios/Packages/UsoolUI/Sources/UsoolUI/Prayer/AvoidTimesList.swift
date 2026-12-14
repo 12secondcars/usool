@@ -74,9 +74,10 @@ struct AvoidTimeRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
             UsoolText(verbatim: label, style: .micro, weight: .bold, color: UsoolColor.Gold.s700)
+            // The time span keeps its natural width; the label does not, so a long one wraps inside the line.
             UsoolText(verbatim: span, style: .caption, weight: .bold, color: UsoolColor.Gold.s900)
+                .fixedSize(horizontal: true, vertical: true)
         }
-        .fixedSize(horizontal: true, vertical: true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "\(label), \(span)"))
     }

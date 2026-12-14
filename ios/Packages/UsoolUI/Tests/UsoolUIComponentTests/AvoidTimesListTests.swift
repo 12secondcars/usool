@@ -131,4 +131,31 @@ struct AvoidTimesListTests {
             #expect(abs(size.height - expected) < 1, "\(phone): \(size.height) vs \(expected)")
         }
     }
+
+    @Test("A11Y-5 a long label wraps inside the line: at AX5 on 375 pt the row is no wider than the line")
+    func longLabelWraps() {
+        let textSize = DynamicTypeSize.accessibility5
+        let width = Self.contentWidth(phone: 375)
+        let long = "Label label label label label"   // synthetic, not religious text
+        let row = AvoidTimeRow(label: long, span: Samples.avoidSpans[0])
+        let size = LayoutMeasure.size(of: row, width: width, textSize: textSize)
+        #expect(size.width <= width + 0.5, "the row is \(size.width) pt on a \(width) pt line")
+        let oneLine = LayoutMeasure.size(
+            of: UsoolText(verbatim: "Label", style: .micro, weight: .bold), width: nil, textSize: textSize
+        ).height
+        let label = LayoutMeasure.size(
+            of: UsoolText(verbatim: long, style: .micro, weight: .bold), width: width, textSize: textSize
+        )
+        #expect(label.height > oneLine * 1.5, "positive control: this label does need more than one line")
+        let span = LayoutMeasure.size(
+            of: UsoolText(verbatim: Samples.avoidSpans[0], style: .caption, weight: .bold), width: nil,
+            textSize: textSize
+        ).height
+        #expect(size.height >= label.height + UsoolSpace.scale[1] + span - 1, "the label wraps in the row")
+        // The whole list stays within the card too.
+        let list = AvoidTimesList(title: Samples.avoidTitle, items: [.init(label: long, span: Samples.avoidSpans[0])])
+        let padding = CardMetrics.padding(.tintGold, compact: true)
+        let card = LayoutMeasure.size(of: list, width: width + padding.leading + padding.trailing, textSize: textSize)
+        #expect(card.width <= width + padding.leading + padding.trailing + 0.5)
+    }
 }
