@@ -94,6 +94,35 @@
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@. %@" } } }
     },
+    "%lld words" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld word" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld words" } }
+            }
+          }
+        }
+      }
+    },
+    "Name %lld" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Name %lld" } } }
+    },
+    "WordSetHeader.detail" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ · %@" } } }
+    },
+    "WordSetHeader.spokenDetail" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@, %@" } } }
+    },
+    "WordCard.spokenTitle" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@, %@" } } }
+    },
     "Makkah, %@ away" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Makkah, %@ away" } } }
