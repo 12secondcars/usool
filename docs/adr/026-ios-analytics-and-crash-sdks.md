@@ -1,7 +1,7 @@
 # ADR 026: iOS crash reporting and opt-in analytics: Sentry and PostHog, how they come in, how they are configured, and the `UsoolPlatform` protocols
 
 ## Status
-Proposed (14 Dec 2026). Privacy gate: `code-reviewer`. Josh accepts, amends or rejects it; §2, §3.4 and the open questions at the end need his answer before G2-24 adds a package or a live transport. This ADR adds no dependency and no code.
+Accepted in part (14 Dec 2026). Drafted by schema-architect. Josh accepted the main proposal in chat the same day ("Yes, accept it", to: Sentry through its binaries package and our own typed analytics client in place of the PostHog SDK). Still open with him (H-41): how the Sentry package comes in (amend ST-5 for the one remote package, or commit the signed zip), crash reports and consent, regions and IP settings, the event buckets, `school`, the drift warning's area key, and `permission_prompted`. No package is added and no live transport is switched on until those are answered. Original status line: Proposed (14 Dec 2026). Privacy gate: `code-reviewer`. Josh accepts, amends or rejects it; §2, §3.4 and the open questions at the end need his answer before G2-24 adds a package or a live transport. This ADR adds no dependency and no code.
 
 ## Date
 14 Dec 2026
