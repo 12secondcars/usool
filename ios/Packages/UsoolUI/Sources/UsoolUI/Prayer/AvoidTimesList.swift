@@ -6,18 +6,24 @@ import UsoolDesign
 /// what they mean. Every word and every time is an input (the spans come from the prayer-times service, the words
 /// from the content), and the list says nothing about any school.
 ///
-/// VoiceOver: the title is a heading and each span is one element, "Sunrise, 7:29–7:44", so a label is never
-/// separated from its span. Spans sit in equal columns while they all fit side by side and stack, one per line,
+/// VoiceOver: the title is a heading and each span is one element, the label then the caller's spoken span
+/// ("Sunrise, 7:29–7:44"), so a label is never separated from its span. Spans sit in equal columns while they all fit side by side and stack, one per line,
 /// when they do not (large text, a narrow phone).
 public struct AvoidTimesList: View {
-    /// One span: its label and the time span as shown.
+    /// One span: its label and the time span as shown, and what VoiceOver says for the span.
     public struct Item: Equatable, Sendable {
         public let label: String
         public let span: String
+        public let spokenSpan: String
 
-        public init(label: String, span: String) {
+        /// - Parameters:
+        ///   - span: the time span as printed, for example "7:29–7:44".
+        ///   - spokenSpan: what VoiceOver says for it; required, because the wording is the caller's (and is still
+        ///     to be approved), so the list never guesses how a span is spoken.
+        public init(label: String, span: String, spokenSpan: String) {
             self.label = label
             self.span = span
+            self.spokenSpan = spokenSpan
         }
     }
 
@@ -34,7 +40,7 @@ public struct AvoidTimesList: View {
         self.items = items
     }
 
-    var rowViews: [AvoidTimeRow] { items.map { AvoidTimeRow(label: $0.label, span: $0.span) } }
+    var rowViews: [AvoidTimeRow] { items.map { AvoidTimeRow(label: $0.label, span: $0.span, spokenSpan: $0.spokenSpan) } }
 
     var titleText: some View {
         UsoolText(verbatim: title, style: .bodyS, weight: .extrabold, color: UsoolColor.Gold.s900)
@@ -70,6 +76,7 @@ public struct AvoidTimesList: View {
 struct AvoidTimeRow: View {
     let label: String
     let span: String
+    let spokenSpan: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
@@ -79,7 +86,7 @@ struct AvoidTimeRow: View {
                 .fixedSize(horizontal: true, vertical: true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(label), \(span)"))
+        .accessibilityLabel(Text(verbatim: "\(label), \(spokenSpan)"))
     }
 }
 
@@ -119,7 +126,10 @@ private extension AvoidTimesList {
         AvoidTimesList(
             title: PreviewSamples.avoidTitle,
             items: (0..<count).map {
-                .init(label: PreviewSamples.avoidLabels[$0 % 3], span: PreviewSamples.avoidSpans[$0 % 3])
+                .init(
+                    label: PreviewSamples.avoidLabels[$0 % 3], span: PreviewSamples.avoidSpans[$0 % 3],
+                    spokenSpan: PreviewSamples.avoidSpokenSpans[$0 % 3]
+                )
             }
         )
     }

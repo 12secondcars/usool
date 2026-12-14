@@ -6,7 +6,8 @@ import UsoolDesign
 /// (the times come from the prayer-times service, the note from the content).
 ///
 /// VoiceOver: one stop per line of information, chosen on purpose. The kicker is a heading; each of the three rows
-/// is one element, "Suhur ends, 6:04 AM", so a label is never separated from its time; the note is read as printed.
+/// is one element, the label then the caller's spoken value ("Suhur ends, 6:04 AM"), so a label is never separated
+/// from its time; the note is read as printed.
 /// That is five stops, which is how the card reads on the page.
 ///
 /// Layout: the card decides once for all three rows. From the first accessibility size every row is stacked (label
@@ -14,14 +15,20 @@ import UsoolDesign
 /// is stacked, so the rows never mix. A formatted time (it holds a narrow no-break space before AM or PM) keeps its
 /// natural width.
 public struct FastingCard: View {
-    /// One row: its label and the time or length beside it, both as shown.
+    /// One row: its label and the time or length beside it, both as shown, and what VoiceOver says for the value.
     public struct Line: Equatable, Sendable {
         public let label: String
         public let value: String
+        public let spokenValue: String
 
-        public init(label: String, value: String) {
+        /// - Parameters:
+        ///   - value: the time or length as printed, for example "6:04 AM".
+        ///   - spokenValue: what VoiceOver says for it; required, because the wording is the caller's (and is still
+        ///     to be approved), so the card never guesses how a time or a length is spoken.
+        public init(label: String, value: String, spokenValue: String) {
             self.label = label
             self.value = value
+            self.spokenValue = spokenValue
         }
     }
 
@@ -49,7 +56,7 @@ public struct FastingCard: View {
 
     /// The three rows, all in the one layout.
     func rowViews(_ layout: FastingRow.Layout = .sideBySide) -> [FastingRow] {
-        [suhurEnds, iftar, length].map { FastingRow(label: $0.label, value: $0.value, layout: layout) }
+        [suhurEnds, iftar, length].map { FastingRow(label: $0.label, value: $0.value, spokenValue: $0.spokenValue, layout: layout) }
     }
 
     /// Whether the card may try side by side at all: never at an accessibility size.
@@ -92,6 +99,7 @@ struct FastingRow: View {
 
     let label: String
     let value: String
+    let spokenValue: String
     let layout: Layout
 
     /// The least space between a label and its value on one line; a row needs it for the card to try side by side.
@@ -127,7 +135,7 @@ struct FastingRow: View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: "\(label), \(value)"))
+            .accessibilityLabel(Text(verbatim: "\(label), \(spokenValue)"))
     }
 }
 
@@ -136,9 +144,9 @@ private extension FastingCard {
     static var sample: FastingCard {
         FastingCard(
             title: PreviewSamples.fastingTitle,
-            suhurEnds: .init(label: PreviewSamples.fastingSuhurLabel, value: PreviewSamples.fastingSuhur),
-            iftar: .init(label: PreviewSamples.fastingIftarLabel, value: PreviewSamples.fastingIftar),
-            length: .init(label: PreviewSamples.fastingLengthLabel, value: PreviewSamples.fastingLength),
+            suhurEnds: .init(label: PreviewSamples.fastingSuhurLabel, value: PreviewSamples.fastingSuhur, spokenValue: PreviewSamples.fastingSuhurSpoken),
+            iftar: .init(label: PreviewSamples.fastingIftarLabel, value: PreviewSamples.fastingIftar, spokenValue: PreviewSamples.fastingIftarSpoken),
+            length: .init(label: PreviewSamples.fastingLengthLabel, value: PreviewSamples.fastingLength, spokenValue: PreviewSamples.fastingLengthSpoken),
             note: PreviewSamples.fastingNote
         )
     }

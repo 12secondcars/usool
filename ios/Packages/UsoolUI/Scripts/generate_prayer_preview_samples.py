@@ -145,6 +145,12 @@ extension PreviewSamples {{
     static let avoidLabels = {swift_list([a["label"] for a in avoid])}
     /// fixture `prayerTimes.avoid[].span`
     static let avoidSpans = {swift_list([a["span"] for a in avoid])}
+    // PLACEHOLDER, NO KEY: what VoiceOver says for a time, a length and a span is the caller's, and its wording is
+    // still to be approved. The visible string stands in; this is not invented wording.
+    static let fastingSuhurSpoken = fastingSuhur
+    static let fastingIftarSpoken = fastingIftar
+    static let fastingLengthSpoken = fastingLength
+    static let avoidSpokenSpans = avoidSpans
 }}
 #endif
 """

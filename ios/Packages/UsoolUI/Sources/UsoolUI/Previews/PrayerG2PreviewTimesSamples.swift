@@ -22,5 +22,11 @@ extension PreviewSamples {
     static let avoidLabels = ["Sunrise", "Before noon", "Sunset"]
     /// fixture `prayerTimes.avoid[].span`
     static let avoidSpans = ["7:29–7:44", "11:56–12:06", "4:28–4:43"]
+    // PLACEHOLDER, NO KEY: what VoiceOver says for a time, a length and a span is the caller's, and its wording is
+    // still to be approved. The visible string stands in; this is not invented wording.
+    static let fastingSuhurSpoken = fastingSuhur
+    static let fastingIftarSpoken = fastingIftar
+    static let fastingLengthSpoken = fastingLength
+    static let avoidSpokenSpans = avoidSpans
 }
 #endif

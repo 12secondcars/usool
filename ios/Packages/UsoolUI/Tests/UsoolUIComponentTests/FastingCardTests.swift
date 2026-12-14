@@ -14,9 +14,9 @@ struct FastingCardTests {
     ) -> FastingCard {
         FastingCard(
             title: Samples.fastingTitle,
-            suhurEnds: .init(label: Samples.fastingSuhurLabel, value: suhur),
-            iftar: .init(label: Samples.fastingIftarLabel, value: iftar),
-            length: .init(label: Samples.fastingLengthLabel, value: length),
+            suhurEnds: .init(label: Samples.fastingSuhurLabel, value: suhur, spokenValue: suhur),
+            iftar: .init(label: Samples.fastingIftarLabel, value: iftar, spokenValue: iftar),
+            length: .init(label: Samples.fastingLengthLabel, value: length, spokenValue: Samples.fastingLengthSpoken),
             note: Samples.fastingNote
         )
     }
@@ -72,14 +72,17 @@ struct FastingCardTests {
     @Test("every word on the card is an input: a different card shows and says different words")
     func everythingIsAnInput() {
         let other = FastingCard(
-            title: "T", suhurEnds: .init(label: "A", value: "1"), iftar: .init(label: "B", value: "2"),
-            length: .init(label: "C", value: "3"), note: "N"
+            title: "T", suhurEnds: .init(label: "A", value: "1", spokenValue: "one"),
+            iftar: .init(label: "B", value: "2", spokenValue: "two"),
+            length: .init(label: "C", value: "3", spokenValue: "three"), note: "N"
         )
         let shown = ViewReflection.texts(in: other).map(\.string)
         #expect(shown.contains("T") && shown.contains("N"))
         #expect(!shown.contains(Samples.fastingNote) && !shown.contains(Samples.fastingTitle))
         let spoken = other.rowViews().flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
-        #expect(spoken == ["A, 1", "B, 2", "C, 3"])
+        // What VoiceOver says is the caller's spoken value, not the printed one (and the printed one is still drawn).
+        #expect(spoken == ["A, one", "B, two", "C, three"])
+        #expect(ViewReflection.texts(in: other.rowViews()[0]).map(\.string).contains("1"))
     }
 
     // MARK: Layout

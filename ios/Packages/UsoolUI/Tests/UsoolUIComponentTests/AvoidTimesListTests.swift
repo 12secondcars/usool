@@ -11,7 +11,12 @@ struct AvoidTimesListTests {
     private func list(count: Int = 3) -> AvoidTimesList {
         AvoidTimesList(
             title: Samples.avoidTitle,
-            items: (0..<count).map { .init(label: Samples.avoidLabels[$0 % 3], span: Samples.avoidSpans[$0 % 3]) }
+            items: (0..<count).map {
+                .init(
+                    label: Samples.avoidLabels[$0 % 3], span: Samples.avoidSpans[$0 % 3],
+                    spokenSpan: Samples.avoidSpokenSpans[$0 % 3]
+                )
+            }
         )
     }
 
@@ -62,9 +67,11 @@ struct AvoidTimesListTests {
 
     @Test("every word is an input")
     func everythingIsAnInput() {
-        let other = AvoidTimesList(title: "T", items: [.init(label: "L", span: "S")])
+        let other = AvoidTimesList(title: "T", items: [.init(label: "L", span: "S", spokenSpan: "spoken S")])
         let spoken = other.rowViews.flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
-        #expect(spoken == ["L, S"])
+        // What VoiceOver says is the caller's spoken span; the printed one is still drawn.
+        #expect(spoken == ["L, spoken S"])
+        #expect(ViewReflection.texts(in: other.rowViews[0]).map(\.string).contains("S"))
         let shown = ViewReflection.texts(in: other).map(\.string)
         #expect(shown.contains("T"))
         #expect(!shown.contains(Samples.avoidTitle))
@@ -137,7 +144,7 @@ struct AvoidTimesListTests {
         let textSize = DynamicTypeSize.accessibility5
         let width = Self.contentWidth(phone: 375)
         let long = "Label label label label label"   // synthetic, not religious text
-        let row = AvoidTimeRow(label: long, span: Samples.avoidSpans[0])
+        let row = AvoidTimeRow(label: long, span: Samples.avoidSpans[0], spokenSpan: Samples.avoidSpans[0])
         let size = LayoutMeasure.size(of: row, width: width, textSize: textSize)
         #expect(size.width <= width + 0.5, "the row is \(size.width) pt on a \(width) pt line")
         let oneLine = LayoutMeasure.size(
@@ -153,7 +160,10 @@ struct AvoidTimesListTests {
         ).height
         #expect(size.height >= label.height + UsoolSpace.scale[1] + span - 1, "the label wraps in the row")
         // The whole list stays within the card too.
-        let list = AvoidTimesList(title: Samples.avoidTitle, items: [.init(label: long, span: Samples.avoidSpans[0])])
+        let list = AvoidTimesList(
+            title: Samples.avoidTitle,
+            items: [.init(label: long, span: Samples.avoidSpans[0], spokenSpan: Samples.avoidSpans[0])]
+        )
         let padding = CardMetrics.padding(.tintGold, compact: true)
         let card = LayoutMeasure.size(of: list, width: width + padding.leading + padding.trailing, textSize: textSize)
         #expect(card.width <= width + padding.leading + padding.trailing + 0.5)

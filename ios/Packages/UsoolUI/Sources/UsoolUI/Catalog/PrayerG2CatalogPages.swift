@@ -137,9 +137,9 @@ struct FastingCardCatalogPage: View {
     var body: some View {
         FastingCard(
             title: PreviewSamples.fastingTitle,
-            suhurEnds: .init(label: PreviewSamples.fastingSuhurLabel, value: PreviewSamples.fastingSuhur),
-            iftar: .init(label: PreviewSamples.fastingIftarLabel, value: PreviewSamples.fastingIftar),
-            length: .init(label: PreviewSamples.fastingLengthLabel, value: PreviewSamples.fastingLength),
+            suhurEnds: .init(label: PreviewSamples.fastingSuhurLabel, value: PreviewSamples.fastingSuhur, spokenValue: PreviewSamples.fastingSuhurSpoken),
+            iftar: .init(label: PreviewSamples.fastingIftarLabel, value: PreviewSamples.fastingIftar, spokenValue: PreviewSamples.fastingIftarSpoken),
+            length: .init(label: PreviewSamples.fastingLengthLabel, value: PreviewSamples.fastingLength, spokenValue: PreviewSamples.fastingLengthSpoken),
             note: PreviewSamples.fastingNote
         )
     }
@@ -150,7 +150,10 @@ struct AvoidTimesListCatalogPage: View {
         AvoidTimesList(
             title: PreviewSamples.avoidTitle,
             items: (0..<count).map {
-                .init(label: PreviewSamples.avoidLabels[$0 % 3], span: PreviewSamples.avoidSpans[$0 % 3])
+                .init(
+                    label: PreviewSamples.avoidLabels[$0 % 3], span: PreviewSamples.avoidSpans[$0 % 3],
+                    spokenSpan: PreviewSamples.avoidSpokenSpans[$0 % 3]
+                )
             }
         )
     }
