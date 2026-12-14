@@ -7,19 +7,25 @@ private typealias Samples = PreviewSamples
 struct EmptyStateCatalogPage: View {
     var body: some View {
         EmptyState(
-            systemImage: "location.slash", title: Samples.resource(Samples.emptyNoLocationTitle),
+            systemImage: "location", title: Samples.resource(Samples.emptyNoLocationTitle),
             message: Samples.resource(Samples.emptyNoLocationBody),
-            action: StateAction(title: Samples.resource(Samples.emptyCircleNoLocationAction), perform: {})
+            action: StateAction(title: Samples.resource(Samples.emptyNoLocationPrimaryAction), perform: {}),
+            secondaryAction: StateAction(
+                title: Samples.resource(Samples.emptyNoLocationSecondaryAction), perform: {}
+            )
         )
         EmptyState(
             systemImage: "person.3", title: Samples.resource(Samples.emptyCircleNoPartnersTitle),
             message: Samples.resource(Samples.emptyCircleNoPartnersBody)
         )
         EmptyState(
-            systemImage: "location.slash", title: Samples.resource(Samples.emptyNoLocationTitle),
+            systemImage: "location", title: Samples.resource(Samples.emptyNoLocationTitle),
             message: Samples.resource(Samples.emptyNoLocationBody),
             action: StateAction(
-                title: Samples.resource(Samples.emptyCircleNoLocationAction), isEnabled: false, perform: {}
+                title: Samples.resource(Samples.emptyNoLocationPrimaryAction), isEnabled: false, perform: {}
+            ),
+            secondaryAction: StateAction(
+                title: Samples.resource(Samples.emptyNoLocationSecondaryAction), isEnabled: false, perform: {}
             )
         )
     }

@@ -18,6 +18,10 @@ OUT = ROOT / "ios/Packages/UsoolUI/Sources/UsoolUI/Previews/SystemCircleG2Previe
 CATALOG_SAMPLES = [
     ("emptyNoLocationTitle", "empty.noLocation.title"),
     ("emptyNoLocationBody", "empty.noLocation.body"),
+    # 09 section 7.7 gives `empty.noLocation` two actions: "Use my location" (the app catalog's
+    # `permissions.location.allow`) and "Choose a city" (`empty.circleNoLocation.action`).
+    ("emptyNoLocationPrimaryAction", "permissions.location.allow"),
+    ("emptyNoLocationSecondaryAction", "empty.circleNoLocation.action"),
     ("emptyCircleNoPartnersTitle", "empty.circleNoPartners.title"),
     ("emptyCircleNoPartnersBody", "empty.circleNoPartners.body"),
     ("emptyCircleNoLocationTitle", "empty.circleNoLocation.title"),

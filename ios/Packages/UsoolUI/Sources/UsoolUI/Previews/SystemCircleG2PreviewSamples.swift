@@ -10,6 +10,10 @@ extension PreviewSamples {
     static let emptyNoLocationTitle = "Add your location"
     /// app catalog key `empty.noLocation.body`
     static let emptyNoLocationBody = "Add your location to see today's prayer times and the qiblah."
+    /// app catalog key `permissions.location.allow`
+    static let emptyNoLocationPrimaryAction = "Use my location"
+    /// app catalog key `empty.circleNoLocation.action`
+    static let emptyNoLocationSecondaryAction = "Choose a city"
     /// app catalog key `empty.circleNoPartners.title`
     static let emptyCircleNoPartnersTitle = "No partner masjids near you yet"
     /// app catalog key `empty.circleNoPartners.body`
