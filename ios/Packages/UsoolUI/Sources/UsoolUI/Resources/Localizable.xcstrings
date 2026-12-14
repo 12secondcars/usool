@@ -86,9 +86,9 @@
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "north-west" } } }
     },
-    "Qiblah, %@ degrees, %@, from north" : {
+    "Qiblah, %@ degrees from north, %@" : {
       "extractionState" : "manual",
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Qiblah, %@ degrees, %@, from north" } } }
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Qiblah, %@ degrees from north, %@" } } }
     },
     "Makkah, %@ away" : {
       "extractionState" : "manual",
@@ -109,10 +109,6 @@
     "Open the compass" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Open the compass" } } }
-    },
-    "Qiblah, %@ degrees from north, %@. %@" : {
-      "extractionState" : "manual",
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Qiblah, %@ degrees from north, %@. %@" } } }
     },
     "No compass here? Turn the dial to try it" : {
       "extractionState" : "manual",

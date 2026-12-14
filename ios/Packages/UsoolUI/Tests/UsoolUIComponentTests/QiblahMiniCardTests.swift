@@ -60,6 +60,15 @@ struct QiblahMiniCardTests {
         #expect(mini.actionText == "Open the compass")
     }
 
+    @Test("G2-30 a bearing that rounds to 360.0 shows and says 0.0")
+    func bearingRoundingUp() {
+        let wrapped = QiblahMiniCard(
+            bearingDegrees: 359.96, direction: .north, distanceKm: Samples.qiblahDistanceKm, onOpen: {}
+        )
+        #expect(wrapped.bearingText(locale: locale) == "0.0°")
+        #expect(wrapped.labelText(locale: locale).hasPrefix("Qiblah, 0.0 degrees from north, north."))
+    }
+
     @Test("G2-11 a tap opens the compass")
     func tapOpens() {
         var opened = 0

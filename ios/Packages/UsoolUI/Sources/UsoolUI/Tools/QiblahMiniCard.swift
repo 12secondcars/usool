@@ -8,7 +8,7 @@ import UsoolDesign
 /// has no live heading.
 public struct QiblahMiniCard: View {
     let bearingDegrees: Double
-    let direction: QiblahStats.CompassPoint
+    let direction: CompassPoint
     let distanceKm: Double
     private let onOpen: () -> Void
     @Environment(\.locale) private var locale
@@ -19,7 +19,7 @@ public struct QiblahMiniCard: View {
     ///   - distanceKm: the great-circle distance to the Kaʿbah in kilometres.
     ///   - onOpen: opens the compass screen.
     public init(
-        bearingDegrees: Double, direction: QiblahStats.CompassPoint, distanceKm: Double,
+        bearingDegrees: Double, direction: CompassPoint, distanceKm: Double,
         onOpen: @escaping () -> Void
     ) {
         self.bearingDegrees = bearingDegrees
@@ -36,12 +36,9 @@ public struct QiblahMiniCard: View {
 
     /// "Qiblah, 54.6 degrees from north, north-east. The Kaʿbah is 10,496 km away".
     func labelText(locale: Locale) -> String {
-        let bearing = QiblahFormat.number(bearingDegrees, fractionDigits: 1, locale: locale)
-        let spoken = direction.spokenName
+        let bearing = QiblahFormat.spokenBearing(bearingDegrees, direction: direction, locale: locale)
         let distance = distanceText(locale: locale)
-        return String(
-            localized: "Qiblah, \(bearing) degrees from north, \(spoken). \(distance)", bundle: .module, locale: locale
-        )
+        return "\(bearing). \(distance)"
     }
 
     /// Guarded here as well as by `.disabled`, so the rule holds wherever the card is hosted.
@@ -67,7 +64,7 @@ public struct QiblahMiniCard: View {
 /// The card in a fixed state. The button style draws it, and previews and snapshots use it for pressed and disabled.
 struct QiblahMiniCardBody: View {
     let bearingDegrees: Double
-    let direction: QiblahStats.CompassPoint
+    let direction: CompassPoint
     let distanceKm: Double
     let isPressed: Bool
     let isEnabled: Bool
@@ -88,10 +85,10 @@ struct QiblahMiniCardBody: View {
     static func needleRotation(forBearing degrees: Double) -> Angle { .degrees(degrees) }
 
     static func bearingText(_ degrees: Double, locale: Locale) -> String {
-        QiblahFormat.degrees(degrees, fractionDigits: 1, locale: locale)
+        QiblahFormat.degrees(QiblahFormat.bearing(degrees, fractionDigits: 1), fractionDigits: 1, locale: locale)
     }
 
-    static func directionText(_ direction: QiblahStats.CompassPoint) -> String {
+    static func directionText(_ direction: CompassPoint) -> String {
         let point = direction.abbreviation
         return String(localized: "from north, \(point)", bundle: .module)
     }
@@ -186,7 +183,7 @@ struct QiblahMiniCardBody: View {
 
 struct QiblahMiniCardStyle: ButtonStyle {
     let bearingDegrees: Double
-    let direction: QiblahStats.CompassPoint
+    let direction: CompassPoint
     let distanceKm: Double
     @Environment(\.isEnabled) private var isEnabled
 

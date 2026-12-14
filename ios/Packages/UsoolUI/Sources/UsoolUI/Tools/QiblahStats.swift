@@ -7,40 +7,6 @@ import UsoolDesign
 /// place is a display name the feature layer chose ("Toronto", "Near you"): this view has no coordinates and shows
 /// none (CLAUDE.md §2).
 public struct QiblahStats: View {
-    /// The eight points of the compass. The raw values are the same as `UsoolDomain.Qiblah.CompassPoint`'s, so the
-    /// feature layer converts with `CompassPoint(rawValue: point.rawValue)`.
-    public enum CompassPoint: String, CaseIterable, Sendable {
-        case north, northEast, east, southEast, south, southWest, west, northWest
-
-        /// "N", "NE", and so on, as the prototype prints them.
-        public var abbreviation: String {
-            switch self {
-            case .north: "N"
-            case .northEast: "NE"
-            case .east: "E"
-            case .southEast: "SE"
-            case .south: "S"
-            case .southWest: "SW"
-            case .west: "W"
-            case .northWest: "NW"
-            }
-        }
-
-        /// What VoiceOver says instead of the letters ("NE" would be read as two letters).
-        public var spokenName: String {
-            switch self {
-            case .north: String(localized: "north", bundle: .module)
-            case .northEast: String(localized: "north-east", bundle: .module)
-            case .east: String(localized: "east", bundle: .module)
-            case .southEast: String(localized: "south-east", bundle: .module)
-            case .south: String(localized: "south", bundle: .module)
-            case .southWest: String(localized: "south-west", bundle: .module)
-            case .west: String(localized: "west", bundle: .module)
-            case .northWest: String(localized: "north-west", bundle: .module)
-            }
-        }
-    }
-
     let bearingDegrees: Double
     let direction: CompassPoint
     let distanceKm: Double
@@ -70,20 +36,19 @@ public struct QiblahStats: View {
     static func isStacked(for size: DynamicTypeSize) -> Bool { size >= .xLarge }
 
     func bearingText(locale: Locale) -> String {
-        "\(QiblahFormat.degrees(bearingDegrees, fractionDigits: 1, locale: locale)) \(direction.abbreviation)"
+        let shown = QiblahFormat.degrees(
+            QiblahFormat.bearing(bearingDegrees, fractionDigits: 1), fractionDigits: 1, locale: locale
+        )
+        return "\(shown) \(direction.abbreviation)"
     }
 
     func distanceText(locale: Locale) -> String { QiblahFormat.kilometres(distanceKm, locale: locale) }
 
     /// One VoiceOver sentence per cell, in the order they are shown.
     func cellLabels(locale: Locale) -> [String] {
-        let bearing = QiblahFormat.number(bearingDegrees, fractionDigits: 1, locale: locale)
         let distance = distanceText(locale: locale)
         return [
-            String(
-                localized: "Qiblah, \(bearing) degrees, \(direction.spokenName), from north", bundle: .module,
-                locale: locale
-            ),
+            QiblahFormat.spokenBearing(bearingDegrees, direction: direction, locale: locale),
             String(localized: "Makkah, \(distance) away", bundle: .module, locale: locale),
             String(localized: "From \(placeName), \(placeNote)", bundle: .module, locale: locale),
         ]

@@ -65,19 +65,27 @@ struct QiblahStatsTests {
     func labels() {
         let labels = stats().cellLabels(locale: locale)
         #expect(labels.count == 3)
-        #expect(labels[0] == "Qiblah, 54.6 degrees, north-east, from north")
+        #expect(labels[0] == "Qiblah, 54.6 degrees from north, north-east")
         #expect(labels[1] == "Makkah, 10,496 km away")
         #expect(labels[2] == "From Toronto, approximate")
     }
 
-    @Test("G2-11 every compass point has an abbreviation and a spoken name, and matches the domain's raw values")
+    @Test("G2-11 every compass point is printed as letters and spoken as words")
     func compassPoints() {
-        #expect(QiblahStats.CompassPoint.allCases.map(\.abbreviation) == ["N", "NE", "E", "SE", "S", "SW", "W", "NW"])
-        #expect(QiblahStats.CompassPoint.northEast.spokenName == "north-east")
-        #expect(QiblahStats.CompassPoint.allCases.map(\.rawValue) == [
-            "north", "northEast", "east", "southEast", "south", "southWest", "west", "northWest",
+        #expect(CompassPoint.allCases.map(\.abbreviation) == ["N", "NE", "E", "SE", "S", "SW", "W", "NW"])
+        #expect(CompassPoint.allCases.map(\.spokenName) == [
+            "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west",
         ])
-        #expect(QiblahStats.CompassPoint(rawValue: "northWest") == .northWest)
+    }
+
+    @Test("G2-30 a bearing that rounds to 360.0 shows and says 0.0")
+    func bearingRoundingUp() {
+        let wrapped = QiblahStats(
+            bearingDegrees: 359.96, direction: .north, distanceKm: Samples.qiblahDistanceKm,
+            placeName: Samples.qiblahPlace, placeNote: Samples.qiblahPlaceNote
+        )
+        #expect(wrapped.bearingText(locale: locale) == "0.0° N")
+        #expect(wrapped.cellLabels(locale: locale)[0] == "Qiblah, 0.0 degrees from north, north")
     }
 
     @Test("G2-11 the strip shows a place name only: nothing in it can hold coordinates")

@@ -100,7 +100,7 @@ public struct QiblahDial: View {
     /// "55°" while off (the bearing), the degrees still to turn while turning, "0°" once aligned.
     func centerValue(locale: Locale) -> String {
         switch status {
-        case .off: QiblahFormat.degrees(bearingDegrees.rounded(), locale: locale)
+        case .off: QiblahFormat.degrees(QiblahFormat.bearing(bearingDegrees, fractionDigits: 0), locale: locale)
         case .turning: QiblahFormat.degrees(abs(turnDegrees).rounded(), locale: locale)
         case .aligned: QiblahFormat.degrees(0, locale: locale)
         }
@@ -116,7 +116,9 @@ public struct QiblahDial: View {
 
     /// The one VoiceOver sentence for the whole dial.
     func labelText(locale: Locale) -> String {
-        let bearing = QiblahFormat.number(bearingDegrees, fractionDigits: 1, locale: locale)
+        let bearing = QiblahFormat.number(
+            QiblahFormat.bearing(bearingDegrees, fractionDigits: 1), fractionDigits: 1, locale: locale
+        )
         let state = status == .off ? String(localized: "Compass is off.", bundle: .module, locale: locale) : statusText
         return String(
             localized: "Compass. The qiblah is \(bearing) degrees from north. \(state)", bundle: .module, locale: locale

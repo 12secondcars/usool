@@ -14,6 +14,24 @@ enum QiblahFormat {
         )
     }
 
+    /// A bearing as it is shown: rounded to `fractionDigits`, and 360 (what 359.96 rounds to at one decimal) is 0, so
+    /// the screen never says "360.0".
+    static func bearing(_ value: Double, fractionDigits: Int) -> Double {
+        let scale = pow(10, Double(fractionDigits))
+        let rounded = (value * scale).rounded() / scale
+        return rounded >= 360 ? 0 : rounded
+    }
+
+    /// "Qiblah, 54.6 degrees from north, north-east": the one VoiceOver wording for the bearing, used by the stats
+    /// strip and by the mini card.
+    static func spokenBearing(_ degrees: Double, direction: CompassPoint, locale: Locale) -> String {
+        let number = number(bearing(degrees, fractionDigits: 1), fractionDigits: 1, locale: locale)
+        let spoken = direction.spokenName
+        return String(
+            localized: "Qiblah, \(number) degrees from north, \(spoken)", bundle: .module, locale: locale
+        )
+    }
+
     /// The number alone, for the spoken form "54.6 degrees".
     static func number(_ value: Double, fractionDigits: Int, locale: Locale) -> String {
         value.formatted(.number.precision(.fractionLength(fractionDigits)).locale(locale))

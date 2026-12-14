@@ -113,6 +113,16 @@ struct QiblahDialTests {
         #expect(aligned.centerCaption == "on the qiblah")
     }
 
+    @Test("G2-30 a bearing that rounds to 360 shows and says 0 in the centre and the sentence")
+    func bearingRoundingUp() {
+        let locale = Locale(identifier: "en_CA")
+        let wrapped = QiblahDial(
+            status: .off, roseDegrees: 0, bearingDegrees: 359.96, statusText: Samples.qiblahStatusOff
+        )
+        #expect(wrapped.centerValue(locale: locale) == "0°")
+        #expect(wrapped.labelText(locale: locale).hasPrefix("Compass. The qiblah is 0.0 degrees from north."))
+    }
+
     @Test("A11Y-3 the dial is one element: bearing to one decimal and the status in words")
     func accessibilityLabel() {
         let locale = Locale(identifier: "en_CA")
