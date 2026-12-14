@@ -35,55 +35,61 @@ enum QiblahDialGeometry {
 
 /// When to speak the dial's status to VoiceOver. A compass changes many times a second, and the domain's alignment
 /// threshold is hard, so a heading at the edge of it flips the state several times a second; speaking each change
-/// would cut VoiceOver off. The rule (ARCHITECTURE §5.3, G3-12): at most one announcement every 2 seconds, with no
-/// exception.
-/// - the compass off says nothing and forgets the last reading;
-/// - the first reading after that is spoken;
+/// would cut VoiceOver off. The rule (ARCHITECTURE §5.3, G3-12): one announcement at most every 2 seconds.
+/// - the compass off says nothing and forgets the last reading. That is the one exception to the 2 seconds: turning
+///   the compass off and on again starts fresh, so the first reading after it is spoken at once. (Whoever maps the
+///   sensor to `.off` must not map a brief dropout of the heading to it, or the dial would speak again after every
+///   dropout: G3-12.)
 /// - entering or leaving aligned skips the 5 degree rule but keeps the 2 seconds, measured from the last announcement
-///   spoken. One that comes too soon is held, not lost: `heldDelay(at:)` says how long to wait, and asking again then
-///   with the same reading speaks it, so the final state is always said. A held change that reverts first is dropped;
+///   spoken;
 /// - staying aligned is silent;
-/// - otherwise one announcement per 2 seconds, and only when the turn is 5 degrees or more away (the short way round)
-///   from the turn that was last spoken.
+/// - otherwise only when the turn is 5 degrees or more away (the short way round) from the turn that was last
+///   spoken, and again no more than once every 2 seconds.
+///
+/// A change that is due but comes too soon is held, not lost: `decide` answers `.hold(after:)` with the time that is
+/// left, and the view asks again with the reading that is current when that time is up, so the last words VoiceOver
+/// hears are the last state. A held change that reverts first (the next `decide` answers `.quiet`) is dropped.
 struct QiblahAnnouncementThrottle: Equatable {
     static let minimumInterval: TimeInterval = 2
     static let minimumChangeDegrees = 5.0
 
+    enum Decision: Equatable {
+        /// Say it now.
+        case speak
+        /// It is due but too soon: ask again with the current reading after this many seconds.
+        case hold(after: TimeInterval)
+        /// Nothing to say, and nothing waiting.
+        case quiet
+    }
+
     private var lastSpokenAt: Date?
     private var lastSpokenTurn: Double?
     private var lastSpokenStatus: QiblahDial.Status?
-    private var latestStatus: QiblahDial.Status?
 
-    mutating func shouldAnnounce(status: QiblahDial.Status, turnDegrees: Double, at now: Date) -> Bool {
+    /// The answer for one reading. `now` is the time of that reading: read the clock once per reading.
+    mutating func decide(status: QiblahDial.Status, turnDegrees: Double, at now: Date) -> Decision {
         guard status != .off else {
             self = QiblahAnnouncementThrottle()
-            return false
+            return .quiet
         }
-        latestStatus = status
         guard let lastSpokenStatus, let lastSpokenAt, let lastSpokenTurn else {
             speak(status: status, turn: turnDegrees, at: now)
-            return true
+            return .speak
         }
-        let spaced = now.timeIntervalSince(lastSpokenAt) >= Self.minimumInterval
+        let waited = now.timeIntervalSince(lastSpokenAt)
+        let isDue: Bool
         if (lastSpokenStatus == .aligned) != (status == .aligned) {
-            guard spaced else { return false }
-            speak(status: status, turn: turnDegrees, at: now)
-            return true
+            isDue = true
+        } else if status == .aligned {
+            // Staying aligned says the same words again and again; the haptic and the first announcement were enough.
+            isDue = false
+        } else {
+            isDue = Self.shortestDifference(turnDegrees, lastSpokenTurn) >= Self.minimumChangeDegrees
         }
-        // Staying aligned says the same words again and again; the haptic and the first announcement were enough.
-        if status == .aligned { return false }
-        let change = Self.shortestDifference(turnDegrees, lastSpokenTurn)
-        guard spaced, change >= Self.minimumChangeDegrees else { return false }
+        guard isDue else { return .quiet }
+        guard waited >= Self.minimumInterval else { return .hold(after: Self.minimumInterval - waited) }
         speak(status: status, turn: turnDegrees, at: now)
-        return true
-    }
-
-    /// How long until a change into or out of aligned that was held back can be spoken, or nil when none is waiting.
-    func heldDelay(at now: Date) -> TimeInterval? {
-        guard let latestStatus, let lastSpokenStatus, let lastSpokenAt,
-              (lastSpokenStatus == .aligned) != (latestStatus == .aligned)
-        else { return nil }
-        return max(Self.minimumInterval - now.timeIntervalSince(lastSpokenAt), 0)
+        return .speak
     }
 
     private mutating func speak(status: QiblahDial.Status, turn: Double, at now: Date) {

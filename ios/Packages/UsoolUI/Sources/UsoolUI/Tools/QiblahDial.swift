@@ -17,8 +17,10 @@ import UsoolDesign
 ///   success haptic fires once when the state is entered.
 /// - VoiceOver hears one element, "Compass. The qiblah is 54.6 degrees from north. Turn right 12°". Changes are
 ///   announced through `QiblahAnnouncementThrottle`: never more than one every 2 seconds, and only when the turn has
-///   moved by 5 degrees or more, except that entering or leaving aligned skips the 5 degrees. A change into or out of
-///   aligned that comes too soon is held and spoken when the 2 seconds are up, so the last state is always said.
+///   moved by 5 degrees or more, except that entering or leaving aligned skips the 5 degrees. A change that is due
+///   but comes too soon is held and spoken when the 2 seconds are up, so the last state is always said. The one
+///   exception to the 2 seconds: turning the compass off and on again starts fresh, and the first reading is spoken at
+///   once. So a brief dropout of the heading must never be mapped to `.off` (a note for G3-12).
 public struct QiblahDial: View {
     /// What the compass is doing.
     public enum Status: Equatable, Sendable {
@@ -136,7 +138,7 @@ public struct QiblahDial: View {
         let turnDegrees: Double
     }
 
-    /// A change into or out of aligned that was too soon to speak, and how long until it may be.
+    /// A change that was due but too soon to speak, and how long until it may be.
     private struct HeldAnnouncement: Equatable {
         let reading: Reading
         let delay: TimeInterval
@@ -145,20 +147,26 @@ public struct QiblahDial: View {
     private var reading: Reading { Reading(status: status, turnDegrees: turnDegrees) }
 
     private func announce(_ reading: Reading) {
-        if throttle.shouldAnnounce(status: reading.status, turnDegrees: reading.turnDegrees, at: now()) {
+        // The clock is read once for each reading.
+        let decision = throttle.decide(status: reading.status, turnDegrees: reading.turnDegrees, at: now())
+        switch decision {
+        case .speak:
             held = nil
             AccessibilityNotification.Announcement(statusString(locale: locale)).post()
-        } else {
-            held = throttle.heldDelay(at: now()).map { HeldAnnouncement(reading: reading, delay: $0) }
+        case .hold(let delay):
+            held = HeldAnnouncement(reading: reading, delay: delay)
+        case .quiet:
+            held = nil
         }
     }
 
-    /// Waits out the rest of the 2 seconds and asks again with the reading that is current by then.
+    /// Waits out the rest of the 2 seconds and speaks the reading that was held. A newer reading replaces `held` (or
+    /// clears it) and restarts this task, so what is spoken is always the latest.
     private func speakHeld() async {
         guard let held else { return }
         try? await Task.sleep(for: .seconds(held.delay))
         guard !Task.isCancelled else { return }
-        announce(reading)
+        announce(held.reading)
     }
 
     // MARK: Body
