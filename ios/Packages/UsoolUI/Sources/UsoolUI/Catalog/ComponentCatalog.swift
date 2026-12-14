@@ -49,6 +49,7 @@ public struct ComponentCatalog: View {
         case skeleton = "Skeleton"
         case mentorCard = "MentorCard"
         case nearYouList = "NearYouList"
+        case toast = "Toast"
 
         var id: String { rawValue }
     }
@@ -149,6 +150,7 @@ private struct CatalogPageView: View {
         case .skeleton: SkeletonCatalogPage()
         case .mentorCard: MentorCardCatalogPage()
         case .nearYouList: NearYouListCatalogPage()
+        case .toast: ToastCatalogPage()
         }
     }
 }
