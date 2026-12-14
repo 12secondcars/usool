@@ -25,6 +25,7 @@ make content             # validate content/, emit the hashed pack + JSON Schema
 make content-check       # validation only (counts, links, Arabic integrity, style lint, reviews)
 make openapi             # export api openapi.json and regenerate UsoolAPI
 make secrets-scan        # gitleaks detect
+make ci                  # every check the CI workflows run, on this machine; logs in build/ci/
 make verify-g0 … verify-g4   # phase gates (frozen after G0)
 ```
 If a command here doesn't exist yet, `test-runner` creates it in the Makefile; don't invent alternatives.
