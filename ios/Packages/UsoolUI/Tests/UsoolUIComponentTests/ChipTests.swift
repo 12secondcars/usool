@@ -149,14 +149,14 @@ struct ChipTests {
     // The drawn state of a real chip follows `.disabled` alone: it matches the face drawn disabled.
     @Test func aDisabledChipDrawsLikeTheDisabledFaceWhetherTheFlagOrAnAncestorDisablesIt() throws {
         let disabledFace = ChipFace(label: "Hanafi", school: nil, isSelected: true, isPressed: false, isEnabled: false)
-        let face = try #require(RenderedPixels(of: disabledFace))
+        let face = try #require(PixelProbe(disabledFace))
         let byFlag = try #require(
-            RenderedPixels(of: Chip(label: "Hanafi", isSelected: true, isEnabled: false, action: {}))
+            PixelProbe(Chip(label: "Hanafi", isSelected: true, isEnabled: false, action: {}))
         )
         let byAncestor = try #require(
-            RenderedPixels(of: Chip(label: "Hanafi", isSelected: true, action: {}).disabled(true))
+            PixelProbe(Chip(label: "Hanafi", isSelected: true, action: {}).disabled(true))
         )
-        let enabled = try #require(RenderedPixels(of: Chip(label: "Hanafi", isSelected: true, action: {})))
+        let enabled = try #require(PixelProbe(Chip(label: "Hanafi", isSelected: true, action: {})))
         #expect(byFlag.differingShare(from: face) == 0)
         #expect(byAncestor.differingShare(from: face) == 0)
         #expect(enabled.differingShare(from: face) > 0.001, "positive control")

@@ -28,4 +28,12 @@ enum CatalogReader {
         let english = try #require((localizations["en"] as? [String: Any])?["stringUnit"] as? [String: Any])
         return try #require(english["value"] as? String)
     }
+
+    /// The English value of `key`, or nil when the key is missing or uses plural variations.
+    static func value(for key: String, in strings: [String: [String: Any]]) -> String? {
+        let english = ((strings[key]?["localizations"] as? [String: Any])?["en"] as? [String: Any])
+        return (english?["stringUnit"] as? [String: Any])?["value"] as? String
+    }
+
+    static func contains(_ key: String, in strings: [String: [String: Any]]) -> Bool { strings[key] != nil }
 }

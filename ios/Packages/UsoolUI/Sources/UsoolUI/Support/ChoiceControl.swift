@@ -9,6 +9,6 @@ enum ChoiceControl {
 
     /// A control is live only when its own flag and its ancestors (`.disabled(true)` further up) both allow it.
     static func isActive(isEnabled: Bool, environmentEnabled: Bool) -> Bool {
-        isEnabled && environmentEnabled
+        UsoolEnabled.combined(isEnabled, environmentEnabled)
     }
 }

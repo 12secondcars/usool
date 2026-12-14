@@ -29,6 +29,24 @@ struct PixelProbe {
             return RGB(red: mix(red, canvas.red), green: mix(green, canvas.green), blue: mix(blue, canvas.blue))
         }
 
+        /// The largest difference in any channel.
+        func distance(to other: RGB) -> Int {
+            max(abs(red - other.red), abs(green - other.green), abs(blue - other.blue))
+        }
+
+        /// WCAG 2.2 contrast ratio between two drawn colours.
+        func contrast(with other: RGB) -> Double {
+            func luminance(_ colour: RGB) -> Double {
+                func channel(_ value: Int) -> Double {
+                    let unit = Double(value) / 255
+                    return unit <= 0.03928 ? unit / 12.92 : pow((unit + 0.055) / 1.055, 2.4)
+                }
+                return 0.2126 * channel(colour.red) + 0.7152 * channel(colour.green) + 0.0722 * channel(colour.blue)
+            }
+            let lighter = max(luminance(self), luminance(other)), darker = min(luminance(self), luminance(other))
+            return (lighter + 0.05) / (darker + 0.05)
+        }
+
         func isClose(to other: RGB, tolerance: Int = 1) -> Bool {
             abs(red - other.red) <= tolerance && abs(green - other.green) <= tolerance
                 && abs(blue - other.blue) <= tolerance
@@ -54,7 +72,8 @@ struct PixelProbe {
 
     var pointSize: CGSize { CGSize(width: CGFloat(pixels.width) / scale, height: CGFloat(pixels.height) / scale) }
 
-    private func rgb(column: Int, row: Int) -> RGB {
+    /// The colour of the device pixel at (`column`, `row`).
+    func color(column: Int, row: Int) -> RGB {
         let index = (row * pixels.width + column) * 4
         return RGB(
             red: Int(pixels.bytes[index]), green: Int(pixels.bytes[index + 1]), blue: Int(pixels.bytes[index + 2])
@@ -63,21 +82,88 @@ struct PixelProbe {
 
     /// The pixel at a point (in points, origin top left).
     func color(x pointX: CGFloat, y pointY: CGFloat) -> RGB {
-        rgb(
+        color(
             column: min(max(Int(pointX * scale), 0), pixels.width - 1),
             row: min(max(Int(pointY * scale), 0), pixels.height - 1)
         )
     }
 
-    /// Every pixel (as its centre point, in points) whose colour is within `tolerance` of `color`.
-    func points(near color: RGB, tolerance: Int = 24) -> [CGPoint] {
+    /// Every pixel (as its centre point, in points) whose colour is within `tolerance` of `target`.
+    func points(near target: RGB, tolerance: Int = 24) -> [CGPoint] {
         var found: [CGPoint] = []
         for row in 0..<pixels.height {
             for column in 0..<pixels.width {
-                guard rgb(column: column, row: row).isClose(to: color, tolerance: tolerance) else { continue }
+                guard color(column: column, row: row).isClose(to: target, tolerance: tolerance) else { continue }
                 found.append(CGPoint(x: (CGFloat(column) + 0.5) / scale, y: (CGFloat(row) + 0.5) / scale))
             }
         }
         return found
+    }
+
+    // MARK: Reading the picture
+
+    func isInk(column: Int, row: Int, against background: RGB, threshold: Int = 8) -> Bool {
+        color(column: column, row: row).distance(to: background) > threshold
+    }
+
+    /// The drawn colour inside `rect` (in points) that is nearest `target`. Text is anti-aliased, so a glyph's solid
+    /// core is found as the pixel closest to the colour it was drawn in.
+    func nearest(to target: RGB, in rect: CGRect) -> RGB {
+        var best = color(x: rect.minX, y: rect.minY)
+        for row in Int(rect.minY * scale)..<Int(rect.maxY * scale) {
+            for column in Int(rect.minX * scale)..<Int(rect.maxX * scale) {
+                let candidate = color(column: column, row: row)
+                if candidate.distance(to: target) < best.distance(to: target) { best = candidate }
+            }
+        }
+        return best
+    }
+
+    /// For each row, the first column that differs from `background` (nil for a blank row).
+    func firstInkColumns(against background: RGB, threshold: Int = 8) -> [Int?] {
+        (0..<pixels.height).map { row in
+            (0..<pixels.width).first { isInk(column: $0, row: row, against: background, threshold: threshold) }
+        }
+    }
+
+    /// Runs of rows that hold ink, as ranges of rows, top to bottom.
+    func inkBands(against background: RGB, threshold: Int = 8) -> [Range<Int>] {
+        var bands: [Range<Int>] = []
+        var start: Int?
+        for (row, column) in firstInkColumns(against: background, threshold: threshold).enumerated() {
+            if column != nil, start == nil { start = row }
+            if column == nil, let begin = start {
+                bands.append(begin..<row)
+                start = nil
+            }
+        }
+        if let begin = start { bands.append(begin..<pixels.height) }
+        return bands
+    }
+
+    /// How many pixels in the four corner squares (`cornerSize` points a side) are covered in one picture and bare in
+    /// the other, against black. Two shapes with the same corners differ by a few anti-aliased pixels at most.
+    func cornerDifference(from other: PixelProbe, cornerSize: CGFloat) -> Int {
+        let black = RGB(red: 0, green: 0, blue: 0)
+        let side = Int(cornerSize * scale)
+        guard pixels.width == other.pixels.width, pixels.height == other.pixels.height else { return Int.max }
+        var differing = 0
+        for rowStart in [0, pixels.height - side] {
+            for columnStart in [0, pixels.width - side] {
+                for row in rowStart..<(rowStart + side) {
+                    for column in columnStart..<(columnStart + side)
+                    where isInk(column: column, row: row, against: black)
+                        != other.isInk(column: column, row: row, against: black) {
+                        differing += 1
+                    }
+                }
+            }
+        }
+        return differing
+    }
+
+    /// Share of pixels (0 to 1) that differ from another rendering of the same size.
+    func differingShare(from other: PixelProbe) -> Double {
+        pixels.differingShare(from: other.pixels)
     }
 }

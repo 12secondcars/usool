@@ -2,8 +2,8 @@ import SwiftUI
 import UsoolDesign
 
 /// The one rule for "is this control enabled": its own flag and every ancestor's `.disabled`. The shared pressable
-/// modifier applies it for the fade, the hit shape and the focus ring; the button chrome needs the answer for its
-/// colours too, so it calls the same function and the rule is written once.
+/// modifier applies it to the fade; the button chrome and `ChoiceControl` need the answer for their colours and
+/// their action too, so they call the same function and the rule is written once.
 enum UsoolEnabled {
     static func combined(_ own: Bool, _ environment: Bool) -> Bool { own && environment }
 }
