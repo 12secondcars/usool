@@ -65,8 +65,8 @@ struct RenderedPixels {
         self.pixels = pixels
     }
 
-    var widthInPoints: CGFloat { CGFloat(pixels.width / scale) }
-    var heightInPoints: CGFloat { CGFloat(pixels.height / scale) }
+    var widthInPoints: CGFloat { CGFloat(pixels.width) / CGFloat(scale) }
+    var heightInPoints: CGFloat { CGFloat(pixels.height) / CGFloat(scale) }
 
     /// The colour of the device pixel at (`column`, `row`).
     func colour(column: Int, row: Int) -> Colour {

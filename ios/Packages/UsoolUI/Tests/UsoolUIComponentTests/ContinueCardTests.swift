@@ -121,13 +121,13 @@ struct ContinueCardTests {
             .fill(Color.white)
             .frame(width: drawn.widthInPoints, height: drawn.heightInPoints)
         let pressShape = try #require(RenderedPixels(of: shape, background: .black))
-        #expect(drawn.cornerDifference(from: pressShape, cornerSize: 20) <= 4)
+        #expect(drawn.cornerDifference(from: pressShape, cornerSize: 10) <= 4)
         // Positive control: a different radius is told apart.
         let tighter = RoundedRectangle(cornerRadius: 8, style: .continuous)
             .fill(Color.white)
             .frame(width: drawn.widthInPoints, height: drawn.heightInPoints)
         let other = try #require(RenderedPixels(of: tighter, background: .black))
-        #expect(drawn.cornerDifference(from: other, cornerSize: 20) > 40)
+        #expect(drawn.cornerDifference(from: other, cornerSize: 10) > 40)
     }
 
     @Test func theCardHasTheStandardCardsCorners() throws {
@@ -139,6 +139,6 @@ struct ContinueCardTests {
             )
         )
         #expect(abs(drawn.heightInPoints - standard.heightInPoints) <= 1)
-        #expect(drawn.cornerDifference(from: standard, cornerSize: 20) <= 4)
+        #expect(drawn.cornerDifference(from: standard, cornerSize: 10) <= 4)
     }
 }

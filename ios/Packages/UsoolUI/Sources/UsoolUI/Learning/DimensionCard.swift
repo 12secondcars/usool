@@ -75,13 +75,20 @@ struct DimensionCardFace: View {
 
 #if DEBUG
 #Preview("Three side by side") {
-    HStack(alignment: .top, spacing: UsoolSpace.scale[5]) {
-        ForEach(DimensionCard.samples, id: \.name) { item in
-            DimensionCard(name: item.name, subLabel: item.sub, progress: item.progress, action: {})
-        }
+    DimensionCardRowSample { item in
+        DimensionCard(name: item.name, subLabel: item.sub, progress: item.progress, action: {})
     }
     .padding(22)
     .background(UsoolColor.Surface.canvas)
+}
+
+#Preview("Three across, xxxLarge, stacks") {
+    DimensionCardRowSample { item in
+        DimensionCard(name: item.name, subLabel: item.sub, progress: item.progress, action: {})
+    }
+    .padding(22)
+    .background(UsoolColor.Surface.canvas)
+    .dynamicTypeSize(.xxxLarge)
 }
 
 #Preview("Empty and full") {
