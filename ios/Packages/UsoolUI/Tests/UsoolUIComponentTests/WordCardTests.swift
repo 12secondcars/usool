@@ -1,0 +1,149 @@
+import SwiftUI
+import Testing
+import UsoolDesign
+@testable import UsoolUI
+
+@MainActor
+@Suite("WordCard")
+struct WordCardTests {
+    private typealias Samples = PreviewSamples
+    private let locale = Locale(identifier: "en_CA")
+
+    private func card(_ word: PreviewWord, isHighlighted: Bool = false) -> WordCard {
+        WordCard(
+            transliteration: word.transliteration, english: word.english, arabic: word.arabic,
+            definition: word.definition, isHighlighted: isHighlighted
+        )
+    }
+
+    private let sizes: [SnapshotTextSize] = [.standard, .ax3, .ax5]
+    private let phones: [SnapshotDevice] = [.iPhone17, .iPhoneSE]
+
+    @Test func shortWord() {
+        assertSnapshot(
+            of: card(Samples.secondWord).padding(20), name: "wordcard_short", sizes: sizes, devices: phones
+        )
+    }
+
+    @Test func longestDefinition() {
+        assertSnapshot(
+            of: card(Samples.longestDefinitionWord).padding(20), name: "wordcard_longdef", sizes: sizes,
+            devices: phones
+        )
+    }
+
+    @Test func longestTransliteration() {
+        assertSnapshot(
+            of: card(Samples.longestTransliterationWord).padding(20), name: "wordcard_longtranslit", sizes: sizes,
+            devices: phones
+        )
+    }
+
+    @Test func highlighted() {
+        assertSnapshot(
+            of: card(Samples.firstWord, isHighlighted: true).padding(20), name: "wordcard_highlighted", sizes: sizes,
+            devices: phones
+        )
+    }
+
+    @Test("G2-13 the Arabic goes through ArabicText, untouched, in the style the frame's 22 pt maps to")
+    func arabicIsArabicText() {
+        let arabics = ViewReflection.values(of: ArabicText.self, in: card(Samples.firstWord))
+        #expect(arabics.count == 1)
+        #expect(arabics.allSatisfy { !$0.isHidden })
+        #expect(ArabicText.speechLanguage == "ar")
+        #expect(arabics.first?.baseLineSpacing == UsoolFont.arabicLineSpacing(.s), "the .s style (22 pt)")
+        #expect(UsoolFont.ArabicStyle.s.size == 22)
+    }
+
+    @Test("A11Y-3 VoiceOver reads the transliteration and English, then the Arabic, then the definition")
+    func readingOrder() {
+        var order: [String] = []
+        ViewReflection.walk(card(Samples.firstWord), hidden: false) { node, _ in
+            if node is TwoStyleTitle { order.append("title") }
+            if node is ArabicText { order.append("arabic") }
+            if let text = node as? UsoolText { _ = text; order.append("text") }
+        }
+        #expect(order == ["title", "arabic", "text"], "\(order)")
+    }
+
+    @Test("A11Y-3 the title is read with a comma, not the middle dot the eye sees")
+    func spokenTitle() {
+        #expect(card(Samples.firstWord).spokenTitle(locale: locale) == "Shahadah, The testimony of faith")
+        let labels = ViewReflection.attachments(in: card(Samples.firstWord)).flatMap(\.labels)
+        #expect(labels == ["Shahadah, The testimony of faith"])
+    }
+
+    @Test("A11Y-3 a highlighted card is selected for VoiceOver; a plain one is not")
+    func highlightIsSelected() {
+        let selected = ViewReflection.attachments(in: card(Samples.firstWord, isHighlighted: true))
+        let plain = ViewReflection.attachments(in: card(Samples.firstWord))
+        #expect(selected.contains { $0.has(.isSelected) })
+        #expect(!plain.contains { $0.has(.isSelected) })
+        // Positive control: the reader sees the trait when it is there.
+        #expect(ViewReflection.attachments(in: Text(verbatim: "x").accessibilityAddTraits(.isSelected)).contains {
+            $0.has(.isSelected)
+        })
+    }
+
+    @Test("A11Y-6 the highlight is not colour only: its border is heavier than the plain card's")
+    func highlightHasAHeavierBorder() {
+        // `ViewReflection` does not enter an overlay's content, so look inside each overlay modifier for stroke styles.
+        func strokes(in node: Any, _ depth: Int = 0) -> [CGFloat] {
+            guard depth < 12 else { return [] }
+            if let style = node as? StrokeStyle { return [style.lineWidth] }
+            return Mirror(reflecting: node).children.flatMap { strokes(in: $0.value, depth + 1) }
+        }
+        func widths(_ view: some View) -> [CGFloat] {
+            var found: [CGFloat] = []
+            ViewReflection.walk(view, hidden: false) { node, _ in
+                if String(describing: type(of: node)).hasPrefix("_OverlayModifier") { found += strokes(in: node) }
+            }
+            return found
+        }
+        #expect(widths(card(Samples.firstWord)) == [WordCard.borderWidth])
+        #expect(widths(card(Samples.firstWord, isHighlighted: true)) == [WordCard.highlightedBorderWidth])
+        #expect(WordCard.highlightedBorderWidth > WordCard.borderWidth)
+    }
+
+    @Test("G2-13 the Arabic goes under the title from the accessibility sizes")
+    func stacking() {
+        #expect(!WordCard.stacksArabic(for: .xxxLarge))
+        #expect(WordCard.stacksArabic(for: .accessibility1))
+        let beside = LayoutMeasure.size(of: card(Samples.firstWord), width: 335)
+        let one = LayoutMeasure.size(of: card(Samples.secondWord), width: 335)
+        #expect(beside.height > one.height)
+    }
+
+    /// The words of a line, split where a line may break: a space or a hyphen.
+    private func pieces(_ text: String) -> [String] {
+        text.split(whereSeparator: { $0 == " " || $0 == "-" }).map(String.init)
+    }
+
+    private func width(of text: String, style: UsoolFont.Style, weight: UsoolFonts.SansWeight? = nil) -> CGFloat {
+        LayoutMeasure.size(
+            of: UsoolText(verbatim: text, style: style, weight: weight).fixedSize(), width: nil,
+            textSize: .accessibility5
+        ).width
+    }
+
+    @Test("G2-13 at AX5 on the 375 pt phone no Latin word of the longest real entries is wider than its line")
+    func noWordBreaksAtAX5() {
+        // The card is 335 wide (375 less 20 each side), less 14 of padding each side: the title, the Arabic (under it
+        // from the accessibility sizes) and the definition each get the whole 307.
+        let line = 335 - 2 * UsoolSpace.scale[7]
+        let longTranslit = Samples.longestTransliterationWord
+        let longDefinition = Samples.longestDefinitionWord
+        for piece in pieces(longTranslit.transliteration) {
+            #expect(width(of: piece, style: .bodyL, weight: .extrabold) <= line, "transliteration word \(piece)")
+        }
+        for piece in pieces(longTranslit.english) + pieces(longDefinition.english) {
+            #expect(width(of: piece, style: .bodyXS, weight: .bold) <= line, "English word \(piece)")
+        }
+        for piece in pieces(longDefinition.definition) + pieces(longTranslit.definition) {
+            #expect(width(of: piece, style: .caption) <= line, "definition word \(piece)")
+        }
+        // Positive control: the measure does see a word that is too wide.
+        #expect(width(of: String(repeating: "W", count: 20), style: .bodyL, weight: .extrabold) > line)
+    }
+}
