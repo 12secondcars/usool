@@ -289,7 +289,7 @@ Compliance targets: PIPEDA (Canada) and GDPR-grade practices (consent, minimisat
 The API runs as one container (Dockerfile in `api/`) on a managed host chosen in ADR 014. It is stateless, so it can scale or move without data migration.
 
 **CI (GitHub Actions) on every PR:**
-- `ios.yml` (macOS runner, Xcode 26): SwiftLint → `xcodebuild build` → `xcodebuild test` (unit, snapshot, UI journeys on two simulators) → bundle size check.
+- `ios.yml` (macOS runner, Xcode 26; started by hand since 13 Dec 2026, `gh workflow run ios --ref <branch>`, because GitHub-hosted macOS minutes are metered for a private repository; `make ci-ios` runs the same steps on a Mac): SwiftLint → `xcodebuild build` → `xcodebuild test` (unit, snapshot, UI journeys on two simulators) → bundle size check.
 - `api.yml` (Linux): ruff → mypy → `pytest` (with coverage) → `pip-audit`.
 - `content.yml`: `make content-check` (schema, counts, Arabic integrity, style lint, review records).
 - `gitleaks.yml`: secret scan of the diff and history.
