@@ -90,6 +90,10 @@
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Qiblah, %@ degrees from north, %@" } } }
     },
+    "QiblahMiniCard.spoken" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@. %@" } } }
+    },
     "Makkah, %@ away" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Makkah, %@ away" } } }

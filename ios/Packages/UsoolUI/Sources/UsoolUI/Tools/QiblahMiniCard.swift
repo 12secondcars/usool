@@ -38,7 +38,7 @@ public struct QiblahMiniCard: View {
     func labelText(locale: Locale) -> String {
         let bearing = QiblahFormat.spokenBearing(bearingDegrees, direction: direction, locale: locale)
         let distance = distanceText(locale: locale)
-        return "\(bearing). \(distance)"
+        return UsoolCatalog.string("QiblahMiniCard.spoken", defaultValue: "\(bearing). \(distance)", locale: locale)
     }
 
     func trigger() { onOpen() }
@@ -74,8 +74,9 @@ struct QiblahMiniCardBody: View {
     private static var disabledOpacity: Double { 0.5 }
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    /// The dial sits beside the number at every text size except the accessibility ones, where the text needs the
-    /// width and the dial goes above it. The width of the card does not decide: 162 pt and 176 pt lay out alike.
+    /// The dial goes above the text at every accessibility size, where the text needs the width. Below them it sits
+    /// beside the number, unless the number does not fit in the room the dial leaves (see `QiblahMiniBearingLayout`):
+    /// then it goes above too. For the 54.6° of the fixture that never happens at 162 or 176 pt.
     static func stacksDial(for size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
 
     static func bearingText(_ degrees: Double, locale: Locale) -> String {
@@ -119,17 +120,24 @@ struct QiblahMiniCardBody: View {
         .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
     }
 
-    @ViewBuilder private var dialAndBearing: some View {
-        if Self.stacksDial(for: dynamicTypeSize) {
-            VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {
-                QiblahMiniDial(bearingDegrees: bearingDegrees)
-                bearingLines
-            }
-        } else {
-            HStack(spacing: UsoolSpace.scale[5]) {
-                QiblahMiniDial(bearingDegrees: bearingDegrees)
-                bearingLines
-            }
+    /// The dial sits beside the number. It goes above it at the accessibility sizes, and at any size where the number
+    /// does not fit in the room the dial leaves (a three-digit bearing such as "295.2°" in a half-width card at the
+    /// biggest sizes below the accessibility ones), so the number is never broken in the middle. A hidden probe of
+    /// the number tells the layout its width.
+    private var dialAndBearing: some View {
+        QiblahMiniBearingLayout(
+            spacing: UsoolSpace.scale[5], stackedSpacing: UsoolSpace.scale[4],
+            alwaysStacked: Self.stacksDial(for: dynamicTypeSize)
+        ) {
+            QiblahMiniDial(bearingDegrees: bearingDegrees)
+            bearingLines
+            UsoolText(
+                verbatim: Self.bearingText(bearingDegrees, locale: locale), style: .titleS, weight: .extrabold
+            )
+            .fixedSize()
+            .hidden()
+            .accessibilityHidden(true)
+            .layoutValue(key: QiblahStatsProbeKey.self, value: true)
         }
     }
 
@@ -145,6 +153,85 @@ struct QiblahMiniCardBody: View {
         }
         // The caption wraps under the number ("from north," / "NE") rather than widening the card.
         .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// The mini dial and the bearing text, side by side or one above the other. The children are the dial, the text and a
+/// hidden probe of the bearing (marked with `QiblahStatsProbeKey`). Side by side, the text gets what the dial leaves;
+/// the layout stacks when `alwaysStacked`, or when the probe, which cannot break, is wider than that.
+struct QiblahMiniBearingLayout: Layout {
+    /// The gap between the dial and the text when they are side by side.
+    let spacing: CGFloat
+    /// The gap between them when the dial is above the text.
+    let stackedSpacing: CGFloat
+    let alwaysStacked: Bool
+
+    private struct Parts {
+        let dial: LayoutSubview
+        let text: LayoutSubview
+        let probe: LayoutSubview
+    }
+
+    private func parts(_ subviews: Subviews) -> Parts? {
+        let real = subviews.filter { !$0[QiblahStatsProbeKey.self] }
+        guard real.count == 2, let probe = subviews.first(where: { $0[QiblahStatsProbeKey.self] }) else { return nil }
+        return Parts(dial: real[0], text: real[1], probe: probe)
+    }
+
+    /// Whether the dial goes above the text: always when asked, and otherwise when the number, which cannot break,
+    /// does not fit in what the dial leaves.
+    static func stacks(
+        dialWidth: CGFloat, spacing: CGFloat, probeWidth: CGFloat, available: CGFloat, alwaysStacked: Bool
+    ) -> Bool {
+        alwaysStacked || dialWidth + spacing + probeWidth > available + 0.5
+    }
+
+    private func isStacked(width: CGFloat, _ parts: Parts) -> Bool {
+        Self.stacks(
+            dialWidth: parts.dial.sizeThatFits(.unspecified).width, spacing: spacing,
+            probeWidth: parts.probe.sizeThatFits(.unspecified).width, available: width, alwaysStacked: alwaysStacked
+        )
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let parts = parts(subviews) else { return .zero }
+        let dial = parts.dial.sizeThatFits(.unspecified)
+        guard let width = proposal.width else {
+            let text = parts.text.sizeThatFits(.unspecified)
+            return CGSize(width: dial.width + spacing + text.width, height: max(dial.height, text.height))
+        }
+        if isStacked(width: width, parts) {
+            let text = parts.text.sizeThatFits(ProposedViewSize(width: width, height: nil))
+            return CGSize(width: max(dial.width, text.width), height: dial.height + stackedSpacing + text.height)
+        }
+        let text = parts.text.sizeThatFits(ProposedViewSize(width: width - dial.width - spacing, height: nil))
+        return CGSize(width: dial.width + spacing + text.width, height: max(dial.height, text.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let parts = parts(subviews) else { return }
+        parts.probe.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: 0, height: 0))
+        let dial = parts.dial.sizeThatFits(.unspecified)
+        if isStacked(width: bounds.width, parts) {
+            let text = parts.text.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+            parts.dial.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(dial))
+            parts.text.place(
+                at: CGPoint(x: bounds.minX, y: bounds.minY + dial.height + stackedSpacing), anchor: .topLeading,
+                proposal: ProposedViewSize(width: bounds.width, height: text.height)
+            )
+            return
+        }
+        let textWidth = bounds.width - dial.width - spacing
+        let text = parts.text.sizeThatFits(ProposedViewSize(width: textWidth, height: nil))
+        let height = max(dial.height, text.height)
+        parts.dial.place(
+            at: CGPoint(x: bounds.minX, y: bounds.minY + (height - dial.height) / 2), anchor: .topLeading,
+            proposal: ProposedViewSize(dial)
+        )
+        parts.text.place(
+            at: CGPoint(x: bounds.minX + dial.width + spacing, y: bounds.minY + (height - text.height) / 2),
+            anchor: .topLeading, proposal: ProposedViewSize(width: textWidth, height: text.height)
+        )
     }
 }
 

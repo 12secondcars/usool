@@ -36,13 +36,87 @@ struct QiblahMiniCardTests {
         )
     }
 
-    /// The narrow half of the 375 pt phone (162 pt) and of the 402 pt phone (176 pt) at the default text size.
-    @Test func bothPhoneWidthsAtDefault() {
-        assertSnapshot(
-            of: card().frame(width: 162).padding(20), name: "qiblahmini_162", sizes: [.standard]
-        )
+    /// The 402 pt phone's half (176 pt) at the default text size. The 375 pt phone's half (162 pt) is
+    /// `qiblahmini_half_default`, so it has no second baseline.
+    @Test func halfOfThe402PhoneAtDefault() {
         assertSnapshot(
             of: card().frame(width: 176).padding(20), name: "qiblahmini_176", sizes: [.standard]
+        )
+    }
+
+    /// docs/13 §4.3 QB-10 (Jakarta, 295.2 degrees) in the half-width card of the 375 pt phone (162 pt, 130 pt inside
+    /// the padding). The number is measured on one line at the text size; the room it gets is what the layout leaves
+    /// it, beside the dial or, when the layout stacks, the whole width. It must fit that room, or it would break in
+    /// the middle.
+    @Test(
+        "G2-36 the bearing stays on one line in the half-width card at the biggest non-accessibility sizes",
+        arguments: [DynamicTypeSize.xxLarge, .xxxLarge]
+    )
+    func threeDigitBearingStaysOnOneLine(size: DynamicTypeSize) {
+        let number = LayoutMeasure.size(
+            of: UsoolText(
+                verbatim: QiblahMiniCardBody.bearingText(Samples.qiblahBearingJakarta, locale: locale),
+                style: .titleS, weight: .extrabold
+            )
+            .fixedSize(),
+            width: nil, textSize: size
+        )
+        let inner = 162 - 2 * CardVariant.standard.padding
+        let dial = QiblahMiniDialGeometry.size
+        let spacing = UsoolSpace.scale[5]
+        let stacks = QiblahMiniBearingLayout.stacks(
+            dialWidth: dial, spacing: spacing, probeWidth: number.width, available: inner, alwaysStacked: false
+        )
+        let room = stacks ? inner : inner - dial - spacing
+        #expect(number.width <= room, "\(size): \(number.width) pt in \(room) pt")
+    }
+
+    @Test("G2-36 control: beside the dial, at xxxLarge, the three-digit number would not fit; so the layout stacks")
+    func besideTheDialItDoesNotFit() {
+        let number = LayoutMeasure.size(
+            of: UsoolText(
+                verbatim: QiblahMiniCardBody.bearingText(Samples.qiblahBearingJakarta, locale: locale),
+                style: .titleS, weight: .extrabold
+            )
+            .fixedSize(),
+            width: nil, textSize: .xxxLarge
+        )
+        let inner = 162 - 2 * CardVariant.standard.padding
+        let beside = inner - QiblahMiniDialGeometry.size - UsoolSpace.scale[5]
+        #expect(number.width > beside, "\(number.width) pt would have fitted in \(beside) pt")
+    }
+
+    @Test("G2-36 the layout puts the dial beside the text when the number fits, above it when it does not")
+    func layoutChoosesByTheNumber() {
+        func arranged(probeWidth: CGFloat, alwaysStacked: Bool = false, width: CGFloat) -> CGSize {
+            let layout = QiblahMiniBearingLayout(spacing: 10, stackedSpacing: 8, alwaysStacked: alwaysStacked)
+            return LayoutMeasure.size(
+                of: layout {
+                    Color.clear.frame(width: 44, height: 44)
+                    Color.clear.frame(minWidth: 0, maxWidth: .infinity, minHeight: 30, maxHeight: 30)
+                    Color.clear.frame(width: probeWidth, height: 1)
+                        .layoutValue(key: QiblahStatsProbeKey.self, value: true)
+                },
+                width: width
+            )
+        }
+        let beside = arranged(probeWidth: 60, width: 130)
+        let tooWide = arranged(probeWidth: 90, width: 130)
+        let forced = arranged(probeWidth: 10, alwaysStacked: true, width: 300)
+        #expect(abs(beside.height - 44) < 0.5, "fits: beside, as tall as the dial: \(beside)")
+        #expect(abs(tooWide.height - 82) < 0.5, "does not fit: dial above the text: \(tooWide)")
+        #expect(abs(forced.height - 82) < 0.5, "forced: \(forced)")
+    }
+
+    @Test("G2-36 the three-digit card at 162 pt, on the 375 pt phone")
+    func threeDigitSnapshots() {
+        let jakarta = QiblahMiniCard(
+            bearingDegrees: Samples.qiblahBearingJakarta, direction: .northWest,
+            distanceKm: Samples.qiblahDistanceKmJakarta, onOpen: {}
+        )
+        assertSnapshot(
+            of: jakarta.frame(width: 162).padding(20), name: "qiblahmini_jakarta", sizes: [.standard],
+            devices: [.iPhoneSE]
         )
     }
 
@@ -68,6 +142,19 @@ struct QiblahMiniCardTests {
         #expect(mini.directionText == "from north, NE")
         #expect(mini.distanceText(locale: locale) == "The Kaʿbah is 10,496 km away")
         #expect(mini.actionText == "Open the compass")
+    }
+
+    @Test("G2-36 the two parts of the spoken sentence are joined by a UsoolUI catalog key, not by code")
+    func spokenSentenceJoinIsACatalogKey() throws {
+        let catalog = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .appendingPathComponent("Sources/UsoolUI/Resources/Localizable.xcstrings")
+        let root = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: catalog)) as? [String: Any])
+        let strings = try #require(root["strings"] as? [String: Any])
+        #expect(strings["QiblahMiniCard.spoken"] != nil)
+        #expect(strings["no such key, a control for this reader"] == nil)
+        let sentence = "Qiblah, 54.6 degrees from north, north-east. The Kaʿbah is 10,496 km away"
+        #expect(card().labelText(locale: locale) == sentence)
     }
 
     @Test("G2-30 a bearing that rounds to 360.0 shows and says 0.0")
