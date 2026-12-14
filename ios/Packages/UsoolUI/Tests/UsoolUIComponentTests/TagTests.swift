@@ -32,6 +32,21 @@ struct TagTests {
         )
     }
 
+    private func hostedSize(of view: some View) -> CGSize {
+        UsoolFonts.register()
+        let host = UIHostingController(rootView: view.fixedSize())
+        return host.sizeThatFits(in: CGSize(width: 1000, height: 1000))
+    }
+
+    /// The frames have `padding: 4px 8px` (Home, Tour, Wudu) and `3px 7px` (Path): 8 at the sides, not 10.
+    @Test func sidePaddingIsEightOnEachSide() {
+        for text in ["Essential", "Recommended", "4 units"] {
+            let tag = hostedSize(of: Tag(verbatim: text, variant: .neutral))
+            let label = hostedSize(of: UsoolText(verbatim: text, style: .micro, color: UsoolColor.Text.muted))
+            #expect(abs(tag.width - (label.width + 16)) <= 1, "\(text): tag \(tag.width), text \(label.width)")
+        }
+    }
+
     @Test func variantListCoversEssentialRecommendedFiveSchoolsAndNeutral() {
         #expect(Tag.Variant.all.count == 8)
         #expect(TagSchool.allCases.count == 5)

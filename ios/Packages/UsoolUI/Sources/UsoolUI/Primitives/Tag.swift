@@ -71,7 +71,7 @@ public struct Tag: View {
 
     public var body: some View {
         label
-            .padding(.horizontal, UsoolSpace.scale[5])
+            .padding(.horizontal, UsoolSpace.scale[4])
             .padding(.vertical, UsoolSpace.scale[2])
             .background(
                 RoundedRectangle(cornerRadius: UsoolRadius.s, style: .continuous).fill(variant.fill)
