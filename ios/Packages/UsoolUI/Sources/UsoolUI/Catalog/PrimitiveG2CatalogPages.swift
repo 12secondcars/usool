@@ -60,15 +60,15 @@ struct TextAreaCatalogPage: View {
 
     var body: some View {
         TextArea(
-            label: "Why are you learning this?", accessibilityLabel: "Why are you learning this?",
+            label: "Why are you learning this?",
             placeholder: "In your own words. This stays on your phone.",
             text: $text
         )
-        TextArea(label: "Filled in", accessibilityLabel: "Filled in", placeholder: "In your own words.", text: $filled)
+        TextArea(label: "Filled in", placeholder: "In your own words.", text: $filled)
         TextArea(
-            label: "Not editable", accessibilityLabel: "Not editable", placeholder: "In your own words.",
-            text: .constant(""), isEnabled: false
+            label: "Not editable", placeholder: "In your own words.", text: .constant(""), isEnabled: false
         )
+        TextArea(accessibilityLabel: "No visible label", placeholder: "In your own words.", text: .constant(""))
     }
 }
 #endif

@@ -10,6 +10,9 @@ struct TextAreaTests {
     private static let placeholder = "In your own words. This stays on your phone."
     private static let short = "To pray with my family and understand what I am saying."
     private static let long = String(repeating: "I want to understand my faith step by step. ", count: 12)
+    /// Wraps to four lines at 375 pt and the default text size (checked by `theFourLineParagraphIsFourLines`).
+    private static let fourLines = "I came to Islam slowly, and I want to learn how to pray, what to say and why we "
+        + "do it, so that I can pray with my family and feel at home with them at the mosque on Fridays."
 
     private func face(
         _ text: String = "", focused: Bool = false, enabled: Bool = true
@@ -79,9 +82,7 @@ struct TextAreaTests {
     @Test func pastingMoreThan500CharactersLeavesTheCallersBindingAt500() {
         var stored = ""
         let binding = Binding(get: { stored }, set: { stored = $0 })
-        let area = TextArea(
-            label: Self.label, accessibilityLabel: Self.label, placeholder: Self.placeholder, text: binding
-        )
+        let area = TextArea(label: Self.label, placeholder: Self.placeholder, text: binding)
         stored = String(repeating: "c", count: 600)
         area.limit()
         #expect(stored == String(repeating: "c", count: 500))
@@ -91,68 +92,125 @@ struct TextAreaTests {
         var writes = 0
         var stored = Self.short
         let binding = Binding(get: { stored }, set: { stored = $0; writes += 1 })
-        let area = TextArea(
-            label: Self.label, accessibilityLabel: Self.label, placeholder: Self.placeholder, text: binding
-        )
+        let area = TextArea(label: Self.label, placeholder: Self.placeholder, text: binding)
         area.limit()
         #expect(writes == 0)
         #expect(stored == Self.short)
     }
 
+    // A visible label and the spoken name cannot differ (WCAG 2.5.3 Label in Name): there is one string for both.
+    @Test func aVisibleLabelIsAlsoTheAccessibilityLabel() {
+        let area = TextArea(label: Self.label, placeholder: Self.placeholder, text: .constant(""))
+        #expect(area.visibleLabel == Self.label)
+        #expect(area.spokenLabel == Self.label)
+        #expect(area.visibleLabel == area.spokenLabel)
+    }
+
+    @Test func theAccessibilityOnlyInitShowsNoLabel() {
+        let area = TextArea(accessibilityLabel: Self.label, placeholder: Self.placeholder, text: .constant(""))
+        #expect(area.visibleLabel == nil)
+        #expect(area.spokenLabel == Self.label)
+    }
+
     // Layout, measured on the hosted view
 
-    private func realArea(_ text: String, label: String? = nil) -> some View {
-        TextArea(
-            label: label, accessibilityLabel: Self.label, placeholder: Self.placeholder, text: .constant(text)
-        )
+    private func realArea(_ text: String) -> some View {
+        TextArea(label: Self.label, placeholder: Self.placeholder, text: .constant(text))
+    }
+
+    private func labelessArea(_ text: String) -> some View {
+        TextArea(accessibilityLabel: Self.label, placeholder: Self.placeholder, text: .constant(text))
     }
 
     private func lines(_ count: Int) -> String {
         (1...count).map { "Line \($0)" }.joined(separator: "\n")
     }
 
-    @Test func theBoxStartsAtItsLabelsLeadingEdgeAndFillsTheWidth() {
-        for focused in [false, true] {
-            let reported = Reported<[TextAreaPart: CGRect]>([:])
-            let view = TextAreaFace(
-                label: Self.label, placeholder: Self.placeholder, text: .constant(""),
-                isFocused: focused, isEnabled: true
-            )
-            .onPreferenceChange(TextAreaFramesKey.self) { reported.value = $0 }
-            let renderer = ImageRenderer(content: view.frame(width: 375))
-            _ = renderer.uiImage
-            let label = reported.value[.label]
-            let box = reported.value[.box]
-            #expect(label != nil && box != nil)
-            #expect(box?.minX == label?.minX, "focused \(focused)")
-            #expect(box?.minX == 0)
-            #expect(box?.width == 375)
+    @Test func theVisibleLabelTakesRoomAboveTheBoxAndTheOtherInitTakesNone() {
+        let withLabel = fittedSize(of: realArea("")).height
+        let without = fittedSize(of: labelessArea("")).height
+        #expect(withLabel > without + 10, "with \(withLabel), without \(without)")
+    }
+
+    private struct InkColumns {
+        let label: Int
+        let box: Int
+        let boxEnd: Int
+        let pixelWidth: Int
+    }
+
+    /// The first column that holds ink, for the label (first band of rows) and the box (second band).
+    private func inkColumns(of view: some View) throws -> InkColumns {
+        let drawn = try #require(RenderedPixels(of: view, device: .iPhoneSE))
+        let canvas = RenderedPixels.Colour(UsoolColor.Surface.canvas)
+        let bands = drawn.inkBands(against: canvas)
+        try #require(bands.count == 2, "expected a label band and a box band, found \(bands.count)")
+        let columns = drawn.firstInkColumns(against: canvas)
+        let label = try #require(bands[0].compactMap { columns[$0] }.min())
+        let box = try #require(bands[1].compactMap { columns[$0] }.min())
+        let boxEnd = try #require(
+            bands[1].compactMap { row in
+                (0..<drawn.pixels.width).last { drawn.isInk(column: $0, row: row, against: canvas) }
+            }.max()
+        )
+        return InkColumns(label: label, box: box, boxEnd: boxEnd, pixelWidth: drawn.pixels.width)
+    }
+
+    @Test(arguments: [false, true])
+    func theBoxStartsAtItsLabelsLeadingEdgeAndFillsTheWidth(focused: Bool) throws {
+        let face = TextAreaFace(
+            label: Self.label, placeholder: Self.placeholder, text: .constant(""), isFocused: focused, isEnabled: true
+        )
+        let found = try inkColumns(of: face)
+        // The box's border is the first ink column; the label's first ink is that same column (the glyph's own
+        // side bearing may leave at most one device pixel).
+        #expect(found.box == 0, "focused \(focused)")
+        #expect(abs(found.label - found.box) <= 1, "label starts at column \(found.label), box at \(found.box)")
+        #expect(found.boxEnd == found.pixelWidth - 1, "the box ends at column \(found.boxEnd) of \(found.pixelWidth)")
+    }
+
+    // Positive control: a label pushed 8 pt in is told apart from the box by the same scan.
+    @Test func theScanSeesALabelThatIsNotFlushWithItsBox() throws {
+        let misaligned = VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {
+            UsoolText(verbatim: Self.label, style: .bodyS, weight: .bold).padding(.leading, 8)
+            RoundedRectangle(cornerRadius: UsoolRadius.l, style: .continuous).fill(UsoolColor.Surface.card)
+                .frame(height: 80)
         }
+        let found = try inkColumns(of: misaligned)
+        #expect(found.label - found.box >= 20, "label \(found.label), box \(found.box)")
     }
 
     @Test func theFieldIsAtLeast44PointsTallAtEveryTextSize() {
         for size in [SnapshotTextSize.standard, .ax3, .ax5] {
-            #expect(fittedSize(of: realArea(""), textSize: size).height >= 44)
+            #expect(fittedSize(of: labelessArea(""), textSize: size).height >= 44)
         }
     }
 
     @Test func theFieldShowsAtLeastThreeAndAtMostFiveLines() {
-        let one = fittedSize(of: realArea(lines(1))).height
-        let three = fittedSize(of: realArea(lines(3))).height
-        let four = fittedSize(of: realArea(lines(4))).height
-        let five = fittedSize(of: realArea(lines(5))).height
-        let nine = fittedSize(of: realArea(lines(9))).height
+        let one = fittedSize(of: labelessArea(lines(1))).height
+        let three = fittedSize(of: labelessArea(lines(3))).height
+        let four = fittedSize(of: labelessArea(lines(4))).height
+        let five = fittedSize(of: labelessArea(lines(5))).height
+        let nine = fittedSize(of: labelessArea(lines(9))).height
         #expect(abs(one - three) <= 1, "one line still reserves three")
         #expect(four > three && five > four, "it grows a line at a time")
         #expect(abs(nine - five) <= 1, "it stops growing at five lines")
     }
 
-    // The snapshot stand-in must not drift from the real field.
+    @Test func theFourLineParagraphIsFourLines() {
+        let paragraph = fittedSize(of: labelessArea(Self.fourLines)).height
+        let four = fittedSize(of: labelessArea(lines(4))).height
+        let three = fittedSize(of: labelessArea(lines(3))).height
+        #expect(abs(paragraph - four) <= 1, "paragraph \(paragraph), four lines \(four), three lines \(three)")
+        #expect(paragraph > three)
+    }
+
+    // The snapshot stand-in must not drift from the real field. A wrapped paragraph is in the set so that a
+    // difference in wrap width between the two shows as a difference in height.
     @Test(arguments: [SnapshotTextSize.standard, .ax3])
     func theStandInIsTheSameHeightAsTheRealField(size: SnapshotTextSize) {
-        let wrapped = String(repeating: "I want to understand my faith step by step. ", count: 12)
-        for text in ["", Self.short, lines(6), wrapped] {
-            let real = fittedSize(of: realArea(text, label: Self.label), textSize: size).height
+        for text in ["", Self.short, lines(6), Self.fourLines, Self.long] {
+            let real = fittedSize(of: realArea(text), textSize: size).height
             let stand = fittedSize(
                 of: TextAreaFace(
                     label: Self.label, placeholder: Self.placeholder, text: .constant(text),
@@ -174,16 +232,26 @@ struct TextAreaTests {
         }
     }
 
-    @Test func theBorderIsTheDefaultBorderToken() {
-        #expect(TextAreaPalette.border == UsoolColor.Border.default)
-    }
-
-    @Test func theFocusRingIsTheFocusToken() {
-        #expect(FocusRing<RoundedRectangle>.color == UsoolColor.Ring.focus)
-    }
-
-    @Test func theBoxFillIsTheCardSurface() {
-        #expect(TextAreaPalette.fill(isEnabled: true) == UsoolColor.Surface.card)
-        #expect(TextAreaPalette.fill(isEnabled: false) == UsoolColor.Surface.muted)
+    // The box is drawn in the card surface with the default border, and greys out when disabled.
+    @Test func theBoxIsDrawnWithTheCardSurfaceAndTheDefaultBorder() throws {
+        let canvas = RenderedPixels.Colour(UsoolColor.Surface.canvas)
+        for enabled in [true, false] {
+            let drawn = try #require(
+                RenderedPixels(
+                    of: TextAreaFace(
+                        label: Self.label, placeholder: Self.placeholder, text: .constant(""),
+                        isFocused: false, isEnabled: enabled
+                    ),
+                    device: .iPhoneSE
+                )
+            )
+            let box = try #require(drawn.inkBands(against: canvas).last)
+            let middle = (box.lowerBound + box.upperBound) / 2
+            let fill = drawn.colour(column: 60, row: middle)
+            let border = drawn.colour(column: 1, row: middle)
+            let expectedFill = enabled ? UsoolColor.Surface.card : UsoolColor.Surface.muted
+            #expect(fill.distance(to: .init(expectedFill)) <= 2, "fill \(fill), enabled \(enabled)")
+            #expect(border.distance(to: .init(UsoolColor.Border.default)) <= 2, "border \(border), enabled \(enabled)")
+        }
     }
 }

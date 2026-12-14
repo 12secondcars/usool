@@ -5,8 +5,10 @@ import UsoolDesign
 /// at most 500 characters. The text and placeholder come from the caller and the text lives in the caller's binding;
 /// the view stores nothing and never sends anything anywhere.
 ///
-/// The accessibility label is required and is the field's title, so VoiceOver reads the question once. The visible
-/// label is optional (a screen may show the question elsewhere) and is hidden from VoiceOver.
+/// A visible label and the spoken name cannot differ (WCAG 2.5.3, Label in Name), so there are two initializers:
+/// one with a visible label, which is also the accessibility label (the label itself is hidden from VoiceOver so the
+/// question is read once, by the field), and one with an accessibility label only, for a screen that shows the
+/// question elsewhere.
 public struct TextArea: View {
     static var characterLimit: Int { 500 }
 
@@ -17,15 +19,33 @@ public struct TextArea: View {
     @Binding private var text: String
     @FocusState private var isFocused: Bool
 
-    public init(
-        label: String?, accessibilityLabel: String, placeholder: String, text: Binding<String>, isEnabled: Bool = true
+    /// A field with a visible label, which VoiceOver also uses as the field's name.
+    public init(label: String, placeholder: String, text: Binding<String>, isEnabled: Bool = true) {
+        self.init(
+            visibleLabel: label, accessibilityLabel: label, placeholder: placeholder, text: text, isEnabled: isEnabled
+        )
+    }
+
+    /// A field with no visible label (the screen shows the question elsewhere); `accessibilityLabel` names it.
+    public init(accessibilityLabel: String, placeholder: String, text: Binding<String>, isEnabled: Bool = true) {
+        self.init(
+            visibleLabel: nil, accessibilityLabel: accessibilityLabel, placeholder: placeholder, text: text,
+            isEnabled: isEnabled
+        )
+    }
+
+    private init(
+        visibleLabel: String?, accessibilityLabel: String, placeholder: String, text: Binding<String>, isEnabled: Bool
     ) {
-        self.label = label
+        self.label = visibleLabel
         self.accessibilityLabel = accessibilityLabel
         self.placeholder = placeholder
         self.isEnabled = isEnabled
         self._text = text
     }
+
+    var visibleLabel: String? { label }
+    var spokenLabel: String { accessibilityLabel }
 
     static func clamped(_ text: String) -> String {
         text.count > characterLimit ? String(text.prefix(characterLimit)) : text
@@ -40,7 +60,7 @@ public struct TextArea: View {
     public var body: some View {
         TextAreaLayout(label: label, isEnabled: isEnabled, isFocused: isFocused) {
             TextField(
-                accessibilityLabel, text: $text,
+                spokenLabel, text: $text,
                 prompt: Text(verbatim: placeholder).foregroundStyle(TextAreaPalette.placeholder),
                 axis: .vertical
             )
@@ -86,38 +106,9 @@ enum TextAreaPalette {
     }
 }
 
-/// The parts of the field whose frames tests measure.
-enum TextAreaPart: Hashable {
-    case label, box
-}
-
-/// Reports where the label and the box sit, in the field's own coordinate space. Draws nothing.
-struct TextAreaFramesKey: PreferenceKey {
-    static var defaultValue: [TextAreaPart: CGRect] { [:] }
-
-    static func reduce(value: inout [TextAreaPart: CGRect], nextValue: () -> [TextAreaPart: CGRect]) {
-        value.merge(nextValue()) { _, new in new }
-    }
-}
-
-extension View {
-    fileprivate func reportFrame(_ part: TextAreaPart) -> some View {
-        background {
-            GeometryReader { proxy in
-                Color.clear.preference(
-                    key: TextAreaFramesKey.self,
-                    value: [part: proxy.frame(in: .named(TextAreaLayout<EmptyView>.space))]
-                )
-            }
-        }
-    }
-}
-
 /// The optional visible label above the bordered box, with the focus ring when the field has focus. The box sits
 /// flush with the label and with full-width siblings; the ring is drawn outside the bounds.
 private struct TextAreaLayout<Content: View>: View {
-    static var space: String { "TextArea" }
-
     let label: String?
     let isEnabled: Bool
     let isFocused: Bool
@@ -129,16 +120,13 @@ private struct TextAreaLayout<Content: View>: View {
             if let label {
                 UsoolText(verbatim: label, style: .bodyS, weight: .bold)
                     .accessibilityHidden(true)
-                    .reportFrame(.label)
             }
             content
                 .background(shape.fill(TextAreaPalette.fill(isEnabled: isEnabled)))
                 .overlay(shape.strokeBorder(TextAreaPalette.border, lineWidth: 1))
                 .usoolFocusRing(shape, isFocused: isFocused)
-                .reportFrame(.box)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .coordinateSpace(name: Self.space)
     }
 }
 
@@ -188,7 +176,7 @@ private struct TextAreaPreview: View {
 
     var body: some View {
         TextArea(
-            label: "Why are you learning this?", accessibilityLabel: "Why are you learning this?",
+            label: "Why are you learning this?",
             placeholder: "In your own words. This stays on your phone.",
             text: $text, isEnabled: isEnabled
         )
@@ -211,7 +199,7 @@ private struct TextAreaPreview: View {
 
 #Preview("No visible label") {
     TextArea(
-        label: nil, accessibilityLabel: "Why are you learning this?",
+        accessibilityLabel: "Why are you learning this?",
         placeholder: "In your own words. This stays on your phone.", text: .constant("")
     )
     .padding(22)
