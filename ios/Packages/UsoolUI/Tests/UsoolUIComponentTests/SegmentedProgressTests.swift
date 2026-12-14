@@ -74,8 +74,16 @@ struct SegmentedProgressTests {
         #expect(SegmentedProgress.spokenValue(count: 0, current: 0, locale: SnapshotSettings.locale).isEmpty)
     }
 
-    @Test func theLabelIsALocalizedStringResource() {
-        let label: LocalizedStringResource = "Quiz progress"
-        _ = SegmentedProgress(count: 3, current: 1, accessibilityLabel: label)
+    // A bar with no segments has nothing to say, so VoiceOver skips it; one with segments is a single element.
+    @Test func aBarWithNoSegmentsIsHiddenFromVoiceOver() {
+        #expect(SegmentedProgress(count: 0, current: 0).isHiddenFromVoiceOver)
+        #expect(SegmentedProgress(count: -3, current: 0).isHiddenFromVoiceOver)
+        #expect(!SegmentedProgress(count: 1, current: 0).isHiddenFromVoiceOver)
+        #expect(!SegmentedProgress(count: 3, current: 3).isHiddenFromVoiceOver)
+    }
+
+    @Test func aBarWithNoSegmentsDrawsNothingAndTakesNoHeight() {
+        let fitted = fittedSize(of: SegmentedProgress(count: 0, current: 0), width: 300)
+        #expect(fitted.height == 0)
     }
 }

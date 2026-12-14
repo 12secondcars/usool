@@ -2,7 +2,8 @@ import SwiftUI
 import UsoolDesign
 
 /// A row of short segments, one per step (the quiz): finished steps are green, the current one gold, the rest grey.
-/// Colour is never the only signal: VoiceOver reads the position in words ("Question 2 of 3").
+/// Colour is never the only signal: VoiceOver reads the position in words ("Question 2 of 3"), in the environment's
+/// locale. A bar with no segments is hidden from VoiceOver.
 public struct SegmentedProgress: View {
     public enum State: Equatable, Sendable {
         case done, current, todo
@@ -21,6 +22,7 @@ public struct SegmentedProgress: View {
     private let count: Int
     private let current: Int
     private let label: LocalizedStringResource?
+    @Environment(\.locale) private var locale
 
     /// - Parameters:
     ///   - count: how many segments.
@@ -40,6 +42,9 @@ public struct SegmentedProgress: View {
     }
 
     var states: [State] { Self.states(count: count, current: current) }
+
+    /// A bar with no segments has nothing to say, so VoiceOver skips it.
+    var isHiddenFromVoiceOver: Bool { count == 0 }
 
     /// What VoiceOver reads as the value. A bar with no segments has nothing to say, so it speaks nothing (zero
     /// never reaches the plural string).
@@ -63,7 +68,8 @@ public struct SegmentedProgress: View {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isStaticText)
         .accessibilityLabel(label.map { Text($0) } ?? Text("Progress", bundle: .module))
-        .accessibilityValue(Self.spokenValue(count: count, current: current, locale: .current))
+        .accessibilityValue(Self.spokenValue(count: count, current: current, locale: locale))
+        .accessibilityHidden(isHiddenFromVoiceOver)
     }
 }
 
