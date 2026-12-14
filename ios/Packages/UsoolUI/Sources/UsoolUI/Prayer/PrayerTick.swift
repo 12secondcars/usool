@@ -1,48 +1,60 @@
 import SwiftUI
 import UsoolDesign
 
+/// Where a prayer stands on the day's list. One value, not two flags, so "done and not started" cannot be built.
+public enum PrayerTickState: Hashable, Sendable {
+    /// Its time has begun and the user has not marked it: a green ring.
+    case todo
+    /// Marked as prayed: a gold disc with a check.
+    case done
+    /// Its time has not begun. Dimmed; a tap does not mark it but asks the screen to say when it starts.
+    case notStarted
+}
+
 /// One prayer's tick on the next-prayer card: a green ring while there is something to do, a gold disc with a check
-/// once it is prayed. The prototype's ticks are static; ours toggle (docs/11 §6 issue 4). The view holds no state:
-/// it draws `isDone` and reports the new value through `onToggle`. Undo is the screen's job.
+/// once it is prayed, dimmed before the prayer's time. The prototype's ticks are static; ours toggle (docs/11 §6
+/// issue 4). The view holds no state: it draws `state` and reports taps through closures. Undo is the screen's job.
 ///
-/// The circle is 30 pt but the hit area is 44. A prayer whose time has not begun is disabled and says why through
-/// its hint. The label is the prayer's name and the value says "Prayed" or "Not prayed yet", so colour is never the
-/// only signal.
+/// The circle is 30 pt but the hit area is 44. A not-started tick is not disabled (PRD §6.3: tapping it says when the
+/// prayer starts), so it stays a button and its tap goes out through `onNotStartedTap`; it never toggles.
+///
+/// What VoiceOver says comes from the caller, in one sentence from the String Catalog (`today.markedA11y`,
+/// `today.unmarkedA11y`, `today.notStartedToast`): "Fajr, 6:04 AM, prayed". It is the label, so the tick is one stop
+/// that carries the name and the time; the name and time printed under it are hidden from VoiceOver. A done tick
+/// also carries the selected trait, so colour is never the only signal.
 public struct PrayerTick: View {
     static var hitSize: CGFloat { 44 }
     static var diameter: CGFloat { 30 }
+    /// Space between the circle and the edge of the 44 pt hit area.
+    static var hitInset: CGFloat { (hitSize - diameter) / 2 }
 
-    private let prayerName: String
-    private let isDone: Bool
-    private let isFuture: Bool
+    private let state: PrayerTickState
+    private let spokenText: String
     private let onToggle: (Bool) -> Void
+    private let onNotStartedTap: () -> Void
 
     /// - Parameters:
-    ///   - prayerName: the name as shown, for example "Fajr"; becomes the accessibility label.
-    ///   - isDone: whether the user has marked this prayer.
-    ///   - isFuture: the prayer's time has not begun, so the tick is disabled.
-    ///   - onToggle: receives the value the tick would take (`!isDone`).
-    public init(prayerName: String, isDone: Bool, isFuture: Bool = false, onToggle: @escaping (Bool) -> Void) {
-        self.prayerName = prayerName
-        self.isDone = isDone
-        self.isFuture = isFuture
+    ///   - state: todo, done or not started.
+    ///   - spokenText: the whole sentence VoiceOver says for this state, from the String Catalog.
+    ///   - onToggle: receives the value the tick would take (`true` from todo, `false` from done).
+    ///   - onNotStartedTap: a tap on a not-started tick; the screen shows "{prayer} starts at {time}."
+    public init(
+        state: PrayerTickState, spokenText: String, onToggle: @escaping (Bool) -> Void,
+        onNotStartedTap: @escaping () -> Void
+    ) {
+        self.state = state
+        self.spokenText = spokenText
         self.onToggle = onToggle
+        self.onNotStartedTap = onNotStartedTap
     }
 
-    var isEnabled: Bool { !isFuture }
-    var labelText: String { prayerName }
-    var valueText: String {
-        isDone ? String(localized: "Prayed", bundle: .module) : String(localized: "Not prayed yet", bundle: .module)
-    }
-    var hintText: String? {
-        isFuture ? String(localized: "You can mark this prayer once its time begins.", bundle: .module) : nil
-    }
-    var traits: AccessibilityTraits { isDone ? [.isButton, .isSelected] : .isButton }
-
-    /// Guarded here as well as by `.disabled`, so the rule holds wherever the tick is hosted.
+    /// What a tap does. Guarded here, not by `.disabled`, because a not-started tick must still receive taps.
     func trigger() {
-        guard isEnabled else { return }
-        onToggle(!isDone)
+        switch state {
+        case .todo: onToggle(true)
+        case .done: onToggle(false)
+        case .notStarted: onNotStartedTap()
+        }
     }
 
     public var body: some View {
@@ -51,30 +63,22 @@ public struct PrayerTick: View {
                 .frame(width: Self.diameter, height: Self.diameter)
                 .accessibilityHidden(true)
         }
-        .buttonStyle(PrayerTickStyle(isDone: isDone))
-        .disabled(!isEnabled)
-        .accessibilityLabel(Text(verbatim: labelText))
-        .accessibilityValue(Text(verbatim: valueText))
-        .accessibilityHint(Text(verbatim: hintText ?? ""))
-        .accessibilityAddTraits(isDone ? .isSelected : [])
+        .buttonStyle(PrayerTickStyle(state: state))
+        .accessibilityLabel(Text(verbatim: spokenText))
+        .accessibilityAddTraits(state == .done ? .isSelected : [])
     }
 }
 
-/// The circle in a fixed state. The button style and, for pressed and disabled, previews and snapshots use it.
-struct PrayerTickBody: View {
-    let isDone: Bool
-    let isPressed: Bool
-    let isEnabled: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+/// The 30 pt circle in a fixed state, with the focus ring around the circle itself (03 §6: 2 pt offset).
+struct PrayerTickCircle: View {
+    let state: PrayerTickState
 
     private static var ringWidth: CGFloat { 1.5 }
     private static var checkSize: CGFloat { 10 }
-    /// A tick that cannot be used yet is dimmed, and its hint says why.
-    private static var disabledOpacity: Double { 0.5 }
 
     var body: some View {
         ZStack {
-            if isDone {
+            if state == .done {
                 Circle().fill(UsoolColor.Brand.gold)
                 Image(systemName: "checkmark")
                     .resizable()
@@ -88,20 +92,39 @@ struct PrayerTickBody: View {
             }
         }
         .frame(width: PrayerTick.diameter, height: PrayerTick.diameter)
-        .frame(minWidth: PrayerTick.hitSize, minHeight: PrayerTick.hitSize)
-        .contentShape(Circle())
         .usoolFocusRing(Circle())
-        .opacity(isEnabled ? (isPressed ? UsoolMotion.pressOpacity : 1) : Self.disabledOpacity)
-        .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
+    }
+}
+
+/// The tick in a fixed state inside its 44 pt hit area. The button style and, for pressed and not started, previews
+/// and snapshots use it.
+struct PrayerTickBody: View {
+    let state: PrayerTickState
+    let isPressed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// A prayer that has not begun is dimmed; the spoken sentence says why.
+    static var notStartedOpacity: Double { 0.5 }
+
+    static func opacity(state: PrayerTickState, isPressed: Bool) -> Double {
+        if state == .notStarted { return notStartedOpacity }
+        return isPressed ? UsoolMotion.pressOpacity : 1
+    }
+
+    var body: some View {
+        PrayerTickCircle(state: state)
+            .frame(minWidth: PrayerTick.hitSize, minHeight: PrayerTick.hitSize)
+            .contentShape(Circle())
+            .opacity(Self.opacity(state: state, isPressed: isPressed))
+            .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
     }
 }
 
 struct PrayerTickStyle: ButtonStyle {
-    let isDone: Bool
-    @Environment(\.isEnabled) private var isEnabled
+    let state: PrayerTickState
 
     func makeBody(configuration: Configuration) -> some View {
-        PrayerTickBody(isDone: isDone, isPressed: configuration.isPressed, isEnabled: isEnabled)
+        PrayerTickBody(state: state, isPressed: configuration.isPressed)
     }
 }
 
@@ -109,36 +132,46 @@ struct PrayerTickStyle: ButtonStyle {
 private struct TickPreviewRow: View {
     var body: some View {
         HStack(spacing: UsoolSpace.scale[10]) {
-            PrayerTick(prayerName: "Fajr", isDone: true, onToggle: { _ in })
-            PrayerTick(prayerName: "Zuhr", isDone: false, onToggle: { _ in })
-            PrayerTick(prayerName: "ʿAsr", isDone: false, isFuture: true, onToggle: { _ in })
+            PrayerTick(
+                state: .done, spokenText: PreviewSamples.prayerSpokenDone[0], onToggle: { _ in }, onNotStartedTap: {}
+            )
+            PrayerTick(
+                state: .todo, spokenText: PreviewSamples.prayerSpokenTodo[1], onToggle: { _ in }, onNotStartedTap: {}
+            )
+            PrayerTick(
+                state: .notStarted, spokenText: PreviewSamples.prayerSpokenNotStarted[2], onToggle: { _ in },
+                onNotStartedTap: {}
+            )
         }
         .padding(UsoolSpace.scale[10])
         .background(UsoolColor.Brand.black)
     }
 }
 
-#Preview("Done, todo, future") { TickPreviewRow().padding(20) }
+#Preview("Done, todo, not started") { TickPreviewRow().padding(20) }
 
 #Preview("Pressed") {
-    PrayerTickBody(isDone: false, isPressed: true, isEnabled: true)
+    PrayerTickBody(state: .todo, isPressed: true)
         .padding(UsoolSpace.scale[10])
         .background(UsoolColor.Brand.black)
         .padding(20)
 }
 
 #Preview("Done, pressed") {
-    PrayerTickBody(isDone: true, isPressed: true, isEnabled: true)
+    PrayerTickBody(state: .done, isPressed: true)
         .padding(UsoolSpace.scale[10])
         .background(UsoolColor.Brand.black)
         .padding(20)
 }
 
-#Preview("Disabled") {
-    PrayerTick(prayerName: "ʿIshaʾ", isDone: false, isFuture: true, onToggle: { _ in })
-        .padding(UsoolSpace.scale[10])
-        .background(UsoolColor.Brand.black)
-        .padding(20)
+#Preview("Not started") {
+    PrayerTick(
+        state: .notStarted, spokenText: PreviewSamples.prayerSpokenNotStarted[4], onToggle: { _ in },
+        onNotStartedTap: {}
+    )
+    .padding(UsoolSpace.scale[10])
+    .background(UsoolColor.Brand.black)
+    .padding(20)
 }
 
 #Preview("AX5") { TickPreviewRow().padding(20).dynamicTypeSize(.accessibility5) }

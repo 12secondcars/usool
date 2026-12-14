@@ -16,28 +16,39 @@ private struct OnBlack<Content: View>: View {
     }
 }
 
-/// Catalog state: a tick that toggles by itself, standing in for the screen that owns the value.
+/// Catalog state: a tick that toggles by itself, standing in for the screen that owns the value. A not-started tick
+/// shows the sentence the screen would show as a toast.
 private struct TickDemo: View {
-    let name: String
-    @State private var isDone: Bool
+    let index: Int
+    @State private var state: PrayerTickState
+    @State private var toast: String?
 
-    init(name: String, isDone: Bool) {
-        self.name = name
-        _isDone = State(initialValue: isDone)
+    init(index: Int, state: PrayerTickState) {
+        self.index = index
+        _state = State(initialValue: state)
     }
 
     var body: some View {
-        PrayerTick(prayerName: name, isDone: isDone, onToggle: { isDone = $0 })
+        VStack(spacing: UsoolSpace.scale[3]) {
+            PrayerTick(
+                state: state, spokenText: PreviewSamples.prayerSpoken(state, index),
+                onToggle: { state = $0 ? .done : .todo },
+                onNotStartedTap: { toast = PreviewSamples.prayerSpokenNotStarted[index] }
+            )
+            if let toast {
+                UsoolText(verbatim: toast, style: .micro, color: UsoolColor.Text.onDarkMuted)
+            }
+        }
     }
 }
 
 struct PrayerTickCatalogPage: View {
     var body: some View {
         OnBlack {
-            HStack(spacing: UsoolSpace.scale[10]) {
-                TickDemo(name: PreviewSamples.prayerNames[0], isDone: true)
-                TickDemo(name: PreviewSamples.prayerNames[1], isDone: false)
-                PrayerTick(prayerName: PreviewSamples.prayerNames[2], isDone: false, isFuture: true, onToggle: { _ in })
+            HStack(alignment: .top, spacing: UsoolSpace.scale[10]) {
+                TickDemo(index: 0, state: .done)
+                TickDemo(index: 1, state: .todo)
+                TickDemo(index: 2, state: .notStarted)
             }
         }
     }
@@ -70,37 +81,46 @@ struct PrayerTimeCardCatalogPage: View {
 
 /// Catalog state: the ticks toggle by themselves, standing in for the screen that owns the values.
 private struct NextPrayerDemo: View {
-    let time: String
-    let description: String
+    let hanafi: Bool
     @State private var done: Set<String> = [PreviewSamples.prayerNames[0], PreviewSamples.prayerNames[1]]
+    @State private var toast: String?
 
     private var prayers: [NextPrayerCard.Prayer] {
         (0..<5).map { index in
             let name = PreviewSamples.prayerNames[index]
+            let state: PrayerTickState = done.contains(name) ? .done : (index <= 2 ? .todo : .notStarted)
             return NextPrayerCard.Prayer(
-                id: name, name: name, time: PreviewSamples.prayerShortTimes[index],
-                isDone: done.contains(name), isFuture: index > 2
+                id: name, name: name, time: PreviewSamples.prayerPrintedTime(index, hanafi: hanafi), state: state,
+                spokenText: PreviewSamples.prayerSpoken(state, index, hanafi: hanafi)
             )
         }
     }
 
     var body: some View {
         NextPrayerCard(
-            kicker: "Next prayer", name: PreviewSamples.prayerNames[2], time: time,
-            arabicName: PreviewSamples.prayerArabic[2], description: description, prayers: prayers,
-            ctaTitle: "Open the prayer walkthrough",
+            kicker: "Next prayer", name: PreviewSamples.prayerNames[2],
+            time: hanafi ? PreviewSamples.hanafiAsrTime : PreviewSamples.prayerTimes[2],
+            arabicName: PreviewSamples.prayerArabic[2],
+            description: hanafi ? PreviewSamples.nextPrayerDescriptionHanafi : PreviewSamples.nextPrayerDescription,
+            prayers: prayers, ctaTitle: "Open the prayer walkthrough",
             onToggle: { id, value in
                 if value { done.insert(id) } else { done.remove(id) }
             },
+            onNotStartedTap: { id in
+                toast = PreviewSamples.prayerNames.firstIndex(of: id).map { PreviewSamples.prayerSpokenNotStarted[$0] }
+            },
             onOpenWalkthrough: {}
         )
+        if let toast {
+            UsoolText(verbatim: toast, style: .caption, color: UsoolColor.Text.secondary)
+        }
     }
 }
 
 struct NextPrayerCardCatalogPage: View {
     var body: some View {
-        NextPrayerDemo(time: PreviewSamples.prayerTimes[2], description: PreviewSamples.nextPrayerDescription)
-        NextPrayerDemo(time: PreviewSamples.hanafiAsrTime, description: PreviewSamples.nextPrayerDescriptionHanafi)
+        NextPrayerDemo(hanafi: false)
+        NextPrayerDemo(hanafi: true)
         NextPrayerCard(
             kicker: "Next prayer",
             noLocation: .init(

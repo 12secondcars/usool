@@ -3,24 +3,30 @@ import UsoolDesign
 
 /// The black feature card on Today: "Next prayer", the prayer's name and time, its Arabic name, a description, the
 /// five ticks and a call to action. All text is a value from the caller, so the card composes no ruling: the Hanafi
-/// ʿAsr variant is just a different time and description passed in. Without a location the card has no times; it
-/// explains why and offers "Use my location" and "Choose a city" through closures.
+/// ʿAsr variant is just a different time and description passed in (the content has the Hanafi description,
+/// `today.prayerDesc.asrHanafi`). Without a location the card has no times; it explains why and offers "Use my
+/// location" and "Choose a city" through closures.
+///
+/// VoiceOver visits five ticks, one stop each: a tick's own sentence says the prayer, its time and its state, so the
+/// name and time printed under it are hidden.
 public struct NextPrayerCard: View {
     /// One of the day's five prayers, for its tick.
     public struct Prayer: Identifiable, Hashable, Sendable {
         public let id: String
         public let name: String
         public let time: String
-        public let isDone: Bool
-        /// The prayer's time has not begun, so its tick is disabled.
-        public let isFuture: Bool
+        public let state: PrayerTickState
+        /// The whole sentence VoiceOver says for this prayer's tick in this state, from the String Catalog
+        /// (`today.markedA11y`, `today.unmarkedA11y` or `today.notStartedToast`), for example
+        /// "Fajr, 6:04 AM, prayed".
+        public let spokenText: String
 
-        public init(id: String, name: String, time: String, isDone: Bool, isFuture: Bool) {
+        public init(id: String, name: String, time: String, state: PrayerTickState, spokenText: String) {
             self.id = id
             self.name = name
             self.time = time
-            self.isDone = isDone
-            self.isFuture = isFuture
+            self.state = state
+            self.spokenText = spokenText
         }
     }
 
@@ -48,6 +54,7 @@ public struct NextPrayerCard: View {
     let ctaTitle: String
     let noLocation: NoLocation?
     private let onToggle: (String, Bool) -> Void
+    private let onNotStartedTap: (String) -> Void
     private let onOpen: () -> Void
     private let onUse: () -> Void
     private let onCity: () -> Void
@@ -62,11 +69,14 @@ public struct NextPrayerCard: View {
     ///   - prayers: the day's five prayers, in order.
     ///   - ctaTitle: the button's title.
     ///   - onToggle: the prayer's `id` and the value its tick would take.
+    ///   - onNotStartedTap: the `id` of a prayer whose time has not begun and whose tick was tapped; the screen shows
+    ///     "{prayer} starts at {time}."
     ///   - onOpenWalkthrough: the call to action.
     public init(
         kicker: String, name: String, time: String, arabicName: String, description: String,
         prayers: [Prayer], ctaTitle: String,
-        onToggle: @escaping (String, Bool) -> Void, onOpenWalkthrough: @escaping () -> Void
+        onToggle: @escaping (String, Bool) -> Void, onNotStartedTap: @escaping (String) -> Void,
+        onOpenWalkthrough: @escaping () -> Void
     ) {
         self.kicker = kicker
         self.name = name
@@ -77,6 +87,7 @@ public struct NextPrayerCard: View {
         self.ctaTitle = ctaTitle
         self.noLocation = nil
         self.onToggle = onToggle
+        self.onNotStartedTap = onNotStartedTap
         self.onOpen = onOpenWalkthrough
         self.onUse = {}
         self.onCity = {}
@@ -96,6 +107,7 @@ public struct NextPrayerCard: View {
         self.ctaTitle = noLocation.primaryTitle
         self.noLocation = noLocation
         self.onToggle = { _, _ in }
+        self.onNotStartedTap = { _ in }
         self.onOpen = {}
         self.onUse = onUseLocation
         self.onCity = onChooseCity
@@ -107,8 +119,8 @@ public struct NextPrayerCard: View {
     var tickViews: [PrayerTick] {
         prayers.map { prayer in
             PrayerTick(
-                prayerName: prayer.name, isDone: prayer.isDone, isFuture: prayer.isFuture,
-                onToggle: { onToggle(prayer.id, $0) }
+                state: prayer.state, spokenText: prayer.spokenText,
+                onToggle: { onToggle(prayer.id, $0) }, onNotStartedTap: { onNotStartedTap(prayer.id) }
             )
         }
     }
@@ -121,16 +133,16 @@ public struct NextPrayerCard: View {
     /// fifth of the width.
     static func isStacked(for size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
 
+    /// Between the rows when the ticks stack: the targets are 44 pt, and 03 §9 asks for 8 pt between targets.
+    static var stackedRowSpacing: CGFloat { PrayerTickList.rowSpacing }
+
     // MARK: Pieces
 
-    private var nameAndTime: Text {
-        var first = AttributedString(name)
-        first.font = UsoolFont.font(.display)
-        first.foregroundColor = UsoolColor.Text.onDark
-        var second = AttributedString(" · \(time)")
-        second.font = UsoolFont.font(.titleM, weight: .medium)
-        second.foregroundColor = UsoolColor.Text.onDarkMuted
-        return Text(first + second)
+    private var nameAndTime: some View {
+        TwoStyleTitle(
+            first: .init(text: name, style: .display, weight: nil, color: UsoolColor.Text.onDark),
+            second: .init(text: " · \(time)", style: .titleM, weight: .medium, color: UsoolColor.Text.onDarkMuted)
+        )
     }
 
     private var header: some View {
@@ -141,7 +153,6 @@ public struct NextPrayerCard: View {
             VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
                 UsoolText(verbatim: kicker, style: .kicker, color: UsoolColor.Text.onDarkMuted)
                 nameAndTime
-                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: "\(name), \(time)"))
             }
@@ -151,51 +162,8 @@ public struct NextPrayerCard: View {
         }
     }
 
-    private func column(_ tick: PrayerTick, _ prayer: Prayer) -> some View {
-        VStack(spacing: UsoolSpace.scale[2]) {
-            tick
-            UsoolText(
-                verbatim: prayer.name, style: .micro, color: UsoolColor.Text.onDark, alignment: .center
-            )
-            .accessibilityHidden(true)
-            UsoolText(
-                verbatim: prayer.time, style: .micro, weight: .regular, color: UsoolColor.Text.onDarkMuted,
-                alignment: .center
-            )
-        }
-        .frame(maxWidth: .infinity)
-    }
-
-    private func row(_ tick: PrayerTick, _ prayer: Prayer) -> some View {
-        HStack(spacing: UsoolSpace.scale[6]) {
-            tick
-            UsoolText(verbatim: prayer.name, style: .micro, color: UsoolColor.Text.onDark)
-                .accessibilityHidden(true)
-            Spacer(minLength: UsoolSpace.scale[4])
-            UsoolText(
-                verbatim: prayer.time, style: .micro, weight: .regular, color: UsoolColor.Text.onDarkMuted,
-                alignment: .trailing
-            )
-        }
-    }
-
     private var ticks: some View {
-        let views = tickViews
-        return Group {
-            if Self.isStacked(for: dynamicTypeSize) {
-                VStack(spacing: UsoolSpace.scale[1]) {
-                    ForEach(Array(prayers.enumerated()), id: \.element.id) { index, prayer in
-                        row(views[index], prayer)
-                    }
-                }
-            } else {
-                HStack(alignment: .top, spacing: UsoolSpace.scale[4]) {
-                    ForEach(Array(prayers.enumerated()), id: \.element.id) { index, prayer in
-                        column(views[index], prayer)
-                    }
-                }
-            }
-        }
+        PrayerTickList(ticks: tickViews, prayers: prayers, isStacked: Self.isStacked(for: dynamicTypeSize))
     }
 
     @ViewBuilder private var timesContent: some View {
@@ -274,20 +242,14 @@ private struct PrayerCardLink: View {
 }
 
 #if DEBUG
-private func previewPrayers() -> [NextPrayerCard.Prayer] {
-    (0..<5).map { index in
-        NextPrayerCard.Prayer(
-            id: PreviewSamples.prayerNames[index], name: PreviewSamples.prayerNames[index],
-            time: PreviewSamples.prayerShortTimes[index], isDone: index < 2, isFuture: index > 2
-        )
-    }
-}
-
-private func previewCard(time: String, description: String) -> NextPrayerCard {
+private func previewCard(hanafi: Bool = false) -> NextPrayerCard {
     NextPrayerCard(
-        kicker: "Next prayer", name: PreviewSamples.prayerNames[2], time: time,
-        arabicName: PreviewSamples.prayerArabic[2], description: description, prayers: previewPrayers(),
-        ctaTitle: "Open the prayer walkthrough", onToggle: { _, _ in }, onOpenWalkthrough: {}
+        kicker: "Next prayer", name: PreviewSamples.prayerNames[2],
+        time: hanafi ? PreviewSamples.hanafiAsrTime : PreviewSamples.prayerTimes[2],
+        arabicName: PreviewSamples.prayerArabic[2],
+        description: hanafi ? PreviewSamples.nextPrayerDescriptionHanafi : PreviewSamples.nextPrayerDescription,
+        prayers: PreviewSamples.nextCardPrayers(hanafi: hanafi), ctaTitle: "Open the prayer walkthrough",
+        onToggle: { _, _ in }, onNotStartedTap: { _ in }, onOpenWalkthrough: {}
     )
 }
 
@@ -303,13 +265,11 @@ private func previewNoLocation() -> NextPrayerCard {
 }
 
 #Preview("Standard") {
-    previewCard(time: PreviewSamples.prayerTimes[2], description: PreviewSamples.nextPrayerDescription)
-        .padding(20).background(UsoolColor.Surface.canvas)
+    previewCard().padding(20).background(UsoolColor.Surface.canvas)
 }
 
 #Preview("Hanafi ʿAsr") {
-    previewCard(time: PreviewSamples.hanafiAsrTime, description: PreviewSamples.nextPrayerDescriptionHanafi)
-        .padding(20).background(UsoolColor.Surface.canvas)
+    previewCard(hanafi: true).padding(20).background(UsoolColor.Surface.canvas)
 }
 
 #Preview("No location") {
@@ -317,19 +277,15 @@ private func previewNoLocation() -> NextPrayerCard {
 }
 
 #Preview("Standard, AX3") {
-    ScrollView {
-        previewCard(time: PreviewSamples.prayerTimes[2], description: PreviewSamples.nextPrayerDescription).padding(20)
-    }
-    .background(UsoolColor.Surface.canvas)
-    .dynamicTypeSize(.accessibility3)
+    ScrollView { previewCard().padding(20) }
+        .background(UsoolColor.Surface.canvas)
+        .dynamicTypeSize(.accessibility3)
 }
 
 #Preview("Standard, AX5") {
-    ScrollView {
-        previewCard(time: PreviewSamples.prayerTimes[2], description: PreviewSamples.nextPrayerDescription).padding(20)
-    }
-    .background(UsoolColor.Surface.canvas)
-    .dynamicTypeSize(.accessibility5)
+    ScrollView { previewCard().padding(20) }
+        .background(UsoolColor.Surface.canvas)
+        .dynamicTypeSize(.accessibility5)
 }
 
 #Preview("No location, AX5") {

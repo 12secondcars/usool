@@ -294,18 +294,6 @@
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter your savings as a number to see the result." } } }
     },
-    "Prayed" : {
-      "extractionState" : "manual",
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Prayed" } } }
-    },
-    "Not prayed yet" : {
-      "extractionState" : "manual",
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Not prayed yet" } } }
-    },
-    "You can mark this prayer once its time begins." : {
-      "extractionState" : "manual",
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "You can mark this prayer once its time begins." } } }
-    },
     "%lld units" : {
       "extractionState": "manual",
       "localizations": {
