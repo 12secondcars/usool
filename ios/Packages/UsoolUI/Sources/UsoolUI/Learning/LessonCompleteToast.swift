@@ -1,10 +1,13 @@
+import Accessibility
 import SwiftUI
 import UsoolDesign
 
-/// "Lesson complete" with a tick, shown briefly when a lesson is finished. New in the app (not in the prototype).
+/// A short message with a tick, shown briefly when a lesson is finished. New in the app (not in the prototype).
 /// The screen decides when it is on screen (`if`) and for how long; the toast owns how it arrives: it slides up and
 /// fades in, or, with Reduce Motion on, appears in place with no movement (QA §4.4). It is announced to VoiceOver as
-/// it appears. The tick is decoration. Calm copy only: no score, no streak.
+/// it appears, at high priority so a finished lesson is heard even if VoiceOver is mid-sentence. The tick is
+/// decoration and, at accessibility sizes, sits above the text (03 §8). The text comes from the caller: there is no
+/// default, because "Lesson complete" has no approved key yet. Calm copy only: no score, no streak.
 public struct LessonCompleteToast: View {
     /// How the toast arrives. A pure choice, so a test can prove it for each Reduce Motion setting.
     enum Appearance: Equatable {
@@ -35,28 +38,41 @@ public struct LessonCompleteToast: View {
 
     private let message: String
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// The standard copy, from the String Catalog.
-    public init() {
-        self.message = String(localized: "Lesson complete", bundle: .module)
-    }
-
-    /// Copy chosen by the caller (already a finished, localised string).
+    /// - Parameter message: the toast's text, already finished and localised by the caller.
     public init(message: String) {
         self.message = message
     }
 
-    var announcement: String { message }
+    /// What VoiceOver is told when the toast appears: the same words, at high priority
+    /// (`AttributeScopes.Accessibility.AccessibilityAttributes.accessibilitySpeechAnnouncementPriority`, iOS 17).
+    var announcement: AttributedString {
+        var text = AttributedString(message)
+        text.accessibilitySpeechAnnouncementPriority = .high
+        return text
+    }
+
     var spokenLabel: String { message }
 
     public var body: some View {
-        HStack(spacing: UsoolSpace.scale[6]) {
-            LessonCompleteTick()
-            UsoolText(verbatim: message, style: .bodyS, weight: .bold, color: Self.textColor)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        let text = UsoolText(verbatim: message, style: .bodyS, weight: .bold, color: Self.textColor)
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: UsoolSpace.scale[6]) {
+                    LessonCompleteTick()
+                    text.frame(maxWidth: .infinity, alignment: .leading)
+                }
+            } else {
+                HStack(spacing: UsoolSpace.scale[6]) {
+                    LessonCompleteTick()
+                    text.frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
         }
         .padding(.horizontal, UsoolSpace.scale[8])
         .padding(.vertical, UsoolSpace.scale[6])
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: UsoolRadius.xl, style: .continuous).fill(Self.fillColor))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenLabel)
@@ -81,23 +97,29 @@ private struct LessonCompleteTick: View {
 }
 
 #if DEBUG
-#Preview("Standard copy") {
-    LessonCompleteToast()
+/// Preview text only. "Lesson complete" has no approved key yet, so these two words are all a sample uses.
+private let sampleMessage = "Lesson complete"
+
+#Preview("Sample text") {
+    LessonCompleteToast(message: sampleMessage)
         .padding(22)
         .background(UsoolColor.Surface.canvas)
 }
 
-#Preview("Longer copy, wraps") {
-    LessonCompleteToast(message: "Lesson complete. Well done, and may God accept it from you.")
-        .padding(22)
-        .background(UsoolColor.Surface.canvas)
-}
-
-#Preview("AX3") {
-    LessonCompleteToast()
+#Preview("AX3, tick above the text") {
+    LessonCompleteToast(message: sampleMessage)
         .padding(22)
         .background(UsoolColor.Surface.canvas)
         .dynamicTypeSize(.accessibility3)
+}
+
+#Preview("AX5, tick above the text") {
+    ScrollView {
+        LessonCompleteToast(message: sampleMessage)
+            .padding(22)
+    }
+    .background(UsoolColor.Surface.canvas)
+    .dynamicTypeSize(.accessibility5)
 }
 
 #Preview("Shown and hidden by the screen") {
@@ -112,7 +134,7 @@ private struct LessonCompleteToastHostPreview: View {
         VStack {
             Spacer()
             if isShowing {
-                LessonCompleteToast().padding(22)
+                LessonCompleteToast(message: sampleMessage).padding(22)
             }
             Button(isShowing ? "Hide" : "Show") {
                 withAnimation(LessonCompleteToast.animation(reduceMotion: reduceMotion)) { isShowing.toggle() }

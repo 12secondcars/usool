@@ -45,8 +45,8 @@ struct DhikrCounterCatalogPage: View {
 
 struct LessonCompleteToastCatalogPage: View {
     var body: some View {
-        LessonCompleteToast()
-        LessonCompleteToast(message: "Lesson complete. Well done, and may God accept it from you.")
+        // Sample text only: "Lesson complete" has no approved key yet.
+        LessonCompleteToast(message: "Lesson complete")
     }
 }
 #endif
