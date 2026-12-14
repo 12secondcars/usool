@@ -113,6 +113,36 @@ struct ManualDialTests {
         }
     }
 
+    @Test("G2-36 the slider's binding reports only real changes: setting the value it already has says nothing")
+    func bindingReportsRealChangesOnly() {
+        var received: [Double] = []
+        let manual = dial(55, onChange: { received.append($0) })
+        manual.binding.wrappedValue = 55
+        #expect(received.isEmpty)
+        manual.binding.wrappedValue = 56
+        #expect(received == [56])
+        #expect(manual.binding.wrappedValue == 55)
+    }
+
+    /// The opacity of every `.opacity(...)` the view attaches, in order.
+    private func opacities(in view: some View) -> [Double] {
+        ViewReflection.values(of: _OpacityEffect.self, in: view).map(\.opacity)
+    }
+
+    @Test("G2-36 disabled is dimmed once: the real slider shows the system's look and the card adds no opacity")
+    func disabledIsDimmedOnce() {
+        #expect(opacities(in: realDial().content(isEnabled: false)).isEmpty)
+        #expect(opacities(in: realDial().content(isEnabled: true)).isEmpty)
+        // The diagram has no system look to borrow, so it draws its own dimming, once.
+        #expect(opacities(in: dial().content(isEnabled: false)) == [ManualDialMetrics.disabledOpacity])
+        #expect(opacities(in: dial().content(isEnabled: true)) == [1])
+        // Positive control: the same reader sees the opacity a disabled mini card applies.
+        let mini = QiblahMiniCardBody(
+            bearingDegrees: 54.6, direction: .northEast, distanceKm: 10_496, isPressed: false, isEnabled: false
+        )
+        #expect(opacities(in: mini) == [0.5])
+    }
+
     @Test("G2-30 the real control is a system Slider, so it takes keyboard focus and Voice Control")
     func realControlIsASlider() {
         let sliders = ViewReflection.values(of: Slider<EmptyView, EmptyView>.self, in: realDial())
