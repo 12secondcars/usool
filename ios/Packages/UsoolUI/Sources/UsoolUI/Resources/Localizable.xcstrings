@@ -98,6 +98,22 @@
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "From %@, %@" } } }
     },
+    "from north, %@" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "from north, %@" } } }
+    },
+    "The Kaʿbah is %@ away" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "The Kaʿbah is %@ away" } } }
+    },
+    "Open the compass" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Open the compass" } } }
+    },
+    "Qiblah, %@ degrees from north, %@. %@" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Qiblah, %@ degrees from north, %@. %@" } } }
+    },
     "Back to the path" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Back to the path" } } }

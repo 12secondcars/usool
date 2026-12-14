@@ -33,4 +33,24 @@ struct QiblahStatsCatalogPage: View {
         )
     }
 }
+
+/// Catalog state: the screen that owns the compass would open it; here a tap only has to be possible.
+struct QiblahMiniCardCatalogPage: View {
+    var body: some View {
+        QiblahMiniCard(
+            bearingDegrees: PreviewSamples.qiblahBearing, direction: .northEast,
+            distanceKm: PreviewSamples.qiblahDistanceKm, onOpen: {}
+        )
+        QiblahMiniCard(
+            bearingDegrees: PreviewSamples.qiblahBearing, direction: .northEast,
+            distanceKm: PreviewSamples.qiblahDistanceKm, onOpen: {}
+        )
+        .frame(width: 170)
+        QiblahMiniCard(
+            bearingDegrees: PreviewSamples.qiblahBearing, direction: .northEast,
+            distanceKm: PreviewSamples.qiblahDistanceKm, onOpen: {}
+        )
+        .disabled(true)
+    }
+}
 #endif

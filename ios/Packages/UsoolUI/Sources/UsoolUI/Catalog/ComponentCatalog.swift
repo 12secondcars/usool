@@ -45,6 +45,7 @@ public struct ComponentCatalog: View {
         case prayerTimeCard = "PrayerTimeCard"
         case qiblahDial = "QiblahDial"
         case qiblahStats = "QiblahStats"
+        case qiblahMiniCard = "QiblahMiniCard"
 
         var id: String { rawValue }
     }
@@ -141,6 +142,7 @@ private struct CatalogPageView: View {
         case .prayerTimeCard: PrayerTimeCardCatalogPage()
         case .qiblahDial: QiblahDialCatalogPage()
         case .qiblahStats: QiblahStatsCatalogPage()
+        case .qiblahMiniCard: QiblahMiniCardCatalogPage()
         }
     }
 }
