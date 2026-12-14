@@ -120,6 +120,27 @@ struct RenderedPixels {
         return bands
     }
 
+    /// How many pixels in the four corner squares (`cornerSize` points a side) are covered in one picture and bare in
+    /// the other, against black. Two shapes with the same corners differ by a few anti-aliased pixels at most.
+    func cornerDifference(from other: RenderedPixels, cornerSize: CGFloat) -> Int {
+        let black = Colour(red: 0, green: 0, blue: 0)
+        let side = Int(cornerSize * CGFloat(scale))
+        guard pixels.width == other.pixels.width, pixels.height == other.pixels.height else { return Int.max }
+        var differing = 0
+        for rowStart in [0, pixels.height - side] {
+            for columnStart in [0, pixels.width - side] {
+                for row in rowStart..<(rowStart + side) {
+                    for column in columnStart..<(columnStart + side)
+                    where isInk(column: column, row: row, against: black)
+                        != other.isInk(column: column, row: row, against: black) {
+                        differing += 1
+                    }
+                }
+            }
+        }
+        return differing
+    }
+
     /// Share of pixels (0 to 1) that are not `background`, compared with another rendering of the same size.
     func differingShare(from other: RenderedPixels) -> Double {
         pixels.differingShare(from: other.pixels)
