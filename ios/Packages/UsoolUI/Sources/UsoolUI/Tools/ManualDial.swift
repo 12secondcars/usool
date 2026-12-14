@@ -1,15 +1,32 @@
 import SwiftUI
 import UsoolDesign
 
+/// Sizes shared by the system slider and the snapshot stand-in, so the two are the same height.
+enum ManualDialMetrics {
+    /// The slider row is a 44 pt target.
+    static var rowHeight: CGFloat { 44 }
+    static var thumbSize: CGFloat { 28 }
+    static var thumbBorder: CGFloat { 2 }
+    static var trackHeight: CGFloat { UsoolSpace.scale[3] }
+    static var labelSpacing: CGFloat { UsoolSpace.scale[3] }
+    static var horizontalPadding: CGFloat { UsoolSpace.scale[7] }
+    static var verticalPadding: CGFloat { UsoolSpace.scale[6] }
+    static var disabledOpacity: Double { 0.5 }
+}
+
 /// "No compass here? Turn the dial to try it": a slider from 0 to 359 degrees for phones with no compass, so the
 /// rose can still be tried. The value is an input and every change goes out through `onChange`; the dial keeps no
 /// heading of its own.
 ///
-/// VoiceOver treats the card as one adjustable element: swipe up for 5 degrees more, down for 5 less, and it hears
-/// "Facing 55 degrees". The value stops at 0 and 359; it does not wrap.
+/// The control is the system `Slider`, so it takes keyboard focus and arrow keys (Full Keyboard Access, Switch
+/// Control), VoiceOver's drag and Voice Control. VoiceOver hears the label, then "Facing 55 degrees", and a swipe up
+/// or down moves 5 degrees (`accessibilityAdjustableAction` replaces the slider's own one-degree step and its
+/// percentage value, so nothing is said twice). The value stops at 0 and 359; it does not wrap.
 public struct ManualDial: View {
     let degrees: Double
     private let onChange: (Double) -> Void
+    /// ImageRenderer cannot draw a `Slider` (it shows a placeholder), so snapshots draw a stand-in of the same size.
+    let drawsStaticSlider: Bool
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.locale) private var locale
 
@@ -19,19 +36,18 @@ public struct ManualDial: View {
     static let sliderStep = 1.0
     /// One swipe of the VoiceOver adjustable action.
     static let adjustableStep = 5.0
-    /// The slider row is a 44 pt target.
-    static var sliderMinimumHeight: CGFloat { 44 }
-    static var thumbSize: CGFloat { 28 }
-    private static var thumbBorder: CGFloat { 2 }
-    private static var trackHeight: CGFloat { UsoolSpace.scale[3] }
-    private static var disabledOpacity: Double { 0.5 }
 
     /// - Parameters:
     ///   - degrees: the heading the dial shows, 0 to 359.
     ///   - onChange: receives the new heading when it moves.
     public init(degrees: Double, onChange: @escaping (Double) -> Void) {
+        self.init(degrees: degrees, onChange: onChange, drawsStaticSlider: false)
+    }
+
+    init(degrees: Double, onChange: @escaping (Double) -> Void, drawsStaticSlider: Bool) {
         self.degrees = degrees
         self.onChange = onChange
+        self.drawsStaticSlider = drawsStaticSlider
     }
 
     static func clamped(_ value: Double) -> Double { min(max(value, range.lowerBound), range.upperBound) }
@@ -59,63 +75,59 @@ public struct ManualDial: View {
         return String(localized: "Facing \(number) degrees", bundle: .module, locale: locale)
     }
 
-    /// The degrees under a touch at `position` on a track `width` wide. The thumb's centre travels from half a thumb
-    /// in from the left to half a thumb in from the right, so a touch at either end reads 0 or 359.
-    static func value(atPosition position: CGFloat, trackWidth width: CGFloat) -> Double {
-        let travel = max(width - thumbSize, 1)
-        let fraction = min(max(Double((position - thumbSize / 2) / travel), 0), 1)
-        let raw = range.lowerBound + fraction * (range.upperBound - range.lowerBound)
-        return clamped((raw / sliderStep).rounded() * sliderStep)
+    private var binding: Binding<Double> {
+        Binding(get: { degrees }, set: { onChange($0) })
     }
 
-    static func fraction(of value: Double) -> Double {
-        (clamped(value) - range.lowerBound) / (range.upperBound - range.lowerBound)
-    }
-
-    /// The slider is drawn here (a system `Slider` is a UIKit control and does not render in snapshots): a track, the
-    /// part of it already passed in green, and a thumb. A touch or a drag anywhere on the 44 pt row sets the value.
     private var slider: some View {
+        Group {
+            if drawsStaticSlider {
+                standIn
+            } else {
+                Slider(value: binding, in: Self.range, step: Self.sliderStep)
+                    .tint(UsoolColor.Green.s700)
+            }
+        }
+        .frame(height: ManualDialMetrics.rowHeight)
+        .accessibilityLabel(Text(verbatim: labelText))
+        .accessibilityValue(Text(verbatim: valueText(locale: locale)))
+        .accessibilityAdjustableAction { direction in adjust(direction, isEnabled: isEnabled) }
+    }
+
+    /// The same track and thumb as the system slider, for snapshots.
+    private var standIn: some View {
         GeometryReader { proxy in
-            let travel = max(proxy.size.width - Self.thumbSize, 1)
-            let offset = travel * Self.fraction(of: degrees)
+            let travel = max(proxy.size.width - ManualDialMetrics.thumbSize, 1)
+            let fraction = (Self.clamped(degrees) - Self.range.lowerBound)
+                / (Self.range.upperBound - Self.range.lowerBound)
+            let offset = travel * fraction
             ZStack(alignment: .leading) {
-                Capsule().fill(UsoolColor.Border.radioOff).frame(height: Self.trackHeight)
+                Capsule().fill(UsoolColor.Border.radioOff).frame(height: ManualDialMetrics.trackHeight)
                 Capsule().fill(UsoolColor.Green.s700)
-                    .frame(width: Self.thumbSize / 2 + offset, height: Self.trackHeight)
+                    .frame(width: ManualDialMetrics.thumbSize / 2 + offset, height: ManualDialMetrics.trackHeight)
                 Circle().fill(UsoolColor.Surface.card)
-                    .overlay(Circle().strokeBorder(UsoolColor.Green.s700, lineWidth: Self.thumbBorder))
-                    .frame(width: Self.thumbSize, height: Self.thumbSize)
+                    .overlay(Circle().strokeBorder(UsoolColor.Green.s700, lineWidth: ManualDialMetrics.thumbBorder))
+                    .frame(width: ManualDialMetrics.thumbSize, height: ManualDialMetrics.thumbSize)
                     .offset(x: offset)
             }
             .frame(maxHeight: .infinity)
-            .contentShape(Rectangle())
-            .gesture(
-                DragGesture(minimumDistance: 0).onChanged { drag in
-                    let next = Self.value(atPosition: drag.location.x, trackWidth: proxy.size.width)
-                    if next != degrees { onChange(next) }
-                }
-            )
         }
-        .frame(height: Self.sliderMinimumHeight)
     }
 
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: UsoolRadius.l, style: .continuous)
-        VStack(alignment: .leading, spacing: UsoolSpace.scale[3]) {
+        VStack(alignment: .leading, spacing: ManualDialMetrics.labelSpacing) {
+            // The slider carries the label for VoiceOver; the visible one is not read a second time.
             UsoolText(verbatim: labelText, style: .caption, weight: .bold)
+                .accessibilityHidden(true)
             slider
         }
-        .padding(.horizontal, UsoolSpace.scale[7])
-        .padding(.vertical, UsoolSpace.scale[6])
+        .padding(.horizontal, ManualDialMetrics.horizontalPadding)
+        .padding(.vertical, ManualDialMetrics.verticalPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(shape.fill(UsoolColor.Surface.card))
         .overlay(shape.strokeBorder(UsoolColor.Border.default, lineWidth: 1))
-        .usoolFocusRing(shape)
-        .opacity(isEnabled ? 1 : Self.disabledOpacity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: labelText))
-        .accessibilityValue(Text(verbatim: valueText(locale: locale)))
-        .accessibilityAdjustableAction { direction in adjust(direction, isEnabled: isEnabled) }
+        .opacity(isEnabled ? 1 : ManualDialMetrics.disabledOpacity)
     }
 }
 
