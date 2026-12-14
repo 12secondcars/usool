@@ -77,11 +77,13 @@ struct UsoolButtonChrome<Label: View>: View {
     let isPressed: Bool
     let isEnabled: Bool
     @ViewBuilder let label: Label
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var environmentEnabled
 
     private static var horizontalPadding: CGFloat { 24 }
 
     var body: some View {
+        // An ancestor's `.disabled` counts too, so a fixed-state face drawn inside one shows the disabled look.
+        let isEnabled = isEnabled && environmentEnabled
         label
             .padding(.horizontal, Self.horizontalPadding)
             .padding(.vertical, UsoolSpace.scale[6])
@@ -92,20 +94,13 @@ struct UsoolButtonChrome<Label: View>: View {
             .overlay {
                 if let border = variant.border { Capsule().strokeBorder(border, lineWidth: 1) }
             }
-            .contentShape(Capsule())
-            .usoolFocusRing(Capsule())
-            .opacity(UsoolButtonStyle.opacity(isPressed: isPressed, isEnabled: isEnabled))
-            .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
+            .usoolPressable(shape: Capsule(), isPressed: isPressed, isEnabled: isEnabled)
     }
 }
 
 struct UsoolButtonStyle: ButtonStyle {
     let variant: UsoolButton.Variant
     @Environment(\.isEnabled) private var isEnabled
-
-    static func opacity(isPressed: Bool, isEnabled: Bool) -> Double {
-        isEnabled && isPressed ? UsoolMotion.pressOpacity : 1
-    }
 
     func makeBody(configuration: Configuration) -> some View {
         UsoolButtonChrome(variant: variant, isPressed: configuration.isPressed, isEnabled: isEnabled) {
@@ -137,7 +132,7 @@ private struct ButtonTitle: View {
     var body: some View {
         UsoolText(
             title, style: variant.textStyle, weight: .bold,
-            color: variant.foreground(isEnabled: isEnabled ?? environmentEnabled), alignment: .center
+            color: variant.foreground(isEnabled: (isEnabled ?? true) && environmentEnabled), alignment: .center
         )
     }
 }

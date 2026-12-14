@@ -54,9 +54,59 @@ struct UsoolButtonTests {
         #expect(UsoolButton.Variant.primary.height == 56)
         #expect(UsoolButton.Variant.secondary.height == 44)
         #expect(UsoolButton.Variant.ghost.height >= 44)
-        #expect(UsoolButtonStyle.opacity(isPressed: true, isEnabled: true) == 0.82)
-        #expect(UsoolButtonStyle.opacity(isPressed: false, isEnabled: true) == 1)
-        #expect(UsoolButtonStyle.opacity(isPressed: false, isEnabled: false) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: true, isEnabled: true) == 0.82)
+        #expect(UsoolPressFade.opacity(isPressed: false, isEnabled: true) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: false, isEnabled: false) == 1)
+    }
+
+    /// The prototype's `button:active{opacity:.82}` fades the whole control as one layer: the fill and the label
+    /// are each the unpressed colour blended at 0.82 over the canvas, and the label is not tinted twice.
+    @Test func aPressedPrimaryButtonFadesAsOneLayer() throws {
+        let canvas = PixelProbe.RGB(UsoolColor.Surface.canvas)
+        let view = UsoolButtonBody(title: "Continue", variant: .primary, isPressed: true, isEnabled: true)
+            .padding(20)
+        let probe = try #require(PixelProbe(view))
+        let fill = PixelProbe.RGB(UsoolColor.Green.s700).blended(UsoolMotion.pressOpacity, over: canvas)
+        #expect(probe.color(x: 40, y: 48).isClose(to: fill), "fill drew \(probe.color(x: 40, y: 48)), want \(fill)")
+        // The label is white on green: the brightest pixel inside the button is the label's core.
+        let label = try #require(brightestPixel(in: probe, x: 120..<280, y: 30..<66))
+        let wantLabel = PixelProbe.RGB(UsoolColor.Text.onDark).blended(UsoolMotion.pressOpacity, over: canvas)
+        #expect(label.isClose(to: wantLabel), "label drew \(label), want \(wantLabel)")
+    }
+
+    @Test func aPressedButtonLeavesNoDarkerEdge() throws {
+        let canvas = PixelProbe.RGB(UsoolColor.Surface.canvas)
+        let view = UsoolButtonBody(title: "Not now", variant: .secondary, isPressed: true, isEnabled: true).padding(20)
+        let probe = try #require(PixelProbe(view))
+        // Secondary has a 1 pt border on a white fill. As one faded layer the border is the border colour at 0.82.
+        let border = PixelProbe.RGB(UsoolColor.Border.default).blended(UsoolMotion.pressOpacity, over: canvas)
+        let edge = probe.color(x: 201, y: 20.5)
+        #expect(edge.isClose(to: border, tolerance: 3), "edge drew \(edge), want \(border)")
+    }
+
+    @Test func aButtonInsideDisabledDrawsItsDisabledState() throws {
+        let canvas = PixelProbe.RGB(UsoolColor.Surface.canvas)
+        let view = UsoolButtonBody(title: "Continue", variant: .primary, isPressed: true, isEnabled: true)
+            .disabled(true)
+            .padding(20)
+        let probe = try #require(PixelProbe(view))
+        let want = PixelProbe.RGB(UsoolButton.Variant.disabledFill)
+        #expect(probe.color(x: 40, y: 48) == want, "drew \(probe.color(x: 40, y: 48)), want \(want) not faded over \(canvas)")
+        let live = try #require(PixelProbe(UsoolButton("Continue", action: {}).disabled(true).padding(20)))
+        #expect(live.color(x: 40, y: 48) == want)
+    }
+
+    private func brightestPixel(in probe: PixelProbe, x: Range<Int>, y: Range<Int>) -> PixelProbe.RGB? {
+        var best: PixelProbe.RGB?
+        for py in y {
+            for px in x {
+                let color = probe.color(x: CGFloat(px), y: CGFloat(py))
+                if best == nil || color.red + color.green + color.blue > best!.red + best!.green + best!.blue {
+                    best = color
+                }
+            }
+        }
+        return best
     }
 
     @Test func disabledIsGreyWithMutedTextAndStillMeetsContrast() {

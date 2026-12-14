@@ -89,7 +89,6 @@ struct ChipChrome<Label: View>: View {
     let isPressed: Bool
     let isEnabled: Bool
     @ViewBuilder let label: Label
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: UsoolRadius.xl, style: .continuous)
@@ -103,10 +102,7 @@ struct ChipChrome<Label: View>: View {
                     ChipPalette.border(school: school, isSelected: isSelected, isEnabled: isEnabled), lineWidth: 1
                 )
             )
-            .contentShape(shape)
-            .usoolFocusRing(shape)
-            .opacity(ChipStyle.opacity(isPressed: isPressed, isEnabled: isEnabled))
-            .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
+            .usoolPressable(shape: shape, isPressed: isPressed, isEnabled: isEnabled)
     }
 }
 
@@ -114,10 +110,6 @@ struct ChipStyle: ButtonStyle {
     let school: TagSchool?
     let isSelected: Bool
     let isEnabled: Bool
-
-    static func opacity(isPressed: Bool, isEnabled: Bool) -> Double {
-        isEnabled && isPressed ? UsoolMotion.pressOpacity : 1
-    }
 
     func makeBody(configuration: Configuration) -> some View {
         ChipChrome(school: school, isSelected: isSelected, isPressed: configuration.isPressed, isEnabled: isEnabled) {

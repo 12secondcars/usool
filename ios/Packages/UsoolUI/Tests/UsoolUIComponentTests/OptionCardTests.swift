@@ -104,8 +104,8 @@ struct OptionCardTests {
     }
 
     @Test func pressedDimsTo082OnlyWhenEnabled() {
-        #expect(OptionCardStyle.opacity(isPressed: true, isEnabled: true) == 0.82)
-        #expect(OptionCardStyle.opacity(isPressed: false, isEnabled: true) == 1)
-        #expect(OptionCardStyle.opacity(isPressed: true, isEnabled: false) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: true, isEnabled: true) == 0.82)
+        #expect(UsoolPressFade.opacity(isPressed: false, isEnabled: true) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: true, isEnabled: false) == 1)
     }
 }

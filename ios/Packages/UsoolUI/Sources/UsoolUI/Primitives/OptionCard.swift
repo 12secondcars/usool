@@ -128,7 +128,6 @@ struct OptionCardChrome<Label: View>: View {
     let isPressed: Bool
     let isEnabled: Bool
     @ViewBuilder let label: Label
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: UsoolRadius.l, style: .continuous)
@@ -143,20 +142,13 @@ struct OptionCardChrome<Label: View>: View {
                     lineWidth: OptionCardPalette.borderWidth(isSelected: isSelected, isEnabled: isEnabled)
                 )
             )
-            .contentShape(shape)
-            .usoolFocusRing(shape)
-            .opacity(OptionCardStyle.opacity(isPressed: isPressed, isEnabled: isEnabled))
-            .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
+            .usoolPressable(shape: shape, isPressed: isPressed, isEnabled: isEnabled)
     }
 }
 
 struct OptionCardStyle: ButtonStyle {
     let isSelected: Bool
     let isEnabled: Bool
-
-    static func opacity(isPressed: Bool, isEnabled: Bool) -> Double {
-        isEnabled && isPressed ? UsoolMotion.pressOpacity : 1
-    }
 
     func makeBody(configuration: Configuration) -> some View {
         OptionCardChrome(isSelected: isSelected, isPressed: configuration.isPressed, isEnabled: isEnabled) {

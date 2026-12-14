@@ -163,8 +163,8 @@ struct ChipTests {
     }
 
     @Test func pressedDimsTo082OnlyWhenEnabled() {
-        #expect(ChipStyle.opacity(isPressed: true, isEnabled: true) == 0.82)
-        #expect(ChipStyle.opacity(isPressed: false, isEnabled: true) == 1)
-        #expect(ChipStyle.opacity(isPressed: true, isEnabled: false) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: true, isEnabled: true) == 0.82)
+        #expect(UsoolPressFade.opacity(isPressed: false, isEnabled: true) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: true, isEnabled: false) == 1)
     }
 }
