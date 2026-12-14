@@ -83,4 +83,35 @@ struct MentorCardCatalogPage: View {
         )
     }
 }
+
+struct NearYouListCatalogPage: View {
+    private var rows: [NearYouList.Row] {
+        [
+            NearYouList.Row(
+                id: "jumuah", kind: .fridayPrayer, title: Samples.resource(Samples.circleNearYouJumuah),
+                name: Samples.syntheticPartnerName, time: Samples.syntheticJumuahTime
+            ),
+            NearYouList.Row(
+                id: "circle", kind: .newMuslimCircle, title: Samples.resource(Samples.circleNearYouCircle),
+                name: Samples.syntheticPartnerName, time: Samples.syntheticCircleTime
+            ),
+        ]
+    }
+
+    private var emptyState: EmptyState {
+        EmptyState(
+            systemImage: "person.3", title: Samples.resource(Samples.emptyCircleNoPartnersTitle),
+            message: Samples.resource(Samples.emptyCircleNoPartnersBody)
+        )
+    }
+
+    var body: some View {
+        NearYouList(heading: Samples.resource(Samples.circleNearYouTitle), rows: rows, emptyState: emptyState)
+        NearYouList(
+            heading: Samples.resource(Samples.circleNearYouTitle), rows: rows, emptyState: emptyState,
+            onSelect: { _ in }
+        )
+        NearYouList(heading: Samples.resource(Samples.circleNearYouTitle), rows: [], emptyState: emptyState)
+    }
+}
 #endif

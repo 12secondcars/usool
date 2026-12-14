@@ -48,6 +48,7 @@ public struct ComponentCatalog: View {
         case offlineBanner = "OfflineBanner"
         case skeleton = "Skeleton"
         case mentorCard = "MentorCard"
+        case nearYouList = "NearYouList"
 
         var id: String { rawValue }
     }
@@ -147,6 +148,7 @@ private struct CatalogPageView: View {
         case .offlineBanner: OfflineBannerCatalogPage()
         case .skeleton: SkeletonCatalogPage()
         case .mentorCard: MentorCardCatalogPage()
+        case .nearYouList: NearYouListCatalogPage()
         }
     }
 }
