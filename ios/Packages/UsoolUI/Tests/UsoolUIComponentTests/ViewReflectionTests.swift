@@ -9,7 +9,7 @@ struct ViewReflectionTests {
     private struct Custom: View {
         var body: some View {
             VStack {
-                Button(action: {}) { Color.clear }
+                Button {} label: { Color.clear }
                     .accessibilityLabel(Text(verbatim: "Label"))
                     .accessibilityValue(Text(verbatim: "Value"))
                     .accessibilityHint(Text(verbatim: "Hint"))
@@ -38,7 +38,7 @@ struct ViewReflectionTests {
     }
 
     @Test func aViewWithNoModifiersAppliesNothing() {
-        let plain = VStack { Text(verbatim: "a"); Button(action: {}) { Color.clear } }
+        let plain = VStack { Text(verbatim: "a"); Button {} label: { Color.clear } }
         let attachments = ViewReflection.attachments(in: plain)
         #expect(attachments.isEmpty)
         #expect(ViewReflection.texts(in: plain).allSatisfy { !$0.hiddenFromVoiceOver })

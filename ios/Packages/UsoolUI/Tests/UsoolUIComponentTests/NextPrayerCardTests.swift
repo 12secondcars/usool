@@ -64,7 +64,10 @@ struct NextPrayerCardTests {
     func tickWiring() {
         var toggled: [String] = []
         var notStarted: [String] = []
-        let sut = card(onToggle: { id, value in toggled.append("\(id):\(value)") }, onNotStartedTap: { notStarted.append($0) })
+        let sut = card(
+            onToggle: { id, value in toggled.append("\(id):\(value)") },
+            onNotStartedTap: { notStarted.append($0) }
+        )
         for tick in sut.tickViews { tick.trigger() }
         // Fajr and Zuhr are done (they report false), ʿAsr is next (true); Maghrib and ʿIshaʾ have not started,
         // so they never toggle and report through the not-started closure with their own id.
@@ -118,7 +121,7 @@ struct NextPrayerCardTests {
 
     // MARK: Five stops
 
-    @Test("A11Y-3 five prayers are five VoiceOver stops: each tick says its sentence and nothing printed under it is spoken")
+    @Test("A11Y-3 five prayers are five VoiceOver stops, and nothing printed under a tick is spoken")
     func fiveStopsInTheColumns() {
         let ticks = card().tickViews
         let columns = PrayerTickList(ticks: ticks, prayers: Samples.nextCardPrayers(), isStacked: false).columns
@@ -178,7 +181,8 @@ struct NextPrayerCardTests {
                     of: UsoolText(verbatim: prayer.name, style: .micro), width: nil, textSize: textSize
                 )
                 let time = LayoutMeasure.size(
-                    of: UsoolText(verbatim: prayer.time, style: .micro, weight: .regular), width: nil, textSize: textSize
+                    of: UsoolText(verbatim: prayer.time, style: .micro, weight: .regular), width: nil,
+                    textSize: textSize
                 )
                 let room = Self.widthOnSmallPhone - PrayerTick.hitSize - PrayerTickRow.gap
                 #expect(name.width <= room && time.width <= room, "\(prayer.name) at \(textSize)")

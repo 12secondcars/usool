@@ -34,7 +34,9 @@ struct TwoStyleTitle: View {
     /// The tracking `UsoolText` applies: the style's, and never below the floor that switches ligatures off.
     static func effectiveTracking(_ scaled: CGFloat) -> CGFloat { max(scaled, UsoolFont.ligatureFreeTracking) }
 
-    static func attributed(first: Run, second: Run, firstTracking: CGFloat, secondTracking: CGFloat) -> AttributedString {
+    static func attributed(
+        first: Run, second: Run, firstTracking: CGFloat, secondTracking: CGFloat
+    ) -> AttributedString {
         var one = AttributedString(first.text)
         one.font = UsoolFont.font(first.style, weight: first.weight)
         one.tracking = effectiveTracking(firstTracking)
@@ -47,7 +49,11 @@ struct TwoStyleTitle: View {
     }
 
     var body: some View {
-        Text(Self.attributed(first: first, second: second, firstTracking: firstTracking, secondTracking: secondTracking))
+        Text(
+            Self.attributed(
+                first: first, second: second, firstTracking: firstTracking, secondTracking: secondTracking
+            )
+        )
             .lineSpacing(lineSpacing)
             .fixedSize(horizontal: false, vertical: true)
     }

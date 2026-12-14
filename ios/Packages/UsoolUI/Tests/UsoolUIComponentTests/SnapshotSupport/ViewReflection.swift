@@ -54,7 +54,9 @@ enum ViewReflection {
     static func texts(in view: Any) -> [TextLeaf] {
         var found: [TextLeaf] = []
         walk(view, hidden: false) { node, hidden in
-            if let text = node as? Text { found.append(TextLeaf(string: strings(in: text).first ?? "", hiddenFromVoiceOver: hidden)) }
+            if let text = node as? Text {
+                found.append(TextLeaf(string: strings(in: text).first ?? "", hiddenFromVoiceOver: hidden))
+            }
         }
         return found
     }
@@ -92,7 +94,8 @@ enum ViewReflection {
                 }
             )
             var childHidden = hidden
-            if let modifier = children["modifier"], attachment(ofModifier: modifier, hiddenByAncestor: false)?.hidesSelf == true {
+            if let modifier = children["modifier"],
+               attachment(ofModifier: modifier, hiddenByAncestor: false)?.hidesSelf == true {
                 childHidden = true
             }
             if let modifier = children["modifier"] { visit(modifier, hidden) }
@@ -104,7 +107,9 @@ enum ViewReflection {
         if value is Text || value is Color || value is Image { return }
         if let view = value as? any View, !String(reflecting: type(of: view)).hasPrefix("SwiftUI.") {
             if let body = bodyOf(view) {
-                if intoBodies || depth == 0 { walk(body, hidden: hidden, intoBodies: intoBodies, depth: depth + 1, visit: visit) }
+                if intoBodies || depth == 0 {
+                    walk(body, hidden: hidden, intoBodies: intoBodies, depth: depth + 1, visit: visit)
+                }
                 return
             }
         }
@@ -134,7 +139,10 @@ enum ViewReflection {
         let name = String(describing: type(of: node))
         if name == "AccessibilityLabelStorage" { attachment.labels += texts(under: node); return }
         if name == "AccessibilityValueStorage" { attachment.values += texts(under: node); return }
-        if name.hasPrefix("AccessibilityPropertiesEntry<Array<Text>>") { attachment.hints += texts(under: node); return }
+        if name.hasPrefix("AccessibilityPropertiesEntry<Array<Text>>") {
+            attachment.hints += texts(under: node)
+            return
+        }
         // SwiftUI stores a (value, mask) pair; the first is what is set.
         if name == "AccessibilityNullableOptionSet<AccessibilityTraitSet>" {
             if let set = Mirror(reflecting: node).children.first?.value,
