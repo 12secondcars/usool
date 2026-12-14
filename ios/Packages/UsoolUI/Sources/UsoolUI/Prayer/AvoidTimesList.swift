@@ -2,13 +2,13 @@ import SwiftUI
 import UsoolDesign
 
 /// "Times to avoid voluntary prayer": a title and the spans it is given, each a label and a time span ("Sunrise,
-/// 7:29–7:44"). The list renders exactly the spans it is given, however many; nothing here knows there are three, or
-/// what they mean. Every word and every time is an input (the spans come from the prayer-times service, the words
-/// from the content), and the list says nothing about any school.
+/// 7:29–7:44"). The list renders exactly the spans it is given, however many (none draws nothing at all); nothing
+/// here knows there are three, or what they mean. Every word and every time is an input (the spans come from the
+/// prayer-times service, the words from the content), and the list says nothing about any school.
 ///
 /// VoiceOver: the title is a heading and each span is one element, the label then the caller's spoken span
-/// ("Sunrise, 7:29–7:44"), so a label is never separated from its span. Spans sit in equal columns while they all fit side by side and stack, one per line,
-/// when they do not (large text, a narrow phone).
+/// ("Sunrise, 7:29–7:44"), so a label is never separated from its span. Spans sit in equal columns while they all
+/// fit side by side and stack, one per line, when they do not (large text, a narrow phone).
 public struct AvoidTimesList: View {
     /// One span: its label and the time span as shown, and what VoiceOver says for the span.
     public struct Item: Equatable, Sendable {
@@ -62,11 +62,14 @@ public struct AvoidTimesList: View {
     }
 
     public var body: some View {
-        Card(Self.variant, compact: true) {
-            titleText
-            ViewThatFits(in: .horizontal) {
-                columnsRow
-                stackedRows
+        // No spans, nothing to say: the card and its title are not drawn.
+        if !items.isEmpty {
+            Card(Self.variant, compact: true) {
+                titleText
+                ViewThatFits(in: .horizontal) {
+                    columnsRow
+                    stackedRows
+                }
             }
         }
     }

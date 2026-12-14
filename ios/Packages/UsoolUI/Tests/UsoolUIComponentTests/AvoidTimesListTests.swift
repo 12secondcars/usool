@@ -168,4 +168,17 @@ struct AvoidTimesListTests {
         let card = LayoutMeasure.size(of: list, width: width + padding.leading + padding.trailing, textSize: textSize)
         #expect(card.width <= width + padding.leading + padding.trailing + 0.5)
     }
+
+    @Test("with no spans the list draws nothing: no card, no title, no size; one span draws the card")
+    func emptyListDrawsNothing() {
+        let none = list(count: 0)
+        let empty = LayoutMeasure.size(of: none, width: 335)
+        #expect(empty.width == 0 && empty.height == 0, "an empty list is \(empty)")
+        #expect(!ViewReflection.texts(in: none).contains { $0.string == Samples.avoidTitle })
+        // Positive control: the same measurement and the same reading see a list that has a span.
+        let one = list(count: 1)
+        let drawn = LayoutMeasure.size(of: one, width: 335)
+        #expect(drawn.height > 0 && drawn.width > 0)
+        #expect(ViewReflection.texts(in: one).contains { $0.string == Samples.avoidTitle })
+    }
 }
