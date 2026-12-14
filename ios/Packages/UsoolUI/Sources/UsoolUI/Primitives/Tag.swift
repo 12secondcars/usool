@@ -43,23 +43,38 @@ public struct Tag: View {
         }
     }
 
+    /// The two tag sizes in the frames. Standard is `padding: 4px 8px` (Home, Tour, Wudu; Path has `3px 7px`). The
+    /// imam tags in the Schools frame are `padding: 5px 10px; border-radius: 9px`. The scale has no 5 and no 9, so
+    /// the imam size takes the nearest tokens: 4 above and below (`scale[2]`; 5 is halfway between it and 6) and
+    /// radius 8 (`UsoolRadius.s`), with the frame's 10 at the sides (`scale[5]`).
+    public enum Size: Hashable, Sendable {
+        case standard, imam
+
+        var horizontalPadding: CGFloat { self == .imam ? UsoolSpace.scale[5] : UsoolSpace.scale[4] }
+        var verticalPadding: CGFloat { UsoolSpace.scale[2] }
+        var cornerRadius: CGFloat { UsoolRadius.s }
+    }
+
     private let content: Content
     private let variant: Variant
+    private let size: Size
 
     private enum Content {
         case key(LocalizedStringKey)
         case verbatim(String)
     }
 
-    public init(_ text: LocalizedStringKey, variant: Variant) {
+    public init(_ text: LocalizedStringKey, variant: Variant, size: Size = .standard) {
         self.content = .key(text)
         self.variant = variant
+        self.size = size
     }
 
     /// A label that is already a finished string (looked up in the String Catalog by the caller).
-    public init(verbatim text: String, variant: Variant) {
+    public init(verbatim text: String, variant: Variant, size: Size = .standard) {
         self.content = .verbatim(text)
         self.variant = variant
+        self.size = size
     }
 
     @ViewBuilder private var label: some View {
@@ -71,10 +86,10 @@ public struct Tag: View {
 
     public var body: some View {
         label
-            .padding(.horizontal, UsoolSpace.scale[4])
-            .padding(.vertical, UsoolSpace.scale[2])
+            .padding(.horizontal, size.horizontalPadding)
+            .padding(.vertical, size.verticalPadding)
             .background(
-                RoundedRectangle(cornerRadius: UsoolRadius.s, style: .continuous).fill(variant.fill)
+                RoundedRectangle(cornerRadius: size.cornerRadius, style: .continuous).fill(variant.fill)
             )
             .accessibilityElement(children: .combine)
     }
@@ -97,6 +112,17 @@ public struct Tag: View {
         Tag("Shafiʿi", variant: .school(.shafii))
         Tag("Hanbali", variant: .school(.hanbali))
         Tag("Not sure yet", variant: .school(.unsure))
+    }
+    .padding(20)
+    .background(UsoolColor.Surface.canvas)
+}
+
+#Preview("Imam size") {
+    VStack(alignment: .leading, spacing: 8) {
+        Tag("Hanafi", variant: .school(.hanafi), size: .imam)
+        Tag("Maliki", variant: .school(.maliki), size: .imam)
+        Tag("Shafiʿi", variant: .school(.shafii), size: .imam)
+        Tag("Hanbali", variant: .school(.hanbali), size: .imam)
     }
     .padding(20)
     .background(UsoolColor.Surface.canvas)
