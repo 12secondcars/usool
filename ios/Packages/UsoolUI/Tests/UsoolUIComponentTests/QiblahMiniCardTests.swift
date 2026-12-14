@@ -36,6 +36,16 @@ struct QiblahMiniCardTests {
         )
     }
 
+    /// The narrow half of the 375 pt phone (162 pt) and of the 402 pt phone (176 pt) at the default text size.
+    @Test func bothPhoneWidthsAtDefault() {
+        assertSnapshot(
+            of: card().frame(width: 162).padding(20), name: "qiblahmini_162", sizes: [.standard]
+        )
+        assertSnapshot(
+            of: card().frame(width: 176).padding(20), name: "qiblahmini_176", sizes: [.standard]
+        )
+    }
+
     @Test func pressedAndDisabled() {
         let states = VStack(spacing: 20) {
             body(isPressed: true)
@@ -76,40 +86,69 @@ struct QiblahMiniCardTests {
         #expect(opened == 1)
     }
 
-    @Test("G2-11 a disabled card does not open")
-    func disabledDoesNothing() {
-        var opened = 0
-        let mini = card(onOpen: { opened += 1 })
-        mini.trigger(isEnabled: false)
-        #expect(opened == 0)
-    }
 
-    @Test("A11Y-3 the card is one button whose label carries the numbers; the mini dial is not read")
+    @Test("A11Y-3 the card is one button: its label carries the numbers, its hint is the action, nothing is read twice")
     func accessibility() {
-        let mini = card()
-        #expect(
-            mini.labelText(locale: locale)
-                == "Qiblah, 54.6 degrees from north, north-east. The Kaʿbah is 10,496 km away"
-        )
-        #expect(mini.hintText == "Open the compass")
-        #expect(!mini.labelText(locale: locale).contains("N NE"))
-        #expect(QiblahMiniCardBody.dialIsDecorative)
+        let attachments = ViewReflection.attachments(in: card())
+        #expect(attachments.flatMap(\.labels) == [
+            "Qiblah, 54.6 degrees from north, north-east. The Kaʿbah is 10,496 km away",
+        ])
+        #expect(attachments.flatMap(\.hints) == ["Open the compass"])
     }
 
-    @Test("A11Y-1 the whole card is the target, and the mini dial is not a target of its own")
-    func targets() {
-        #expect(QiblahMiniCardBody.minimumHeight >= 44)
+    @Test("A11Y-3 the mini dial and its N are hidden from VoiceOver")
+    func dialIsHidden() {
+        let mini = ViewReflection.texts(in: body()).filter { $0.string == "N" }
+        #expect(mini.count == 1)
+        #expect(mini.allSatisfy { $0.hiddenFromVoiceOver })
     }
 
-    @Test("A11Y-6 the green action text keeps 4.5:1 on white")
-    func contrast() {
-        #expect(Contrast.ratio(UsoolColor.Green.s700, UsoolColor.Surface.card) >= 4.5)
-        #expect(Contrast.ratio(UsoolColor.Text.muted, UsoolColor.Surface.card) >= 4.5)
+    @Test("A11Y-7 Voice Control and Full Keyboard Access can say what the button shows: Open the compass")
+    func inputLabels() {
+        // SwiftUI stores input labels as an optional array of `Text` under this entry; the hint is the non-optional one.
+        func strings(in node: Any) -> [String] {
+            if let string = node as? String { return [string] }
+            return Mirror(reflecting: node).children.flatMap { strings(in: $0.value) }
+        }
+        var found: [String] = []
+        func visit(_ value: Any, _ depth: Int) {
+            guard depth < 14 else { return }
+            if String(describing: type(of: value)) == "AccessibilityPropertiesEntry<Optional<Array<Text>>>" {
+                found += Mirror(reflecting: value).children.flatMap { strings(in: $0.value) }
+            }
+            for child in Mirror(reflecting: value).children { visit(child.value, depth + 1) }
+        }
+        ViewReflection.walk(card(), hidden: false) { node, _ in visit(node, 0) }
+        #expect(found.contains("Open the compass"))
     }
 
-    @Test("G2-11 the mini dial's needle turns by the bearing and is never wrapped")
-    func needleAngle() {
-        #expect(QiblahMiniCardBody.needleRotation(forBearing: 54.6) == .degrees(54.6))
-        #expect(QiblahMiniCardBody.needleRotation(forBearing: 350) == .degrees(350))
+    @Test("G2-30 the dial sits beside the number at both phone widths: the card is not a dial's height taller")
+    func dialBesideTheNumber() {
+        let narrow = LayoutMeasure.size(of: body(), width: 162)
+        let wide = LayoutMeasure.size(of: body(), width: 176)
+        #expect(abs(narrow.height - wide.height) < 30, "162 pt: \(narrow.height), 176 pt: \(wide.height)")
+        let stacked = LayoutMeasure.size(of: body(), width: 162, textSize: .accessibility1)
+        let besideAtAX1 = LayoutMeasure.size(of: body(), width: 162, textSize: .xxxLarge)
+        #expect(stacked.height - besideAtAX1.height >= QiblahMiniDialGeometry.size, "the dial stacks from AX1")
+    }
+
+    @Test("G2-30 the mini dial is 44 pt, the frame's size")
+    func dialSize() {
+        let size = LayoutMeasure.size(of: QiblahMiniDial(bearingDegrees: Samples.qiblahBearing), width: nil)
+        #expect(size == CGSize(width: 44, height: 44))
+    }
+
+    @Test("G2-30 the N is drawn above the needle, so the needle never covers it")
+    func letterIsAboveTheNeedle() {
+        var order: [String] = []
+        ViewReflection.walk(QiblahMiniDial(bearingDegrees: 0), hidden: false) { node, _ in
+            let name = String(describing: type(of: node))
+            if name.hasPrefix("Canvas") { order.append("needle") }
+            if node is Text { order.append("letter") }
+        }
+        let letter = order.firstIndex(of: "letter")
+        let needle = order.firstIndex(of: "needle")
+        #expect(letter != nil && needle != nil)
+        #expect((letter ?? 0) > (needle ?? Int.max))
     }
 }

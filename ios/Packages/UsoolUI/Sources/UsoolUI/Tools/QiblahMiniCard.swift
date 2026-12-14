@@ -41,11 +41,7 @@ public struct QiblahMiniCard: View {
         return "\(bearing). \(distance)"
     }
 
-    /// Guarded here as well as by `.disabled`, so the rule holds wherever the card is hosted.
-    func trigger(isEnabled: Bool = true) {
-        guard isEnabled else { return }
-        onOpen()
-    }
+    func trigger() { onOpen() }
 
     public var body: some View {
         Button {
@@ -58,6 +54,8 @@ public struct QiblahMiniCard: View {
         )
         .accessibilityLabel(Text(verbatim: labelText(locale: locale)))
         .accessibilityHint(Text(verbatim: hintText))
+        // Voice Control and Full Keyboard Access say what the button shows.
+        .accessibilityInputLabels([actionText])
     }
 }
 
@@ -71,18 +69,14 @@ struct QiblahMiniCardBody: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
 
-    /// The little compass is a picture of the same numbers the text gives.
-    static var dialIsDecorative: Bool { true }
     /// The card is a tall target, never under 44 pt.
     static var minimumHeight: CGFloat { 44 }
-    /// 56 pt in the prototype's 44 pt frame would not hold a 12 pt N, so the dial is a little larger.
-    private static var dialSize: CGFloat { 52 }
-    /// The needle is shorter than the prototype's so its tip stays clear of the N.
-    private static var needleLength: CGFloat { dialSize * 0.26 }
-    private static var needleHalfWidth: CGFloat { dialSize * 0.09 }
     private static var disabledOpacity: Double { 0.5 }
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    static func needleRotation(forBearing degrees: Double) -> Angle { .degrees(degrees) }
+    /// The dial sits beside the number at every text size except the accessibility ones, where the text needs the
+    /// width and the dial goes above it. The width of the card does not decide: 162 pt and 176 pt lay out alike.
+    static func stacksDial(for size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
 
     static func bearingText(_ degrees: Double, locale: Locale) -> String {
         QiblahFormat.degrees(QiblahFormat.bearing(degrees, fractionDigits: 1), fractionDigits: 1, locale: locale)
@@ -108,17 +102,7 @@ struct QiblahMiniCardBody: View {
                     verbatim: String(localized: "Qiblah", bundle: .module), style: .kicker,
                     color: UsoolColor.Green.s700
                 )
-                // Beside the text when there is room; above it in the narrow half-width card.
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: UsoolSpace.scale[5]) {
-                        miniDial
-                        bearingLines
-                    }
-                    VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {
-                        miniDial
-                        bearingLines
-                    }
-                }
+                dialAndBearing
                 UsoolText(
                     verbatim: Self.distanceText(distanceKm, locale: locale), style: .micro, weight: .regular,
                     color: UsoolColor.Text.muted
@@ -135,6 +119,20 @@ struct QiblahMiniCardBody: View {
         .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
     }
 
+    @ViewBuilder private var dialAndBearing: some View {
+        if Self.stacksDial(for: dynamicTypeSize) {
+            VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {
+                QiblahMiniDial(bearingDegrees: bearingDegrees)
+                bearingLines
+            }
+        } else {
+            HStack(spacing: UsoolSpace.scale[5]) {
+                QiblahMiniDial(bearingDegrees: bearingDegrees)
+                bearingLines
+            }
+        }
+    }
+
     private var bearingLines: some View {
         VStack(alignment: .leading, spacing: 0) {
             UsoolText(
@@ -145,39 +143,60 @@ struct QiblahMiniCardBody: View {
                 color: UsoolColor.Text.muted
             )
         }
+        // The caption wraps under the number ("from north," / "NE") rather than widening the card.
+        .fixedSize(horizontal: false, vertical: true)
     }
+}
 
-    private var miniDial: some View {
+/// Where everything on the mini dial sits, in points, from the prototype's 44 by 44 frame (`Times.dc.html`): a ring of
+/// radius 20 (2 pt in from the edge), a needle 16 pt each way from the centre and 4 pt either side, and the N at the
+/// top. The N is 12 pt (the frame's 7 pt is under the 12 pt minimum).
+enum QiblahMiniDialGeometry {
+    static let size: CGFloat = 44
+    static let ringInset: CGFloat = 2
+    static let ringWidth: CGFloat = 1
+    static let needleLength: CGFloat = 16
+    static let needleHalfWidth: CGFloat = 4
+    /// The centre of the N, from the top of the dial.
+    static let letterCentreY: CGFloat = 7
+}
+
+/// The little compass: decoration that repeats the numbers beside it, so VoiceOver skips it.
+struct QiblahMiniDial: View {
+    let bearingDegrees: Double
+
+    private typealias Geometry = QiblahMiniDialGeometry
+
+    var body: some View {
         ZStack {
-            Circle().fill(UsoolColor.Surface.greenTint)
-            Circle().strokeBorder(UnitBlocks.silentColor, lineWidth: 1)
-            Text(verbatim: "N")
-                .font(UsoolFont.font(.micro))
-                .foregroundStyle(UsoolColor.Text.muted)
-                .frame(maxHeight: .infinity, alignment: .top)
-                .padding(.top, UsoolSpace.scale[1])
+            Circle().inset(by: Geometry.ringInset).fill(UsoolColor.Surface.greenTint)
+            Circle().inset(by: Geometry.ringInset).stroke(UnitBlocks.silentColor, lineWidth: Geometry.ringWidth)
             Canvas { context, size in
                 let centre = CGPoint(x: size.width / 2, y: size.height / 2)
                 var north = Path()
-                north.move(to: CGPoint(x: centre.x, y: centre.y - Self.needleLength))
-                north.addLine(to: CGPoint(x: centre.x + Self.needleHalfWidth, y: centre.y))
-                north.addLine(to: CGPoint(x: centre.x - Self.needleHalfWidth, y: centre.y))
+                north.move(to: CGPoint(x: centre.x, y: centre.y - Geometry.needleLength))
+                north.addLine(to: CGPoint(x: centre.x + Geometry.needleHalfWidth, y: centre.y))
+                north.addLine(to: CGPoint(x: centre.x - Geometry.needleHalfWidth, y: centre.y))
                 north.closeSubpath()
                 var tail = Path()
-                tail.move(to: CGPoint(x: centre.x, y: centre.y + Self.needleLength))
-                tail.addLine(to: CGPoint(x: centre.x - Self.needleHalfWidth, y: centre.y))
-                tail.addLine(to: CGPoint(x: centre.x + Self.needleHalfWidth, y: centre.y))
+                tail.move(to: CGPoint(x: centre.x, y: centre.y + Geometry.needleLength))
+                tail.addLine(to: CGPoint(x: centre.x - Geometry.needleHalfWidth, y: centre.y))
+                tail.addLine(to: CGPoint(x: centre.x + Geometry.needleHalfWidth, y: centre.y))
                 tail.closeSubpath()
                 context.fill(north, with: .color(UsoolColor.Brand.green))
                 context.fill(tail, with: .color(UnitBlocks.silentColor))
             }
-            .rotationEffect(Self.needleRotation(forBearing: bearingDegrees))
+            .rotationEffect(.degrees(bearingDegrees))
+            // After the needle, so the needle never covers it. It stays upright: north does not move.
+            Text(verbatim: "N")
+                .font(UsoolFont.font(.micro))
+                .foregroundStyle(UsoolColor.Text.muted)
+                .position(x: Geometry.size / 2, y: Geometry.letterCentreY)
         }
-        .frame(width: Self.dialSize, height: Self.dialSize)
+        .frame(width: Geometry.size, height: Geometry.size)
         // The N is a drawing: the dial does not grow with the text, so the letter stops before it would not fit.
         .dynamicTypeSize(...DynamicTypeSize.large)
-        // The text beside it has the same numbers; the picture adds nothing for VoiceOver.
-        .accessibilityHidden(Self.dialIsDecorative)
+        .accessibilityHidden(true)
     }
 }
 
