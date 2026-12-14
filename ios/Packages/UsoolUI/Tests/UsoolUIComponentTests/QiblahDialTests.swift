@@ -202,17 +202,84 @@ struct QiblahDialTests {
         #expect(!behind)
     }
 
-    @Test("A11Y-4 entering or leaving aligned is announced at once, whatever the interval")
-    func throttleAlignment() {
+    @Test("A11Y-4 a single entry into aligned after a quiet period is announced at once")
+    func throttleAlignmentAfterQuiet() {
         var throttle = QiblahAnnouncementThrottle()
         _ = ask(&throttle, .turning, 8)
-        let entered = ask(&throttle, .aligned, 3, at: 0.2)
+        let entered = ask(&throttle, .aligned, 3, at: 10)
         // Staying aligned while the heading wobbles is silent.
         let wobble = ask(&throttle, .aligned, -4, at: 30)
-        let left = ask(&throttle, .turning, 6, at: 30.1)
+        let left = ask(&throttle, .turning, 6, at: 60)
         #expect(entered)
         #expect(!wobble)
         #expect(left)
+    }
+
+    @Test("A11Y-4 a change into or out of aligned skips the 5 degree rule but not the 2 second spacing")
+    func throttleAlignmentKeepsTheSpacing() {
+        var throttle = QiblahAnnouncementThrottle()
+        _ = ask(&throttle, .turning, 8)
+        let tooSoon = ask(&throttle, .aligned, 3, at: 0.2)
+        let held = throttle.heldDelay(at: start.addingTimeInterval(0.2))
+        let afterTwo = ask(&throttle, .aligned, 3, at: 2)
+        #expect(!tooSoon)
+        #expect(held != nil && abs((held ?? 0) - 1.8) < 0.0001)
+        #expect(afterTwo)
+    }
+
+    @Test("A11Y-4 the spacing is measured from the last announcement spoken, not from the last reading")
+    func throttleSpacingFromTheLastSpoken() {
+        var throttle = QiblahAnnouncementThrottle()
+        _ = ask(&throttle, .turning, 8)
+        let entered = ask(&throttle, .aligned, 3, at: 2)
+        let tooSoon = ask(&throttle, .turning, 8, at: 3.9)
+        let onTime = ask(&throttle, .turning, 8, at: 4)
+        #expect(entered)
+        #expect(!tooSoon)
+        #expect(onTime)
+    }
+
+    @Test("A11Y-4 aligned and turning swapping every 0.25 s for 4 s gives 2 announcements, then the last state")
+    func throttleEdgeJitter() {
+        var throttle = QiblahAnnouncementThrottle()
+        var spoken: [QiblahDial.Status] = []
+        var lastStatus = QiblahDial.Status.off
+        for step in 0...16 {
+            lastStatus = step.isMultiple(of: 2) ? .turning : .aligned
+            let turn = lastStatus == .turning ? 8.0 : 3.0
+            if ask(&throttle, lastStatus, turn, at: Double(step) * 0.25) { spoken.append(lastStatus) }
+        }
+        #expect(spoken.count <= 2)
+        // No new reading comes; the view waits out the remainder and asks again with the same reading.
+        let end = start.addingTimeInterval(4)
+        let wait = throttle.heldDelay(at: end)
+        #expect(wait != nil)
+        let final = throttle.shouldAnnounce(status: lastStatus, turnDegrees: 8, at: end.addingTimeInterval(wait ?? 0))
+        if final { spoken.append(lastStatus) }
+        #expect(spoken.last == lastStatus)
+        #expect(throttle.heldDelay(at: end.addingTimeInterval(wait ?? 0)) == nil)
+    }
+
+    @Test("A11Y-4 a held change that reverts before it is spoken is dropped, so nothing is said twice")
+    func throttleRevertedChangeIsDropped() {
+        var throttle = QiblahAnnouncementThrottle()
+        _ = ask(&throttle, .turning, 8)
+        _ = ask(&throttle, .aligned, 3, at: 0.5)
+        #expect(throttle.heldDelay(at: start.addingTimeInterval(0.5)) != nil)
+        let back = ask(&throttle, .turning, 8, at: 1)
+        #expect(!back)
+        #expect(throttle.heldDelay(at: start.addingTimeInterval(1)) == nil)
+    }
+
+    @Test("A11Y-4 nothing is held when nothing is waiting, and turning the compass off drops a held change")
+    func throttleNothingHeld() {
+        var throttle = QiblahAnnouncementThrottle()
+        #expect(throttle.heldDelay(at: start) == nil)
+        _ = ask(&throttle, .turning, 8)
+        #expect(throttle.heldDelay(at: start.addingTimeInterval(0.1)) == nil)
+        _ = ask(&throttle, .aligned, 3, at: 0.5)
+        _ = ask(&throttle, .off, 0, at: 0.6)
+        #expect(throttle.heldDelay(at: start.addingTimeInterval(0.6)) == nil)
     }
 
     @Test("A11Y-4 turning the compass off forgets the last reading, so the next one is announced")

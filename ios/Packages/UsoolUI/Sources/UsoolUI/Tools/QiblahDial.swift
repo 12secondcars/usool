@@ -12,8 +12,9 @@ import UsoolDesign
 /// - Aligned is a ring, a tint and the words "You're facing the qiblah", so colour is never the only signal, and a
 ///   success haptic fires once when the state is entered.
 /// - VoiceOver hears one element, "Compass. The qiblah is 54.6 degrees from north. Turn right 12°". Changes are
-///   announced through `QiblahAnnouncementThrottle`: at most one every 2 seconds and only when the turn has moved by
-///   5 degrees or more, except that entering or leaving aligned is spoken at once.
+///   announced through `QiblahAnnouncementThrottle`: never more than one every 2 seconds, and only when the turn has
+///   moved by 5 degrees or more, except that entering or leaving aligned skips the 5 degrees. A change into or out of
+///   aligned that comes too soon is held and spoken when the 2 seconds are up, so the last state is always said.
 public struct QiblahDial: View {
     /// What the compass is doing.
     public enum Status: Equatable, Sendable {
@@ -34,6 +35,7 @@ public struct QiblahDial: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
     @State private var throttle = QiblahAnnouncementThrottle()
+    @State private var held: HeldAnnouncement?
 
     /// - Parameters:
     ///   - status: off, turning or aligned.
@@ -126,6 +128,31 @@ public struct QiblahDial: View {
         let turnDegrees: Double
     }
 
+    /// A change into or out of aligned that was too soon to speak, and how long until it may be.
+    private struct HeldAnnouncement: Equatable {
+        let reading: Reading
+        let delay: TimeInterval
+    }
+
+    private var reading: Reading { Reading(status: status, turnDegrees: turnDegrees) }
+
+    private func announce(_ reading: Reading) {
+        if throttle.shouldAnnounce(status: reading.status, turnDegrees: reading.turnDegrees, at: now()) {
+            held = nil
+            AccessibilityNotification.Announcement(statusText).post()
+        } else {
+            held = throttle.heldDelay(at: now()).map { HeldAnnouncement(reading: reading, delay: $0) }
+        }
+    }
+
+    /// Waits out the rest of the 2 seconds and asks again with the reading that is current by then.
+    private func speakHeld() async {
+        guard let held else { return }
+        try? await Task.sleep(for: .seconds(held.delay))
+        guard !Task.isCancelled else { return }
+        announce(reading)
+    }
+
     // MARK: Body
 
     public var body: some View {
@@ -143,11 +170,8 @@ public struct QiblahDial: View {
         }
         .frame(maxWidth: .infinity)
         .sensoryFeedback(.success, trigger: status) { old, new in Self.entersAligned(from: old, to: new) }
-        .onChange(of: Reading(status: status, turnDegrees: turnDegrees)) { _, reading in
-            if throttle.shouldAnnounce(status: reading.status, turnDegrees: reading.turnDegrees, at: now()) {
-                AccessibilityNotification.Announcement(statusText).post()
-            }
-        }
+        .onChange(of: reading) { _, new in announce(new) }
+        .task(id: held) { await speakHeld() }
     }
 
     private var dial: some View {

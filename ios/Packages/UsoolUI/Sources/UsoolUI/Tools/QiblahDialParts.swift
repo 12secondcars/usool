@@ -29,49 +29,63 @@ enum QiblahDialGeometry {
     static var centreTextWidth: CGFloat { (letterRadius - UsoolSpace.scale[7]) * 2 }
 }
 
-/// When to speak the dial's status to VoiceOver. A compass changes many times a second; speaking each change would
-/// bury everything else. The rule (G3-12, QA §4.4):
+/// When to speak the dial's status to VoiceOver. A compass changes many times a second, and the domain's alignment
+/// threshold is hard, so a heading at the edge of it flips the state several times a second; speaking each change
+/// would cut VoiceOver off. The rule (ARCHITECTURE §5.3, G3-12): at most one announcement every 2 seconds, with no
+/// exception.
 /// - the compass off says nothing and forgets the last reading;
 /// - the first reading after that is spoken;
-/// - entering or leaving aligned is spoken at once, whatever came before, and staying aligned is silent;
-/// - otherwise at most one announcement every 2 seconds, and only when the turn is 5 degrees or more away (the
-///   short way round) from the turn that was last spoken.
+/// - entering or leaving aligned skips the 5 degree rule but keeps the 2 seconds, measured from the last announcement
+///   spoken. One that comes too soon is held, not lost: `heldDelay(at:)` says how long to wait, and asking again then
+///   with the same reading speaks it, so the final state is always said. A held change that reverts first is dropped;
+/// - staying aligned is silent;
+/// - otherwise one announcement per 2 seconds, and only when the turn is 5 degrees or more away (the short way round)
+///   from the turn that was last spoken.
 struct QiblahAnnouncementThrottle: Equatable {
     static let minimumInterval: TimeInterval = 2
     static let minimumChangeDegrees = 5.0
 
     private var lastSpokenAt: Date?
     private var lastSpokenTurn: Double?
-    private var lastStatus: QiblahDial.Status?
+    private var lastSpokenStatus: QiblahDial.Status?
+    private var latestStatus: QiblahDial.Status?
 
     mutating func shouldAnnounce(status: QiblahDial.Status, turnDegrees: Double, at now: Date) -> Bool {
         guard status != .off else {
             self = QiblahAnnouncementThrottle()
             return false
         }
-        let previousStatus = lastStatus
-        lastStatus = status
-        guard let previousStatus, let lastSpokenAt, let lastSpokenTurn else {
-            speak(turn: turnDegrees, at: now)
+        latestStatus = status
+        guard let lastSpokenStatus, let lastSpokenAt, let lastSpokenTurn else {
+            speak(status: status, turn: turnDegrees, at: now)
             return true
         }
-        if (previousStatus == .aligned) != (status == .aligned) {
-            speak(turn: turnDegrees, at: now)
+        let spaced = now.timeIntervalSince(lastSpokenAt) >= Self.minimumInterval
+        if (lastSpokenStatus == .aligned) != (status == .aligned) {
+            guard spaced else { return false }
+            speak(status: status, turn: turnDegrees, at: now)
             return true
         }
         // Staying aligned says the same words again and again; the haptic and the first announcement were enough.
-        if previousStatus == .aligned { return false }
+        if status == .aligned { return false }
         let change = Self.shortestDifference(turnDegrees, lastSpokenTurn)
-        guard now.timeIntervalSince(lastSpokenAt) >= Self.minimumInterval, change >= Self.minimumChangeDegrees else {
-            return false
-        }
-        speak(turn: turnDegrees, at: now)
+        guard spaced, change >= Self.minimumChangeDegrees else { return false }
+        speak(status: status, turn: turnDegrees, at: now)
         return true
     }
 
-    private mutating func speak(turn: Double, at now: Date) {
+    /// How long until a change into or out of aligned that was held back can be spoken, or nil when none is waiting.
+    func heldDelay(at now: Date) -> TimeInterval? {
+        guard let latestStatus, let lastSpokenStatus, let lastSpokenAt,
+              (lastSpokenStatus == .aligned) != (latestStatus == .aligned)
+        else { return nil }
+        return max(Self.minimumInterval - now.timeIntervalSince(lastSpokenAt), 0)
+    }
+
+    private mutating func speak(status: QiblahDial.Status, turn: Double, at now: Date) {
         lastSpokenAt = now
         lastSpokenTurn = turn
+        lastSpokenStatus = status
     }
 
     /// The angle between two angles, 0 to 180, going the short way.
