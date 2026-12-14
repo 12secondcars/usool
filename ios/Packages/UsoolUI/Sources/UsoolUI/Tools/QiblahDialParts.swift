@@ -23,8 +23,12 @@ enum QiblahDialGeometry {
     static let pointerHeight: CGFloat = 16
     static let ringWidth: CGFloat = 1
     static let alignedRingWidth: CGFloat = 3
-    /// The pill under the dial is at least this tall (and so is a 44 pt target-sized text block).
+    /// The pill under the dial is at least this tall; its corners are half of it (the frame's `border-radius: 26px`).
     static let pillMinHeight: CGFloat = 52
+    /// The Kaʿbah marker is drawn in a box this big: a cube, a band across it and a door.
+    static let markerBody = CGRect(x: 3, y: 4, width: 24, height: 23)
+    static let markerBand = CGRect(x: 3, y: 9, width: 24, height: 3)
+    static let markerDoor = CGRect(x: 12, y: 18, width: 6, height: 9)
     /// The centre text wraps inside the letters.
     static var centreTextWidth: CGFloat { (letterRadius - UsoolSpace.scale[7]) * 2 }
 }
@@ -172,23 +176,20 @@ struct QiblahRose: View {
 
 /// The Kaʿbah marker: a black cube, a gold band and a gold door, in a 30 by 30 box.
 struct QiblahKaabahMarker: View {
-    private static let box: CGFloat = 30
-    private static let body = CGRect(x: 3, y: 4, width: 24, height: 23)
-    private static let band = CGRect(x: 3, y: 9, width: 24, height: 3)
-    private static let door = CGRect(x: 12, y: 18, width: 6, height: 9)
+    private typealias Geometry = QiblahDialGeometry
 
     var body: some View {
         Canvas { context, size in
-            let unit = size.width / Self.box
+            let unit = size.width / Geometry.markerSize
             func scaled(_ rect: CGRect) -> CGRect {
                 CGRect(x: rect.minX * unit, y: rect.minY * unit, width: rect.width * unit, height: rect.height * unit)
             }
             context.fill(
-                Path(roundedRect: scaled(Self.body), cornerRadius: UsoolRadius.xs * unit),
+                Path(roundedRect: scaled(Geometry.markerBody), cornerRadius: UsoolRadius.xs * unit),
                 with: .color(UsoolColor.Brand.black)
             )
-            context.fill(Path(scaled(Self.band)), with: .color(UsoolColor.Brand.gold))
-            context.fill(Path(scaled(Self.door)), with: .color(UsoolColor.Brand.gold))
+            context.fill(Path(scaled(Geometry.markerBand)), with: .color(UsoolColor.Brand.gold))
+            context.fill(Path(scaled(Geometry.markerDoor)), with: .color(UsoolColor.Brand.gold))
         }
         .accessibilityHidden(true)
     }

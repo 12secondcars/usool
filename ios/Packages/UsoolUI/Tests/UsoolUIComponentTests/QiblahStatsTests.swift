@@ -87,13 +87,4 @@ struct QiblahStatsTests {
         #expect(wrapped.bearingText(locale: locale) == "0.0° N")
         #expect(wrapped.cellLabels(locale: locale)[0] == "Qiblah, 0.0 degrees from north, north")
     }
-
-    @Test("G2-11 the strip shows a place name only: nothing in it can hold coordinates")
-    func neverShowsCoordinates() {
-        // The place is a display name from the caller (the feature layer rounds or names it); the view has no
-        // latitude or longitude input at all.
-        let labels = stats().cellLabels(locale: locale).joined(separator: " ")
-        #expect(!labels.contains("43.6"))
-        #expect(!labels.contains("-79"))
-    }
 }

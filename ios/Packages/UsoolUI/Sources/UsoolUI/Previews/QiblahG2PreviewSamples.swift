@@ -1,4 +1,6 @@
 #if DEBUG
+import Foundation
+
 /// Qiblah samples for previews, the catalog and snapshot tests. Numbers and copy come from the Toronto fixture
 /// (`content/fixtures/toronto-2026-11-29.yaml`, `prayerTimes.frameText`: "54.6°", "from north, NE",
 /// "The Kaʿbah is 10,496 km away") and from the prototype's Qibla frame (the default place and its note, the status
@@ -10,14 +12,14 @@ extension PreviewSamples {
     static let qiblahDistanceKm = 10_496.0
     /// prototype/Qibla.dc.html default state (`place`, `placeSub`)
     static let qiblahPlace = "Toronto"
-    static let qiblahPlaceNote = "approximate"
+    static let qiblahPlaceNote: LocalizedStringResource = "approximate"
     /// prototype/Qibla.dc.html `statusText` when the compass is off
-    static let qiblahStatusOff = "Turn on the compass to start"
+    static let qiblahStatusOff: LocalizedStringResource = "Turn on the compass to start"
     /// docs/04 §6.11 and `Qiblah.Instruction.catalogKey`
-    static let qiblahStatusAligned = "You're facing the qiblah"
-    static let qiblahStatusRight12 = "Turn right 12°"
-    static let qiblahStatusRight55 = "Turn right 55°"
-    static let qiblahStatusLeft145 = "Turn left 145°"
+    static let qiblahStatusAligned: LocalizedStringResource = "You're facing the qiblah"
+    static let qiblahStatusRight12: LocalizedStringResource = "Turn right 12°"
+    static let qiblahStatusRight55: LocalizedStringResource = "Turn right 55°"
+    static let qiblahStatusLeft145: LocalizedStringResource = "Turn left 145°"
     /// A long place name, to check the stats cell wraps instead of clipping.
     static let qiblahLongPlace = "Mississauga, Ontario"
 }

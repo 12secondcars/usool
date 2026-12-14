@@ -11,7 +11,7 @@ public struct QiblahStats: View {
     let direction: CompassPoint
     let distanceKm: Double
     let placeName: String
-    let placeNote: String
+    let placeNote: LocalizedStringResource
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -20,9 +20,11 @@ public struct QiblahStats: View {
     ///   - direction: the nearest point of the compass, shown beside the bearing.
     ///   - distanceKm: the great-circle distance to the Kaʿbah, in kilometres.
     ///   - placeName: a display name for where the qiblah was worked out from. Never coordinates.
-    ///   - placeNote: the line under the place, for example "approximate" or "your location".
+    ///   - placeNote: the line under the place, for example "approximate" or "your location". A resource, so it is
+    ///     translated in the user's language.
     public init(
-        bearingDegrees: Double, direction: CompassPoint, distanceKm: Double, placeName: String, placeNote: String
+        bearingDegrees: Double, direction: CompassPoint, distanceKm: Double, placeName: String,
+        placeNote: LocalizedStringResource
     ) {
         self.bearingDegrees = bearingDegrees
         self.direction = direction
@@ -44,13 +46,21 @@ public struct QiblahStats: View {
 
     func distanceText(locale: Locale) -> String { QiblahFormat.kilometres(distanceKm, locale: locale) }
 
+    func placeNoteText(locale: Locale) -> String {
+        var resource = placeNote
+        resource.locale = locale
+        return String(localized: resource)
+    }
+
     /// One VoiceOver sentence per cell, in the order they are shown.
     func cellLabels(locale: Locale) -> [String] {
         let distance = distanceText(locale: locale)
         return [
             QiblahFormat.spokenBearing(bearingDegrees, direction: direction, locale: locale),
             String(localized: "Makkah, \(distance) away", bundle: .module, locale: locale),
-            String(localized: "From \(placeName), \(placeNote)", bundle: .module, locale: locale),
+            String(
+                localized: "From \(placeName), \(placeNoteText(locale: locale))", bundle: .module, locale: locale
+            ),
         ]
     }
 
@@ -82,7 +92,7 @@ public struct QiblahStats: View {
         )
         cell(
             title: String(localized: "From", bundle: .module), value: placeName, valueStyle: .body,
-            caption: placeNote, label: labels[2]
+            caption: placeNoteText(locale: locale), label: labels[2]
         )
     }
 

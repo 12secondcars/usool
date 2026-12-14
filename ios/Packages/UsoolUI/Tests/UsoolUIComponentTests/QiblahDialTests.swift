@@ -41,6 +41,8 @@ struct QiblahDialTests {
 
     private func framed(_ dial: QiblahDial) -> some View { dial.padding(20) }
 
+    private let locale = Locale(identifier: "en_CA")
+
     @Test func compassOffAtDefaultAndAX3() {
         assertSnapshot(of: framed(off), name: "qiblahdial_off", devices: [.iPhone17, .iPhoneSE])
     }
@@ -63,28 +65,54 @@ struct QiblahDialTests {
         )
     }
 
-    // MARK: Rotation: the view must not undo the short way
+    @Test func offAndAlignedAtAX5() {
+        assertSnapshot(
+            of: framed(off), name: "qiblahdial_off_ax5", sizes: [.ax5], devices: [.iPhone17, .iPhoneSE]
+        )
+        assertSnapshot(
+            of: framed(aligned), name: "qiblahdial_aligned_ax5", sizes: [.ax5], devices: [.iPhone17, .iPhoneSE]
+        )
+    }
 
-    @Test("G2-10 the rose is turned by exactly the angle it is given, with no wrap to 0...360")
-    func roseAngleIsPassedThrough() {
-        for degrees in [-725.0, -360, -200, -0.5, 0, 12.25, 359.9, 360, 725] {
-            #expect(QiblahDial.rotation(forRose: degrees) == .degrees(degrees))
+    // MARK: What the view draws
+
+    private func pixels(_ dial: QiblahDial) -> SnapshotPixels? {
+        SnapshotRenderer.render(framed(dial), device: .iPhone17).flatMap { SnapshotPixels(pngData: $0) }
+    }
+
+    private func turning(rose: Double) -> QiblahDial {
+        QiblahDial(
+            status: .turning, roseDegrees: rose, bearingDegrees: Samples.qiblahBearing, turnDegrees: 12,
+            statusText: Samples.qiblahStatusRight12
+        )
+    }
+
+    @Test("G2-10 the rose is turned by the angle it is given: a different angle draws differently, a full turn more or less does not")
+    func roseFollowsTheAngle() throws {
+        let rest = try #require(pixels(turning(rose: 0)))
+        let turned = try #require(pixels(turning(rose: -54.6)))
+        let aFullTurnOn = try #require(pixels(turning(rose: 305.4)))
+        #expect(rest.differingShare(from: turned) > 0.005)
+        #expect(turned.differingShare(from: aFullTurnOn) < 0.001)
+    }
+
+    /// Every value of `type` anywhere under `root`, modifier values included (which `ViewReflection.values` skips).
+    private func deepValues<T>(of type: T.Type, in root: Any) -> [T] {
+        var found: [T] = []
+        func visit(_ value: Any, _ depth: Int) {
+            guard depth < 40 else { return }
+            if let match = value as? T { found.append(match) }
+            for child in Mirror(reflecting: value).children { visit(child.value, depth + 1) }
         }
+        ViewReflection.walk(root, hidden: false) { node, _ in visit(node, 0) }
+        return found
     }
 
-    @Test("G2-10 heading 350 to 10 turns the rose 20 degrees, not 340 (the caller's unwrapped angle is kept)")
-    func sweepAcrossNorthIsTheShortWay() {
-        // Domain: heading 350 -> 10 is +20, so the rose goes from -350 to -370 (it turns 20 anticlockwise).
-        #expect(QiblahDial.sweep(from: -350, to: -370) == -20)
-        #expect(abs(QiblahDial.sweep(from: -350, to: -370)) < 180)
-        // And the other way, heading 10 -> 350: rose -370 -> -350.
-        #expect(QiblahDial.sweep(from: -370, to: -350) == 20)
-    }
-
-    @Test("G2-10 the rose animates with the dial token, or not at all with Reduce Motion")
-    func reduceMotionChoice() {
-        #expect(QiblahDial.animation(reduceMotion: true) == nil)
-        #expect(QiblahDial.animation(reduceMotion: false) == .easeOut(duration: UsoolMotion.dial))
+    @Test("G2-30 the status pill is a rounded rectangle with the frame's 26 pt radius, not a capsule")
+    func pillShape() {
+        let corners = deepValues(of: RoundedRectangle.self, in: turnRight)
+        #expect(corners.contains { $0.cornerSize.width == 26 })
+        #expect(deepValues(of: Capsule.self, in: turnRight).isEmpty)
     }
 
     // MARK: Aligned feedback
@@ -139,7 +167,7 @@ struct QiblahDialTests {
 
     @Test("A11Y-6 colour is never the only signal: aligned says so in words and changes the ring width")
     func alignedIsNotOnlyColour() {
-        #expect(aligned.statusText == "You're facing the qiblah")
+        #expect(aligned.statusString(locale: locale) == "You're facing the qiblah")
         #expect(aligned.ringWidth > turnRight.ringWidth)
         #expect(aligned.centerCaption != turnRight.centerCaption)
     }
