@@ -8,9 +8,20 @@ import Foundation
 /// UTC-6); the iOS 26.5 simulator resolves zones from the data bundled with ICU, which still moves them to standard
 /// time in winter (UTC-8 and UTC-7). The API writes PST and MST in winter, so on the first the device is an hour
 /// later all winter, and on the second the two agree in winter and differ on the autumn clock-change day instead.
-enum WesternCanadaWinter: Sendable {
+enum WesternCanadaWinter: Sendable, CaseIterable {
     case daylightAllYear
     case standardTime
+
+    /// Zones that keep this state's clock for Vancouver and Edmonton on every recorded date (29 Nov 2026 to 21 Dec
+    /// 2027) whatever the zone data says about the two cities: Phoenix and Regina stay on UTC-7 and UTC-6 all year;
+    /// Los Angeles and Denver change clocks as Vancouver and Edmonton did before, with standard time in winter. A
+    /// run has only one zone data, so these are how the other state's pinned days are still checked by name.
+    var standInZones: [String: String] {
+        switch self {
+        case .daylightAllYear: ["Vancouver": "America/Phoenix", "Edmonton": "America/Regina"]
+        case .standardTime: ["Vancouver": "America/Los_Angeles", "Edmonton": "America/Denver"]
+        }
+    }
 
     /// Nil when the zone data is neither: one city changed without the other, or some third rule.
     static let current: WesternCanadaWinter? = {
@@ -25,6 +36,16 @@ enum WesternCanadaWinter: Sendable {
         default: return nil
         }
     }()
+}
+
+extension ParityObservation {
+    /// The same recording, read on another zone's wall clock.
+    func on(_ zone: TimeZone) -> ParityObservation {
+        ParityObservation(
+            label: label, city: city, latitude: latitude, longitude: longitude, date: date, method: method,
+            school: school, zone: zone, api: api
+        )
+    }
 }
 
 extension ParityWholeHour {

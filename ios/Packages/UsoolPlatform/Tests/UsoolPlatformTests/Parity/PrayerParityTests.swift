@@ -124,11 +124,15 @@ extension PrayerParityTests {
 // MARK: The pinned whole-hour days
 
 extension PrayerParityTests {
-    @Test("G1-07 the whole-hour days are exactly the city-days pinned for this zone data, by name and direction")
-    func wholeHourDaysPinned() throws {
+    /// The recorded city-days the device finds a whole hour off the API, and the city-days where the two schools
+    /// disagree about it. A city named in `standIns` is read on that zone's wall clock instead of its own.
+    static func wholeHourDays(
+        standIns: [String: TimeZone] = [:]
+    ) throws -> (detected: Set<WholeHourDay>, split: [String]) {
         var shifts: [String: Set<Int>] = [:]
         var detected: Set<WholeHourDay> = []
-        for case let .observation(observation) in ParityCorpus.recordings {
+        for case let .observation(recorded) in ParityCorpus.recordings {
+            let observation = standIns[recorded.city].map(recorded.on) ?? recorded
             let day = try #require(ParityVerdict.device(observation), "\(observation.label): the device gave no times")
             let device = ParityVerdict.clocks(day, school: observation.school, zone: observation.zone)
             let shift = ParityWholeHour.shift(device: device, api: observation.api)
@@ -137,7 +141,32 @@ extension PrayerParityTests {
                 detected.insert(WholeHourDay(city: observation.city, date: observation.dateText, shift: shift))
             }
         }
-        let split = shifts.filter { $0.value.count > 1 }.keys.sorted()
+        return (detected, shifts.filter { $0.value.count > 1 }.keys.sorted())
+    }
+
+    /// A run has one zone data, so `wholeHourDaysPinned` compares only that state's list by name. Here Vancouver and
+    /// Edmonton are read on stand-in zones that keep each state's clock under any zone data, so both lists are
+    /// compared by name on every platform (doubt review of fdb68d5, 10 Dec 2026).
+    @Test("G1-07 each zone data's pinned whole-hour days are what its stand-in zones find, by name and direction",
+          arguments: WesternCanadaWinter.allCases)
+    func pinnedDaysHoldUnderEitherZoneData(_ winter: WesternCanadaWinter) throws {
+        let zones = try winter.standInZones.mapValues { try #require(TimeZone(identifier: $0), "no zone \($0)") }
+        let found = try Self.wholeHourDays(standIns: zones)
+        let reading = "\(winter), " + winter.standInZones.sorted { $0.key < $1.key }
+            .map { "\($0.key) read as \($0.value)" }.joined(separator: " and ")
+        #expect(found.split.isEmpty, "\(reading): the two schools disagree on: \(found.split)")
+        let pinnedList = ParityWholeHour.pinnedDays(winter)
+        let pinned = Set(pinnedList)
+        #expect(pinned.count == pinnedList.count, "\(winter): a city-day is pinned twice")
+        let newlyWholeHour = found.detected.subtracting(pinned).map(\.description).sorted()
+        let noLongerWholeHour = pinned.subtracting(found.detected).map(\.description).sorted()
+        #expect(newlyWholeHour.isEmpty, "\(reading): whole-hour days not pinned: \(newlyWholeHour)")
+        #expect(noLongerWholeHour.isEmpty, "\(reading): pinned but not whole-hour days: \(noLongerWholeHour)")
+    }
+
+    @Test("G1-07 the whole-hour days are exactly the city-days pinned for this zone data, by name and direction")
+    func wholeHourDaysPinned() throws {
+        let (detected, split) = try Self.wholeHourDays()
         #expect(split.isEmpty, "the two schools disagree on: \(split)")
         let zoneData = "zone data \(TimeZone.timeZoneDataVersion)"
         let winter = try #require(
