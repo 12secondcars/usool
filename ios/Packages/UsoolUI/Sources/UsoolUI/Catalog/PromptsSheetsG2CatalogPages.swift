@@ -79,4 +79,27 @@ struct PermissionPromptCatalogPage: View {
         )
     }
 }
+
+struct ReportIssueSheetCatalogPage: View {
+    @State private var empty = ""
+    @State private var filled = "The second line looks different from the Arabic."
+
+    private var copy: ReportIssueSheet.Copy {
+        ReportIssueSheet.Copy(
+            title: Samples.resource(Samples.reportTitle), message: Samples.resource(Samples.reportBody),
+            fieldLabel: Samples.resource(Samples.reportPlaceholder),
+            privacyNote: Samples.resource(Samples.reportPrivacy), sendTitle: Samples.resource(Samples.reportSend),
+            cancelTitle: Samples.resource(Samples.reportCancel)
+        )
+    }
+
+    var body: some View {
+        ReportIssueSheet(
+            lessonTitle: Samples.syntheticLessonTitle, copy: copy, text: $empty, onSend: { _ in }, onCancel: {}
+        )
+        ReportIssueSheet(
+            lessonTitle: Samples.syntheticLessonTitle, copy: copy, text: $filled, onSend: { _ in }, onCancel: {}
+        )
+    }
+}
 #endif

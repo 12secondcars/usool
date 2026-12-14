@@ -170,7 +170,7 @@ struct PermissionPromptTests {
         let sources = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/UsoolUI/System", isDirectory: true)
-        for name in ["PermissionPrompt.swift"] {
+        for name in ["PermissionPrompt.swift", "ReportIssueSheet.swift"] {
             let text = try String(contentsOf: sources.appendingPathComponent(name), encoding: .utf8)
             let imports = text.split(separator: "\n").filter { $0.hasPrefix("import ") }.map { String($0.dropFirst(7)) }
             #expect(!imports.isEmpty, "\(name) has no imports to check")
