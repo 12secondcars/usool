@@ -95,7 +95,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 | `QuizQuestion` | topic, prompt, options, verdict, why | ✅ 05 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | `AnswerOption` | idle, correct, wrong, disabled-after-answer | ✅ 05 | ⬜ | ⬜ | ⬜ | ⬜ | Posts a VoiceOver announcement with the result |
 | `ResultCard` | score n of 3, message, next CTA, try again | ✅ 05 | ⬜ | ⬜ | ⬜ | ⬜ | |
-| `LessonCompleteToast` | "Lesson complete" + tick | ⬜ **NEW** | ⬜ | ⬜ | ⬜ | ⬜ | Respect Reduce Motion |
+| `LessonCompleteToast` | "Lesson complete" + tick | ⬜ **NEW** | ✅ | ✅ | ✅ | 🟡 | Respect Reduce Motion G2-05: `UsoolUI/Learning/LessonCompleteToast.swift`, `LessonCompleteToastTests.swift`, catalog page `Catalog/LearningG2CatalogPages.swift`. No prototype frame, so no fidelity image; styled from tokens (black pill like the feature card, gold tick disc as on the prayer tick, white bold text). The screen shows and hides it; the toast owns how it arrives: slide up and fade normally, identity (no movement) with Reduce Motion on (`appearance(reduceMotion:)`, tested for both; `animation(reduceMotion:)` is nil when on, for the screen's `withAnimation`). Posts an `AccessibilityNotification.Announcement` with its copy on appear; the tick is hidden from VoiceOver. Copy: catalog "Lesson complete" by default, or a caller string. A11y 🟡: unit tests on the transition choice, spoken text, contrast of text and tick; AX3 and AX5 snapshots at 402 and 375 pt; the announcement itself, the catalog audit and the VoiceOver pass are owed (H-37). |
 
 ### 3.4 Arabic & content blocks
 

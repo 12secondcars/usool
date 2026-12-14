@@ -46,6 +46,7 @@ public struct ComponentCatalog: View {
         case continueCard = "ContinueCard"
         case dimensionCard = "DimensionCard"
         case dhikrCounter = "DhikrCounter"
+        case lessonCompleteToast = "LessonCompleteToast"
 
         var id: String { rawValue }
     }
@@ -143,6 +144,7 @@ private struct CatalogPageView: View {
         case .continueCard: ContinueCardCatalogPage()
         case .dimensionCard: DimensionCardCatalogPage()
         case .dhikrCounter: DhikrCounterCatalogPage()
+        case .lessonCompleteToast: LessonCompleteToastCatalogPage()
         }
     }
 }
