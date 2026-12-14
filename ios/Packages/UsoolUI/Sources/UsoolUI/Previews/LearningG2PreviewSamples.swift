@@ -114,7 +114,10 @@ struct DailyRemembranceCardSample<Counter: View>: View {
         Card(.tintGold) {
             let texts = VStack(alignment: .leading, spacing: UsoolSpace.scale[2]) {
                 UsoolText(verbatim: DhikrCounter.sampleKicker, style: .kicker, color: UsoolColor.Gold.s700)
-                UsoolText(verbatim: DhikrCounter.sampleLine, style: .bodyXS, weight: .semibold)
+                // Home.dc.html:91 declares line-height 1.4 on this line.
+                UsoolText(
+                    verbatim: DhikrCounter.sampleLine, style: .bodyXS, weight: .semibold, lineHeight: .declared
+                )
             }
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: UsoolSpace.scale[6]) {
