@@ -132,4 +132,16 @@ struct NextPrayerCardCatalogPage: View {
         )
     }
 }
+
+struct FastingCardCatalogPage: View {
+    var body: some View {
+        FastingCard(
+            title: PreviewSamples.fastingTitle,
+            suhurEnds: .init(label: PreviewSamples.fastingSuhurLabel, value: PreviewSamples.fastingSuhur),
+            iftar: .init(label: PreviewSamples.fastingIftarLabel, value: PreviewSamples.fastingIftar),
+            length: .init(label: PreviewSamples.fastingLengthLabel, value: PreviewSamples.fastingLength),
+            note: PreviewSamples.fastingNote
+        )
+    }
+}
 #endif
