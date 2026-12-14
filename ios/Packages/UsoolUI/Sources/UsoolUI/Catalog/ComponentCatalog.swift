@@ -54,6 +54,7 @@ public struct ComponentCatalog: View {
         case namesEntryCard = "NamesEntryCard"
         case nameCard = "NameCard"
         case virtueCard = "VirtueCard"
+        case viceCard = "ViceCard"
 
         var id: String { rawValue }
     }
@@ -159,6 +160,7 @@ private struct CatalogPageView: View {
         case .namesEntryCard: NamesEntryCardCatalogPage()
         case .nameCard: NameCardCatalogPage()
         case .virtueCard: VirtueCardCatalogPage()
+        case .viceCard: ViceCardCatalogPage()
         }
     }
 }
