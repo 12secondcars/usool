@@ -2,12 +2,13 @@ import SwiftUI
 import UsoolDesign
 
 /// A thin progress bar: green fill on the track, or gold (Today's three dimensions). The value is clamped to 0...1
-/// and read to VoiceOver as "n percent".
+/// and read to VoiceOver as "n percent". Green is `green.700` (`#007A00`) as in the frames; brand green is only for
+/// the segmented lesson bars and the Opening bar on black.
 public struct ProgressBar: View {
     public enum Style: CaseIterable, Sendable {
         case green, gold
 
-        var fill: Color { self == .green ? UsoolColor.Brand.green : UsoolColor.Brand.gold }
+        var fill: Color { self == .green ? UsoolColor.Green.s700 : UsoolColor.Brand.gold }
     }
 
     public enum Thickness: CaseIterable, Sendable {

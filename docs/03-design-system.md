@@ -24,7 +24,7 @@
 
 | Token | Hex | Name | Use |
 |---|---|---|---|
-| `brand.green` | `#009000` | Akhdar | Icons, progress fills, selected outlines, large Quran text, compass aligned ring |
+| `brand.green` | `#009000` | Akhdar | Icons, segmented lesson progress, the Opening loading bar on black, selected outlines, large Quran text, compass aligned ring. Continuous progress fills use `green.700`. |
 | `brand.white` | `#FFFFFF` | Abyad | Cards, lesson pages, text on green and on black |
 | `brand.black` | `#000000` | Aswad | Headings, the feature cards (Next prayer, Nisab), Opening screen |
 | `brand.blue` | `#1A5F8D` | Azraq | Keyboard focus ring, Hanafi school colour |
@@ -208,7 +208,7 @@ Use `RoundedRectangle(cornerRadius:style: .continuous)` for all cards.
 
 **Quiz feedback:** correct → green tint, 2 pt green border, "That's right." Wrong → `#FDF0E9` fill, 2 pt `#C2410C` border, "Not quite. Here's why:" and the explanation. Always shown; never a buzzer, never a lost life.
 
-**Progress:** green fills on `track`; Today's three-dimension bars use gold. Completed lessons get a green tick; the current lesson a gold ring.
+**Progress:** green (`green.700`) fills on `track`; Today's three-dimension bars use gold. Completed lessons get a green tick; the current lesson a gold ring.
 
 ---
 
