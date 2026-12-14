@@ -31,4 +31,26 @@ struct ChipCatalogPage: View {
         }
     }
 }
+
+struct OptionCardCatalogPage: View {
+    @State private var picked = 0
+
+    private let items = [
+        ("I just took my shahadah", "Start with the essentials: wudu and prayer"),
+        ("I've been Muslim a few months", "Fill gaps in belief and worship"),
+        ("I want to rebuild my basics", "Work through every stage in order"),
+    ]
+
+    var body: some View {
+        VStack(spacing: UsoolSpace.scale[5]) {
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                OptionCard(label: item.0, subLabel: item.1, isSelected: index == picked, action: { picked = index })
+            }
+        }
+        OptionCard(
+            label: "Blocked option", subLabel: "It cannot be chosen", isSelected: false, isEnabled: false, action: {}
+        )
+        OptionCard(label: "A label with no sub-label", subLabel: nil, isSelected: false, action: {})
+    }
+}
 #endif
