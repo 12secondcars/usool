@@ -65,8 +65,7 @@ public struct PrayerTick: View {
         }
         .buttonStyle(PrayerTickStyle(state: state))
         .accessibilityLabel(Text(verbatim: spokenText))
-        .accessibilityAddTraits(state == .done ? .isSelected : [])
-    }
+        .accessibilityAddTraits(state == .done ? .isSelected : [])    }
 }
 
 /// The 30 pt circle in a fixed state, with the focus ring around the circle itself (03 §6: 2 pt offset).
@@ -103,8 +102,11 @@ struct PrayerTickBody: View {
     let isPressed: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// A prayer that has not begun is dimmed; the spoken sentence says why.
-    static var notStartedOpacity: Double { 0.5 }
+    /// A prayer that has not begun is dimmed; the spoken sentence says why. The prototype dims to 0.5, which leaves
+    /// the ring at 2.35:1 on the black card; 03 §8 asks 3:1 for an enabled control (this one still takes taps), so
+    /// this is 0.62 (3.1:1). Josh has been asked whether to keep the prototype's 0.5 (H-39 (t)); until he answers the
+    /// rule wins.
+    static var notStartedOpacity: Double { 0.62 }
 
     static func opacity(state: PrayerTickState, isPressed: Bool) -> Double {
         if state == .notStarted { return notStartedOpacity }

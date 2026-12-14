@@ -154,4 +154,15 @@ struct PrayerTickTests {
         #expect(Contrast.ratio(UsoolColor.Ring.todo, UsoolColor.Brand.black) >= 3)
         #expect(Contrast.ratio(UsoolColor.Green.s900, UsoolColor.Brand.gold) >= 3)
     }
+
+    @Test("A11Y-6 the dimmed ring of a not-started tick, as composited on the black card, keeps 3:1 (03 §8)")
+    func notStartedRingContrast() {
+        let opacity = PrayerTickBody.notStartedOpacity
+        // The ring is drawn at `opacity` over the card's black, so measure the colour that results.
+        let composited = UsoolColor.Ring.todo.mix(with: UsoolColor.Brand.black, by: 1 - opacity, in: .device)
+        #expect(Contrast.ratio(composited, UsoolColor.Brand.black) >= 3.0)
+        // Positive control: the same measurement says 0.5 fails, so the test can tell the two apart.
+        let prototype = UsoolColor.Ring.todo.mix(with: UsoolColor.Brand.black, by: 0.5, in: .device)
+        #expect(Contrast.ratio(prototype, UsoolColor.Brand.black) < 3.0)
+    }
 }
