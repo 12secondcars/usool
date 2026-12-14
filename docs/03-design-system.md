@@ -166,7 +166,7 @@ Rules:
 | `radius.l` | 16 | Option buttons, quiz answers, dimension cards, result boxes |
 | `radius.xl` | 18 to 20 | Standard cards, step cards |
 | `radius.2xl` | 22 | Feature cards (black Next prayer card) |
-| `radius.pill` | height ÷ 2 | Buttons (56 → 28, 44 → 22), icon buttons, chips (44 → 20); `Capsule()` in SwiftUI |
+| `radius.pill` | height ÷ 2 | Buttons (56 → 28, 44 → 22), icon buttons, chips (44 → 20). Icon buttons are `Circle()`. Text buttons are a continuous `RoundedRectangle` whose radius is half the button's one-line height, identical to a capsule for a one-line title; the radius stays fixed when a long title wraps, so the corners never swallow the first and last lines. Text buttons have 24 pt sides, 16 pt at accessibility sizes (ADR 025). |
 
 Use `RoundedRectangle(cornerRadius:style: .continuous)` for all cards.
 
@@ -208,7 +208,7 @@ Use `RoundedRectangle(cornerRadius:style: .continuous)` for all cards.
 
 **Quiz feedback:** correct → green tint, 2 pt green border, "That's right." Wrong → `#FDF0E9` fill, 2 pt `#C2410C` border, "Not quite. Here's why:" and the explanation. Always shown; never a buzzer, never a lost life.
 
-**Progress:** green (`green.700`) fills on `track`; Today's three-dimension bars use gold. Completed lessons get a green tick; the current lesson a gold ring.
+**Progress:** continuous fills are green (`green.700`) on `track`; Today's three-dimension bars use gold. The stage bars on Path and Tour are gold on their own track until the stage is complete, then `green.700` (`Path.dc.html:52,156`; `TourBody.dc.html:83,334`, where the sample stages are all unfinished). Completed lessons get a green tick; the current lesson a gold ring.
 
 ---
 
@@ -229,7 +229,7 @@ Use `RoundedRectangle(cornerRadius:style: .continuous)` for all cards.
 Target: **WCAG 2.2 AA**, plus Apple's Human Interface Guidelines for accessibility.
 
 - Contrast: 4.5:1 for text under 18 pt (or 14 pt bold); 3:1 for large text and UI boundaries. Use the accessible shades in §2.2. Respect Increase Contrast where it helps (borders darken to `text.muted`).
-- Dynamic Type up to the largest accessibility size (**AX5**) without clipping or overlap; cards grow, rows wrap, nothing truncates mid-word, horizontal layouts switch to vertical at accessibility sizes. Arabic scales too. The tab bar labels cap at AX1 and show the large content viewer on long press (`.accessibilityShowsLargeContentViewer()`).
+- Dynamic Type up to the largest accessibility size (**AX5**) without clipping or overlap; cards grow, rows wrap, nothing truncates mid-word, horizontal layouts switch to vertical at accessibility sizes. Arabic scales too. Two texts cap, and each shows the large content viewer on long press (`.accessibilityShowsLargeContentViewer()`): the tab bar labels cap at AX1, and the title of the lesson's Next lesson button (`NextLessonButton`) caps at AX4, because its word "understanding" in "Check your understanding" is wider than the button's label at AX5 on a small screen (ADR 025). No other text caps.
 - VoiceOver: every icon button has a label ("Replay the app tour", "Your circle", "Count one blessing"). Prayer ticks announce "Fajr, 6:04 AM, prayed". Arabic blocks are read with the Arabic voice and the transliteration and meaning follow.
 - Reading order matches visual order; lesson headings carry the header trait so the rotor's Headings works.
 - Reduce Motion respected (§6). No flashing.
