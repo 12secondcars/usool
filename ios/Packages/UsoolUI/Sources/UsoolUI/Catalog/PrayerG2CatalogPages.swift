@@ -144,4 +144,21 @@ struct FastingCardCatalogPage: View {
         )
     }
 }
+
+struct AvoidTimesListCatalogPage: View {
+    private func list(count: Int) -> AvoidTimesList {
+        AvoidTimesList(
+            title: PreviewSamples.avoidTitle,
+            items: (0..<count).map {
+                .init(label: PreviewSamples.avoidLabels[$0 % 3], span: PreviewSamples.avoidSpans[$0 % 3])
+            }
+        )
+    }
+
+    var body: some View {
+        list(count: 3)
+        list(count: 1)
+        list(count: 4)
+    }
+}
 #endif

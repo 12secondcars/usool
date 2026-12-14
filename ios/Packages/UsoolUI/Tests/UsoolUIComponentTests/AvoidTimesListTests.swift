@@ -1,0 +1,134 @@
+import SwiftUI
+import Testing
+import UsoolDesign
+@testable import UsoolUI
+
+@MainActor
+@Suite("AvoidTimesList")
+struct AvoidTimesListTests {
+    private typealias Samples = PreviewSamples
+
+    private func list(count: Int = 3) -> AvoidTimesList {
+        AvoidTimesList(
+            title: Samples.avoidTitle,
+            items: (0..<count).map { .init(label: Samples.avoidLabels[$0 % 3], span: Samples.avoidSpans[$0 % 3]) }
+        )
+    }
+
+    // MARK: Snapshots
+
+    @Test func atDefaultAndAX3() {
+        assertSnapshot(of: list().padding(20), name: "avoid_three", devices: [.iPhone17, .iPhoneSE])
+    }
+
+    @Test func atAX5() {
+        assertSnapshot(of: list().padding(20), name: "avoid_three_ax5", sizes: [.ax5], devices: [.iPhone17, .iPhoneSE])
+    }
+
+    @Test func oneAndFourSpansAtDefault() {
+        assertSnapshot(
+            of: VStack(spacing: 12) { list(count: 1); list(count: 4) }.padding(20), name: "avoid_one_four",
+            sizes: [.standard], devices: [.iPhone17, .iPhoneSE]
+        )
+    }
+
+    // MARK: Exactly the spans it is given
+
+    @Test("G2-12 it renders exactly the spans it is given, not three")
+    func rendersWhatItIsGiven() {
+        for count in [0, 1, 3, 4, 5] {
+            #expect(list(count: count).rowViews.count == count)
+        }
+    }
+
+    // MARK: What VoiceOver says
+
+    @Test("A11Y-3 each span is one element: label and span together, never two stops")
+    func rowsAreOneElementEach() {
+        let rows = list().rowViews
+        let labels = rows.flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
+        #expect(labels == ["Sunrise, 7:29–7:44", "Before noon, 11:56–12:06", "Sunset, 4:28–4:43"])
+        for row in rows {
+            #expect(ViewReflection.attachments(in: row).filter { !$0.labels.isEmpty }.count == 1)
+        }
+    }
+
+    @Test("A11Y-3 the title is a heading; the rows are not")
+    func titleIsAHeader() {
+        #expect(ViewReflection.attachments(in: list()).contains { $0.has(.isHeader) })
+        #expect(ViewReflection.attachments(in: list().rowViews[0]).allSatisfy { !$0.has(.isHeader) })
+        #expect(ViewReflection.attachments(in: Text(verbatim: "x").accessibilityAddTraits(.isHeader)).count == 1)
+    }
+
+    @Test("every word is an input")
+    func everythingIsAnInput() {
+        let other = AvoidTimesList(title: "T", items: [.init(label: "L", span: "S")])
+        let spoken = other.rowViews.flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
+        #expect(spoken == ["L, S"])
+        let shown = ViewReflection.texts(in: other).map(\.string)
+        #expect(shown.contains("T"))
+        #expect(!shown.contains(Samples.avoidTitle))
+    }
+
+    // MARK: Layout
+
+    @Test("the list sits on the gold tint card, compact (12 pt and 16 pt padding, 8 pt between rows)")
+    func usesCompactTintGoldCard() {
+        var found: [(CardVariant, Bool)] = []
+        ViewReflection.walk(list(), hidden: false, intoBodies: false) { node, _ in
+            guard String(describing: type(of: node)).hasPrefix("Card<") else { return }
+            let children = Dictionary(
+                uniqueKeysWithValues: Mirror(reflecting: node).children.compactMap { child in
+                    child.label.map { ($0, child.value) }
+                }
+            )
+            if let variant = children["variant"] as? CardVariant, let compact = children["compact"] as? Bool {
+                found.append((variant, compact))
+            }
+        }
+        #expect(found.count == 1)
+        #expect(found.first?.0 == .tintGold)
+        #expect(found.first?.1 == true)
+    }
+
+    private static func contentWidth(phone: CGFloat) -> CGFloat { phone - 2 * 20 - 2 * UsoolSpace.scale[8] }
+
+    @Test("A11Y-5 at AX5 on 375 pt the longest span and label stay whole and the rows stack, each at its own height")
+    func noWordBreaksMidWordAtAX5() {
+        let textSize = DynamicTypeSize.accessibility5
+        let width = Self.contentWidth(phone: 375)
+        let sut = list()
+        for (label, span) in zip(Samples.avoidLabels, Samples.avoidSpans) {
+            for word in label.split(separator: " ").map(String.init) {
+                let size = LayoutMeasure.size(
+                    of: UsoolText(verbatim: word, style: .micro, weight: .bold), width: nil, textSize: textSize
+                )
+                #expect(size.width <= width, "\(word) is \(size.width) pt")
+            }
+            let size = LayoutMeasure.size(
+                of: UsoolText(verbatim: span, style: .caption, weight: .bold), width: nil, textSize: textSize
+            )
+            #expect(size.width <= width, "\(span) is \(size.width) pt")
+        }
+        let rows = sut.rowViews.map { LayoutMeasure.size(of: $0, width: width, textSize: textSize).height }
+        let title = LayoutMeasure.size(of: sut.titleText, width: width, textSize: textSize).height
+        let gaps = CGFloat(rows.count) * CardMetrics.rowSpacing(compact: true)
+        let padding = CardMetrics.padding(.tintGold, compact: true)
+        let expected = padding.top + padding.bottom + title + gaps + rows.reduce(0, +)
+        let size = LayoutMeasure.size(of: sut, width: width + padding.leading + padding.trailing, textSize: textSize)
+        #expect(abs(size.height - expected) < 1, "\(size.height) vs \(expected)")
+    }
+
+    @Test("A11Y-5 at the default size the three spans sit side by side on both phones: one row, not stacked")
+    func columnsAtDefault() {
+        for phone in [CGFloat(375), 402] {
+            let width = Self.contentWidth(phone: phone)
+            let padding = CardMetrics.padding(.tintGold, compact: true)
+            let row = LayoutMeasure.size(of: list().columnsRow, width: width).height
+            let title = LayoutMeasure.size(of: list().titleText, width: width).height
+            let size = LayoutMeasure.size(of: list(), width: width + padding.leading + padding.trailing)
+            let expected = padding.top + padding.bottom + title + CardMetrics.rowSpacing(compact: true) + row
+            #expect(abs(size.height - expected) < 1, "\(phone): \(size.height) vs \(expected)")
+        }
+    }
+}

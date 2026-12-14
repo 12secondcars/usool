@@ -44,6 +44,7 @@ public struct ComponentCatalog: View {
         case unitBlocks = "UnitBlocks"
         case prayerTimeCard = "PrayerTimeCard"
         case fastingCard = "FastingCard"
+        case avoidTimesList = "AvoidTimesList"
         case qiblahDial = "QiblahDial"
         case qiblahStats = "QiblahStats"
         case qiblahMiniCard = "QiblahMiniCard"
@@ -143,6 +144,7 @@ private struct CatalogPageView: View {
         case .unitBlocks: UnitBlocksCatalogPage()
         case .prayerTimeCard: PrayerTimeCardCatalogPage()
         case .fastingCard: FastingCardCatalogPage()
+        case .avoidTimesList: AvoidTimesListCatalogPage()
         case .qiblahDial: QiblahDialCatalogPage()
         case .qiblahStats: QiblahStatsCatalogPage()
         case .qiblahMiniCard: QiblahMiniCardCatalogPage()
