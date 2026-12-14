@@ -45,7 +45,7 @@ struct FastingCardTests {
 
     @Test("A11Y-3 each time is one element with its label: the label and value are not two stops")
     func rowsAreOneElementEach() {
-        let rows = card().rowViews
+        let rows = card().rowViews()
         #expect(rows.count == 3)
         let labels = rows.flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
         #expect(labels == ["Suhur ends, 6:04 AM", "Iftar, 4:43 PM", "Length, 10h 39m"])
@@ -57,7 +57,7 @@ struct FastingCardTests {
     @Test("A11Y-3 the kicker is a heading; the rows are not")
     func kickerIsAHeader() {
         #expect(ViewReflection.attachments(in: card()).contains { $0.has(.isHeader) })
-        #expect(ViewReflection.attachments(in: card().rowViews[0]).allSatisfy { !$0.has(.isHeader) })
+        #expect(ViewReflection.attachments(in: card().rowViews()[0]).allSatisfy { !$0.has(.isHeader) })
         // Positive control: the reader sees a header when there is one.
         #expect(ViewReflection.attachments(in: Text(verbatim: "x").accessibilityAddTraits(.isHeader)).count == 1)
     }
@@ -78,7 +78,7 @@ struct FastingCardTests {
         let shown = ViewReflection.texts(in: other).map(\.string)
         #expect(shown.contains("T") && shown.contains("N"))
         #expect(!shown.contains(Samples.fastingNote) && !shown.contains(Samples.fastingTitle))
-        let spoken = other.rowViews.flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
+        let spoken = other.rowViews().flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
         #expect(spoken == ["A, 1", "B, 2", "C, 3"])
     }
 
@@ -108,6 +108,92 @@ struct FastingCardTests {
         )
     }
 
+    /// Times as Canada formats them (en_CA: "6:04 a.m."), from fixed components.
+    private var canadianValues: [String] {
+        [Self.formatted(hour: 6, minute: 4), Self.formatted(hour: 16, minute: 43), Samples.fastingLength]
+    }
+
+    private func canadianCard() -> FastingCard {
+        card(suhur: canadianValues[0], iftar: canadianValues[1], length: canadianValues[2])
+    }
+
+    /// The height the card has when every row is side by side, or every row is stacked, at this card width.
+    private func expectedHeights(values: [String], cardWidth: CGFloat, textSize: DynamicTypeSize)
+        -> (side: CGFloat, stacked: CGFloat, mixedFirstStacked: CGFloat) {
+        let padding = CardMetrics.padding(.standard, compact: false)
+        let width = cardWidth - padding.leading - padding.trailing
+        let kicker = LayoutMeasure.size(
+            of: UsoolText(verbatim: Samples.fastingTitle, style: .kicker), width: width, textSize: textSize
+        ).height
+        let note = LayoutMeasure.size(
+            of: UsoolText(verbatim: Samples.fastingNote, style: .micro, weight: .regular), width: width,
+            textSize: textSize
+        ).height
+        let labels = [Samples.fastingSuhurLabel, Samples.fastingIftarLabel, Samples.fastingLengthLabel]
+        let lines: [(String, String)] = zip(labels, values).map { ($0, $1) }
+        let side = lines.map { line -> CGFloat in
+            let label = LayoutMeasure.size(
+                of: UsoolText(verbatim: line.0, style: .caption, weight: .regular), width: nil, textSize: textSize
+            )
+            let value = LayoutMeasure.size(
+                of: UsoolText(verbatim: line.1, style: .caption, weight: .bold), width: nil, textSize: textSize
+            )
+            return max(label.height, value.height)
+        }
+        let stacked = lines.map { line -> CGFloat in
+            let label = LayoutMeasure.size(
+                of: UsoolText(verbatim: line.0, style: .caption, weight: .regular), width: width, textSize: textSize
+            )
+            let value = LayoutMeasure.size(
+                of: UsoolText(verbatim: line.1, style: .caption, weight: .bold), width: nil, textSize: textSize
+            )
+            return label.height + FastingRow.stackedSpacing + value.height
+        }
+        let chrome = padding.top + padding.bottom + kicker + note + 4 * UsoolSpace.scale[3]
+        return (
+            chrome + side.reduce(0, +), chrome + stacked.reduce(0, +),
+            chrome + stacked[0] + side[1] + side[2]
+        )
+    }
+
+    @Test("A11Y-5 the card decides the layout once: all rows stacked or all side by side, never a mix")
+    func oneLayoutForEveryRow() {
+        let sut = canadianCard()
+        var sawBoth = false
+        let cardWidths: [CGFloat] = [402 - 40, 375 - 40, 162]
+        let textSizes: [DynamicTypeSize] = [.large, .accessibility1, .accessibility3, .accessibility5]
+        for textSize in textSizes {
+            for cardWidth in cardWidths {
+                let expected = expectedHeights(values: canadianValues, cardWidth: cardWidth, textSize: textSize)
+                let height = LayoutMeasure.size(of: sut, width: cardWidth, textSize: textSize).height
+                let isSide = abs(height - expected.side) < 1
+                let isStacked = abs(height - expected.stacked) < 1
+                #expect(isSide || isStacked, "\(textSize) at \(cardWidth): \(height) vs \(expected)")
+                if textSize.isAccessibilitySize {
+                    #expect(isStacked, "at accessibility sizes every row stacks (03 section 8): \(textSize) \(cardWidth)")
+                }
+                sawBoth = sawBoth || (isSide && !isStacked) || (isStacked && !isSide)
+            }
+        }
+        // Positive control: the two layouts are different heights, so the check above can tell them apart.
+        let probe = expectedHeights(values: canadianValues, cardWidth: 375 - 40, textSize: .large)
+        #expect(abs(probe.side - probe.stacked) > 1)
+        #expect(sawBoth)
+    }
+
+    @Test("A11Y-5 half width at the default size, with Canadian times: the three rows share one layout")
+    func halfWidthCanadianTimesShareOneLayout() {
+        let sut = canadianCard()
+        #expect(canadianValues[0].contains("\u{202F}"), "formatted by en_CA, with its no-break space: \(canadianValues[0])")
+        let expected = expectedHeights(values: canadianValues, cardWidth: halfWidth, textSize: .large)
+        let height = LayoutMeasure.size(of: sut, width: halfWidth, textSize: .large).height
+        #expect(abs(height - expected.side) < 1 || abs(height - expected.stacked) < 1, "\(height) vs \(expected)")
+        assertSnapshot(
+            of: sut.frame(width: halfWidth).padding(20), name: "fasting_half_ca", sizes: [.standard],
+            devices: [.iPhone17, .iPhoneSE]
+        )
+    }
+
     private static let smallPhoneContentWidth: CGFloat = 375 - 2 * 20 - 2 * UsoolSpace.scale[8]
 
     @Test("A11Y-5 at AX5 on 375 pt no word of the card breaks mid-word and formatted times keep one line")
@@ -118,29 +204,30 @@ struct FastingCardTests {
         #expect(iftar.contains("\u{202F}"))
         let sut = card(suhur: suhur, iftar: iftar)
         let width = Self.smallPhoneContentWidth
-        // A word wider than the line is the only thing that breaks mid-word.
-        let sentences = [
-            Samples.fastingTitle, Samples.fastingSuhurLabel, Samples.fastingIftarLabel, Samples.fastingLengthLabel,
-            Samples.fastingNote,
+        // A word wider than the line is the only thing that breaks mid-word. Each word is measured in the style it is
+        // drawn in: the kicker, the labels (.caption), the values (.caption bold) and the note (.micro).
+        let drawn: [(words: [String], style: UsoolFont.Style, weight: UsoolFonts.SansWeight?)] = [
+            (Samples.fastingTitle.split(separator: " ").map(String.init), .kicker, nil),
+            ([Samples.fastingSuhurLabel, Samples.fastingIftarLabel, Samples.fastingLengthLabel]
+                .flatMap { $0.split(separator: " ").map(String.init) }, .caption, .regular),
+            ([suhur, iftar, Samples.fastingLength], .caption, .bold),
+            (Samples.fastingNote.split(separator: " ").map(String.init), .micro, .regular),
         ]
-        let words = sentences.flatMap { $0.split(separator: " ").map(String.init) }
-            + [suhur, iftar, Samples.fastingLength]
-        for word in words {
-            let size = LayoutMeasure.size(
-                of: UsoolText(verbatim: word, style: .caption, weight: .bold), width: nil, textSize: textSize
-            )
-            #expect(size.width <= width, "\(word) is \(size.width) pt")
+        for group in drawn {
+            for word in group.words {
+                let size = LayoutMeasure.size(
+                    of: UsoolText(verbatim: word, style: group.style, weight: group.weight), width: nil,
+                    textSize: textSize
+                )
+                #expect(size.width <= width, "\(word) is \(size.width) pt")
+            }
         }
-        // Each row is label and value side by side, or stacked: the value is never squeezed to a second line.
-        for row in sut.rowViews {
-            let label = LayoutMeasure.size(of: row.labelText, width: nil, textSize: textSize)
+        // A stacked row is label over value, the value never squeezed to a second line.
+        for row in sut.rowViews(.stacked) {
             let value = LayoutMeasure.size(of: row.valueText, width: nil, textSize: textSize)
             let labelWrapped = LayoutMeasure.size(of: row.labelText, width: width, textSize: textSize)
             let size = LayoutMeasure.size(of: row, width: width, textSize: textSize)
-            let sideBySide = label.width + FastingRow.minimumGap + value.width <= width
-            let expected = sideBySide
-                ? max(label.height, value.height)
-                : labelWrapped.height + FastingRow.stackedSpacing + value.height
+            let expected = labelWrapped.height + FastingRow.stackedSpacing + value.height
             #expect(abs(size.height - expected) < 1, "\(row.label): \(size.height) vs \(expected)")
         }
     }

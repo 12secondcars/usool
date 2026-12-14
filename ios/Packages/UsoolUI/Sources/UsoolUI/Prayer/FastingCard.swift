@@ -9,8 +9,10 @@ import UsoolDesign
 /// is one element, "Suhur ends, 6:04 AM", so a label is never separated from its time; the note is read as printed.
 /// That is five stops, which is how the card reads on the page.
 ///
-/// Layout: label and time on one line each while they fit side by side, stacked (label over time) when they do not,
-/// so a formatted time (it holds a narrow no-break space before AM or PM) keeps its natural width.
+/// Layout: the card decides once for all three rows. From the first accessibility size every row is stacked (label
+/// over time, 03 section 8). Below that the rows are side by side only if every one of them fits, otherwise every row
+/// is stacked, so the rows never mix. A formatted time (it holds a narrow no-break space before AM or PM) keeps its
+/// natural width.
 public struct FastingCard: View {
     /// One row: its label and the time or length beside it, both as shown.
     public struct Line: Equatable, Sendable {
@@ -43,14 +45,40 @@ public struct FastingCard: View {
         self.note = note
     }
 
-    var rowViews: [FastingRow] { [suhurEnds, iftar, length].map { FastingRow(label: $0.label, value: $0.value) } }
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// The three rows, all in the one layout.
+    func rowViews(_ layout: FastingRow.Layout = .sideBySide) -> [FastingRow] {
+        [suhurEnds, iftar, length].map { FastingRow(label: $0.label, value: $0.value, layout: layout) }
+    }
+
+    /// Whether the card may try side by side at all: never at an accessibility size.
+    static func triesSideBySide(_ size: DynamicTypeSize) -> Bool { !size.isAccessibilitySize }
+
+    private func rows(_ layout: FastingRow.Layout) -> some View {
+        VStack(alignment: .leading, spacing: UsoolSpace.scale[3]) {
+            ForEach(Array(rowViews(layout).enumerated()), id: \.offset) { $0.element }
+        }
+    }
+
+    @ViewBuilder private var allRows: some View {
+        if Self.triesSideBySide(dynamicTypeSize) {
+            // The first option that fits wins, and it holds every row: all side by side, or all stacked.
+            ViewThatFits(in: .horizontal) {
+                rows(.sideBySide)
+                rows(.stacked)
+            }
+        } else {
+            rows(.stacked)
+        }
+    }
 
     public var body: some View {
         Card {
             VStack(alignment: .leading, spacing: UsoolSpace.scale[3]) {
                 UsoolText(verbatim: title, style: .kicker, color: UsoolColor.Green.s700)
                     .accessibilityAddTraits(.isHeader)
-                ForEach(Array(rowViews.enumerated()), id: \.offset) { $0.element }
+                allRows
                 UsoolText(verbatim: note, style: .micro, weight: .regular, color: UsoolColor.Text.muted)
             }
         }
@@ -59,10 +87,14 @@ public struct FastingCard: View {
 
 /// One line of the fasting card: a label and its value.
 struct FastingRow: View {
+    /// How the row is drawn; the card chooses it for all rows at once.
+    enum Layout { case sideBySide, stacked }
+
     let label: String
     let value: String
+    let layout: Layout
 
-    /// The least space between a label and its value on one line; under it the two stack.
+    /// The least space between a label and its value on one line; a row needs it for the card to try side by side.
     static var minimumGap: CGFloat { UsoolSpace.scale[3] }
     static var stackedSpacing: CGFloat { UsoolSpace.scale[1] }
 
@@ -75,21 +107,27 @@ struct FastingRow: View {
             .fixedSize(horizontal: true, vertical: true)
     }
 
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
+    @ViewBuilder private var content: some View {
+        switch layout {
+        case .sideBySide:
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 labelText.fixedSize(horizontal: true, vertical: true)
                 Spacer(minLength: Self.minimumGap)
                 valueText
             }
+        case .stacked:
             VStack(alignment: .leading, spacing: Self.stackedSpacing) {
                 labelText
                 valueText
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(label), \(value)"))
+    }
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: "\(label), \(value)"))
     }
 }
 
