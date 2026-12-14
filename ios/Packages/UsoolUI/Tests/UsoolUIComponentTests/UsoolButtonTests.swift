@@ -29,11 +29,11 @@ struct UsoolButtonTests {
         assertSnapshot(of: gallery(isEnabled: false), name: "usoolbutton_disabled", sizes: [.standard])
     }
 
-    /// The longest real full-width title in the String Catalog (not an invented one), on a 375 pt screen.
+    /// The title whose widest single word is the widest of every full-width `UsoolButton` title, on a 375 pt screen.
     @Test func longTitleWrapsAtAX5() throws {
+        let widest = try widestWordTitle()
         let view = UsoolButtonBody(
-            title: LocalizedStringKey(try longestPrimaryButtonTitle()),
-            variant: .primary, isPressed: false, isEnabled: true
+            title: LocalizedStringKey(widest.title), variant: .primary, isPressed: false, isEnabled: true
         )
         .padding(20)
         assertSnapshot(of: view, name: "usoolbutton_long_title", sizes: [.ax5], devices: [.iPhoneSE])
@@ -98,116 +98,73 @@ struct UsoolButtonTests {
         #expect(live.color(x: 40, y: 48) == want)
     }
 
-    /// The longest title of a full-width button (primary or on-dark) in the String Catalog, found by reading it.
-    private func longestPrimaryButtonTitle() throws -> String {
-        var url = URL(fileURLWithPath: #filePath)
-        for _ in 0..<5 { url.deleteLastPathComponent() }
-        url.appendPathComponent("Usool/Resources/Localizable.xcstrings")
-        let catalog = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
-        let strings = try #require(catalog?["strings"] as? [String: [String: Any]])
-        let keys = [
-            "opening.begin", "welcome.cta", "permissions.notifications.allow", "permissions.location.allow",
-            "today.openWalkthrough", "empty.pathDone.action", "empty.circleNoLocation.action",
-        ]
-        let titles = try keys.map { key -> String in
-            let localizations = try #require(strings[key]?["localizations"] as? [String: Any])
-            let english = try #require((localizations["en"] as? [String: Any])?["stringUnit"] as? [String: Any])
-            return try #require(english["value"] as? String)
-        }
-        return try #require(titles.max { $0.count < $1.count })
+    private let inset: CGFloat = 20
+
+    // MARK: The title with the widest word
+
+    /// The full-width titles `UsoolButton` draws: the app catalog's primary and on-dark buttons (opening, welcome,
+    /// the two permission asks, the walkthrough, the empty-state and error actions). The UsoolUI catalog's own
+    /// full-width titles are `NextLessonButton`'s ("Next: ...", "Check your understanding", the end-of-path title);
+    /// they are drawn by `NextLessonButton`, which caps its text, so they are not in this list.
+    private static let primaryButtonKeySuffixes = [".action", ".cta", ".allow", ".begin", ".openWalkthrough"]
+
+    struct WidestWord {
+        let key: String
+        let title: String
+        let word: String
+        let width: CGFloat
     }
 
-    private func hostedWidth(_ text: String, textSize: SnapshotTextSize) -> CGFloat {
-        UsoolFonts.register()
-        let label = UsoolText(verbatim: text, style: .bodyL, weight: .bold, color: UsoolColor.Text.primary)
-        let host = UIHostingController(rootView: label.fixedSize().environment(\.dynamicTypeSize, textSize.dynamicType))
-        return host.sizeThatFits(in: CGSize(width: 4000, height: 4000)).width
-    }
-
-    /// 03 §8: text scales to AX5 without clipping and nothing breaks mid-word. At AX5 on a 375 pt screen the longest
-    /// real full-width button title stays inside its shape, wraps only between words, and keeps the 56 pt minimum.
-    @Test func aLongTitleAtAX5StaysInsideItsShapeAndNeverBreaksMidWord() throws {
-        let title = try longestPrimaryButtonTitle()
-        let words = title.split(separator: " ").map(String.init)
-        let black = Color.black
-        let view = UsoolButtonBody(
-            title: LocalizedStringKey(title), variant: .primary, isPressed: false, isEnabled: true
-        )
-        .padding(20)
-        let probe = try #require(PixelProbe(view, device: .iPhoneSE, textSize: .ax5, background: black))
-
-        // The shape: the green fill's bounds. Every label pixel (white) must lie inside the rounded rectangle.
-        let green = probe.points(near: PixelProbe.RGB(UsoolColor.Green.s700), tolerance: 6)
-        let shape = try #require(bounds(of: green))
-        let ink = probe.points(near: PixelProbe.RGB(UsoolColor.Text.onDark), tolerance: 60)
-        #expect(!ink.isEmpty)
-        let radius = UsoolButton.Variant.primary.height / 2
-        let outside = ink.filter { !Self.isInside($0, shape: shape, radius: radius) }
-        #expect(outside.isEmpty, "\(outside.count) label pixels outside the shape \(shape)")
-        // As drawn: in each row the label sits between the fill's own left and right edges.
-        var edges: [Int: ClosedRange<CGFloat>] = [:]
-        for point in green {
-            let row = Int(point.y * probe.scale)
-            let known = edges[row]
-            edges[row] = min(known?.lowerBound ?? point.x, point.x)...max(known?.upperBound ?? point.x, point.x)
-        }
-        let escaped = ink.filter { point in
-            guard let edge = edges[Int(point.y * probe.scale)] else { return true }
-            return point.x < edge.lowerBound - 1 || point.x > edge.upperBound + 1
-        }
-        #expect(escaped.isEmpty, "\(escaped.count) label pixels outside the drawn fill")
-        #expect(shape.height >= 56)
-        #expect(abs(shape.width - 335) <= 1, "button width \(shape.width)")
-
-        // No word is split: every word fits the label width, and the lines drawn equal the lines a word wrap gives.
-        let labelWidth = shape.width - 2 * UsoolButtonChrome<EmptyView>.horizontalPadding(isAccessibilitySize: true)
-        for word in words {
-            #expect(hostedWidth(word, textSize: .ax5) <= labelWidth, "\(word) is wider than the label (\(labelWidth))")
-        }
-        let expectedLines = wrappedLineCount(words: words, labelWidth: labelWidth)
-        let rows = Set(ink.map { Int($0.y * probe.scale) }).sorted()
-        var drawnLines = 0
-        var previous: Int?
-        for row in rows {
-            if previous == nil || row - previous! > 1 { drawnLines += 1 }
-            previous = row
-        }
-        #expect(drawnLines == expectedLines, "drew \(drawnLines) lines, word wrap gives \(expectedLines)")
-    }
-
-    /// Lines a word wrap gives at `labelWidth`: words stay whole, so a line breaks only at a space.
-    private func wrappedLineCount(words: [String], labelWidth: CGFloat) -> Int {
-        var lines = 1
-        var line = ""
-        for word in words {
-            let candidate = line.isEmpty ? word : line + " " + word
-            if hostedWidth(candidate, textSize: .ax5) <= labelWidth {
-                line = candidate
-            } else {
-                lines += 1
-                line = word
+    /// Across the app's String Catalog, the title with the widest single word at AX5 in the bold body L the button
+    /// draws, found by measuring every word with the bundled font.
+    private func widestWordTitle() throws -> WidestWord {
+        let strings = try CatalogReader.strings(at: CatalogReader.app)
+        let keys = strings.keys.filter { key in Self.primaryButtonKeySuffixes.contains { key.hasSuffix($0) } }.sorted()
+        #expect(keys.count >= 7, "found \(keys)")
+        var best: WidestWord?
+        for key in keys {
+            let title = try CatalogReader.english(key, in: strings)
+            for word in title.split(separator: " ").map(String.init) {
+                let width = PillLabelCheck.width(of: word, at: .accessibility5)
+                if best == nil || width > best!.width { best = WidestWord(key: key, title: title, word: word, width: width) }
             }
         }
-        return lines
+        return try #require(best)
     }
 
-    private func bounds(of points: [CGPoint]) -> CGRect? {
-        guard let first = points.first else { return nil }
-        var (minX, maxX, minY, maxY) = (first.x, first.x, first.y, first.y)
-        for point in points {
-            minX = min(minX, point.x)
-            maxX = max(maxX, point.x)
-            minY = min(minY, point.y)
-            maxY = max(maxY, point.y)
-        }
-        return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
-    }
-
-    private static func isInside(_ point: CGPoint, shape: CGRect, radius: CGFloat) -> Bool {
-        let inner = shape.insetBy(dx: radius, dy: radius)
-        let deltaX = max(inner.minX - point.x, 0, point.x - inner.maxX)
-        let deltaY = max(inner.minY - point.y, 0, point.y - inner.maxY)
-        return deltaX * deltaX + deltaY * deltaY <= (radius + 0.5) * (radius + 0.5)
+    /// 03 §8: text scales to AX5 without clipping and nothing breaks mid-word. At AX5 on a 375 pt screen the title with
+    /// the widest word stays inside its shape, wraps only between words, and keeps the 56 pt minimum.
+    @Test func aLongTitleAtAX5StaysInsideItsShapeAndNeverBreaksMidWord() throws {
+        let widest = try widestWordTitle()
+        let view = UsoolButtonBody(
+            title: LocalizedStringKey(widest.title), variant: .primary, isPressed: false, isEnabled: true
+        )
+        .padding(inset)
+        let check = try #require(
+            PillLabelCheck(
+                view: view, title: widest.title, device: .iPhoneSE, renderedAt: .ax5, labelSize: .accessibility5,
+                fill: PixelProbe.RGB(UsoolColor.Green.s700), ink: PixelProbe.RGB(UsoolColor.Text.onDark),
+                radius: UsoolButton.Variant.primary.height / 2,
+                horizontalPadding: UsoolButtonChrome<EmptyView>.horizontalPadding(isAccessibilitySize: true)
+            )
+        )
+        #expect(
+            check.widestWord.word == widest.word && abs(check.widestWord.width - widest.width) < 0.5,
+            "the widest word is \(widest.word) at \(widest.width) pt, measured again as \(check.widestWord)"
+        )
+        #expect(
+            widest.width <= check.labelWidth,
+            "\(widest.key) \"\(widest.title)\": \"\(widest.word)\" is \(widest.width) pt, the label is \(check.labelWidth)"
+        )
+        #expect(check.outsideShape == 0, "\(check.outsideShape) label pixels outside the shape \(check.shape)")
+        #expect(check.outsideFill == 0, "\(check.outsideFill) label pixels outside the drawn fill")
+        #expect(check.shape.height >= UsoolButton.Variant.primary.height)
+        let screen = SnapshotDevice.iPhoneSE.width
+        #expect(abs(check.shape.width - (screen - 2 * inset)) <= 1, "button width \(check.shape.width)")
+        #expect(
+            check.drawnLines == check.wrappedLines,
+            "drew \(check.drawnLines) lines, word wrap gives \(check.wrappedLines)"
+        )
     }
 
     private func brightestPixel(
