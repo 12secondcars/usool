@@ -84,7 +84,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 |---|---|---|---|---|---|---|---|
 | `NextPrayerCard` | black feature card: kicker, name + time, Arabic name, description, 5 prayer ticks, CTA | ✅ 02 | ⬜ | ⬜ | ⬜ | ⬜ | Hanafi ʿAsr variant text |
 | `PrayerTick` | todo (green ring), done (gold fill + check) | ✅ 02 | ⬜ | ⬜ | ⬜ | ⬜ | Tappable to mark prayed **NEW** (static in prototype); `.isSelected` |
-| `ContinueCard` | kicker, Essential tag, title, meta, progress | ✅ 02 | ⬜ | ⬜ | ⬜ | ⬜ | |
+| `ContinueCard` | kicker, Essential tag, title, meta, progress | ✅ 02 | ✅ | ✅ | ✅ | 🟡 | G2-04: `UsoolUI/Learning/ContinueCard.swift`, `ContinueCardTests.swift`, catalog page `Catalog/LearningG2CatalogPages.swift`, fidelity `docs/fidelity/g2/ContinueCard.png`. Whole card is one button (closure); tag optional; progress is an input, read as "27 percent" through the button's `accessibilityValue`. Shared press (0.82), focus ring and Reduce Motion in `Support/PressableSurfaceStyle.swift`. At AX sizes the tag drops under the kicker. A11y 🟡: unit tests on spoken label, value, trait and 44 pt; AX3 and AX5 snapshots at 402 and 375 pt; the catalog audit and the VoiceOver pass are owed (H-37). |
 | `DimensionCard` | Islam / Iman / Ihsan with gold bar | ✅ 02 | ⬜ | ⬜ | ⬜ | ⬜ | Define what % means (PRD §5.4) |
 | `DhikrCounter` | round 56 pt button, n/10, wraps to 0 after 10 | ✅ 02 | ⬜ | ⬜ | ⬜ | ⬜ | `.sensoryFeedback(.increase)`; resets daily; `.accessibilityValue` |
 | `StageAccordion` | badge (complete green / partial gold / none), dim label, title, done count, about, lesson rows | ✅ 03 | ⬜ | ⬜ | ⬜ | ⬜ | `DisclosureGroup` styled with tokens |
