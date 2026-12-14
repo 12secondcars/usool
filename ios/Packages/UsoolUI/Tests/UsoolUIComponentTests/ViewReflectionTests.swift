@@ -48,4 +48,11 @@ struct ViewReflectionTests {
         #expect(ViewReflection.bits(of: .isSelected) != 0)
         #expect(ViewReflection.bits(of: .isSelected) != ViewReflection.bits(of: .isHeader))
     }
+
+    /// Positive control for every "is not disabled" assertion: the reader must find a view that IS disabled.
+    @Test func findsADisabledView() {
+        let disabled = Button {} label: { Color.clear }.disabled(true)
+        #expect(ViewReflection.disabledModifiers(in: disabled) == 1)
+        #expect(ViewReflection.disabledModifiers(in: Button {} label: { Color.clear }) == 0)
+    }
 }

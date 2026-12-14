@@ -70,6 +70,13 @@ enum ViewReflection {
         return found
     }
 
+    /// How many `.disabled(...)` modifiers the view attaches. SwiftUI stores `.disabled` as an environment transform
+    /// (`_EnvironmentKeyTransformModifier<Bool>`), not as an environment write; the value inside is a closure, so
+    /// this counts attachments, which is what "a view that must stay tappable attaches none" needs.
+    static func disabledModifiers(in view: Any) -> Int {
+        values(of: _EnvironmentKeyTransformModifier<Bool>.self, in: view).count
+    }
+
     /// The bits SwiftUI stores for `traits`, found by reflecting a view that has them.
     static func bits(of traits: AccessibilityTraits) -> UInt64 {
         var bits: UInt64 = 0

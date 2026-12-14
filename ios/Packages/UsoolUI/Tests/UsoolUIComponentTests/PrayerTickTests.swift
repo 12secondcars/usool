@@ -73,8 +73,9 @@ struct PrayerTickTests {
 
     @Test("G2-03 a not-started tick is not disabled: the view applies no `.disabled`, so it still takes the tap")
     func notStartedIsNotDisabled() {
-        let disabling = ViewReflection.values(of: _EnvironmentKeyWritingModifier<Bool>.self, in: tick(.notStarted))
-        #expect(disabling.isEmpty)
+        // Positive control: the same reader finds a `.disabled` put on this very tick.
+        #expect(ViewReflection.disabledModifiers(in: tick(.notStarted).disabled(true)) > 0)
+        #expect(ViewReflection.disabledModifiers(in: tick(.notStarted)) == 0)
     }
 
     // MARK: What VoiceOver gets (read from the modifiers the view applies)
@@ -106,6 +107,7 @@ struct PrayerTickTests {
         for state in [PrayerTickState.todo, .done, .notStarted] {
             let all = applied(state, index: 3)
             #expect(all.flatMap(\.labels) == [Samples.prayerSpoken(state, 3)])
+            // Positive control for "no value, no hint": `ViewReflectionTests.findsLabelValueHintAndTraitsOnAView`.
             #expect(all.flatMap(\.values).isEmpty)
             #expect(all.flatMap(\.hints).isEmpty)
         }
@@ -114,6 +116,7 @@ struct PrayerTickTests {
     @Test("A11Y-3 done carries the selected trait, so colour is not the only signal; todo and not started do not")
     func selectedTraitIsAppliedByTheView() {
         #expect(applied(.done).contains { $0.has(.isSelected) })
+        #expect(applied(.done).contains { $0.has(.isSelected) }, "positive control: the reader sees the trait")
         #expect(!applied(.todo).contains { $0.has(.isSelected) })
         #expect(!applied(.notStarted).contains { $0.has(.isSelected) })
     }

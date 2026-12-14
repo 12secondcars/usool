@@ -89,6 +89,7 @@ struct NextPrayerCardTests {
         let sut = noLocation(onUse: { used += 1 }, onCity: { chose += 1 })
         #expect(sut.isNoLocation)
         #expect(sut.tickViews.isEmpty)
+        #expect(card().tickViews.count == 5, "positive control: a card with a location has its five ticks")
         sut.useLocation()
         sut.chooseCity()
         #expect(used == 1 && chose == 1)
