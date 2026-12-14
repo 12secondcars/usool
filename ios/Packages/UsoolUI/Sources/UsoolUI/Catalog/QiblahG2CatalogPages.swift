@@ -28,7 +28,7 @@ struct QiblahStatsCatalogPage: View {
         )
         QiblahStats(
             bearingDegrees: PreviewSamples.qiblahBearing, direction: .northEast,
-            distanceKm: PreviewSamples.qiblahDistanceKm, placeName: PreviewSamples.qiblahLongPlace,
+            distanceKm: PreviewSamples.qiblahDistanceKm, placeName: PreviewSamples.qiblahLongWord,
             placeNote: PreviewSamples.qiblahPlaceNote
         )
     }

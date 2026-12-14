@@ -149,7 +149,7 @@ public struct QiblahStats: View {
 #Preview("Long place name") {
     QiblahStats(
         bearingDegrees: PreviewSamples.qiblahBearing, direction: .northEast,
-        distanceKm: PreviewSamples.qiblahDistanceKm, placeName: PreviewSamples.qiblahLongPlace,
+        distanceKm: PreviewSamples.qiblahDistanceKm, placeName: PreviewSamples.qiblahLongWord,
         placeNote: PreviewSamples.qiblahPlaceNote
     )
     .padding(UsoolSpace.scale[10])
@@ -171,7 +171,7 @@ public struct QiblahStats: View {
     ScrollView {
         QiblahStats(
             bearingDegrees: PreviewSamples.qiblahBearing, direction: .northEast,
-            distanceKm: PreviewSamples.qiblahDistanceKm, placeName: PreviewSamples.qiblahLongPlace,
+            distanceKm: PreviewSamples.qiblahDistanceKm, placeName: PreviewSamples.qiblahLongWord,
             placeNote: PreviewSamples.qiblahPlaceNote
         )
         .padding(UsoolSpace.scale[10])

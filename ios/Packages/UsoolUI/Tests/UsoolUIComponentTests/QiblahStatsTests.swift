@@ -22,15 +22,16 @@ struct QiblahStatsTests {
 
     @Test func longPlaceNameWrapsAtDefaultAndAX3() {
         assertSnapshot(
-            of: stats(place: Samples.qiblahLongPlace).padding(20), name: "qiblahstats_long",
+            of: stats(place: Samples.qiblahLongWord).padding(20), name: "qiblahstats_long",
             devices: [.iPhone17, .iPhoneSE]
         )
     }
 
-    @Test func threeDigitBearingAndALongerPlaceOnThe375Phone() {
+    /// docs/13 §4.3 QB-10: Jakarta, 295.2 degrees (north-west), 7,920 km. Its own numbers, not another place's.
+    @Test func threeDigitBearingOnThe375Phone() {
         let wide = QiblahStats(
-            bearingDegrees: Samples.qiblahBearingThreeDigits, direction: .northWest,
-            distanceKm: Samples.qiblahDistanceKm, placeName: Samples.qiblahPlaceJerusalem,
+            bearingDegrees: Samples.qiblahBearingJakarta, direction: .northWest,
+            distanceKm: Samples.qiblahDistanceKmJakarta, placeName: Samples.qiblahPlaceJakarta,
             placeNote: Samples.qiblahPlaceNote
         )
         assertSnapshot(of: wide.padding(20), name: "qiblahstats_wide", sizes: [.standard], devices: [.iPhoneSE])
@@ -53,7 +54,7 @@ struct QiblahStatsTests {
 
     @Test func atAX5() {
         assertSnapshot(
-            of: stats(place: Samples.qiblahLongPlace).padding(20), name: "qiblahstats_ax5", sizes: [.ax5],
+            of: stats(place: Samples.qiblahLongWord).padding(20), name: "qiblahstats_ax5", sizes: [.ax5],
             devices: [.iPhone17, .iPhoneSE]
         )
     }
