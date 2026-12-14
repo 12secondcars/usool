@@ -22,4 +22,28 @@ struct ToastCatalogPage: View {
         )
     }
 }
+
+struct ConfirmSheetCatalogPage: View {
+    @State private var isPresented = false
+
+    private var sheet: ConfirmSheet {
+        ConfirmSheet(
+            title: Samples.resource(Samples.confirmResetTitle),
+            message: Samples.resource(Samples.confirmResetMessage),
+            destructiveTitle: Samples.resource(Samples.confirmResetDestructive),
+            cancelTitle: Samples.resource(Samples.confirmCancel), onConfirm: {}, onCancel: {}
+        )
+    }
+
+    var body: some View {
+        UsoolButton(LocalizedStringKey(Samples.confirmResetTitle), variant: .secondary) { isPresented = true }
+            .confirmSheet(isPresented: $isPresented, sheet)
+        ConfirmSheetFace(
+            title: Samples.resource(Samples.confirmResetTitle),
+            message: Samples.resource(Samples.confirmResetMessage),
+            destructiveTitle: Samples.resource(Samples.confirmResetDestructive),
+            cancelTitle: Samples.resource(Samples.confirmCancel)
+        )
+    }
+}
 #endif
