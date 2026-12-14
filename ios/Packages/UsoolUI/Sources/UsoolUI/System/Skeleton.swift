@@ -81,7 +81,9 @@ public struct Skeleton: View {
     Card {
         UsoolText(verbatim: PreviewSamples.circleNearYouJumuah, style: .bodyS, weight: .bold)
         UsoolText(
-            verbatim: "\(PreviewSamples.syntheticPartnerName) · \(PreviewSamples.syntheticJumuahTime)",
+            verbatim: NearYouList.detailText(
+                name: PreviewSamples.syntheticPartnerName, time: PreviewSamples.syntheticJumuahTime()
+            ),
             style: .captionS, color: UsoolColor.Text.muted
         )
     }

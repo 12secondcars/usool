@@ -13,8 +13,11 @@ struct SkeletonTests {
         Card {
             UsoolText(verbatim: Samples.circleNearYouJumuah, style: .bodyS, weight: .bold)
             UsoolText(
-                verbatim: "\(Samples.syntheticPartnerName) · \(Samples.syntheticJumuahTime)", style: .captionS,
-                color: UsoolColor.Text.muted
+                verbatim: NearYouList.detailText(
+                    name: Samples.syntheticPartnerName,
+                    time: Samples.syntheticJumuahTime(locale: SnapshotSettings.locale)
+                ),
+                style: .captionS, color: UsoolColor.Text.muted
             )
         }
     }

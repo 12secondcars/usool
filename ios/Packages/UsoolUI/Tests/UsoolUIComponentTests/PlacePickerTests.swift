@@ -292,7 +292,7 @@ struct PlacePickerTests {
 
     @Test func rowsAreAtLeast44PointsTallAndEightPointsApart() {
         let height = HostedSize.size(
-            of: NearYouRowChrome(isPressed: false, isEnabled: true) {
+            of: PlaceRowChrome(isPressed: false, isEnabled: true) {
                 PlaceRowContent(suggestion: Self.three[0])
             },
             width: 300
@@ -309,7 +309,14 @@ struct PlacePickerTests {
         #expect(Contrast.ratio(PlacePickerMetrics.subtitleColor, UsoolColor.Surface.card) >= 4.5)
     }
 
-    @Test func pressedDimsTo082() {
-        #expect(NearYouRowStyle.opacity(isPressed: true, isEnabled: true) == 0.82)
+    @Test func pressedDimsTo082AndOnlyWhileEnabled() {
+        #expect(PlaceRowStyle.opacity(isPressed: true, isEnabled: true) == 0.82)
+        #expect(PlaceRowStyle.opacity(isPressed: true, isEnabled: false) == 1)
+        #expect(PlaceRowStyle.opacity(isPressed: false, isEnabled: true) == 1)
+    }
+
+    @Test func aDisabledRowLooksDifferentFromAnEnabledOne() {
+        #expect(PlaceRowStyle.fill(isEnabled: false) != PlaceRowStyle.fill(isEnabled: true))
+        #expect(PlacePickerMetrics.disabledText != PlacePickerMetrics.labelColor)
     }
 }

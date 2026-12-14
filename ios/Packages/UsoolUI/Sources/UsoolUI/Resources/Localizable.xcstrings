@@ -197,6 +197,14 @@
     "Enter your savings as a number to see the result." : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter your savings as a number to see the result." } } }
+    },
+    "nearYou.row.detail" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } } }
+    },
+    "nearYou.row.spoken" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@, %2$@, %3$@" } } }
     }
   },
   "version" : "1.0"

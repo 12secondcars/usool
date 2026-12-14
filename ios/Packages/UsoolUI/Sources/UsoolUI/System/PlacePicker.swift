@@ -12,6 +12,10 @@ enum PlacePickerMetrics {
     /// reserves it so its box is as tall as the real one (a test measures both at several text sizes).
     static var textFieldMinimumHeight: CGFloat { 34 }
     static var indicatorSize: CGFloat { 20 }
+    static var rowHorizontalPadding: CGFloat { UsoolSpace.scale[7] }
+    static var rowVerticalPadding: CGFloat { UsoolSpace.scale[6] }
+    static var rowMinimumHeight: CGFloat { UsoolSpace.scale[14] + 2 * rowVerticalPadding }
+    static let disabledText = UsoolColor.Text.muted
     static let labelColor = UsoolColor.Text.primary
     static let messageColor = UsoolColor.Text.secondary
     static let subtitleColor = UsoolColor.Text.muted
@@ -98,22 +102,6 @@ struct PlaceSearchingStandIn: View {
             .scaledToFit()
             .frame(width: size, height: size)
             .foregroundStyle(PlacePickerMetrics.progressTint)
-    }
-}
-
-/// What one suggestion says: a title and, under it, the region. Read as one element.
-struct PlaceRowContent: View {
-    let suggestion: PlaceSuggestion
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: PlacePickerMetrics.textSpacing) {
-            UsoolText(
-                verbatim: suggestion.title, style: .bodyS, weight: .bold, color: PlacePickerMetrics.labelColor
-            )
-            UsoolText(verbatim: suggestion.subtitle, style: .captionS, color: PlacePickerMetrics.subtitleColor)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -232,7 +220,7 @@ public struct PlacePicker: View {
     private var rows: [some View] {
         suggestions.map { suggestion in
             Button { choose(suggestion) } label: { PlaceRowContent(suggestion: suggestion) }
-                .buttonStyle(NearYouRowStyle(isEnabled: isEnabled))
+                .buttonStyle(PlaceRowStyle())
                 .disabled(!isEnabled)
         }
     }
@@ -270,8 +258,8 @@ struct PlacePickerFace: View {
 
     private var rows: [some View] {
         suggestions.map { suggestion in
-            NearYouRowChrome(isPressed: isPressed(suggestion), isEnabled: isEnabled) {
-                PlaceRowContent(suggestion: suggestion)
+            PlaceRowChrome(isPressed: isPressed(suggestion), isEnabled: isEnabled) {
+                PlaceRowContent(suggestion: suggestion, isEnabled: isEnabled)
             }
         }
     }

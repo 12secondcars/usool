@@ -12,36 +12,83 @@ enum NearYouMetrics {
     static var tileSize: CGFloat { UsoolSpace.scale[14] }
     static var glyphSize: CGFloat { 20 }
     static var glyphLimit: CGFloat { 28 }
+    /// The frame's stroke width on the 24-unit grid (`stroke-width="1.8"`).
+    static var glyphStroke: CGFloat { 1.8 }
     static var minimumRowHeight: CGFloat { tileSize + 2 * rowVerticalPadding }
     static let titleColor = UsoolColor.Text.primary
     static let detailColor = UsoolColor.Text.muted
 }
 
 extension NearYouList.RowKind {
-    var systemImage: String { self == .fridayPrayer ? "building.columns" : "person.2" }
     var tint: Color { self == .fridayPrayer ? UsoolColor.Surface.greenTint : UsoolColor.Surface.goldTint }
     var iconColor: Color { self == .fridayPrayer ? UsoolColor.Brand.green : UsoolColor.Gold.s700 }
 }
 
-/// What a row looks like, without the button around it.
+/// The masjid glyph the Circle frame draws for Friday prayer (`Circle.dc.html`, the first "Near you" row): an arched
+/// building with a door, `M4 21V11a8 8 0 0 1 16 0v10z` and `M10 21v-4a2 2 0 0 1 4 0v4` on a 24-unit grid. Drawn
+/// from that grid and scaled to the rect, like `PostureFigure`. Stroke it; it has no fill.
+struct MasjidGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let unit = min(rect.width, rect.height) / 24
+        let origin = CGPoint(x: rect.midX - 12 * unit, y: rect.midY - 12 * unit)
+        func point(_ col: CGFloat, _ row: CGFloat) -> CGPoint {
+            CGPoint(x: origin.x + col * unit, y: origin.y + row * unit)
+        }
+        var path = Path()
+        // The building: up the left wall, over the dome (a half circle of radius 8), down the right wall, shut.
+        path.move(to: point(4, 21))
+        path.addLine(to: point(4, 11))
+        path.addArc(
+            center: point(12, 11), radius: 8 * unit, startAngle: .degrees(180), endAngle: .degrees(0),
+            clockwise: false
+        )
+        path.addLine(to: point(20, 21))
+        path.closeSubpath()
+        // The door: up, over an arch of radius 2, down.
+        path.move(to: point(10, 21))
+        path.addLine(to: point(10, 17))
+        path.addArc(
+            center: point(12, 17), radius: 2 * unit, startAngle: .degrees(180), endAngle: .degrees(0),
+            clockwise: false
+        )
+        path.addLine(to: point(14, 21))
+        return path
+    }
+}
+
+/// What a row looks like, without the white box around it.
 struct NearYouRowContent: View {
     let row: NearYouList.Row
-    let showsChevron: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .body) private var scaledGlyph = NearYouMetrics.glyphSize
 
     private var tile: some View {
-        let glyph = min(scaledGlyph, NearYouMetrics.glyphLimit)
-        return Image(systemName: row.kind.systemImage)
-            .resizable()
-            .scaledToFit()
-            .frame(width: glyph, height: glyph)
+        glyph(size: min(scaledGlyph, NearYouMetrics.glyphLimit))
             .foregroundStyle(row.kind.iconColor)
             .frame(width: NearYouMetrics.tileSize, height: NearYouMetrics.tileSize)
             .background(
                 RoundedRectangle(cornerRadius: UsoolRadius.m, style: .continuous).fill(row.kind.tint)
             )
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func glyph(size: CGFloat) -> some View {
+        switch row.kind {
+        case .fridayPrayer:
+            MasjidGlyph()
+                .stroke(
+                    row.kind.iconColor,
+                    style: StrokeStyle(
+                        lineWidth: NearYouMetrics.glyphStroke * size / 24, lineCap: .round, lineJoin: .round
+                    )
+                )
+                .frame(width: size, height: size)
+        case .newMuslimCircle:
+            Image(systemName: "person.2")
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+        }
     }
 
     private var text: some View {
@@ -66,90 +113,39 @@ struct NearYouRowContent: View {
         layout {
             tile
             text
-            if showsChevron {
-                Image(systemName: "chevron.right")
-                    .foregroundStyle(NearYouMetrics.detailColor)
-                    .accessibilityHidden(true)
-            }
         }
     }
 }
 
-/// The white rounded row around the content, in a given pressed and enabled state.
-struct NearYouRowChrome<Label: View>: View {
-    let isPressed: Bool
-    let isEnabled: Bool
-    @ViewBuilder let label: Label
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+/// One row: the white rounded box around the content, read by VoiceOver as one element. A row is information, not a
+/// control (PRD 6.16 gives it no action), so it has no pressed or disabled state and no chevron.
+struct NearYouRow: View {
+    let row: NearYouList.Row
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: UsoolRadius.l, style: .continuous)
-        label
+        NearYouRowContent(row: row)
             .padding(.horizontal, NearYouMetrics.rowHorizontalPadding)
             .padding(.vertical, NearYouMetrics.rowVerticalPadding)
             .frame(maxWidth: .infinity, minHeight: NearYouMetrics.minimumRowHeight, alignment: .leading)
             .background(shape.fill(UsoolColor.Surface.card))
             .overlay(shape.strokeBorder(UsoolColor.Border.default, lineWidth: NearYouMetrics.borderWidth))
-            .contentShape(shape)
-            .usoolFocusRing(shape)
-            .opacity(NearYouRowStyle.opacity(isPressed: isPressed, isEnabled: isEnabled))
-            .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
-    }
-}
-
-struct NearYouRowStyle: ButtonStyle {
-    let isEnabled: Bool
-
-    static func opacity(isPressed: Bool, isEnabled: Bool) -> Double {
-        isEnabled && isPressed ? UsoolMotion.pressOpacity : 1
-    }
-
-    func makeBody(configuration: Configuration) -> some View {
-        NearYouRowChrome(isPressed: configuration.isPressed, isEnabled: isEnabled) { configuration.label }
-    }
-}
-
-/// A row in a fixed pressed or disabled state (previews and snapshots).
-struct NearYouRowFace: View {
-    let row: NearYouList.Row
-    let isTappable: Bool
-    let isPressed: Bool
-    let isEnabled: Bool
-
-    var body: some View {
-        NearYouRowChrome(isPressed: isPressed, isEnabled: isEnabled) {
-            NearYouRowContent(row: row, showsChevron: isTappable)
-        }
-    }
-}
-
-/// The one layout: the heading, then the rows or the empty state.
-struct NearYouListLayout<RowView: View, EmptyContent: View>: View {
-    let heading: String
-    let rows: [NearYouList.Row]
-    @ViewBuilder let rowView: (NearYouList.Row) -> RowView
-    @ViewBuilder let emptyView: EmptyContent
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: NearYouMetrics.headingSpacing) {
-            UsoolText(verbatim: heading, style: .bodyS, weight: .extrabold)
-                .accessibilityAddTraits(NearYouList.headingTraits)
-            if rows.isEmpty {
-                emptyView
-            } else {
-                VStack(spacing: NearYouMetrics.rowSpacing) {
-                    ForEach(rows) { rowView($0) }
-                }
-            }
-        }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(
+                Text(
+                    verbatim: NearYouList.spokenText(
+                        title: String(localized: row.title), name: row.name, time: row.time
+                    )
+                )
+            )
     }
 }
 
 /// The "Near you" section of "Your circle": Friday prayer and new-Muslim circle rows for the partners the screen
 /// found near the person. Everything arrives as values: the screen fetches `/directory`, filters it on the device
 /// and passes finished rows. The list never receives a coordinate or a distance. An empty list shows the empty state
-/// the screen passes in (Content Spec 7.7: no partners near you, or no location). Rows are static unless the screen
-/// passes `onSelect`, and then each row is one button.
+/// the screen passes in (Content Spec 7.7: no partners near you, or no location). Rows have no action: neither the
+/// PRD (6.16) nor the frame gives them one.
 public struct NearYouList: View {
     public enum RowKind: CaseIterable, Sendable {
         case fridayPrayer, newMuslimCircle
@@ -174,71 +170,40 @@ public struct NearYouList: View {
 
     static let headingTraits: AccessibilityTraits = .isHeader
 
-    static func rowTraits(isTappable: Bool) -> AccessibilityTraits { isTappable ? .isButton : [] }
-
-    /// The second line of a row, `{name} · {time}` (Content Spec 7.8).
-    static func detailText(name: String, time: String) -> String { "\(name) · \(time)" }
+    /// The second line of a row, `{name} · {time}` (Content Spec 7.8). The join is a String Catalog key, so a
+    /// translation can reorder it.
+    static func detailText(name: String, time: String) -> String {
+        String(localized: "nearYou.row.detail", defaultValue: "\(name) · \(time)", bundle: .module)
+    }
 
     /// What VoiceOver says for a row: one element, with pauses between the parts.
-    static func spokenText(title: String, name: String, time: String) -> String { "\(title), \(name), \(time)" }
+    static func spokenText(title: String, name: String, time: String) -> String {
+        String(localized: "nearYou.row.spoken", defaultValue: "\(title), \(name), \(time)", bundle: .module)
+    }
 
     private let heading: LocalizedStringResource
     private let rows: [Row]
     private let emptyState: EmptyState
-    private let isEnabled: Bool
-    private let onSelect: ((Row.ID) -> Void)?
 
-    public init(
-        heading: LocalizedStringResource,
-        rows: [Row],
-        emptyState: EmptyState,
-        isEnabled: Bool = true,
-        onSelect: ((Row.ID) -> Void)? = nil
-    ) {
+    public init(heading: LocalizedStringResource, rows: [Row], emptyState: EmptyState) {
         self.heading = heading
         self.rows = rows
         self.emptyState = emptyState
-        self.isEnabled = isEnabled
-        self.onSelect = onSelect
-    }
-
-    var showsEmptyState: Bool { rows.isEmpty }
-
-    /// Guarded here as well as by `.disabled`, so the rule holds wherever the list is hosted.
-    func select(_ id: Row.ID) {
-        guard isEnabled else { return }
-        onSelect?(id)
-    }
-
-    private func spoken(_ row: Row) -> String {
-        Self.spokenText(title: String(localized: row.title), name: row.name, time: row.time)
-    }
-
-    @ViewBuilder private func rowView(_ row: Row) -> some View {
-        if onSelect != nil {
-            Button { select(row.id) } label: {
-                NearYouRowContent(row: row, showsChevron: true)
-            }
-            .buttonStyle(NearYouRowStyle(isEnabled: isEnabled))
-            .disabled(!isEnabled)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken(row))
-            .accessibilityAddTraits(Self.rowTraits(isTappable: true))
-        } else {
-            NearYouRowChrome(isPressed: false, isEnabled: true) {
-                NearYouRowContent(row: row, showsChevron: false)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken(row))
-            .accessibilityAddTraits(Self.rowTraits(isTappable: false))
-        }
     }
 
     public var body: some View {
-        NearYouListLayout(heading: String(localized: heading), rows: rows) { row in
-            rowView(row)
-        } emptyView: {
-            emptyState
+        // Built outside the `ForEach` closure, so a test can read the rows off the view.
+        let rowViews = rows.map { NearYouRow(row: $0) }
+        VStack(alignment: .leading, spacing: NearYouMetrics.headingSpacing) {
+            UsoolText(verbatim: String(localized: heading), style: .bodyS, weight: .extrabold)
+                .accessibilityAddTraits(Self.headingTraits)
+            if rows.isEmpty {
+                emptyState
+            } else {
+                VStack(spacing: NearYouMetrics.rowSpacing) {
+                    ForEach(Array(rowViews.enumerated()), id: \.offset) { $0.element }
+                }
+            }
         }
     }
 }
@@ -250,11 +215,11 @@ private typealias Samples = PreviewSamples
     [
         NearYouList.Row(
             id: "jumuah", kind: .fridayPrayer, title: Samples.resource(Samples.circleNearYouJumuah),
-            name: Samples.syntheticPartnerName, time: Samples.syntheticJumuahTime
+            name: Samples.syntheticPartnerName, time: Samples.syntheticJumuahTime()
         ),
         NearYouList.Row(
             id: "circle", kind: .newMuslimCircle, title: Samples.resource(Samples.circleNearYouCircle),
-            name: Samples.syntheticPartnerName, time: Samples.syntheticCircleTime
+            name: Samples.syntheticPartnerName, time: Samples.syntheticCircleTime()
         ),
     ]
 }
@@ -266,28 +231,13 @@ private typealias Samples = PreviewSamples
     )
 }
 
-@MainActor private func sampleList(
-    rows: [NearYouList.Row] = sampleRows, isEnabled: Bool = true, onSelect: ((String) -> Void)? = nil
-) -> some View {
-    NearYouList(
-        heading: Samples.resource(Samples.circleNearYouTitle), rows: rows, emptyState: sampleEmptyState,
-        isEnabled: isEnabled, onSelect: onSelect
-    )
-    .padding(20)
-    .background(UsoolColor.Surface.canvas)
-}
-
-#Preview("Rows") { sampleList() }
-
-#Preview("Tappable rows") { sampleList(onSelect: { _ in }) }
-
-#Preview("Row pressed") {
-    NearYouRowFace(row: sampleRows[0], isTappable: true, isPressed: true, isEnabled: true)
+@MainActor private func sampleList(rows: [NearYouList.Row] = sampleRows) -> some View {
+    NearYouList(heading: Samples.resource(Samples.circleNearYouTitle), rows: rows, emptyState: sampleEmptyState)
         .padding(20)
         .background(UsoolColor.Surface.canvas)
 }
 
-#Preview("Rows disabled") { sampleList(isEnabled: false, onSelect: { _ in }) }
+#Preview("Rows") { sampleList() }
 
 #Preview("Empty") { sampleList(rows: []) }
 

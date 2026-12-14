@@ -8,33 +8,36 @@ import UsoolDesign
 struct NearYouListTests {
     private typealias Samples = PreviewSamples
 
+    private static let jumuahTime = Samples.syntheticJumuahTime(locale: SnapshotSettings.locale)
+    private static let circleTime = Samples.syntheticCircleTime(locale: SnapshotSettings.locale)
+
     private var jumuah: NearYouList.Row {
         NearYouList.Row(
             id: "jumuah", kind: .fridayPrayer, title: Samples.resource(Samples.circleNearYouJumuah),
-            name: Samples.syntheticPartnerName, time: Samples.syntheticJumuahTime
+            name: Samples.syntheticPartnerName, time: Self.jumuahTime
         )
     }
 
     private var circle: NearYouList.Row {
         NearYouList.Row(
             id: "circle", kind: .newMuslimCircle, title: Samples.resource(Samples.circleNearYouCircle),
-            name: Samples.syntheticPartnerName, time: Samples.syntheticCircleTime
+            name: Samples.syntheticPartnerName, time: Self.circleTime
         )
     }
 
-    private var emptyState: EmptyState {
+    /// The empty state the screen would pass. `withAction` adds a button, only so a test can show the probe sees one.
+    private func emptyState(withAction: Bool = false) -> EmptyState {
         EmptyState(
             systemImage: "person.3", title: Samples.resource(Samples.emptyCircleNoPartnersTitle),
-            message: Samples.resource(Samples.emptyCircleNoPartnersBody)
+            message: Samples.resource(Samples.emptyCircleNoPartnersBody),
+            action: withAction ? StateAction(title: Samples.resource("Synthetic action"), perform: {}) : nil
         )
     }
 
-    private func list(
-        rows: [NearYouList.Row]? = nil, onSelect: ((String) -> Void)? = nil, isEnabled: Bool = true
-    ) -> NearYouList {
+    private func list(rows: [NearYouList.Row]? = nil, emptyWithAction: Bool = false) -> NearYouList {
         NearYouList(
             heading: Samples.resource(Samples.circleNearYouTitle), rows: rows ?? [jumuah, circle],
-            emptyState: emptyState, isEnabled: isEnabled, onSelect: onSelect
+            emptyState: emptyState(withAction: emptyWithAction)
         )
     }
 
@@ -50,21 +53,6 @@ struct NearYouListTests {
         )
     }
 
-    @Test func tappableRowsShowAChevron() {
-        assertSnapshot(
-            of: list(onSelect: { _ in }).padding(20), name: "nearyoulist_tappable", devices: [.iPhone17, .iPhoneSE]
-        )
-    }
-
-    @Test func pressedAndDisabledRows() {
-        let view = VStack(spacing: 8) {
-            NearYouRowFace(row: jumuah, isTappable: true, isPressed: true, isEnabled: true)
-            NearYouRowFace(row: circle, isTappable: true, isPressed: false, isEnabled: false)
-        }
-        .padding(20)
-        assertSnapshot(of: view, name: "nearyoulist_states", devices: [.iPhone17, .iPhoneSE])
-    }
-
     @Test func anEmptyListShowsTheEmptyState() {
         assertSnapshot(of: list(rows: []).padding(20), name: "nearyoulist_empty", devices: [.iPhone17, .iPhoneSE])
     }
@@ -75,61 +63,134 @@ struct NearYouListTests {
         )
     }
 
-    // No word breaks in the middle
+    // No word breaks in the middle: the widest word alone in its line must not make the row taller than a
+    // one-letter word does, measured on the rendered view at AX5 on 375 pt.
 
-    @Test func theRowTextFitsWithoutBreakingAWordAtAX5OnTheNarrowWidth() {
-        let pagePadding: CGFloat = 20  // the `.padding(20)` the snapshots put around the view
-        let textWidth = SnapshotDevice.iPhoneSE.width - 2 * pagePadding - 2 * NearYouMetrics.rowHorizontalPadding
-            - 2 * NearYouMetrics.borderWidth
-        let title = WordFit.widestWord(in: Samples.circleNearYouJumuah, style: .bodyS, weight: .bold, textSize: .ax5)
-        #expect(title.width <= textWidth, "\(title.word) is \(title.width) pt in \(textWidth) pt")
-        let circleTitle = WordFit.widestWord(
-            in: Samples.circleNearYouCircle, style: .bodyS, weight: .bold, textSize: .ax5
+    private func rowHeightGrowth(title: String, name: String, time: String) -> CGFloat {
+        let wide = NearYouList.Row(
+            id: "w", kind: .newMuslimCircle, title: Samples.resource(title), name: name, time: time
         )
-        #expect(circleTitle.width <= textWidth, "\(circleTitle.word) is \(circleTitle.width) pt in \(textWidth) pt")
-        let detail = WordFit.widestWord(
-            in: "\(Samples.syntheticPartnerName) · \(Samples.syntheticCircleTime)", style: .captionS, textSize: .ax5
+        let narrow = NearYouList.Row(
+            id: "n", kind: .newMuslimCircle, title: Samples.resource("x"), name: "x", time: "x"
         )
-        #expect(detail.width <= textWidth, "\(detail.word) is \(detail.width) pt in \(textWidth) pt")
+        let width = SnapshotDevice.iPhoneSE.width
+        let tall = HostedSize.size(of: NearYouRow(row: wide).padding(20), width: width, textSize: .ax5).height
+        let short = HostedSize.size(of: NearYouRow(row: narrow).padding(20), width: width, textSize: .ax5).height
+        return tall - short
     }
 
-    // Behaviour
-
-    @Test func selectingARowReportsItsIDAndNothingElse() {
-        var picked: [String] = []
-        let view = list(onSelect: { picked.append($0) })
-        view.select("circle")
-        #expect(picked == ["circle"])
+    @Test func theWidestTitleWordKeepsTheRowTheHeightOfAOneLetterWordAtAX5OnTheNarrowWidth() {
+        for title in [Samples.circleNearYouJumuah, Samples.circleNearYouCircle] {
+            let widest = WordFit.widestWord(in: title, style: .bodyS, weight: .bold, textSize: .ax5).word
+            #expect(rowHeightGrowth(title: widest, name: "x", time: "x") == 0, "\(widest)")
+        }
     }
 
-    @Test func aDisabledListAndAStaticListReportNothing() {
-        var picked: [String] = []
-        list(onSelect: { picked.append($0) }, isEnabled: false).select("jumuah")
-        list().select("jumuah")
-        #expect(picked.isEmpty)
+    @Test func theWidestDetailWordKeepsTheRowTheHeightOfAOneLetterWordAtAX5OnTheNarrowWidth() {
+        let detail = NearYouList.detailText(name: Samples.syntheticPartnerName, time: Self.circleTime)
+        let widest = WordFit.widestWord(in: detail, style: .captionS, textSize: .ax5).word
+        #expect(rowHeightGrowth(title: "x", name: widest, time: "x") == 0, "\(widest)")
+    }
+
+    @Test func aWordWiderThanTheRowDoesGrowIt() {  // positive control for the two tests above
+        let wide = String(repeating: "W", count: 40)
+        #expect(rowHeightGrowth(title: wide, name: "x", time: "x") > 0)
+    }
+
+    // The frame's own glyphs (Circle.dc.html lines 57 and 61)
+
+    @Test func theFridayRowDrawsTheFramesMasjidShapeAndNotASymbol() {
+        let friday = ViewProbe(NearYouRowContent(row: jumuah))
+        #expect(friday.typeNames.contains("UsoolUI.MasjidGlyph"))
+        #expect(friday.imageCount == 0)
+    }
+
+    @Test func theCircleRowKeepsItsTwoFigureSymbolAndDrawsNoMasjid() {  // positive control for the test above
+        let circleRow = ViewProbe(NearYouRowContent(row: circle))
+        #expect(!circleRow.typeNames.contains("UsoolUI.MasjidGlyph"))
+        #expect(circleRow.imageCount == 1)
+    }
+
+    @Test func theMasjidShapeIsTheFramesArchAndDoorOnItsTwentyFourUnitGrid() {
+        let path = MasjidGlyph().path(in: CGRect(x: 0, y: 0, width: 24, height: 24))
+        let bounds = path.boundingRect
+        // `M4 21V11a8 8 0 0 1 16 0v10z`: the arch tops out at 11 - 8 = 3, the walls run from x 4 to 20, base at 21.
+        #expect(abs(bounds.minX - 4) < 0.01 && abs(bounds.maxX - 20) < 0.01)
+        #expect(abs(bounds.minY - 3) < 0.01 && abs(bounds.maxY - 21) < 0.01)
+        #expect(path.contains(CGPoint(x: 12, y: 5)))
+        #expect(!path.contains(CGPoint(x: 2, y: 5)))
+        let doubled = MasjidGlyph().path(in: CGRect(x: 0, y: 0, width: 48, height: 48)).boundingRect
+        #expect(abs(doubled.minY - 6) < 0.01 && abs(doubled.maxX - 40) < 0.01)
+    }
+
+    // The two joins go through the String Catalog and keep the order the content spec gives (7.8)
+
+    @Test func theDetailLineAndTheSpokenLineJoinTheirPartsInTheSpecOrder() {
+        #expect(NearYouList.detailText(name: "N", time: "T") == "N · T")
+        #expect(NearYouList.spokenText(title: "A", name: "N", time: "T") == "A, N, T")
+    }
+
+    @Test func bothJoinsAreKeysInTheUsoolUIStringCatalogWithPositionalPlaceholders() throws {
+        let catalog = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Sources/UsoolUI/Resources/Localizable.xcstrings")
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: catalog)) as? [String: Any]
+        let strings = try #require(json?["strings"] as? [String: Any])
+        for (key, value) in [("nearYou.row.detail", "%1$@ · %2$@"), ("nearYou.row.spoken", "%1$@, %2$@, %3$@")] {
+            let entry = try #require(strings[key] as? [String: Any], "missing key \(key)")
+            let localizations = entry["localizations"] as? [String: Any]
+            let english = (localizations?["en"] as? [String: Any])?["stringUnit"] as? [String: Any]
+            #expect(english?["value"] as? String == value)
+        }
+    }
+
+    // Behaviour: rows are information, not buttons (PRD 6.16 gives them no action)
+
+    @Test func rowsHaveNoButton() {
+        #expect(ViewProbe(list(emptyWithAction: true)).buttons.isEmpty)
+        // Positive control: the same probe sees the button the empty state shows when there are no rows.
+        #expect(ViewProbe(list(rows: [], emptyWithAction: true)).buttons.count == 1)
     }
 
     @Test func anEmptyListShowsTheEmptyStateInsteadOfRows() {
-        #expect(list(rows: []).showsEmptyState)
-        #expect(!list().showsEmptyState)
+        let empty = ViewProbe(list(rows: []))
+        #expect(empty.texts.contains(Samples.emptyCircleNoPartnersTitle))
+        #expect(!empty.texts.contains(Samples.circleNearYouJumuah))
+        let filled = ViewProbe(list())
+        #expect(!filled.texts.contains(Samples.emptyCircleNoPartnersTitle))
+        #expect(filled.texts.contains(Samples.circleNearYouJumuah))
     }
 
-    // Accessibility
+    // Accessibility, read off the view
 
     @Test func eachRowIsOneElementThatReadsTitleNameAndTime() {
-        #expect(
-            NearYouList.spokenText(title: "Friday prayer", name: "A", time: "1:15 PM") == "Friday prayer, A, 1:15 PM"
+        let spoken = NearYouList.spokenText(
+            title: Samples.circleNearYouJumuah, name: Samples.syntheticPartnerName, time: Self.jumuahTime
         )
+        let row = ViewProbe(NearYouRow(row: jumuah))
+        let labelled = row.attachments.filter { $0.label == spoken }
+        #expect(labelled.count == 1)
+        // The children are ignored (one element, not the tile and two lines) and the row is not a button.
+        #expect(row.attachments.contains { $0.behavior?.lowercased().contains("ignore") == true })
+        #expect(!labelled.contains { $0.traits.contains("button") })
+        // Positive control: the content alone has neither the label nor the grouping.
+        let bare = ViewProbe(NearYouRowContent(row: jumuah))
+        #expect(bare.attachments.filter { $0.label == spoken }.isEmpty)
+        #expect(!bare.attachments.contains { $0.behavior?.lowercased().contains("ignore") == true })
     }
 
-    @Test func aTappableRowIsAButtonAndAStaticRowIsNot() {
-        #expect(NearYouList.rowTraits(isTappable: true).contains(.isButton))
-        #expect(!NearYouList.rowTraits(isTappable: false).contains(.isButton))
-        #expect(NearYouList.headingTraits.contains(.isHeader))
+    @Test func theHeadingIsTheOnlyHeaderAndTheTileIsDecorative() {
+        let probe = ViewProbe(list())
+        #expect(probe.hasHeader(containing: Samples.circleNearYouTitle))
+        #expect(!probe.hasHeader(containing: Samples.circleNearYouJumuah))
+        #expect(ViewProbe(NearYouRowContent(row: circle)).everyImageIsHidden)
     }
 
     @Test func rowsAreAtLeast44PointsTallAndEightPointsApart() {
-        #expect(NearYouMetrics.minimumRowHeight >= 44)
+        for row in [jumuah, circle] {
+            let height = HostedSize.size(of: NearYouRow(row: row), width: SnapshotDevice.iPhoneSE.width).height
+            #expect(height >= 44, "\(row.id) is \(height) pt tall")
+        }
         #expect(NearYouMetrics.rowSpacing >= 8)
     }
 
@@ -139,10 +200,5 @@ struct NearYouListTests {
         for kind in NearYouList.RowKind.allCases {
             #expect(Contrast.ratio(kind.iconColor, kind.tint) >= 3, "\(kind)")
         }
-    }
-
-    @Test func pressedDimsTo082() {
-        #expect(NearYouRowStyle.opacity(isPressed: true, isEnabled: true) == 0.82)
-        #expect(NearYouRowStyle.opacity(isPressed: true, isEnabled: false) == 1)
     }
 }

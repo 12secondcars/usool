@@ -56,8 +56,10 @@ struct SkeletonCatalogPage: View {
         Card {
             UsoolText(verbatim: Samples.circleNearYouJumuah, style: .bodyS, weight: .bold)
             UsoolText(
-                verbatim: "\(Samples.syntheticPartnerName) · \(Samples.syntheticJumuahTime)", style: .captionS,
-                color: UsoolColor.Text.muted
+                verbatim: NearYouList.detailText(
+                    name: Samples.syntheticPartnerName, time: Samples.syntheticJumuahTime()
+                ),
+                style: .captionS, color: UsoolColor.Text.muted
             )
         }
         .skeleton(true)
@@ -89,11 +91,11 @@ struct NearYouListCatalogPage: View {
         [
             NearYouList.Row(
                 id: "jumuah", kind: .fridayPrayer, title: Samples.resource(Samples.circleNearYouJumuah),
-                name: Samples.syntheticPartnerName, time: Samples.syntheticJumuahTime
+                name: Samples.syntheticPartnerName, time: Samples.syntheticJumuahTime()
             ),
             NearYouList.Row(
                 id: "circle", kind: .newMuslimCircle, title: Samples.resource(Samples.circleNearYouCircle),
-                name: Samples.syntheticPartnerName, time: Samples.syntheticCircleTime
+                name: Samples.syntheticPartnerName, time: Samples.syntheticCircleTime()
             ),
         ]
     }
@@ -107,10 +109,6 @@ struct NearYouListCatalogPage: View {
 
     var body: some View {
         NearYouList(heading: Samples.resource(Samples.circleNearYouTitle), rows: rows, emptyState: emptyState)
-        NearYouList(
-            heading: Samples.resource(Samples.circleNearYouTitle), rows: rows, emptyState: emptyState,
-            onSelect: { _ in }
-        )
         NearYouList(heading: Samples.resource(Samples.circleNearYouTitle), rows: [], emptyState: emptyState)
     }
 }
