@@ -42,4 +42,10 @@ struct ErrorInlineCatalogPage: View {
         )
     }
 }
+
+struct OfflineBannerCatalogPage: View {
+    var body: some View {
+        OfflineBanner(message: Samples.resource(Samples.bannerOffline))
+    }
+}
 #endif
