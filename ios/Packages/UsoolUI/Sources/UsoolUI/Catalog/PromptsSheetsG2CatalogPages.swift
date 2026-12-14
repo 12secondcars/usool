@@ -102,4 +102,40 @@ struct ReportIssueSheetCatalogPage: View {
         )
     }
 }
+
+struct PlacePickerCatalogPage: View {
+    @State private var query = "Cit"
+
+    private var copy: PlacePicker.Copy {
+        PlacePicker.Copy(
+            fieldLabel: Samples.resource(Samples.placeFieldLabel),
+            noResults: Samples.resource(Samples.placeNoResults), errorMessage: Samples.resource(Samples.placeError),
+            retryTitle: Samples.resource(Samples.placeRetry)
+        )
+    }
+
+    private var suggestions: [PlaceSuggestion] {
+        (1...3).map {
+            PlaceSuggestion(
+                id: "opaque-\($0)", title: "\(Samples.syntheticCityTitle) \($0)",
+                subtitle: Samples.syntheticCitySubtitle
+            )
+        }
+    }
+
+    private func picker(_ state: PlacePicker.State, isEnabled: Bool = true) -> PlacePicker {
+        PlacePicker(
+            query: $query, state: state, copy: copy, isEnabled: isEnabled, onSelect: { _ in }, onRetry: {}
+        )
+    }
+
+    var body: some View {
+        picker(.idle)
+        picker(.searching)
+        picker(.results(suggestions))
+        picker(.noResults)
+        picker(.failed)
+        picker(.results(suggestions), isEnabled: false)
+    }
+}
 #endif

@@ -53,6 +53,7 @@ public struct ComponentCatalog: View {
         case confirmSheet = "ConfirmSheet"
         case permissionPrompt = "PermissionPrompt"
         case reportIssueSheet = "ReportIssueSheet"
+        case placePicker = "PlacePicker"
 
         var id: String { rawValue }
     }
@@ -157,6 +158,7 @@ private struct CatalogPageView: View {
         case .confirmSheet: ConfirmSheetCatalogPage()
         case .permissionPrompt: PermissionPromptCatalogPage()
         case .reportIssueSheet: ReportIssueSheetCatalogPage()
+        case .placePicker: PlacePickerCatalogPage()
         }
     }
 }
