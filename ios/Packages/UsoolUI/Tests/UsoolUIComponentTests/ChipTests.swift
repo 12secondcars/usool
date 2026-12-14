@@ -65,6 +65,20 @@ struct ChipTests {
         )
     }
 
+    @Test func aLongLabelInAGroupWrapsInsideItsChipAtAX5On375Points() {
+        let options = [
+            ChipGroup.Option(id: "hanafi", label: FlowLayoutWrappingTests.longLabel, school: .hanafi),
+            ChipGroup.Option(id: "maliki", label: "Maliki", school: .maliki),
+        ]
+        assertSnapshot(
+            of: ChipGroup(
+                options: options, selection: "hanafi", accessibilityLabel: "School of law", onSelect: { _ in }
+            )
+            .padding(20),
+            name: "chipgroup_long_label", sizes: [.ax5], devices: [.iPhoneSE]
+        )
+    }
+
     // Behaviour
 
     @Test func choosingAChipReportsItsId() {

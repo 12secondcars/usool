@@ -157,7 +157,12 @@ struct FlowLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let arrangement = arrange(width: bounds.width, subviews: subviews)
         for (subview, origin) in zip(subviews, arrangement.origins) {
-            subview.place(at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y), proposal: .unspecified)
+            // The same proposal the subview was measured with in `arrange`, so a label wider than the row wraps
+            // inside its chip instead of being drawn on one line past the edge.
+            subview.place(
+                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
+                proposal: ProposedViewSize(width: bounds.width, height: nil)
+            )
         }
     }
 
