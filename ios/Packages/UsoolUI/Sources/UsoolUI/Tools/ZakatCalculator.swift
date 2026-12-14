@@ -195,7 +195,7 @@ public struct ZakatCalculator: View {
                 .accessibilityHidden(true)
             UsoolText(
                 "Enter your savings as a number to see the result.", style: .captionS, weight: .semibold,
-                color: UsoolColor.Text.primary, leading: .table
+                color: UsoolColor.Text.primary, lineHeight: .declared
             )
         }
         .padding(UsoolSpace.scale[7])
@@ -213,7 +213,7 @@ public struct ZakatCalculator: View {
             UsoolText(verbatim: due, style: .titleL, color: Self.ink(outcome.state))
             UsoolText(
                 verbatim: outcome.note, style: .captionS, weight: .regular, color: Self.ink(outcome.state),
-                leading: .table
+                lineHeight: .declared
             )
         }
         .padding(UsoolSpace.scale[7])
@@ -228,7 +228,7 @@ public struct ZakatCalculator: View {
         Card {
             UsoolText(verbatim: texts.title, style: .body, weight: .extrabold)
                 .accessibilityHidden(!drawsStaticField)
-            UsoolText(verbatim: texts.hint, style: .captionS, color: UsoolColor.Text.muted, leading: .table)
+            UsoolText(verbatim: texts.hint, style: .captionS, color: UsoolColor.Text.muted, lineHeight: .declared)
                 .accessibilityHidden(!drawsStaticField)
             field(isInvalid: current == .invalid)
             switch current {

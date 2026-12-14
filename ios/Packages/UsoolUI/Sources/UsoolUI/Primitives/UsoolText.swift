@@ -6,15 +6,17 @@ import UsoolDesign
 ///
 /// Line height follows rule B (G2-26b, ADR 025). The prototype declares a `line-height` only on prose; labels,
 /// kickers, tags, chips, buttons and one-line UI text render at the font's own line (CSS `normal`). So the default
-/// leading is `.natural`, and a call site opts in to `.table` only where the frame it draws declares a line height.
+/// is `lineHeight: .natural`, and a call site opts in to `lineHeight: .declared` only where the frame it draws
+/// declares a line height.
 public struct UsoolText: View {
     /// Which line the text is set on.
-    public enum Leading: Sendable {
+    public enum LineHeight: Sendable {
         /// The font's own line (Plus Jakarta Sans: 1.26 em), for a single line and for wrapped lines. Labels.
         case natural
-        /// `lineHeight × size` from 03 §3.2, set with `.lineHeight(.exact(points:))`. Prose the design declares a line
+        /// The line height the design declares, `lineHeight × size` from 03 §3.2, set with
+        /// `.lineHeight(.exact(points:))`. Prose, list items, table cells and anything else the frame declares a line
         /// height for.
-        case table
+        case declared
     }
 
     private let content: Text
@@ -23,14 +25,14 @@ public struct UsoolText: View {
     private let color: Color
     private let italic: Bool
     private let alignment: TextAlignment
-    private let leading: Leading
+    private let lineHeight: LineHeight
     @ScaledMetric private var tracking: CGFloat
 
     private init(
         content: Text, style: UsoolFont.Style, weight: UsoolFonts.SansWeight?,
-        color: Color, italic: Bool, alignment: TextAlignment, leading: Leading
+        color: Color, italic: Bool, alignment: TextAlignment, lineHeight: LineHeight
     ) {
-        self.leading = leading
+        self.lineHeight = lineHeight
         self.content = content
         self.style = style
         self.weight = weight
@@ -48,11 +50,11 @@ public struct UsoolText: View {
         color: Color = UsoolColor.Text.primary,
         italic: Bool = false,
         alignment: TextAlignment = .leading,
-        leading: Leading = .natural
+        lineHeight: LineHeight = .natural
     ) {
         self.init(
             content: Text(key), style: style, weight: weight, color: color, italic: italic, alignment: alignment,
-            leading: leading
+            lineHeight: lineHeight
         )
     }
 
@@ -64,11 +66,11 @@ public struct UsoolText: View {
         color: Color = UsoolColor.Text.primary,
         italic: Bool = false,
         alignment: TextAlignment = .leading,
-        leading: Leading = .natural
+        lineHeight: LineHeight = .natural
     ) {
         self.init(
             content: Text(verbatim: text), style: style, weight: weight, color: color, italic: italic,
-            alignment: alignment, leading: leading
+            alignment: alignment, lineHeight: lineHeight
         )
     }
 
@@ -76,9 +78,9 @@ public struct UsoolText: View {
         let base = content
             .font(UsoolFont.font(style, weight: weight, italic: italic))
             .tracking(max(tracking, UsoolFont.ligatureFreeTracking))
-        switch leading {
+        switch lineHeight {
         case .natural: base
-        case .table: base.usoolLineHeight(style)
+        case .declared: base.usoolLineHeight(style)
         }
     }
 
@@ -121,6 +123,29 @@ public struct UsoolText: View {
         UsoolText(verbatim: "Transliteration in italic", style: .body, weight: .semibold, italic: true)
         UsoolText(verbatim: "Option label in bold", style: .body, weight: .bold)
         UsoolText(verbatim: "Next prayer", style: .kicker, color: UsoolColor.Gold.s700)
+    }
+    .padding(20)
+    .background(UsoolColor.Surface.canvas)
+}
+
+#Preview("Line height: natural beside declared") {
+    HStack(alignment: .top, spacing: 16) {
+        VStack(alignment: .leading, spacing: 6) {
+            UsoolText(verbatim: "natural", style: .kicker, color: UsoolColor.Gold.s700)
+            UsoolText(
+                verbatim: "Prayer is the first thing a Muslim is asked about, and the one thing that holds the rest "
+                    + "together. Start small and keep it steady.",
+                style: .body, lineHeight: .natural
+            )
+        }
+        VStack(alignment: .leading, spacing: 6) {
+            UsoolText(verbatim: "declared", style: .kicker, color: UsoolColor.Gold.s700)
+            UsoolText(
+                verbatim: "Prayer is the first thing a Muslim is asked about, and the one thing that holds the rest "
+                    + "together. Start small and keep it steady.",
+                style: .body, lineHeight: .declared
+            )
+        }
     }
     .padding(20)
     .background(UsoolColor.Surface.canvas)

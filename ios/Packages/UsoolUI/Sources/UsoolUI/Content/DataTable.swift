@@ -34,7 +34,7 @@ public struct DataTable: View {
     private func cell(_ text: String, isFirst: Bool) -> some View {
         UsoolText(
             verbatim: text, style: .captionS, weight: isFirst ? .extrabold : nil,
-            color: isFirst ? UsoolColor.Text.primary : UsoolColor.Text.body, leading: .table
+            color: isFirst ? UsoolColor.Text.primary : UsoolColor.Text.body, lineHeight: .declared
         )
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -44,7 +44,8 @@ public struct DataTable: View {
             HStack(alignment: .top, spacing: UsoolSpace.scale[3]) {
                 ForEach(Array(columns.enumerated()), id: \.offset) { _, name in
                     UsoolText(
-                        verbatim: name, style: .micro, weight: .semibold, color: UsoolColor.Text.muted, leading: .table
+                        verbatim: name, style: .micro, weight: .semibold, color: UsoolColor.Text.muted,
+                        lineHeight: .declared
                     )
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -72,17 +73,19 @@ public struct DataTable: View {
                 if position > 0 { UsoolDivider() }
                 VStack(alignment: .leading, spacing: UsoolSpace.scale[2]) {
                     if let first = row.first {
-                        UsoolText(verbatim: first, style: .bodyS, weight: .extrabold, leading: .table)
+                        UsoolText(verbatim: first, style: .bodyS, weight: .extrabold, lineHeight: .declared)
                     }
                     ForEach(Array(row.dropFirst().enumerated()), id: \.offset) { offset, text in
                         VStack(alignment: .leading, spacing: 0) {
                             if columns.indices.contains(offset + 1) {
                                 UsoolText(
                                     verbatim: columns[offset + 1], style: .micro, weight: .semibold,
-                                    color: UsoolColor.Text.muted, leading: .table
+                                    color: UsoolColor.Text.muted, lineHeight: .declared
                                 )
                             }
-                            UsoolText(verbatim: text, style: .captionS, color: UsoolColor.Text.body, leading: .table)
+                            UsoolText(
+                                verbatim: text, style: .captionS, color: UsoolColor.Text.body, lineHeight: .declared
+                            )
                         }
                     }
                 }

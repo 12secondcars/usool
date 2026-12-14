@@ -77,7 +77,7 @@ public struct ReflectCard: View {
             VStack(alignment: .leading, spacing: UsoolSpace.scale[2]) {
                 UsoolText("Reflect", style: .kicker, color: UsoolColor.Gold.s700)
                     .accessibilityAddTraits(.isHeader)
-                UsoolText(verbatim: prompt, style: .bodyS, color: UsoolColor.Gold.s900, leading: .table)
+                UsoolText(verbatim: prompt, style: .bodyS, color: UsoolColor.Gold.s900, lineHeight: .declared)
             }
             switch state {
             case .promptOnly: EmptyView()

@@ -17,7 +17,7 @@ struct UsoolLineHeight: ViewModifier {
 
 extension View {
     /// The table's line height for a Latin type style (03 §3.2), for prose the design declares a line height for
-    /// (rule B, ADR 025). Reach it through `UsoolText(leading: .table)`, `RichText` or `SchoolFooter`. Labels and
+    /// (rule B, ADR 025). Reach it through `UsoolText(lineHeight: .declared)`, `RichText` or `SchoolFooter`. Labels and
     /// other single-line UI text do not use it: they keep the font's own line, as the prototype's CSS `normal` does.
     public func usoolLineHeight(_ style: UsoolFont.Style) -> some View {
         modifier(UsoolLineHeight(style: style))

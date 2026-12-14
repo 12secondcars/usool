@@ -1,38 +1,38 @@
-# UsoolText call sites and their leading (G2-26b, rule B)
+# UsoolText call sites and their line height (G2-26b, rule B)
 
-Rule B: a label keeps the font's own line (`.natural`, the default); text the frame declares a `line-height` for (on the element itself or on an ancestor it inherits from) gets the table's (`.table`). The oracle is the prototype frame; "declared" means an inline `line-height` on the element or an ancestor. `RichText` and `SchoolFooter` are always table (every frame declares a line height for their prose), and the lesson renderer's prose goes through `RichText`, so UsoolFeatures has no `.table` `UsoolText` site of its own.
+Rule B: a label keeps the font's own line (`.natural`, the default); text the frame declares a `line-height` for (on the element itself or on an ancestor it inherits from) gets the table's (`.declared`). The oracle is the prototype frame; "declared" means an inline `line-height` on the element or an ancestor. `RichText` and `SchoolFooter` are always declared (every frame declares a line height for their prose), and the lesson renderer's prose goes through `RichText`, so UsoolFeatures has no `.declared` `UsoolText` site of its own.
 
-Frame lines are in `prototype/*.dc.html`. 102 `UsoolText(` call sites: 21 `.table`, 81 `.natural`.
+Frame lines are in `prototype/*.dc.html`. 102 `UsoolText(` call sites: 21 `.declared`, 81 `.natural`.
 
-## Opted in to `.table` (21)
+## Opted in to `lineHeight: .declared` (21)
 
-| Site | Draws | Frame checked | Declared? | Leading |
+| Site | Draws | Frame checked | Declared? | Line height |
 |---|---|---|---|---|
-| Blocks/PhraseBlock.swift:35 | transliteration (italic) | Wudu.dc.html:116 `<p>` 13.5px, line-height 1.55 | declared | table |
-| Blocks/PhraseBlock.swift:40 | English translation | Wudu.dc.html:117 `<p>` 13.5px, line-height 1.55 | declared | table |
-| Blocks/QuoteBlock.swift:17 | quote text | Quran1.dc.html:36 `<span>` 15px, line-height 1.55 | declared | table |
-| Blocks/ChecklistCard.swift:24 | list marker (bullet or number) | Wudu.dc.html:~128 `<ul>`/`<ol>` 13.5px, line-height 1.5, the `li` marker inherits it | declared (inherited) | table |
-| Learning/ReflectCard.swift:80 | reflect prompt | Belief1.dc.html:62 `<p>` 14px, line-height 1.5 (Wudu.dc.html:172 1.6) | declared | table |
-| Schools/SchoolDiffCard.swift:93 | ruling row text | Wudu.dc.html:135 `<span>` 13.5px, line-height 1.5 | declared | table |
-| Navigation/LessonHeader.swift:51 | lesson title (h1) | Wudu.dc.html:33 `<h1>` 28px, line-height 1.15 | declared | table |
-| Prayer/PrayerStructureTable.swift:62 | column header | PrayerMore.dc.html:37 `<table>` line-height 1.4, `th` inherits | declared (inherited) | table |
-| Prayer/PrayerStructureTable.swift:70 | cell | PrayerMore.dc.html:37 `<table>` line-height 1.4 | declared (inherited) | table |
-| Prayer/PrayerStructureTable.swift:110 | stacked layout, prayer name | same table, AX layout has no frame; follows the cell | declared (nearest) | table |
-| Prayer/PrayerStructureTable.swift:114 | stacked layout, column name | same, follows the header | declared (nearest) | table |
-| Prayer/PrayerStructureTable.swift:119 | stacked layout, value | same, follows the cell | declared (nearest) | table |
-| Prayer/PrayerStructureTable.swift:138 | note under the table | PrayerMore.dc.html:40 `<p>` 12.5px, line-height 1.5 | declared | table |
-| Content/DataTable.swift:35 | cell | Life2.dc.html:48 `<table>` 13px, line-height 1.45 (Life3 1.45, Year1:39 1.4) | declared (inherited) | table |
-| Content/DataTable.swift:46 | column header | same `<table>`, `th` inherits | declared (inherited) | table |
-| Content/DataTable.swift:75 | stacked layout, first column | AX layout has no frame; follows the cell | declared (nearest) | table |
-| Content/DataTable.swift:80 | stacked layout, column name | follows the header | declared (nearest) | table |
-| Content/DataTable.swift:85 | stacked layout, value | follows the cell | declared (nearest) | table |
-| Tools/ZakatCalculator.swift:196 | input error message | no frame (new state); nearest is the result note, Zakat.dc.html:62 12.5px, 1.45 | declared (nearest) | table |
-| Tools/ZakatCalculator.swift:214 | result note | Zakat.dc.html:62 `<span>` 12.5px, line-height 1.45 | declared | table |
-| Tools/ZakatCalculator.swift:231 | field hint | Zakat.dc.html:57 `<span>` 12.5px, line-height 1.45 | declared | table |
+| Blocks/PhraseBlock.swift:35 | transliteration (italic) | Wudu.dc.html:116 `<p>` 13.5px, line-height 1.55 | declared | declared |
+| Blocks/PhraseBlock.swift:40 | English translation | Wudu.dc.html:117 `<p>` 13.5px, line-height 1.55 | declared | declared |
+| Blocks/QuoteBlock.swift:17 | quote text | Quran1.dc.html:36 `<span>` 15px, line-height 1.55 | declared | declared |
+| Blocks/ChecklistCard.swift:24 | list marker (bullet or number) | Wudu.dc.html:~128 `<ul>`/`<ol>` 13.5px, line-height 1.5, the `li` marker inherits it | declared (inherited) | declared |
+| Learning/ReflectCard.swift:80 | reflect prompt | Belief1.dc.html:62 `<p>` 14px, line-height 1.5 (Wudu.dc.html:172 1.6) | declared | declared |
+| Schools/SchoolDiffCard.swift:93 | ruling row text | Wudu.dc.html:135 `<span>` 13.5px, line-height 1.5 | declared | declared |
+| Navigation/LessonHeader.swift:51 | lesson title (h1) | Wudu.dc.html:33 `<h1>` 28px, line-height 1.15 | declared | declared |
+| Prayer/PrayerStructureTable.swift:62 | column header | PrayerMore.dc.html:37 `<table>` line-height 1.4, `th` inherits | declared (inherited) | declared |
+| Prayer/PrayerStructureTable.swift:70 | cell | PrayerMore.dc.html:37 `<table>` line-height 1.4 | declared (inherited) | declared |
+| Prayer/PrayerStructureTable.swift:110 | stacked layout, prayer name | same table, AX layout has no frame; follows the cell | declared (nearest) | declared |
+| Prayer/PrayerStructureTable.swift:114 | stacked layout, column name | same, follows the header | declared (nearest) | declared |
+| Prayer/PrayerStructureTable.swift:119 | stacked layout, value | same, follows the cell | declared (nearest) | declared |
+| Prayer/PrayerStructureTable.swift:138 | note under the table | PrayerMore.dc.html:40 `<p>` 12.5px, line-height 1.5 | declared | declared |
+| Content/DataTable.swift:35 | cell | Life2.dc.html:48 `<table>` 13px, line-height 1.45 (Life3 1.45, Year1:39 1.4) | declared (inherited) | declared |
+| Content/DataTable.swift:46 | column header | same `<table>`, `th` inherits | declared (inherited) | declared |
+| Content/DataTable.swift:75 | stacked layout, first column | AX layout has no frame; follows the cell | declared (nearest) | declared |
+| Content/DataTable.swift:80 | stacked layout, column name | follows the header | declared (nearest) | declared |
+| Content/DataTable.swift:85 | stacked layout, value | follows the cell | declared (nearest) | declared |
+| Tools/ZakatCalculator.swift:196 | input error message | no frame (new state); nearest is the result note, Zakat.dc.html:62 12.5px, 1.45 | declared (nearest) | declared |
+| Tools/ZakatCalculator.swift:214 | result note | Zakat.dc.html:62 `<span>` 12.5px, line-height 1.45 | declared | declared |
+| Tools/ZakatCalculator.swift:231 | field hint | Zakat.dc.html:57 `<span>` 12.5px, line-height 1.45 | declared | declared |
 
 Note for the reviewer: the frames' table header cells (`th`, 12px) inherit `line-height` from the `<table>`, so they count as declared. They are label-like; if you would rather keep them natural, it is a one-word change at `PrayerStructureTable.swift:62`, `DataTable.swift:46` and the two stacked column names. `Worship8.dc.html:42` and `Worship12.dc.html:41` are simple three-column tables with no `line-height` on the table (CSS `normal`); the Life and Year tables, which `DataTable` is built from, declare one.
 
-## Left `.natural` (81)
+## Left `lineHeight: .natural` (81)
 
 | Site | Draws | Frame checked | Declared? |
 |---|---|---|---|

@@ -52,13 +52,13 @@ struct LineHeightTests {
         TextSize(type: .accessibility3, category: .accessibilityExtraLarge, label: "AX3"),
     ]
 
-    @Test func underTableLeadingEveryLatinStyleHasTheLineHeightOfTheTable() {
+    @Test func underDeclaredLineHeightEveryLatinStyleHasTheLineHeightOfTheTable() {
         for style in UsoolFont.Style.allCases {
             for textSize in Self.sizes {
                 let (type, category, label) = (textSize.type, textSize.category, textSize.label)
                 let size = Self.scaledSize(style.size, relativeTo: style.relativeTo, at: category)
                 let expected = style.lineHeight * size
-                let measured = Self.pitch({ UsoolText(verbatim: $0, style: style, leading: .table) }, at: type)
+                let measured = Self.pitch({ UsoolText(verbatim: $0, style: style, lineHeight: .declared) }, at: type)
                 #expect(
                     abs(measured - expected) <= Self.tolerance,
                     "\(style) at \(label): expected \(expected) pt between baselines, measured \(measured)"
@@ -186,7 +186,7 @@ struct LineHeightTests {
     @Test func richTextUsesTheSamePitchAsUsoolText() {
         for style in [UsoolFont.Style.bodyS, .caption, .bodyXS] {
             let rich = Self.pitch({ RichText($0, style: style) }, at: .large)
-            let plain = Self.pitch({ UsoolText(verbatim: $0, style: style, leading: .table) }, at: .large)
+            let plain = Self.pitch({ UsoolText(verbatim: $0, style: style, lineHeight: .declared) }, at: .large)
             #expect(abs(rich - plain) <= Self.tolerance, "\(style): RichText \(rich) vs UsoolText \(plain)")
         }
     }
