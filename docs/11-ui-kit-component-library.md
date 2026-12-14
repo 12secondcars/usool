@@ -83,7 +83,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 | Component | Variants / states | Proto | Code | Preview | Test | A11y | Notes |
 |---|---|---|---|---|---|---|---|
 | `NextPrayerCard` | black feature card: kicker, name + time, Arabic name, description, 5 prayer ticks, CTA | ✅ 02 | ⬜ | ⬜ | ⬜ | ⬜ | Hanafi ʿAsr variant text |
-| `PrayerTick` | todo (green ring), done (gold fill + check) | ✅ 02 | ⬜ | ⬜ | ⬜ | ⬜ | Tappable to mark prayed **NEW** (static in prototype); `.isSelected` |
+| `PrayerTick` | todo (green ring), done (gold fill + check) | ✅ 02 | ✅ | ✅ | ✅ | 🟡 | G2-03: `UsoolUI/Prayer/PrayerTick.swift`, `PrayerTickTests.swift`, catalog page. Tappable toggle (static in the prototype, docs/11 §6 issue 4): reports `!isDone` through `onToggle`, holds no state; undo is the screen's job (G3). `.isSelected` when done; a future prayer's tick is disabled and its hint says why; 30 pt circle, 44 pt hit area; label is the prayer name, value "Prayed" or "Not prayed yet". Disabled is half opacity on black. Check is 10 pt (the prototype's 14 pt box holds an 8 pt glyph). Fidelity: `docs/fidelity/g2/PrayerTick.png`. A11y 🟡: unit tests on traits, labels, values and the hit area, and AX3 and AX5 snapshots on both widths; the catalog audit and the VoiceOver pass are owed (H-37). |
 | `ContinueCard` | kicker, Essential tag, title, meta, progress | ✅ 02 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | `DimensionCard` | Islam / Iman / Ihsan with gold bar | ✅ 02 | ⬜ | ⬜ | ⬜ | ⬜ | Define what % means (PRD §5.4) |
 | `DhikrCounter` | round 56 pt button, n/10, wraps to 0 after 10 | ✅ 02 | ⬜ | ⬜ | ⬜ | ⬜ | `.sensoryFeedback(.increase)`; resets daily; `.accessibilityValue` |
