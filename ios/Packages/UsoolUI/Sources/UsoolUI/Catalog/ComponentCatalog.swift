@@ -39,6 +39,10 @@ public struct ComponentCatalog: View {
         case nisabCard = "NisabCard"
         case zakatCalculator = "ZakatCalculator"
         case recipientGrid = "RecipientGrid"
+        case segmentedProgress = "SegmentedProgress"
+        case chip = "Chip"
+        case optionCard = "OptionCard"
+        case textArea = "TextArea"
 
         var id: String { rawValue }
     }
@@ -129,6 +133,10 @@ private struct CatalogPageView: View {
         case .nisabCard: NisabCardCatalogPage()
         case .zakatCalculator: ZakatCalculatorCatalogPage()
         case .recipientGrid: RecipientGridCatalogPage()
+        case .segmentedProgress: SegmentedProgressCatalogPage()
+        case .chip: ChipCatalogPage()
+        case .optionCard: OptionCardCatalogPage()
+        case .textArea: TextAreaCatalogPage()
         }
     }
 }
