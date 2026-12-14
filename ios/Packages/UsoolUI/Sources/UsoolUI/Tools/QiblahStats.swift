@@ -65,19 +65,9 @@ public struct QiblahStats: View {
     }
 
     public var body: some View {
-        if Self.isStacked(for: dynamicTypeSize) {
-            column
-        } else {
-            // Three equal cells when they fit on one line each; otherwise (a long place name) the stack.
-            ViewThatFits(in: .horizontal) {
-                EqualColumns(spacing: UsoolSpace.scale[4]) { cells }
-                column
-            }
-        }
-    }
-
-    private var column: some View {
-        VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) { cells }
+        QiblahStatsLayout(
+            spacing: UsoolSpace.scale[4], cellInset: Self.cellInset, alwaysStacked: Self.isStacked(for: dynamicTypeSize)
+        ) { cells }
     }
 
     @ViewBuilder private var cells: some View {
@@ -96,7 +86,38 @@ public struct QiblahStats: View {
         )
     }
 
+    private static var cellInset: CGFloat { UsoolSpace.scale[6] }
+
+    /// A cell and its hidden probe, which the layout measures to find the widest word in the cell.
     private func cell(
+        title: String, value: String, valueStyle: UsoolFont.Style, caption: String, label: String
+    ) -> some View {
+        Group {
+            card(title: title, value: value, valueStyle: valueStyle, caption: caption, label: label)
+            probe(title: title, value: value, valueStyle: valueStyle, caption: caption)
+        }
+    }
+
+    private func probe(title: String, value: String, valueStyle: UsoolFont.Style, caption: String) -> some View {
+        func words(_ text: String) -> [String] { text.split(separator: " ").map(String.init) }
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(words(title).enumerated()), id: \.offset) { _, word in
+                UsoolText(verbatim: word, style: .micro)
+            }
+            ForEach(Array(words(value).enumerated()), id: \.offset) { _, word in
+                UsoolText(verbatim: word, style: valueStyle, weight: .extrabold)
+            }
+            ForEach(Array(words(caption).enumerated()), id: \.offset) { _, word in
+                UsoolText(verbatim: word, style: .micro, weight: .regular)
+            }
+        }
+        .fixedSize()
+        .hidden()
+        .accessibilityHidden(true)
+        .layoutValue(key: QiblahStatsProbeKey.self, value: true)
+    }
+
+    private func card(
         title: String, value: String, valueStyle: UsoolFont.Style, caption: String, label: String
     ) -> some View {
         let shape = RoundedRectangle(cornerRadius: UsoolRadius.l, style: .continuous)
@@ -105,46 +126,12 @@ public struct QiblahStats: View {
             UsoolText(verbatim: value, style: valueStyle, weight: .extrabold)
             UsoolText(verbatim: caption, style: .micro, weight: .regular, color: UsoolColor.Text.muted)
         }
-        .padding(UsoolSpace.scale[6])
+        .padding(Self.cellInset)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(shape.fill(UsoolColor.Surface.card))
         .overlay(shape.strokeBorder(UsoolColor.Border.default, lineWidth: 1))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: label))
-    }
-}
-
-/// Equal-width columns, like the prototype's `grid-template-columns: repeat(3, minmax(0, 1fr))`: each child gets the
-/// same share of the width and all are as tall as the tallest. With no width offered it reports the widest child's
-/// ideal width times the count, which is what `ViewThatFits` tests.
-private struct EqualColumns: Layout {
-    let spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        guard !subviews.isEmpty else { return .zero }
-        let count = CGFloat(subviews.count)
-        let gaps = spacing * (count - 1)
-        guard let width = proposal.width else {
-            let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
-            return CGSize(
-                width: (ideal.map(\.width).max() ?? 0) * count + gaps, height: ideal.map(\.height).max() ?? 0
-            )
-        }
-        let column = max((width - gaps) / count, 0)
-        let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }.max() ?? 0
-        return CGSize(width: width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        guard !subviews.isEmpty else { return }
-        let count = CGFloat(subviews.count)
-        let column = max((bounds.width - spacing * (count - 1)) / count, 0)
-        for (index, subview) in subviews.enumerated() {
-            subview.place(
-                at: CGPoint(x: bounds.minX + CGFloat(index) * (column + spacing), y: bounds.minY),
-                anchor: .topLeading, proposal: ProposedViewSize(width: column, height: bounds.height)
-            )
-        }
     }
 }
 

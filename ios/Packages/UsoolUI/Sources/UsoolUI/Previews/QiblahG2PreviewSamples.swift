@@ -20,6 +20,10 @@ extension PreviewSamples {
     static let qiblahStatusRight12: LocalizedStringResource = "Turn right 12°"
     static let qiblahStatusRight55: LocalizedStringResource = "Turn right 55°"
     static let qiblahStatusLeft145: LocalizedStringResource = "Turn left 145°"
+    /// A real city name that is in `content/` (lessons 3.11 and 5.3), for a place name longer than "Toronto".
+    static let qiblahPlaceJerusalem = "Jerusalem"
+    /// A three-digit bearing, an illustrative input (not a fact about any place) for the stats cell's width.
+    static let qiblahBearingThreeDigits = 295.4
     /// A long place name, to check the stats cell wraps instead of clipping.
     static let qiblahLongPlace = "Mississauga, Ontario"
 }

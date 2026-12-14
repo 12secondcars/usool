@@ -27,6 +27,30 @@ struct QiblahStatsTests {
         )
     }
 
+    @Test func threeDigitBearingAndALongerPlaceOnThe375Phone() {
+        let wide = QiblahStats(
+            bearingDegrees: Samples.qiblahBearingThreeDigits, direction: .northWest,
+            distanceKm: Samples.qiblahDistanceKm, placeName: Samples.qiblahPlaceJerusalem,
+            placeNote: Samples.qiblahPlaceNote
+        )
+        assertSnapshot(of: wide.padding(20), name: "qiblahstats_wide", sizes: [.standard], devices: [.iPhoneSE])
+    }
+
+    @Test("G2-30 a place name of several short words wraps inside its cell; the strip stays three in a row")
+    func longPlaceWrapsInItsCell() {
+        let toronto = LayoutMeasure.size(of: stats(), width: 335)
+        // Test input for the layout rule, not a place: five short words, each far narrower than a cell.
+        let long = LayoutMeasure.size(of: stats(place: "One Two Three Four Five"), width: 335)
+        #expect(long.height < toronto.height * 2, "\(long.height) vs \(toronto.height)")
+    }
+
+    @Test("G2-30 a word that cannot break and does not fit its cell stacks the strip")
+    func unbreakableWordStacks() {
+        let toronto = LayoutMeasure.size(of: stats(), width: 335)
+        let word = LayoutMeasure.size(of: stats(place: String(repeating: "W", count: 16)), width: 335)
+        #expect(word.height > toronto.height * 2, "\(word.height) vs \(toronto.height)")
+    }
+
     @Test func atAX5() {
         assertSnapshot(
             of: stats(place: Samples.qiblahLongPlace).padding(20), name: "qiblahstats_ax5", sizes: [.ax5],
