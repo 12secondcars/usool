@@ -1,360 +1,361 @@
-G2-26b rule B: snapshot baselines against 1fccdb4 (before any line-height work), changed and unchanged
-Total baselines in the repo: 279; changed: 178; unchanged: 101; new since 1fccdb4: 0
-Changed = bytes differ from the baseline at 1fccdb4. Unchanged = identical bytes to 1fccdb4.
+G2-29: snapshot baselines against 1fccdb4 (before any line-height work), changed and unchanged, with the cause
+Total baselines in the repo: 279; changed: 191; unchanged: 87; new since 1fccdb4: 1
+Changed = bytes differ from the baseline at 1fccdb4. Causes: line height (G2-26b rule B, already on the base 71f5b37),
+progress green, tag padding, pressed fade, long title (G2-29). A baseline moved by two causes lists both.
 
 == LessonSnapshotTests: 47 changed, 0 unchanged
-  changed   lesson_1.1_default.png
-  changed   lesson_1.2_default.png
-  changed   lesson_1.3_default.png
-  changed   lesson_2.1_default.png
-  changed   lesson_2.2_default.png
-  changed   lesson_2.3_default.png
-  changed   lesson_2.4_default.png
-  changed   lesson_2.5_default.png
-  changed   lesson_2.6_default.png
-  changed   lesson_2.7_default.png
-  changed   lesson_2.8_default.png
-  changed   lesson_3.10_default.png
-  changed   lesson_3.11_default.png
-  changed   lesson_3.12_default.png
-  changed   lesson_3.13_default.png
-  changed   lesson_3.1_default.png
-  changed   lesson_3.2_default.png
-  changed   lesson_3.3_arabic_hidden_default.png
-  changed   lesson_3.3_default.png
-  changed   lesson_3.3_opening_ax3.png
-  changed   lesson_3.4_default.png
-  changed   lesson_3.6_default.png
-  changed   lesson_3.8_default.png
-  changed   lesson_4.1_default.png
-  changed   lesson_4.2_default.png
-  changed   lesson_4.3_default.png
-  changed   lesson_4.4_default.png
-  changed   lesson_4.5_default.png
-  changed   lesson_5.1_default.png
-  changed   lesson_5.2_default.png
-  changed   lesson_5.3_default.png
-  changed   lesson_5.4_default.png
-  changed   lesson_5.5_default.png
-  changed   lesson_5.6_default.png
-  changed   lesson_5.7_default.png
-  changed   lesson_6.1_default.png
-  changed   lesson_6.2_default.png
-  changed   lesson_6.3_default.png
-  changed   lesson_6.4_default.png
-  changed   lesson_7.1_default.png
-  changed   lesson_7.2_default.png
-  changed   lesson_7.3_default.png
-  changed   lesson_7.4_default.png
-  changed   lesson_7.5_default.png
-  changed   lesson_7.6_default.png
-  changed   lesson_7.7_default.png
-  changed   lesson_7.8_default.png
+  changed   lesson_1.1_default.png                           line height
+  changed   lesson_1.2_default.png                           line height
+  changed   lesson_1.3_default.png                           line height
+  changed   lesson_2.1_default.png                           line height
+  changed   lesson_2.2_default.png                           line height
+  changed   lesson_2.3_default.png                           line height
+  changed   lesson_2.4_default.png                           line height
+  changed   lesson_2.5_default.png                           line height
+  changed   lesson_2.6_default.png                           line height
+  changed   lesson_2.7_default.png                           line height
+  changed   lesson_2.8_default.png                           line height
+  changed   lesson_3.10_default.png                          line height
+  changed   lesson_3.11_default.png                          line height
+  changed   lesson_3.12_default.png                          line height
+  changed   lesson_3.13_default.png                          line height
+  changed   lesson_3.1_default.png                           line height
+  changed   lesson_3.2_default.png                           line height
+  changed   lesson_3.3_arabic_hidden_default.png             line height, tag padding
+  changed   lesson_3.3_default.png                           line height, tag padding
+  changed   lesson_3.3_opening_ax3.png                       line height, tag padding
+  changed   lesson_3.4_default.png                           line height
+  changed   lesson_3.6_default.png                           line height
+  changed   lesson_3.8_default.png                           line height
+  changed   lesson_4.1_default.png                           line height
+  changed   lesson_4.2_default.png                           line height
+  changed   lesson_4.3_default.png                           line height
+  changed   lesson_4.4_default.png                           line height
+  changed   lesson_4.5_default.png                           line height
+  changed   lesson_5.1_default.png                           line height
+  changed   lesson_5.2_default.png                           line height
+  changed   lesson_5.3_default.png                           line height
+  changed   lesson_5.4_default.png                           line height
+  changed   lesson_5.5_default.png                           line height
+  changed   lesson_5.6_default.png                           line height
+  changed   lesson_5.7_default.png                           line height
+  changed   lesson_6.1_default.png                           line height
+  changed   lesson_6.2_default.png                           line height
+  changed   lesson_6.3_default.png                           line height
+  changed   lesson_6.4_default.png                           line height
+  changed   lesson_7.1_default.png                           line height
+  changed   lesson_7.2_default.png                           line height
+  changed   lesson_7.3_default.png                           line height
+  changed   lesson_7.4_default.png                           line height
+  changed   lesson_7.5_default.png                           line height
+  changed   lesson_7.6_default.png                           line height
+  changed   lesson_7.7_default.png                           line height, long title (wrapped Next button)
+  changed   lesson_7.8_default.png                           line height
 
 == NewTemplateSnapshotTests: 4 changed, 0 unchanged
-  changed   lesson_1.4_default.png
-  changed   lesson_3.5_default.png
-  changed   lesson_3.7_default.png
-  changed   lesson_3.9_default.png
+  changed   lesson_1.4_default.png                           line height, tag padding
+  changed   lesson_3.5_default.png                           line height
+  changed   lesson_3.7_default.png                           line height
+  changed   lesson_3.9_default.png                           line height
 
 == ArabicTextTests: 0 changed, 8 unchanged
-  unchanged arabictext_centered_default.png
-  unchanged arabictext_hidden_default.png
-  unchanged arabictext_quran_long_ax3.png
-  unchanged arabictext_quran_long_ax5.png
-  unchanged arabictext_quran_long_ax5_se.png
-  unchanged arabictext_quran_long_default.png
-  unchanged arabictext_styles_ax3.png
-  unchanged arabictext_styles_default.png
+  unchanged arabictext_centered_default.png                  
+  unchanged arabictext_hidden_default.png                    
+  unchanged arabictext_quran_long_ax3.png                    
+  unchanged arabictext_quran_long_ax5.png                    
+  unchanged arabictext_quran_long_ax5_se.png                 
+  unchanged arabictext_quran_long_default.png                
+  unchanged arabictext_styles_ax3.png                        
+  unchanged arabictext_styles_default.png                    
 
 == CalloutTests: 3 changed, 0 unchanged
-  changed   callout_variants_ax3.png
-  changed   callout_variants_ax5.png
-  changed   callout_variants_default.png
+  changed   callout_variants_ax3.png                         line height
+  changed   callout_variants_ax5.png                         line height
+  changed   callout_variants_default.png                     line height
 
 == CardTests: 3 changed, 0 unchanged
-  changed   card_variants_ax3.png
-  changed   card_variants_default.png
-  changed   card_variants_default_se.png
+  changed   card_variants_ax3.png                            line height
+  changed   card_variants_default.png                        line height
+  changed   card_variants_default_se.png                     line height
 
 == ChecklistCardTests: 3 changed, 0 unchanged
-  changed   checklistcard_bullets_ax5.png
-  changed   checklistcard_variants_ax3.png
-  changed   checklistcard_variants_default.png
+  changed   checklistcard_bullets_ax5.png                    line height
+  changed   checklistcard_variants_ax3.png                   line height
+  changed   checklistcard_variants_default.png               line height
 
-== ChipTests: 1 changed, 30 unchanged
-  changed   chip_long_label_ax5.png
-  unchanged chip_states_ax3.png
-  unchanged chip_states_ax3_se.png
-  unchanged chip_states_default.png
-  unchanged chip_states_default_se.png
-  unchanged chipgroup_hanafi_ax3.png
-  unchanged chipgroup_hanafi_ax3_se.png
-  unchanged chipgroup_hanafi_default.png
-  unchanged chipgroup_hanafi_default_se.png
-  unchanged chipgroup_hanbali_ax3.png
-  unchanged chipgroup_hanbali_ax3_se.png
-  unchanged chipgroup_hanbali_default.png
-  unchanged chipgroup_hanbali_default_se.png
-  unchanged chipgroup_maliki_ax3.png
-  unchanged chipgroup_maliki_ax3_se.png
-  unchanged chipgroup_maliki_default.png
-  unchanged chipgroup_maliki_default_se.png
-  unchanged chipgroup_none_ax3.png
-  unchanged chipgroup_none_ax3_se.png
-  unchanged chipgroup_none_default.png
-  unchanged chipgroup_none_default_se.png
-  unchanged chipgroup_shafii_ax3.png
-  unchanged chipgroup_shafii_ax3_se.png
-  unchanged chipgroup_shafii_ax5.png
-  unchanged chipgroup_shafii_ax5_se.png
-  unchanged chipgroup_shafii_default.png
-  unchanged chipgroup_shafii_default_se.png
-  unchanged chipgroup_unsure_ax3.png
-  unchanged chipgroup_unsure_ax3_se.png
-  unchanged chipgroup_unsure_default.png
-  unchanged chipgroup_unsure_default_se.png
+== ChipTests: 5 changed, 26 unchanged
+  changed   chip_long_label_ax5.png                          line height
+  changed   chip_states_ax3.png                              pressed fade
+  changed   chip_states_ax3_se.png                           pressed fade
+  changed   chip_states_default.png                          pressed fade
+  changed   chip_states_default_se.png                       pressed fade
+  unchanged chipgroup_hanafi_ax3.png                         
+  unchanged chipgroup_hanafi_ax3_se.png                      
+  unchanged chipgroup_hanafi_default.png                     
+  unchanged chipgroup_hanafi_default_se.png                  
+  unchanged chipgroup_hanbali_ax3.png                        
+  unchanged chipgroup_hanbali_ax3_se.png                     
+  unchanged chipgroup_hanbali_default.png                    
+  unchanged chipgroup_hanbali_default_se.png                 
+  unchanged chipgroup_maliki_ax3.png                         
+  unchanged chipgroup_maliki_ax3_se.png                      
+  unchanged chipgroup_maliki_default.png                     
+  unchanged chipgroup_maliki_default_se.png                  
+  unchanged chipgroup_none_ax3.png                           
+  unchanged chipgroup_none_ax3_se.png                        
+  unchanged chipgroup_none_default.png                       
+  unchanged chipgroup_none_default_se.png                    
+  unchanged chipgroup_shafii_ax3.png                         
+  unchanged chipgroup_shafii_ax3_se.png                      
+  unchanged chipgroup_shafii_ax5.png                         
+  unchanged chipgroup_shafii_ax5_se.png                      
+  unchanged chipgroup_shafii_default.png                     
+  unchanged chipgroup_shafii_default_se.png                  
+  unchanged chipgroup_unsure_ax3.png                         
+  unchanged chipgroup_unsure_ax3_se.png                      
+  unchanged chipgroup_unsure_default.png                     
+  unchanged chipgroup_unsure_default_se.png                  
 
 == DataTableTests: 4 changed, 0 unchanged
-  changed   datatable_four_columns_ax3.png
-  changed   datatable_four_columns_ax5.png
-  changed   datatable_four_columns_default.png
-  changed   datatable_two_columns_default_se.png
+  changed   datatable_four_columns_ax3.png                   line height
+  changed   datatable_four_columns_ax5.png                   line height
+  changed   datatable_four_columns_default.png               line height
+  changed   datatable_two_columns_default_se.png             line height
 
-== IconButtonTests: 0 changed, 3 unchanged
-  unchanged iconbutton_pressed_default.png
-  unchanged iconbutton_styles_ax3.png
-  unchanged iconbutton_styles_default.png
+== IconButtonTests: 1 changed, 2 unchanged
+  changed   iconbutton_pressed_default.png                   pressed fade
+  unchanged iconbutton_styles_ax3.png                        
+  unchanged iconbutton_styles_default.png                    
 
 == ImamCardTests: 5 changed, 0 unchanged
-  changed   imam_hanafi_ax3.png
-  changed   imam_hanafi_default.png
-  changed   imam_long_ax5.png
-  changed   imam_long_ax5_se.png
-  changed   imam_schools_default.png
+  changed   imam_hanafi_ax3.png                              line height, tag padding
+  changed   imam_hanafi_default.png                          line height, tag padding
+  changed   imam_long_ax5.png                                line height, tag padding
+  changed   imam_long_ax5_se.png                             line height, tag padding
+  changed   imam_schools_default.png                         line height, tag padding
 
 == KeyPointsTests: 3 changed, 0 unchanged
-  changed   keypoints_three_ax3.png
-  changed   keypoints_three_ax5.png
-  changed   keypoints_three_default.png
+  changed   keypoints_three_ax3.png                          line height
+  changed   keypoints_three_ax5.png                          line height
+  changed   keypoints_three_default.png                      line height
 
 == LessonHeaderTests: 5 changed, 0 unchanged
-  changed   lessonheader_essential_ax3.png
-  changed   lessonheader_essential_default.png
-  changed   lessonheader_long_ax3.png
-  changed   lessonheader_long_ax5.png
-  changed   lessonheader_plain_default.png
+  changed   lessonheader_essential_ax3.png                   line height
+  changed   lessonheader_essential_default.png               line height
+  changed   lessonheader_long_ax3.png                        line height
+  changed   lessonheader_long_ax5.png                        line height
+  changed   lessonheader_plain_default.png                   line height
 
 == LessonTopBarTests: 0 changed, 4 unchanged
-  unchanged lessontopbar_3_of_4_ax3.png
-  unchanged lessontopbar_3_of_4_default.png
-  unchanged lessontopbar_ends_default.png
-  unchanged lessontopbar_long_ax5_se.png
+  unchanged lessontopbar_3_of_4_ax3.png                      
+  unchanged lessontopbar_3_of_4_default.png                  
+  unchanged lessontopbar_ends_default.png                    
+  unchanged lessontopbar_long_ax5_se.png                     
 
 == NextLessonButtonTests: 3 changed, 1 unchanged
-  changed   nextlessonbutton_long_ax5.png
-  changed   nextlessonbutton_long_ax5_se.png
-  changed   nextlessonbutton_states_ax3.png
-  unchanged nextlessonbutton_states_default.png
+  changed   nextlessonbutton_long_ax5.png                    line height, long title
+  changed   nextlessonbutton_long_ax5_se.png                 line height, long title
+  changed   nextlessonbutton_states_ax3.png                  line height, long title
+  unchanged nextlessonbutton_states_default.png              
 
 == NisabCardTests: 2 changed, 2 unchanged
-  changed   nisab_ax5_ax5.png
-  changed   nisab_ax5_ax5_se.png
-  unchanged nisab_card_ax3.png
-  unchanged nisab_card_default.png
+  changed   nisab_ax5_ax5.png                                line height
+  changed   nisab_ax5_ax5_se.png                             line height
+  unchanged nisab_card_ax3.png                               
+  unchanged nisab_card_default.png                           
 
-== OptionCardTests: 6 changed, 4 unchanged
-  changed   optioncard_pair_ax3.png
-  changed   optioncard_pair_ax3_se.png
-  changed   optioncard_pair_ax5.png
-  changed   optioncard_pair_ax5_se.png
-  unchanged optioncard_pair_default.png
-  unchanged optioncard_pair_default_se.png
-  changed   optioncard_states_ax3.png
-  changed   optioncard_states_ax3_se.png
-  unchanged optioncard_states_default.png
-  unchanged optioncard_states_default_se.png
+== OptionCardTests: 8 changed, 2 unchanged
+  changed   optioncard_pair_ax3.png                          line height
+  changed   optioncard_pair_ax3_se.png                       line height
+  changed   optioncard_pair_ax5.png                          line height
+  changed   optioncard_pair_ax5_se.png                       line height
+  unchanged optioncard_pair_default.png                      
+  unchanged optioncard_pair_default_se.png                   
+  changed   optioncard_states_ax3.png                        line height, pressed fade
+  changed   optioncard_states_ax3_se.png                     line height, pressed fade
+  changed   optioncard_states_default.png                    pressed fade
+  changed   optioncard_states_default_se.png                 pressed fade
 
 == PhraseBlockTests: 10 changed, 0 unchanged
-  changed   phraseblock_hidden_ax3.png
-  changed   phraseblock_hidden_ax5.png
-  changed   phraseblock_hidden_default.png
-  changed   phraseblock_revealed_ax3.png
-  changed   phraseblock_revealed_default.png
-  changed   phraseblock_short_default.png
-  changed   phraseblock_shown_ax3.png
-  changed   phraseblock_shown_ax5.png
-  changed   phraseblock_shown_ax5_se.png
-  changed   phraseblock_shown_default.png
+  changed   phraseblock_hidden_ax3.png                       line height
+  changed   phraseblock_hidden_ax5.png                       line height
+  changed   phraseblock_hidden_default.png                   line height
+  changed   phraseblock_revealed_ax3.png                     line height
+  changed   phraseblock_revealed_default.png                 line height
+  changed   phraseblock_short_default.png                    line height
+  changed   phraseblock_shown_ax3.png                        line height
+  changed   phraseblock_shown_ax5.png                        line height
+  changed   phraseblock_shown_ax5_se.png                     line height
+  changed   phraseblock_shown_default.png                    line height
 
 == PrayerStepTests: 7 changed, 0 unchanged
-  changed   prayerstep_arabic_hidden_default.png
-  changed   prayerstep_long_ax5.png
-  changed   prayerstep_long_ax5_se.png
-  changed   prayerstep_prostration_sitting_ax3.png
-  changed   prayerstep_prostration_sitting_default.png
-  changed   prayerstep_standing_bowing_ax3.png
-  changed   prayerstep_standing_bowing_default.png
+  changed   prayerstep_arabic_hidden_default.png             line height
+  changed   prayerstep_long_ax5.png                          line height
+  changed   prayerstep_long_ax5_se.png                       line height
+  changed   prayerstep_prostration_sitting_ax3.png           line height
+  changed   prayerstep_prostration_sitting_default.png       line height
+  changed   prayerstep_standing_bowing_ax3.png               line height
+  changed   prayerstep_standing_bowing_default.png           line height
 
 == PrayerStructureTableTests: 4 changed, 0 unchanged
-  changed   structure_ax5_ax5.png
-  changed   structure_ax5_ax5_se.png
-  changed   structure_table_ax3.png
-  changed   structure_table_default.png
+  changed   structure_ax5_ax5.png                            line height
+  changed   structure_ax5_ax5_se.png                         line height
+  changed   structure_table_ax3.png                          line height
+  changed   structure_table_default.png                      line height
 
-== ProgressBarTests: 0 changed, 3 unchanged
-  unchanged progressbar_clamped_default.png
-  unchanged progressbar_variants_ax3.png
-  unchanged progressbar_variants_default.png
+== ProgressBarTests: 3 changed, 0 unchanged
+  changed   progressbar_clamped_default.png                  progress green
+  changed   progressbar_variants_ax3.png                     progress green
+  changed   progressbar_variants_default.png                 progress green
 
 == QuoteBlockTests: 3 changed, 0 unchanged
-  changed   quoteblock_quran_ax3.png
-  changed   quoteblock_quran_ax5.png
-  changed   quoteblock_quran_default.png
+  changed   quoteblock_quran_ax3.png                         line height
+  changed   quoteblock_quran_ax5.png                         line height
+  changed   quoteblock_quran_default.png                     line height
 
 == QuranBlockTests: 7 changed, 0 unchanged
-  changed   quranblock_four_verses_ax3.png
-  changed   quranblock_four_verses_ax5.png
-  changed   quranblock_four_verses_default.png
-  changed   quranblock_hidden_ax3.png
-  changed   quranblock_hidden_default.png
-  changed   quranblock_no_translit_default.png
-  changed   quranblock_seven_verses_default.png
+  changed   quranblock_four_verses_ax3.png                   line height
+  changed   quranblock_four_verses_ax5.png                   line height
+  changed   quranblock_four_verses_default.png               line height
+  changed   quranblock_hidden_ax3.png                        line height
+  changed   quranblock_hidden_default.png                    line height
+  changed   quranblock_no_translit_default.png               line height
+  changed   quranblock_seven_verses_default.png              line height
 
 == RecipientGridTests: 3 changed, 1 unchanged
-  changed   recipients_ax5_ax5.png
-  changed   recipients_ax5_ax5_se.png
-  changed   recipients_grid_ax3.png
-  unchanged recipients_grid_default.png
+  changed   recipients_ax5_ax5.png                           line height
+  changed   recipients_ax5_ax5_se.png                        line height
+  changed   recipients_grid_ax3.png                          line height
+  unchanged recipients_grid_default.png                      
 
 == ReflectCardTests: 7 changed, 0 unchanged
-  changed   reflectcard_locked_ax3.png
-  changed   reflectcard_locked_ax5_se.png
-  changed   reflectcard_locked_default.png
-  changed   reflectcard_prompt_ax3.png
-  changed   reflectcard_prompt_default.png
-  changed   reflectcard_unlocked_ax3.png
-  changed   reflectcard_unlocked_default.png
+  changed   reflectcard_locked_ax3.png                       line height, long title
+  changed   reflectcard_locked_ax5_se.png                    line height, long title
+  changed   reflectcard_locked_default.png                   line height
+  changed   reflectcard_prompt_ax3.png                       line height
+  changed   reflectcard_prompt_default.png                   line height
+  changed   reflectcard_unlocked_ax3.png                     line height
+  changed   reflectcard_unlocked_default.png                 line height
 
 == SchoolDiffCardTests: 11 changed, 0 unchanged
-  changed   schooldiff_hanafi_ax3.png
-  changed   schooldiff_hanafi_default.png
-  changed   schooldiff_hanbali_default_se.png
-  changed   schooldiff_maliki_default.png
-  changed   schooldiff_none_ax3.png
-  changed   schooldiff_none_default.png
-  changed   schooldiff_shafii_ax5.png
-  changed   schooldiff_shafii_default.png
-  changed   schooldiff_unsure_default.png
-  changed   schooldiff_untitled_ax3.png
-  changed   schooldiff_untitled_default.png
+  changed   schooldiff_hanafi_ax3.png                        line height
+  changed   schooldiff_hanafi_default.png                    line height
+  changed   schooldiff_hanbali_default_se.png                line height
+  changed   schooldiff_maliki_default.png                    line height
+  changed   schooldiff_none_ax3.png                          line height
+  changed   schooldiff_none_default.png                      line height
+  changed   schooldiff_shafii_ax5.png                        line height
+  changed   schooldiff_shafii_default.png                    line height
+  changed   schooldiff_unsure_default.png                    line height
+  changed   schooldiff_untitled_ax3.png                      line height
+  changed   schooldiff_untitled_default.png                  line height
 
 == SchoolFooterTests: 3 changed, 0 unchanged
-  changed   schoolfooter_standard_ax3.png
-  changed   schoolfooter_standard_ax5_se.png
-  changed   schoolfooter_standard_default.png
+  changed   schoolfooter_standard_ax3.png                    line height
+  changed   schoolfooter_standard_ax5_se.png                 line height
+  changed   schoolfooter_standard_default.png                line height
 
 == ScreenHeaderTests: 3 changed, 2 unchanged
-  changed   screenheader_buttons_ax3.png
-  changed   screenheader_buttons_ax5.png
-  unchanged screenheader_buttons_default.png
-  changed   screenheader_long_ax3.png
-  unchanged screenheader_title_only_default_se.png
+  changed   screenheader_buttons_ax3.png                     line height
+  changed   screenheader_buttons_ax5.png                     line height
+  unchanged screenheader_buttons_default.png                 
+  changed   screenheader_long_ax3.png                        line height
+  unchanged screenheader_title_only_default_se.png           
 
 == SectionHeadingTests: 3 changed, 1 unchanged
-  changed   sectionheading_long_ax5.png
-  changed   sectionheading_long_ax5_se.png
-  changed   sectionheading_variants_ax3.png
-  unchanged sectionheading_variants_default.png
+  changed   sectionheading_long_ax5.png                      line height
+  changed   sectionheading_long_ax5_se.png                   line height
+  changed   sectionheading_variants_ax3.png                  line height
+  unchanged sectionheading_variants_default.png              
 
 == SegmentedProgressTests: 0 changed, 6 unchanged
-  unchanged segmentedprogress_states_ax3.png
-  unchanged segmentedprogress_states_ax3_se.png
-  unchanged segmentedprogress_states_ax5.png
-  unchanged segmentedprogress_states_ax5_se.png
-  unchanged segmentedprogress_states_default.png
-  unchanged segmentedprogress_states_default_se.png
+  unchanged segmentedprogress_states_ax3.png                 
+  unchanged segmentedprogress_states_ax3_se.png              
+  unchanged segmentedprogress_states_ax5.png                 
+  unchanged segmentedprogress_states_ax5_se.png              
+  unchanged segmentedprogress_states_default.png             
+  unchanged segmentedprogress_states_default_se.png          
 
 == SnapshotHarnessTests: 0 changed, 3 unchanged
-  unchanged harness_sample_ax3.png
-  unchanged harness_sample_default.png
-  unchanged harness_sample_default_se.png
+  unchanged harness_sample_ax3.png                           
+  unchanged harness_sample_default.png                       
+  unchanged harness_sample_default_se.png                    
 
 == StepCardTests: 4 changed, 0 unchanged
-  changed   stepcard_long_ax5.png
-  changed   stepcard_long_ax5_se.png
-  changed   stepcard_variants_ax3.png
-  changed   stepcard_variants_default.png
+  changed   stepcard_long_ax5.png                            line height, tag padding
+  changed   stepcard_long_ax5_se.png                         line height, tag padding
+  changed   stepcard_variants_ax3.png                        line height, tag padding
+  changed   stepcard_variants_default.png                    line height, tag padding
 
-== TagTests: 1 changed, 2 unchanged
-  unchanged tag_variants_ax3.png
-  unchanged tag_variants_default.png
-  changed   tag_wrapping_ax5.png
+== TagTests: 3 changed, 0 unchanged
+  changed   tag_variants_ax3.png                             tag padding
+  changed   tag_variants_default.png                         tag padding
+  changed   tag_wrapping_ax5.png                             line height, tag padding
 
 == TextAreaTests: 6 changed, 4 unchanged
-  changed   textarea_empty_ax3.png
-  changed   textarea_empty_ax3_se.png
-  unchanged textarea_empty_default.png
-  unchanged textarea_empty_default_se.png
-  changed   textarea_states_ax3.png
-  changed   textarea_states_ax3_se.png
-  changed   textarea_states_ax5.png
-  changed   textarea_states_ax5_se.png
-  unchanged textarea_states_default.png
-  unchanged textarea_states_default_se.png
+  changed   textarea_empty_ax3.png                           line height
+  changed   textarea_empty_ax3_se.png                        line height
+  unchanged textarea_empty_default.png                       
+  unchanged textarea_empty_default_se.png                    
+  changed   textarea_states_ax3.png                          line height
+  changed   textarea_states_ax3_se.png                       line height
+  changed   textarea_states_ax5.png                          line height
+  changed   textarea_states_ax5_se.png                       line height
+  unchanged textarea_states_default.png                      
+  unchanged textarea_states_default_se.png                   
 
-== UsoolButtonTests: 1 changed, 4 unchanged
-  unchanged usoolbutton_disabled_default.png
-  changed   usoolbutton_long_title_ax5.png
-  unchanged usoolbutton_pressed_default.png
-  unchanged usoolbutton_variants_ax3.png
-  unchanged usoolbutton_variants_default.png
+== UsoolButtonTests: 3 changed, 2 unchanged
+  unchanged usoolbutton_disabled_default.png                 
+  new       usoolbutton_long_title_ax5_se.png                new since 1fccdb4
+  changed   usoolbutton_pressed_default.png                  pressed fade
+  changed   usoolbutton_variants_ax3.png                     long title
+  unchanged usoolbutton_variants_default.png                 
 
 == UsoolDividerTests: 0 changed, 2 unchanged
-  unchanged usooldivider_between_text_ax3.png
-  unchanged usooldivider_between_text_default.png
+  unchanged usooldivider_between_text_ax3.png                
+  unchanged usooldivider_between_text_default.png            
 
 == UsoolTabBarTests: 0 changed, 12 unchanged
-  unchanged usooltabbar_heart_ax3.png
-  unchanged usooltabbar_heart_default.png
-  unchanged usooltabbar_path_ax3.png
-  unchanged usooltabbar_path_default.png
-  unchanged usooltabbar_prayer_ax3.png
-  unchanged usooltabbar_prayer_default.png
-  unchanged usooltabbar_today_ax3.png
-  unchanged usooltabbar_today_ax3_se.png
-  unchanged usooltabbar_today_default.png
-  unchanged usooltabbar_today_default_se.png
-  unchanged usooltabbar_words_ax3.png
-  unchanged usooltabbar_words_default.png
+  unchanged usooltabbar_heart_ax3.png                        
+  unchanged usooltabbar_heart_default.png                    
+  unchanged usooltabbar_path_ax3.png                         
+  unchanged usooltabbar_path_default.png                     
+  unchanged usooltabbar_prayer_ax3.png                       
+  unchanged usooltabbar_prayer_default.png                   
+  unchanged usooltabbar_today_ax3.png                        
+  unchanged usooltabbar_today_ax3_se.png                     
+  unchanged usooltabbar_today_default.png                    
+  unchanged usooltabbar_today_default_se.png                 
+  unchanged usooltabbar_words_ax3.png                        
+  unchanged usooltabbar_words_default.png                    
 
 == UsoolTextTests: 2 changed, 5 unchanged
-  unchanged usooltext_kicker_ax3.png
-  unchanged usooltext_kicker_default.png
-  changed   usooltext_styles_ax3.png
-  unchanged usooltext_styles_default.png
-  unchanged usooltext_styles_default_se.png
-  unchanged usooltext_weights_default.png
-  changed   usooltext_wrapping_ax5.png
+  unchanged usooltext_kicker_ax3.png                         
+  unchanged usooltext_kicker_default.png                     
+  changed   usooltext_styles_ax3.png                         line height
+  unchanged usooltext_styles_default.png                     
+  unchanged usooltext_styles_default_se.png                  
+  unchanged usooltext_weights_default.png                    
+  changed   usooltext_wrapping_ax5.png                       line height
 
 == WordLinksTests: 2 changed, 4 unchanged
-  unchanged wordlinks_four_ax3.png
-  changed   wordlinks_four_ax5.png
-  changed   wordlinks_four_ax5_se.png
-  unchanged wordlinks_four_default.png
-  unchanged wordlinks_single_label_ax3.png
-  unchanged wordlinks_single_label_default.png
+  unchanged wordlinks_four_ax3.png                           
+  changed   wordlinks_four_ax5.png                           line height
+  changed   wordlinks_four_ax5_se.png                        line height
+  unchanged wordlinks_four_default.png                       
+  unchanged wordlinks_single_label_ax3.png                   
+  unchanged wordlinks_single_label_default.png               
 
 == ZakatCalculatorTests: 12 changed, 0 unchanged
-  changed   zakat_above_ax3.png
-  changed   zakat_above_default.png
-  changed   zakat_ax5_ax5.png
-  changed   zakat_ax5_ax5_se.png
-  changed   zakat_below_ax3.png
-  changed   zakat_below_default.png
-  changed   zakat_between_ax3.png
-  changed   zakat_between_default.png
-  changed   zakat_error_ax3.png
-  changed   zakat_error_ax5_ax5.png
-  changed   zakat_error_ax5_ax5_se.png
-  changed   zakat_error_default.png
+  changed   zakat_above_ax3.png                              line height
+  changed   zakat_above_default.png                          line height
+  changed   zakat_ax5_ax5.png                                line height
+  changed   zakat_ax5_ax5_se.png                             line height
+  changed   zakat_below_ax3.png                              line height
+  changed   zakat_below_default.png                          line height
+  changed   zakat_between_ax3.png                            line height
+  changed   zakat_between_default.png                        line height
+  changed   zakat_error_ax3.png                              line height
+  changed   zakat_error_ax5_ax5.png                          line height
+  changed   zakat_error_ax5_ax5_se.png                       line height
+  changed   zakat_error_default.png                          line height
