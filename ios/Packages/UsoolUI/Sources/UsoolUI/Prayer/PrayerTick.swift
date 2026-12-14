@@ -65,7 +65,8 @@ public struct PrayerTick: View {
         }
         .buttonStyle(PrayerTickStyle(state: state))
         .accessibilityLabel(Text(verbatim: spokenText))
-        .accessibilityAddTraits(state == .done ? .isSelected : [])    }
+        .accessibilityAddTraits(state == .done ? .isSelected : [])
+    }
 }
 
 /// The 30 pt circle in a fixed state, with the focus ring around the circle itself (03 §6: 2 pt offset).

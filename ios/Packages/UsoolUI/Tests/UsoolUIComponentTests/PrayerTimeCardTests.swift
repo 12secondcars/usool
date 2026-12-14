@@ -160,4 +160,44 @@ struct PrayerTimeCardTests {
         // And the row is not chosen when the time and the Arabic name do not both fit whole.
         #expect(rowFits || size.height > namesSize.height + gap + max(timeSize.height, arabicSize.height) + 1)
     }
+
+    /// 12:06 in Toronto on 29 Nov 2026 (the fixture's Dhuhr), formatted by `Date.FormatStyle` in en_CA.
+    private static var dhuhrTime: String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SnapshotSettings.timeZone
+        let date = calendar.date(from: DateComponents(year: 2026, month: 11, day: 29, hour: 12, minute: 6))!
+        return date.formatted(
+            Date.FormatStyle(
+                date: .omitted, time: .shortened, locale: SnapshotSettings.locale, timeZone: SnapshotSettings.timeZone
+            )
+        )
+    }
+
+    @Test("A11Y-5 at AX5 on 375 pt a Canadian-format 12:06 is one line and not clipped")
+    func dhuhrTimeIsOneLineAtAX5() {
+        let time = Self.dhuhrTime
+        #expect(time.hasPrefix("12:06"), "the time is formatted by en_CA from fixed components: \(time)")
+        let textSize = DynamicTypeSize.accessibility5
+        let sut = header(time: time)
+        let width = Self.smallPhoneContentWidth
+        let oneLine = LayoutMeasure.size(
+            of: UsoolText(verbatim: time, style: .body, weight: .extrabold), width: nil, textSize: textSize
+        )
+        // The time is one line (its natural height) and no wider than the line, so it is not clipped: the header
+        // assumes a time fits the line, and this is the check for that assumption.
+        let timeSize = LayoutMeasure.size(of: sut.timeText, width: nil, textSize: textSize)
+        #expect(abs(timeSize.height - oneLine.height) < 1)
+        #expect(timeSize.width >= oneLine.width - 0.5, "the time view is at least as wide as its text")
+        #expect(oneLine.width <= width, "the time is \(oneLine.width) pt on a \(width) pt line")
+        // In the whole header the time keeps its single-line height and the header stays inside the line.
+        let size = LayoutMeasure.size(of: sut, width: width, textSize: textSize)
+        let names = LayoutMeasure.size(of: sut.names, width: width, textSize: textSize).height
+        let arabic = LayoutMeasure.size(of: sut.arabic, width: nil, textSize: textSize)
+        let gap = CardMetrics.rowSpacing(compact: true)
+        let stacked = names + gap + oneLine.height + gap + arabic.height
+        let beside = names + gap + max(oneLine.height, arabic.height)
+        let fits = abs(size.height - stacked) < 1 || abs(size.height - beside) < 1
+        #expect(fits, "\(size.height) vs \(stacked), \(beside)")
+        #expect(size.width <= width + 0.5)
+    }
 }

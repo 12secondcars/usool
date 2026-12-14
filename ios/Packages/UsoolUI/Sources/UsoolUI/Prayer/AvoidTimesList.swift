@@ -40,7 +40,9 @@ public struct AvoidTimesList: View {
         self.items = items
     }
 
-    var rowViews: [AvoidTimeRow] { items.map { AvoidTimeRow(label: $0.label, span: $0.span, spokenSpan: $0.spokenSpan) } }
+    var rowViews: [AvoidTimeRow] {
+        items.map { AvoidTimeRow(label: $0.label, span: $0.span, spokenSpan: $0.spokenSpan) }
+    }
 
     var titleText: some View {
         UsoolText(verbatim: title, style: .bodyS, weight: .extrabold, color: UsoolColor.Gold.s900)

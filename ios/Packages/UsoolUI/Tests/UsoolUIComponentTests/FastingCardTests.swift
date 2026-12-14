@@ -120,9 +120,15 @@ struct FastingCardTests {
         card(suhur: canadianValues[0], iftar: canadianValues[1], length: canadianValues[2])
     }
 
+    /// The card's height with every row side by side, with every row stacked, and with a mix (the first stacked).
+    private struct Heights {
+        let side: CGFloat
+        let stacked: CGFloat
+        let mixedFirstStacked: CGFloat
+    }
+
     /// The height the card has when every row is side by side, or every row is stacked, at this card width.
-    private func expectedHeights(values: [String], cardWidth: CGFloat, textSize: DynamicTypeSize)
-        -> (side: CGFloat, stacked: CGFloat, mixedFirstStacked: CGFloat) {
+    private func expectedHeights(values: [String], cardWidth: CGFloat, textSize: DynamicTypeSize) -> Heights {
         let padding = CardMetrics.padding(.standard, compact: false)
         let width = cardWidth - padding.leading - padding.trailing
         let kicker = LayoutMeasure.size(
@@ -153,9 +159,9 @@ struct FastingCardTests {
             return label.height + FastingRow.stackedSpacing + value.height
         }
         let chrome = padding.top + padding.bottom + kicker + note + 4 * UsoolSpace.scale[3]
-        return (
-            chrome + side.reduce(0, +), chrome + stacked.reduce(0, +),
-            chrome + stacked[0] + side[1] + side[2]
+        return Heights(
+            side: chrome + side.reduce(0, +), stacked: chrome + stacked.reduce(0, +),
+            mixedFirstStacked: chrome + stacked[0] + side[1] + side[2]
         )
     }
 
@@ -173,7 +179,7 @@ struct FastingCardTests {
                 let isStacked = abs(height - expected.stacked) < 1
                 #expect(isSide || isStacked, "\(textSize) at \(cardWidth): \(height) vs \(expected)")
                 if textSize.isAccessibilitySize {
-                    #expect(isStacked, "at accessibility sizes every row stacks (03 section 8): \(textSize) \(cardWidth)")
+                    #expect(isStacked, "accessibility sizes stack every row (03 section 8): \(textSize) \(cardWidth)")
                 }
                 sawBoth = sawBoth || (isSide && !isStacked) || (isStacked && !isSide)
             }
@@ -187,7 +193,7 @@ struct FastingCardTests {
     @Test("A11Y-5 half width at the default size, with Canadian times: the three rows share one layout")
     func halfWidthCanadianTimesShareOneLayout() {
         let sut = canadianCard()
-        #expect(canadianValues[0].contains("\u{202F}"), "formatted by en_CA, with its no-break space: \(canadianValues[0])")
+        #expect(canadianValues[0].contains("\u{202F}"), "formatted by en_CA, no-break space: \(canadianValues[0])")
         let expected = expectedHeights(values: canadianValues, cardWidth: halfWidth, textSize: .large)
         let height = LayoutMeasure.size(of: sut, width: halfWidth, textSize: .large).height
         #expect(abs(height - expected.side) < 1 || abs(height - expected.stacked) < 1, "\(height) vs \(expected)")
@@ -195,6 +201,13 @@ struct FastingCardTests {
             of: sut.frame(width: halfWidth).padding(20), name: "fasting_half_ca", sizes: [.standard],
             devices: [.iPhone17, .iPhoneSE]
         )
+    }
+
+    /// Words that are drawn in one text style.
+    private struct WordGroup {
+        let words: [String]
+        let style: UsoolFont.Style
+        let weight: UsoolFonts.SansWeight?
     }
 
     private static let smallPhoneContentWidth: CGFloat = 375 - 2 * 20 - 2 * UsoolSpace.scale[8]
@@ -209,12 +222,17 @@ struct FastingCardTests {
         let width = Self.smallPhoneContentWidth
         // A word wider than the line is the only thing that breaks mid-word. Each word is measured in the style it is
         // drawn in: the kicker, the labels (.caption), the values (.caption bold) and the note (.micro).
-        let drawn: [(words: [String], style: UsoolFont.Style, weight: UsoolFonts.SansWeight?)] = [
-            (Samples.fastingTitle.split(separator: " ").map(String.init), .kicker, nil),
-            ([Samples.fastingSuhurLabel, Samples.fastingIftarLabel, Samples.fastingLengthLabel]
-                .flatMap { $0.split(separator: " ").map(String.init) }, .caption, .regular),
-            ([suhur, iftar, Samples.fastingLength], .caption, .bold),
-            (Samples.fastingNote.split(separator: " ").map(String.init), .micro, .regular),
+        func words(_ sentences: String...) -> [String] {
+            sentences.flatMap { $0.split(separator: " ").map(String.init) }
+        }
+        let drawn: [WordGroup] = [
+            WordGroup(words: words(Samples.fastingTitle), style: .kicker, weight: nil),
+            WordGroup(
+                words: words(Samples.fastingSuhurLabel, Samples.fastingIftarLabel, Samples.fastingLengthLabel),
+                style: .caption, weight: .regular
+            ),
+            WordGroup(words: [suhur, iftar, Samples.fastingLength], style: .caption, weight: .bold),
+            WordGroup(words: words(Samples.fastingNote), style: .micro, weight: .regular),
         ]
         for group in drawn {
             for word in group.words {

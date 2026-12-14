@@ -116,7 +116,6 @@ struct PrayerTickTests {
     @Test("A11Y-3 done carries the selected trait, so colour is not the only signal; todo and not started do not")
     func selectedTraitIsAppliedByTheView() {
         #expect(applied(.done).contains { $0.has(.isSelected) })
-        #expect(applied(.done).contains { $0.has(.isSelected) }, "positive control: the reader sees the trait")
         #expect(!applied(.todo).contains { $0.has(.isSelected) })
         #expect(!applied(.notStarted).contains { $0.has(.isSelected) })
     }

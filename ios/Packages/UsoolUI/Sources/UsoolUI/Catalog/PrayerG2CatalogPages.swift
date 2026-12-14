@@ -137,9 +137,18 @@ struct FastingCardCatalogPage: View {
     var body: some View {
         FastingCard(
             title: PreviewSamples.fastingTitle,
-            suhurEnds: .init(label: PreviewSamples.fastingSuhurLabel, value: PreviewSamples.fastingSuhur, spokenValue: PreviewSamples.fastingSuhurSpoken),
-            iftar: .init(label: PreviewSamples.fastingIftarLabel, value: PreviewSamples.fastingIftar, spokenValue: PreviewSamples.fastingIftarSpoken),
-            length: .init(label: PreviewSamples.fastingLengthLabel, value: PreviewSamples.fastingLength, spokenValue: PreviewSamples.fastingLengthSpoken),
+            suhurEnds: .init(
+                label: PreviewSamples.fastingSuhurLabel, value: PreviewSamples.fastingSuhur,
+                spokenValue: PreviewSamples.fastingSuhurSpoken
+            ),
+            iftar: .init(
+                label: PreviewSamples.fastingIftarLabel, value: PreviewSamples.fastingIftar,
+                spokenValue: PreviewSamples.fastingIftarSpoken
+            ),
+            length: .init(
+                label: PreviewSamples.fastingLengthLabel, value: PreviewSamples.fastingLength,
+                spokenValue: PreviewSamples.fastingLengthSpoken
+            ),
             note: PreviewSamples.fastingNote
         )
     }

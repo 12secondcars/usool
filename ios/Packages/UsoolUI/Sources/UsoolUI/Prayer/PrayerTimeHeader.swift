@@ -4,6 +4,10 @@ import UsoolDesign
 /// The top of a `PrayerTimeCard`: the name with its units line, the Arabic name and the time. Beside each other
 /// while the text is small; stacked (names, then time and Arabic) from the first accessibility size, and the time and
 /// the Arabic name stack too when they do not fit side by side.
+///
+/// The time is assumed to fit the line (a formatted time such as "12:06 PM" is a short, unbreakable word): it is
+/// never wrapped or squeezed, and a time wider than the line would be clipped. `PrayerTimeCardTests` checks this for
+/// the formatted times in use at AX5 on 375 pt.
 struct PrayerTimeHeader: View {
     let name: String
     let englishName: String
