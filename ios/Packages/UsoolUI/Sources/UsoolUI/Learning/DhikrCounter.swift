@@ -1,10 +1,14 @@
 import SwiftUI
 import UsoolDesign
 
-/// The round counter on Today's "Daily remembrance" card: a 56 pt button showing "n/10". It owns no count. The caller
-/// passes the current count in; each tap reports the next value through `onCount`, which wraps to 0 after 10
-/// (`next(after:)`, the one place that rule lives). Resetting at local midnight is the screen's job (docs/01), not
-/// this view's. A change of count gives the `.increase` haptic (03 §6); the system skips it when haptics are off.
+/// The round counter on Today's "Daily remembrance" card: a button of at least 56 pt showing "n/10". It owns no
+/// count and no counting rule. The caller passes in the number to show (the repository keeps a running total and a
+/// domain function maps it to 0 to 10, a separate task) and `action` runs on every tap. Resetting at local midnight
+/// is the screen's job (docs/01). The `.increase` haptic (03 §6) follows taps only: a count that changes by itself
+/// (a saved count loading, the midnight reset, "Reset progress") makes no vibration (QA §4.4).
+///
+/// The caller passes the accessibility label (approved words, docs/09 §7.4). The counter speaks that label and its
+/// own value, "3 of 10", so the screen must not also apply `today.dhikrA11y`, which would read the count twice.
 public struct DhikrCounter: View {
     static var limit: Int { 10 }
     static var baseDiameter: CGFloat { 56 }
@@ -16,52 +20,64 @@ public struct DhikrCounter: View {
     static var traits: AccessibilityTraits { .isButton }
 
     private let count: Int
-    private let onCount: (Int) -> Void
+    private let label: String
+    private let action: () -> Void
+    /// How many times the user has tapped. The haptic's trigger; it records taps, not a count.
+    @State private var taps = 0
+    @Environment(\.locale) private var locale
 
     /// - Parameters:
-    ///   - count: today's count so far, 0 to 10 (anything else is clamped for display).
-    ///   - onCount: called on every tap with the value the count should become.
-    public init(count: Int, onCount: @escaping (Int) -> Void) {
+    ///   - count: the number to show, 0 to 10 (anything else is clamped for display).
+    ///   - accessibilityLabel: what VoiceOver says first, from the approved copy.
+    ///   - action: runs on every tap.
+    public init(count: Int, accessibilityLabel: String, action: @escaping () -> Void) {
         self.count = count
-        self.onCount = onCount
-    }
-
-    /// The count after one more tap: +1, and back to 0 once it has reached 10.
-    static func next(after count: Int) -> Int {
-        let current = clamped(count)
-        return current >= limit ? 0 : current + 1
+        self.label = accessibilityLabel
+        self.action = action
     }
 
     static func clamped(_ count: Int) -> Int { min(max(count, 0), limit) }
 
     static func displayText(count: Int) -> String { "\(clamped(count))/\(limit)" }
 
-    static var accessibilityLabelText: String { String(localized: "Count one blessing", bundle: .module) }
-
-    func trigger() { onCount(Self.next(after: count)) }
-
-    /// "3 of 10", from the String Catalog.
-    var accessibilityValue: String {
-        String(localized: "\(Self.clamped(count)) of \(Self.limit)", bundle: .module)
+    /// The tap path: records the tap for the haptic and runs the caller's action.
+    static func press(taps: inout Int, action: () -> Void) {
+        taps &+= 1
+        action()
     }
 
+    /// What the haptic follows. Only taps move it; `count` is a parameter so a test can show that changing it alone
+    /// leaves the trigger where it was.
+    static func feedbackTrigger(taps: Int, count _: Int) -> Int { taps }
+
+    /// "3 of 10", from the String Catalog (its own key, not `ChipGroup`'s position text).
+    static func spokenValue(count: Int, locale: Locale) -> String {
+        String(localized: "Blessings counted: \(clamped(count)) of \(limit)", bundle: .module, locale: locale)
+    }
+
+    var spokenLabel: String { label }
+
     public var body: some View {
-        Button(action: trigger) {
+        Button {
+            Self.press(taps: &taps, action: action)
+        } label: {
             DhikrCounterDisc(count: count)
         }
         .buttonStyle(PressableSurfaceStyle(shape: AnyShape(Circle())))
-        .sensoryFeedback(Self.feedback, trigger: count)
+        .sensoryFeedback(Self.feedback, trigger: Self.feedbackTrigger(taps: taps, count: count))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Self.accessibilityLabelText)
-        .accessibilityValue(accessibilityValue)
+        .accessibilityLabel(spokenLabel)
+        .accessibilityValue(Self.spokenValue(count: count, locale: locale))
         .accessibilityAddTraits(Self.traits)
     }
 }
 
 private struct DhikrCounterDisc: View {
     let count: Int
-    /// The disc grows with the text so "10/10" never clips; it never drops below 56 pt.
-    @ScaledMetric(relativeTo: .headline) private var diameter = DhikrCounter.baseDiameter
+    /// The disc grows with the same text style as its digits, so "10/10" never clips; never below 56 pt.
+    @ScaledMetric(relativeTo: UsoolFont.Style.bodyL.relativeTo) private var scaledDiameter = DhikrCounter.baseDiameter
+
+    private var diameter: CGFloat { max(scaledDiameter, DhikrCounter.baseDiameter) }
 
     var body: some View {
         UsoolText(
@@ -89,9 +105,9 @@ struct DhikrCounterFace: View {
 #if DEBUG
 #Preview("Counts 0, 3 and 10") {
     HStack(spacing: UsoolSpace.scale[8]) {
-        DhikrCounter(count: 0, onCount: { _ in })
-        DhikrCounter(count: 3, onCount: { _ in })
-        DhikrCounter(count: 10, onCount: { _ in })
+        ForEach([0, 3, 10], id: \.self) { count in
+            DhikrCounter(count: count, accessibilityLabel: DhikrCounter.sampleLabel, action: {})
+        }
     }
     .padding(22)
     .background(UsoolColor.Surface.canvas)
@@ -107,24 +123,28 @@ struct DhikrCounterFace: View {
 }
 
 #Preview("In the Daily remembrance card") {
-    Card(.tintGold) {
-        HStack(spacing: UsoolSpace.scale[7]) {
-            VStack(alignment: .leading, spacing: UsoolSpace.scale[2]) {
-                UsoolText(verbatim: DhikrCounter.sampleKicker, style: .kicker, color: UsoolColor.Gold.s700)
-                UsoolText(verbatim: DhikrCounter.sampleLine, style: .bodyXS, weight: .semibold)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            DhikrCounter(count: 3, onCount: { _ in })
-        }
+    DailyRemembranceCardSample {
+        DhikrCounter(count: 3, accessibilityLabel: DhikrCounter.sampleLabel, action: {})
     }
     .padding(22)
     .background(UsoolColor.Surface.canvas)
 }
 
+#Preview("Daily remembrance card, AX3, stacked") {
+    ScrollView {
+        DailyRemembranceCardSample {
+            DhikrCounter(count: 3, accessibilityLabel: DhikrCounter.sampleLabel, action: {})
+        }
+        .padding(22)
+    }
+    .background(UsoolColor.Surface.canvas)
+    .dynamicTypeSize(.accessibility3)
+}
+
 #Preview("AX3") {
     HStack(spacing: UsoolSpace.scale[8]) {
-        DhikrCounter(count: 3, onCount: { _ in })
-        DhikrCounter(count: 10, onCount: { _ in })
+        DhikrCounter(count: 3, accessibilityLabel: DhikrCounter.sampleLabel, action: {})
+        DhikrCounter(count: 10, accessibilityLabel: DhikrCounter.sampleLabel, action: {})
     }
     .padding(22)
     .background(UsoolColor.Surface.canvas)

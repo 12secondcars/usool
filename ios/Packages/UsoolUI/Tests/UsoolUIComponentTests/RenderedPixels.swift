@@ -27,6 +27,19 @@ struct RenderedPixels {
             max(abs(red - other.red), abs(green - other.green), abs(blue - other.blue))
         }
 
+        /// WCAG 2.2 contrast ratio between two drawn colours.
+        func contrast(with other: Colour) -> Double {
+            func luminance(_ colour: Colour) -> Double {
+                func channel(_ value: Int) -> Double {
+                    let unit = Double(value) / 255
+                    return unit <= 0.03928 ? unit / 12.92 : pow((unit + 0.055) / 1.055, 2.4)
+                }
+                return 0.2126 * channel(colour.red) + 0.7152 * channel(colour.green) + 0.0722 * channel(colour.blue)
+            }
+            let lighter = max(luminance(self), luminance(other)), darker = min(luminance(self), luminance(other))
+            return (lighter + 0.05) / (darker + 0.05)
+        }
+
         /// This colour drawn at `opacity` over `background`.
         func blended(opacity: Double, over background: Colour) -> Colour {
             func mix(_ top: Int, _ bottom: Int) -> Int {
@@ -64,12 +77,25 @@ struct RenderedPixels {
     }
 
     /// The colour at a point, taken from the middle of the device pixel.
-    func colour(x: CGFloat, y: CGFloat) -> Colour {
-        colour(column: Int(x * CGFloat(scale)), row: Int(y * CGFloat(scale)))
+    func colour(left: CGFloat, top: CGFloat) -> Colour {
+        colour(column: Int(left * CGFloat(scale)), row: Int(top * CGFloat(scale)))
     }
 
     func isInk(column: Int, row: Int, against background: Colour, threshold: Int = 8) -> Bool {
         colour(column: column, row: row).distance(to: background) > threshold
+    }
+
+    /// The drawn colour inside `rect` (in points) that is nearest `target`. Text is anti-aliased, so a glyph's solid
+    /// core is found as the pixel closest to the colour it was drawn in.
+    func nearest(to target: Colour, in rect: CGRect) -> Colour {
+        var best = colour(left: rect.minX, top: rect.minY)
+        for row in Int(rect.minY * CGFloat(scale))..<Int(rect.maxY * CGFloat(scale)) {
+            for column in Int(rect.minX * CGFloat(scale))..<Int(rect.maxX * CGFloat(scale)) {
+                let candidate = colour(column: column, row: row)
+                if candidate.distance(to: target) < best.distance(to: target) { best = candidate }
+            }
+        }
+        return best
     }
 
     /// For each row, the first column that differs from `background` (nil for a blank row).

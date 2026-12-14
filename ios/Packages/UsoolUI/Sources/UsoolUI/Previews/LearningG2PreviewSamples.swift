@@ -1,5 +1,6 @@
 #if DEBUG
 import SwiftUI
+import UsoolDesign
 
 extension ContinueCard {
     static let sampleKicker = "Continue · Stage 3 Worship"
@@ -30,10 +31,34 @@ extension DimensionCard {
     ]
 }
 
-extension DhikrCounter {
-    /// Copied by script from `ios/Usool/Resources/Localizable.xcstrings` (`today.dhikrKicker`,
-    /// `today.dhikrSalawat`). Not typed by hand.
-    static let sampleKicker = "Daily remembrance"
-    static let sampleLine = "Send blessings on the Prophet ﷺ, ten times"
+/// The Daily remembrance row as Today composes it from `Card(.tintGold)`: text and counter side by side, 12 pt apart
+/// (`Home.dc.html:88`); at accessibility sizes the counter drops under the text (03 §8). The screen owns this layout.
+struct DailyRemembranceCardSample<Counter: View>: View {
+    let counter: Counter
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(@ViewBuilder counter: () -> Counter) {
+        self.counter = counter()
+    }
+
+    var body: some View {
+        Card(.tintGold) {
+            let texts = VStack(alignment: .leading, spacing: UsoolSpace.scale[2]) {
+                UsoolText(verbatim: DhikrCounter.sampleKicker, style: .kicker, color: UsoolColor.Gold.s700)
+                UsoolText(verbatim: DhikrCounter.sampleLine, style: .bodyXS, weight: .semibold)
+            }
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: UsoolSpace.scale[6]) {
+                    texts
+                    counter
+                }
+            } else {
+                HStack(spacing: UsoolSpace.scale[6]) {
+                    texts.frame(maxWidth: .infinity, alignment: .leading)
+                    counter
+                }
+            }
+        }
+    }
 }
 #endif

@@ -25,17 +25,13 @@ struct DhikrCounterTests {
 
     /// The card around the counter on Today, with the copy passed in as the screen will.
     private var inCard: some View {
-        Card(.tintGold) {
-            HStack(spacing: UsoolSpace.scale[7]) {
-                VStack(alignment: .leading, spacing: UsoolSpace.scale[2]) {
-                    UsoolText(verbatim: DhikrCounter.sampleKicker, style: .kicker, color: UsoolColor.Gold.s700)
-                    UsoolText(verbatim: DhikrCounter.sampleLine, style: .bodyXS, weight: .semibold)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                DhikrCounterFace(count: 3, isPressed: false)
-            }
-        }
-        .padding(22)
+        DailyRemembranceCardSample { DhikrCounterFace(count: 3, isPressed: false) }
+            .padding(22)
+    }
+
+    /// A disc at the left edge of the render, so its pixels are at known points.
+    private func leftDisc(count: Int) -> some View {
+        DhikrCounterFace(count: count, isPressed: false).frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // Snapshots
@@ -55,71 +51,130 @@ struct DhikrCounterTests {
         assertSnapshot(of: inCard, name: "dhikrcounter_card", sizes: [.standard], devices: [.iPhone17, .iPhoneSE])
     }
 
+    // The row stacks at accessibility sizes (03 §8): the counter drops under the text.
+    @Test func theRemembranceCardStacksAtAX3AndAX5OnBothWidths() {
+        assertSnapshot(of: inCard, name: "dhikrcounter_card", sizes: [.ax3, .ax5], devices: [.iPhone17, .iPhoneSE])
+    }
+
     @Test func holdsAtAX5() {
         assertSnapshot(of: counts(), name: "dhikrcounter_counts", sizes: [.ax5], devices: [.iPhone17, .iPhoneSE])
     }
 
-    // Behaviour: the wrap rule lives on the counter, as a pure function, so the screen cannot get it wrong.
+    // Behaviour: the counter shows the count it is given and reports taps. The wrap rule is not here.
 
-    @Test func theNextCountAddsOneAndWrapsToZeroAfterTen() {
-        #expect(DhikrCounter.next(after: 0) == 1)
-        #expect(DhikrCounter.next(after: 3) == 4)
-        #expect(DhikrCounter.next(after: 9) == 10)
-        #expect(DhikrCounter.next(after: 10) == 0)
+    @Test func aTapRunsTheActionOnce() {
+        var taps = 0
+        var token = 0
+        DhikrCounter.press(taps: &token, action: { taps += 1 })
+        #expect(taps == 1)
     }
 
-    @Test func aCountOutsideZeroToTenIsTreatedSafely() {
-        #expect(DhikrCounter.next(after: 11) == 0)
-        #expect(DhikrCounter.next(after: 500) == 0)
-        #expect(DhikrCounter.next(after: -4) == 1)
+    // The haptic follows taps, not the count (03 §6, QA §4.4): loading a saved count, the midnight reset and
+    // "Reset progress" change `count` without a tap and must stay silent.
+    @Test func aTapChangesTheFeedbackTriggerAndAChangeOfCountAloneDoesNot() {
+        var token = 0
+        let before = DhikrCounter.feedbackTrigger(taps: token, count: 3)
+        #expect(DhikrCounter.feedbackTrigger(taps: token, count: 4) == before, "count 3 to 4")
+        #expect(DhikrCounter.feedbackTrigger(taps: token, count: 0) == before, "the midnight reset to 0")
+        #expect(DhikrCounter.feedbackTrigger(taps: token, count: 10) == before, "a saved count loading")
+        DhikrCounter.press(taps: &token, action: {})
+        #expect(DhikrCounter.feedbackTrigger(taps: token, count: 3) != before, "a tap")
     }
 
-    @Test func everyTapReportsTheNextValueAndTheViewKeepsNoCountOfItsOwn() {
-        var reported: [Int] = []
-        let counter = DhikrCounter(count: 3, onCount: { reported.append($0) })
-        counter.trigger()
-        counter.trigger()
-        #expect(reported == [4, 4])
-        DhikrCounter(count: 10, onCount: { reported.append($0) }).trigger()
-        #expect(reported == [4, 4, 0])
+    @Test func everyTapChangesTheTriggerAgain() {
+        var token = 0
+        var seen: Set<Int> = [DhikrCounter.feedbackTrigger(taps: token, count: 3)]
+        for _ in 0..<12 {
+            DhikrCounter.press(taps: &token, action: {})
+            seen.insert(DhikrCounter.feedbackTrigger(taps: token, count: 3))
+        }
+        #expect(seen.count == 13)
+    }
+
+    // What it draws is clamped to 0...10, so a bad input cannot show "13/10".
+    @Test func aCountOutsideZeroToTenDrawsLikeTheNearestEnd() throws {
+        let drawnTooHigh = try #require(RenderedPixels(of: leftDisc(count: 13)))
+        let drawnTen = try #require(RenderedPixels(of: leftDisc(count: 10)))
+        let drawnTwelve = try #require(RenderedPixels(of: leftDisc(count: 12)))
+        let drawnTooLow = try #require(RenderedPixels(of: leftDisc(count: -2)))
+        let drawnZero = try #require(RenderedPixels(of: leftDisc(count: 0)))
+        let drawnThree = try #require(RenderedPixels(of: leftDisc(count: 3)))
+        #expect(drawnTooHigh.differingShare(from: drawnTen) == 0)
+        #expect(drawnTwelve.differingShare(from: drawnTen) == 0)
+        #expect(drawnTooLow.differingShare(from: drawnZero) == 0)
+        // Positive control: different counts do draw differently.
+        #expect(drawnThree.differingShare(from: drawnTen) > 0.001)
+    }
+
+    @Test func theDrawnTextIsNOverTen() {
+        #expect(DhikrCounter.displayText(count: 3) == "3/10")
+        #expect(DhikrCounter.displayText(count: 10) == "10/10")
+        #expect(DhikrCounter.displayText(count: 13) == "10/10")
+        #expect(DhikrCounter.displayText(count: -2) == "0/10")
     }
 
     // Accessibility
 
-    @Test func theValueIsReadAsNOfTen() {
-        #expect(DhikrCounter(count: 3, onCount: { _ in }).accessibilityValue == "3 of 10")
-        #expect(DhikrCounter(count: 0, onCount: { _ in }).accessibilityValue == "0 of 10")
-        #expect(DhikrCounter(count: 10, onCount: { _ in }).accessibilityValue == "10 of 10")
-        #expect(DhikrCounter(count: 99, onCount: { _ in }).accessibilityValue == "10 of 10")
+    @Test func theValueIsReadAsNOfTenAndClamped() {
+        let locale = SnapshotSettings.locale
+        #expect(DhikrCounter.spokenValue(count: 3, locale: locale) == "3 of 10")
+        #expect(DhikrCounter.spokenValue(count: 0, locale: locale) == "0 of 10")
+        #expect(DhikrCounter.spokenValue(count: 10, locale: locale) == "10 of 10")
+        #expect(DhikrCounter.spokenValue(count: 99, locale: locale) == "10 of 10")
+        #expect(DhikrCounter.spokenValue(count: -1, locale: locale) == "0 of 10")
     }
 
-    @Test func theButtonIsLabelledAndShowsTheCountOverTen() {
-        #expect(DhikrCounter.accessibilityLabelText == "Count one blessing")
-        #expect(DhikrCounter.displayText(count: 3) == "3/10")
-        #expect(DhikrCounter.displayText(count: 10) == "10/10")
-        #expect(DhikrCounter.displayText(count: -2) == "0/10")
-        #expect(DhikrCounter.traits.contains(.isButton))
+    @Test func theLabelIsTheCallersAndIsNotInTheCatalog() throws {
+        let counter = DhikrCounter(count: 3, accessibilityLabel: DhikrCounter.sampleLabel, action: {})
+        #expect(counter.spokenLabel == DhikrCounter.sampleLabel)
+        #expect(DhikrCounter(count: 3, accessibilityLabel: "Another label", action: {}).spokenLabel == "Another label")
+        let catalog = try CatalogFile.uiCatalog()
+        #expect(!catalog.contains("Count one blessing"))
     }
 
-    @Test func theTargetIs56PointsAndNeverShrinksBelow44() {
-        #expect(DhikrCounter.baseDiameter == 56)
-        #expect(DhikrCounter.baseDiameter >= 44)
+    @Test func theCountsSpokenValueHasItsOwnCatalogKeyWithTheSameWords() throws {
+        let catalog = try CatalogFile.uiCatalog()
+        #expect(catalog.value(for: "Blessings counted: %lld of %lld") == "%1$lld of %2$lld")
+        // The shared position key is still ChipGroup's alone.
+        #expect(catalog.value(for: "%lld of %lld") == "%1$lld of %2$lld")
     }
 
-    @Test func eachChangeOfCountGivesIncreaseFeedback() {
-        #expect(DhikrCounter.feedback == .increase)
+    @Test func theTargetIsAtLeast56PointsAtEveryTextSize() {
+        for size in [DynamicTypeSize.xSmall, .large, .xxxLarge, .accessibility3, .accessibility5] {
+            let disc = DhikrCounterFace(count: 10, isPressed: false).environment(\.dynamicTypeSize, size)
+            let fitted = fittedSize(of: disc)
+            #expect(fitted.width >= 56 && fitted.height >= 56, "\(size): \(fitted)")
+            #expect(fitted.width == fitted.height, "\(size) stays round: \(fitted)")
+        }
     }
 
-    // Design
-
-    @Test func goldRingWhiteFillAndDarkGoldText() {
-        #expect(DhikrCounter.ringColor == UsoolColor.Brand.gold)
-        #expect(DhikrCounter.fillColor == UsoolColor.Surface.card)
-        #expect(DhikrCounter.textColor == UsoolColor.Gold.s700)
-        #expect(DhikrCounter.ringWidth == 2)
+    @Test func theDiscNeverDropsBelow56AtTheSmallestSizeAndGrowsAtTheLargest() {
+        func side(_ size: DynamicTypeSize) -> CGFloat {
+            fittedSize(of: DhikrCounterFace(count: 10, isPressed: false).environment(\.dynamicTypeSize, size)).width
+        }
+        #expect(side(.xSmall) == 56)
+        #expect(side(.large) == 56)
+        #expect(side(.accessibility5) > side(.large))
     }
 
-    @Test func theCountMeetsTextContrast() {
-        #expect(Contrast.ratio(DhikrCounter.textColor, DhikrCounter.fillColor) >= 4.5)
+    // Design, read from what is drawn
+
+    @Test func goldRingWhiteFillAndDarkGoldText() throws {
+        let drawn = try #require(RenderedPixels(of: leftDisc(count: 3)))
+        let ring = drawn.colour(left: 28, top: 1)
+        let fill = drawn.colour(left: 28, top: 6)
+        let text = drawn.nearest(to: .init(UsoolColor.Gold.s700), in: CGRect(x: 10, y: 18, width: 36, height: 20))
+        #expect(ring.distance(to: .init(UsoolColor.Brand.gold)) <= 2, "ring \(ring)")
+        #expect(fill.distance(to: .init(UsoolColor.Surface.card)) <= 2, "fill \(fill)")
+        #expect(text.distance(to: .init(UsoolColor.Gold.s700)) <= 2, "text \(text)")
+        // The ring is 2 pt: gold at 1.5 pt, fill again by 2.5 pt.
+        #expect(drawn.colour(left: 28, top: 1.5).distance(to: .init(UsoolColor.Brand.gold)) <= 2)
+        #expect(drawn.colour(left: 28, top: 2.5).distance(to: .init(UsoolColor.Surface.card)) <= 2)
+    }
+
+    @Test func theDrawnCountMeetsTextContrastOnTheDrawnFill() throws {
+        let drawn = try #require(RenderedPixels(of: leftDisc(count: 3)))
+        let text = drawn.nearest(to: .init(UsoolColor.Gold.s700), in: CGRect(x: 10, y: 18, width: 36, height: 20))
+        #expect(text.contrast(with: drawn.colour(left: 28, top: 6)) >= 4.5)
     }
 }

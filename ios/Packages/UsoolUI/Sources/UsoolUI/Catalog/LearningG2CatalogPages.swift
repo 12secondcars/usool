@@ -24,24 +24,21 @@ struct DimensionCardCatalogPage: View {
     }
 }
 
-/// The counter holds no count, so the page keeps one the way a screen would.
+/// The counter holds no count, so the page keeps one the way a screen would. The wrap after 10 below is the page
+/// standing in for the domain function the screen will use; it is not part of the counter.
 struct DhikrCounterCatalogPage: View {
     @State private var count = 3
 
     var body: some View {
-        Card(.tintGold) {
-            HStack(spacing: UsoolSpace.scale[7]) {
-                VStack(alignment: .leading, spacing: UsoolSpace.scale[2]) {
-                    UsoolText(verbatim: DhikrCounter.sampleKicker, style: .kicker, color: UsoolColor.Gold.s700)
-                    UsoolText(verbatim: DhikrCounter.sampleLine, style: .bodyXS, weight: .semibold)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                DhikrCounter(count: count, onCount: { count = $0 })
-            }
+        DailyRemembranceCardSample {
+            DhikrCounter(
+                count: count, accessibilityLabel: DhikrCounter.sampleLabel,
+                action: { count = count >= 10 ? 0 : count + 1 }
+            )
         }
         HStack(spacing: UsoolSpace.scale[8]) {
-            DhikrCounter(count: 0, onCount: { _ in })
-            DhikrCounter(count: 10, onCount: { _ in })
+            DhikrCounter(count: 0, accessibilityLabel: DhikrCounter.sampleLabel, action: {})
+            DhikrCounter(count: 10, accessibilityLabel: DhikrCounter.sampleLabel, action: {})
         }
     }
 }

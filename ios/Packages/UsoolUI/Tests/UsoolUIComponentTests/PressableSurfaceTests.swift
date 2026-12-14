@@ -27,8 +27,8 @@ struct PressableSurfaceTests {
         _ pressed: RenderedPixels, _ unpressed: RenderedPixels, at point: CGPoint, behind background: Color,
         _ what: String
     ) {
-        let before = unpressed.colour(x: point.x, y: point.y)
-        let after = pressed.colour(x: point.x, y: point.y)
+        let before = unpressed.colour(left: point.x, top: point.y)
+        let after = pressed.colour(left: point.x, top: point.y)
         let expected = before.blended(opacity: UsoolMotion.pressOpacity, over: .init(background))
         #expect(after.distance(to: expected) <= 2, "\(what): \(after) is not \(before) at 0.82 over the background")
     }
@@ -46,8 +46,8 @@ struct PressableSurfaceTests {
     @Test func theDimIsVisibleOnBlackSoTheBlendCheckCanFail() throws {
         let unpressed = try #require(RenderedPixels(of: card(pressed: false), background: .black))
         let pressed = try #require(RenderedPixels(of: card(pressed: true), background: .black))
-        let fill = unpressed.colour(x: 6, y: unpressed.heightInPoints / 2)
-        #expect(fill.distance(to: pressed.colour(x: 6, y: pressed.heightInPoints / 2)) > 30)
+        let fill = unpressed.colour(left: 6, top: unpressed.heightInPoints / 2)
+        #expect(fill.distance(to: pressed.colour(left: 6, top: pressed.heightInPoints / 2)) > 30)
     }
 
     @Test(arguments: [0, 1])
