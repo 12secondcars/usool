@@ -14,6 +14,26 @@
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld percent" } } }
     },
+    "Compass. The qiblah is %@ degrees from north. %@" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Compass. The qiblah is %@ degrees from north. %@" } } }
+    },
+    "Compass is off." : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Compass is off." } } }
+    },
+    "qiblah from north" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "qiblah from north" } } }
+    },
+    "to the qiblah" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "to the qiblah" } } }
+    },
+    "on the qiblah" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "on the qiblah" } } }
+    },
     "Back to the path" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Back to the path" } } }

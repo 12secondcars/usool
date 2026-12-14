@@ -1,0 +1,262 @@
+import SwiftUI
+import UsoolDesign
+
+/// The compass dial on the Qiblah screen: a rose that turns against the phone's heading so its N stays on north, a
+/// Kaʿbah marker on the rose at the qiblah bearing, a green pointer at the top, and the instruction in words under it.
+///
+/// Everything is a value from the caller. The bearing, the heading smoothing and the turn are worked out in
+/// `UsoolDomain` and the heading comes from `UsoolPlatform`; this view reads no sensor.
+/// - `roseDegrees` is the angle to turn the rose by, an unwrapped, continuous angle (the negative of the heading,
+///   kept on the short way round by the caller). The view applies it as given and animates between successive values,
+///   so heading 350 to 10 turns the rose 20 degrees anticlockwise, never 340 clockwise. It must not be wrapped here.
+/// - Aligned is a ring, a tint and the words "You're facing the qiblah", so colour is never the only signal, and a
+///   success haptic fires once when the state is entered.
+/// - VoiceOver hears one element, "Compass. The qiblah is 54.6 degrees from north. Turn right 12°". Changes are
+///   announced through `QiblahAnnouncementThrottle`: at most one every 2 seconds and only when the turn has moved by
+///   5 degrees or more, except that entering or leaving aligned is spoken at once.
+public struct QiblahDial: View {
+    /// What the compass is doing.
+    public enum Status: Equatable, Sendable {
+        /// No heading yet: the compass is off, starting, or this phone has none. The rose rests and the bearing shows.
+        case off
+        /// A heading is coming in and the user is not facing the qiblah.
+        case turning
+        /// Within the alignment tolerance (the domain decides; ±5°).
+        case aligned
+    }
+
+    let status: Status
+    let roseDegrees: Double
+    let bearingDegrees: Double
+    let turnDegrees: Double
+    let statusText: String
+    private let now: () -> Date
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.locale) private var locale
+    @State private var throttle = QiblahAnnouncementThrottle()
+
+    /// - Parameters:
+    ///   - status: off, turning or aligned.
+    ///   - roseDegrees: the unwrapped angle to turn the rose by (clockwise positive), already the short way round.
+    ///   - bearingDegrees: the qiblah's bearing from north, 0 up to 360; places the Kaʿbah marker on the rose.
+    ///   - turnDegrees: the signed turn to face the qiblah (positive is right), shown in the centre while turning and
+    ///     used to decide when to announce. Ignored when the compass is off.
+    ///   - statusText: the instruction as shown, for example "Turn right 12°" (the String Catalog key
+    ///     `Qiblah.Instruction.catalogKey` in the domain), or the prompt when the compass is off.
+    ///   - now: the clock, so the announcement rule can be tested with fixed times.
+    public init(
+        status: Status, roseDegrees: Double, bearingDegrees: Double, turnDegrees: Double = 0,
+        statusText: String, now: @escaping () -> Date = Date.init
+    ) {
+        self.status = status
+        self.roseDegrees = roseDegrees
+        self.bearingDegrees = bearingDegrees
+        self.turnDegrees = turnDegrees
+        self.statusText = statusText
+        self.now = now
+    }
+
+    // MARK: Rules the tests pin
+
+    /// The rotation applied to the rose: the angle given, untouched. No `truncatingRemainder`, no `% 360`.
+    static func rotation(forRose degrees: Double) -> Angle { .degrees(degrees) }
+
+    /// How far the rose sweeps when it goes from one angle to the next. SwiftUI interpolates the angle linearly,
+    /// so this is the distance the eye sees; with the domain's continuous angle it is never more than 180.
+    static func sweep(from old: Double, to new: Double) -> Double { new - old }
+
+    /// The rose eases for the dial token, and with Reduce Motion on it moves without animation.
+    static func animation(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .easeOut(duration: UsoolMotion.dial)
+    }
+
+    /// The success haptic is for arriving, not for staying.
+    static func entersAligned(from old: Status, to new: Status) -> Bool { old != .aligned && new == .aligned }
+
+    /// The dial is 300 pt, smaller when the width offered is, and never larger.
+    static func diameter(forWidth width: CGFloat) -> CGFloat { min(max(width, 0), QiblahDialGeometry.base) }
+
+    var ringWidth: CGFloat {
+        status == .aligned ? QiblahDialGeometry.alignedRingWidth : QiblahDialGeometry.ringWidth
+    }
+
+    static func pillFill(_ status: Status) -> Color {
+        switch status {
+        case .off: UsoolColor.track
+        case .turning: UsoolColor.Brand.black
+        // 007A00, not the prototype's 009000: white on 009000 is 4.2:1, under the 4.5:1 text needs (CLAUDE.md §4).
+        case .aligned: UsoolColor.Green.s700
+        }
+    }
+
+    static func pillTextColor(_ status: Status) -> Color {
+        status == .off ? UsoolColor.Text.secondary : UsoolColor.Text.onDark
+    }
+
+    // MARK: Text
+
+    /// "55°" while off (the bearing), the degrees still to turn while turning, "0°" once aligned.
+    func centerValue(locale: Locale) -> String {
+        switch status {
+        case .off: QiblahFormat.degrees(bearingDegrees.rounded(), locale: locale)
+        case .turning: QiblahFormat.degrees(abs(turnDegrees).rounded(), locale: locale)
+        case .aligned: QiblahFormat.degrees(0, locale: locale)
+        }
+    }
+
+    var centerCaption: String {
+        switch status {
+        case .off: String(localized: "qiblah from north", bundle: .module)
+        case .turning: String(localized: "to the qiblah", bundle: .module)
+        case .aligned: String(localized: "on the qiblah", bundle: .module)
+        }
+    }
+
+    /// The one VoiceOver sentence for the whole dial.
+    func labelText(locale: Locale) -> String {
+        let bearing = QiblahFormat.number(bearingDegrees, fractionDigits: 1, locale: locale)
+        let state = status == .off ? String(localized: "Compass is off.", bundle: .module, locale: locale) : statusText
+        return String(
+            localized: "Compass. The qiblah is \(bearing) degrees from north. \(state)", bundle: .module, locale: locale
+        )
+    }
+
+    private struct Reading: Equatable {
+        let status: Status
+        let turnDegrees: Double
+    }
+
+    // MARK: Body
+
+    public var body: some View {
+        VStack(spacing: UsoolSpace.scale[9]) {
+            VStack(spacing: UsoolSpace.scale[3]) {
+                QiblahPointer()
+                    .fill(UsoolColor.Brand.green)
+                    .frame(width: QiblahDialGeometry.pointerWidth, height: QiblahDialGeometry.pointerHeight)
+                    .accessibilityHidden(true)
+                dial
+            }
+            .padding(.top, UsoolSpace.scale[3])
+            .padding(.bottom, UsoolSpace.scale[1])
+            pill
+        }
+        .frame(maxWidth: .infinity)
+        .sensoryFeedback(.success, trigger: status) { old, new in Self.entersAligned(from: old, to: new) }
+        .onChange(of: Reading(status: status, turnDegrees: turnDegrees)) { _, reading in
+            if throttle.shouldAnnounce(status: reading.status, turnDegrees: reading.turnDegrees, at: now()) {
+                AccessibilityNotification.Announcement(statusText).post()
+            }
+        }
+    }
+
+    private var dial: some View {
+        GeometryReader { proxy in
+            let diameter = Self.diameter(forWidth: min(proxy.size.width, proxy.size.height))
+            let scale = diameter / QiblahDialGeometry.base
+            ZStack {
+                Circle().fill(status == .aligned ? UsoolColor.Surface.greenTint : UsoolColor.Surface.card)
+                Circle().strokeBorder(
+                    status == .aligned ? UsoolColor.Brand.green : UsoolColor.Border.default, lineWidth: ringWidth
+                )
+                QiblahRose(bearingDegrees: bearingDegrees, scale: scale)
+                    .rotationEffect(Self.rotation(forRose: roseDegrees))
+                    .animation(Self.animation(reduceMotion: reduceMotion), value: roseDegrees)
+                centre(scale: scale)
+            }
+            .frame(width: diameter, height: diameter)
+            .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: QiblahDialGeometry.base)
+        .animation(Self.animation(reduceMotion: reduceMotion), value: status)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: labelText(locale: locale)))
+        .accessibilityAddTraits([.isImage, .updatesFrequently])
+    }
+
+    private func centre(scale: CGFloat) -> some View {
+        VStack(spacing: UsoolSpace.scale[1]) {
+            UsoolText(
+                verbatim: centerValue(locale: locale), style: .display, color: UsoolColor.Text.primary,
+                alignment: .center
+            )
+            UsoolText(
+                verbatim: centerCaption, style: .captionS, weight: .semibold, color: UsoolColor.Text.muted,
+                alignment: .center
+            )
+        }
+        .frame(maxWidth: QiblahDialGeometry.centreTextWidth * scale)
+        // The dial is a fixed drawing; the instruction under it (and the VoiceOver sentence) carry the same
+        // information and do grow with the text size.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+    }
+
+    private var pill: some View {
+        UsoolText(
+            verbatim: statusText, style: .bodyL, weight: .extrabold, color: Self.pillTextColor(status),
+            alignment: .center
+        )
+        .padding(.horizontal, UsoolSpace.scale[8])
+        .padding(.vertical, UsoolSpace.scale[4])
+        .frame(maxWidth: .infinity, minHeight: QiblahDialGeometry.pillMinHeight)
+        .background(Capsule().fill(Self.pillFill(status)))
+        .animation(Self.animation(reduceMotion: reduceMotion), value: status)
+        // The dial's own sentence already carries this text; reading it twice helps nobody.
+        .accessibilityHidden(true)
+    }
+}
+
+#if DEBUG
+private extension QiblahDial {
+    static func sample(
+        _ status: Status, rose: Double, turn: Double = 0, text: String
+    ) -> QiblahDial {
+        QiblahDial(
+            status: status, roseDegrees: rose, bearingDegrees: PreviewSamples.qiblahBearing, turnDegrees: turn,
+            statusText: text
+        )
+    }
+}
+
+private struct DialPreviewFrame<Content: View>: View {
+    @ViewBuilder let content: Content
+    var body: some View {
+        ScrollView { content.padding(UsoolSpace.scale[10]) }.background(UsoolColor.Surface.canvas)
+    }
+}
+
+#Preview("Compass off") {
+    DialPreviewFrame { QiblahDial.sample(.off, rose: 0, text: PreviewSamples.qiblahStatusOff) }
+}
+
+#Preview("Turn right") {
+    DialPreviewFrame { QiblahDial.sample(.turning, rose: 0, turn: 54.6, text: PreviewSamples.qiblahStatusRight55) }
+}
+
+#Preview("Turn left, rose at -200") {
+    DialPreviewFrame {
+        QiblahDial.sample(.turning, rose: -200, turn: -145.4, text: PreviewSamples.qiblahStatusLeft145)
+    }
+}
+
+#Preview("Aligned") {
+    DialPreviewFrame {
+        QiblahDial.sample(.aligned, rose: -54.6, text: PreviewSamples.qiblahStatusAligned)
+    }
+}
+
+#Preview("Narrow, 280 pt") {
+    DialPreviewFrame {
+        QiblahDial.sample(.turning, rose: -42.6, turn: 12, text: PreviewSamples.qiblahStatusRight12)
+            .frame(width: 280)
+    }
+}
+
+#Preview("AX5") {
+    DialPreviewFrame {
+        QiblahDial.sample(.turning, rose: -200, turn: -145.4, text: PreviewSamples.qiblahStatusLeft145)
+    }
+    .dynamicTypeSize(.accessibility5)
+}
+#endif
