@@ -24,4 +24,22 @@ struct EmptyStateCatalogPage: View {
         )
     }
 }
+
+struct ErrorInlineCatalogPage: View {
+    private func retry(isEnabled: Bool = true) -> StateAction {
+        StateAction(title: Samples.resource(Samples.errorTimesFailedAction), isEnabled: isEnabled, perform: {})
+    }
+
+    var body: some View {
+        ErrorInline(
+            title: Samples.resource(Samples.errorTimesFailedTitle),
+            message: Samples.resource(Samples.errorTimesFailedBody), retry: retry()
+        )
+        ErrorInline(title: nil, message: Samples.resource(Samples.errorCompassMagneticBody), retry: retry())
+        ErrorInline(
+            title: Samples.resource(Samples.errorTimesFailedTitle),
+            message: Samples.resource(Samples.errorTimesFailedBody), retry: retry(isEnabled: false)
+        )
+    }
+}
 #endif

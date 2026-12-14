@@ -87,7 +87,10 @@ struct EmptyStateTests {
             let widest = WordFit.widestWord(in: string, style: .bodyS, textSize: .ax5)
             #expect(widest.width <= textWidth, "\(widest.word) is \(widest.width) pt in \(textWidth) pt")
         }
-        for title in [Samples.emptyCircleNoPartnersTitle, Samples.emptyCircleNoLocationTitle, Samples.emptyPathDoneTitle] {
+        let titles = [
+            Samples.emptyCircleNoPartnersTitle, Samples.emptyCircleNoLocationTitle, Samples.emptyPathDoneTitle,
+        ]
+        for title in titles {
             let widest = WordFit.widestWord(in: title, style: .headline, textSize: .ax5)
             #expect(widest.width <= textWidth, "\(widest.word) is \(widest.width) pt in \(textWidth) pt")
         }

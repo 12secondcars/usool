@@ -44,6 +44,7 @@ public struct ComponentCatalog: View {
         case optionCard = "OptionCard"
         case textArea = "TextArea"
         case emptyState = "EmptyState"
+        case errorInline = "ErrorInline"
 
         var id: String { rawValue }
     }
@@ -139,6 +140,7 @@ private struct CatalogPageView: View {
         case .optionCard: OptionCardCatalogPage()
         case .textArea: TextAreaCatalogPage()
         case .emptyState: EmptyStateCatalogPage()
+        case .errorInline: ErrorInlineCatalogPage()
         }
     }
 }
