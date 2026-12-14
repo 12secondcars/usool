@@ -240,6 +240,10 @@
     "One block = one prayer-unit" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "One block = one prayer-unit" } } }
+    },
+    "Next prayer: %@" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Next prayer: %@" } } }
     }
   },
   "version" : "1.0"

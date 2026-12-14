@@ -54,4 +54,17 @@ struct UnitBlocksCatalogPage: View {
         UnitBlocksLegend()
     }
 }
+
+struct PrayerTimeCardCatalogPage: View {
+    var body: some View {
+        ForEach(0..<5, id: \.self) { index in
+            PrayerTimeCard(
+                name: PreviewSamples.prayerNames[index], englishName: PreviewSamples.prayerEnglish[index],
+                arabicName: PreviewSamples.prayerArabic[index], time: PreviewSamples.prayerTimes[index],
+                window: PreviewSamples.prayerWindows[index], units: PreviewSamples.prayerUnits[index],
+                aloudCount: PreviewSamples.prayerAloud[index] ? 2 : 0, isNext: index == 2
+            )
+        }
+    }
+}
 #endif
