@@ -44,6 +44,7 @@ public struct ComponentCatalog: View {
         case optionCard = "OptionCard"
         case textArea = "TextArea"
         case continueCard = "ContinueCard"
+        case dimensionCard = "DimensionCard"
 
         var id: String { rawValue }
     }
@@ -139,6 +140,7 @@ private struct CatalogPageView: View {
         case .optionCard: OptionCardCatalogPage()
         case .textArea: TextAreaCatalogPage()
         case .continueCard: ContinueCardCatalogPage()
+        case .dimensionCard: DimensionCardCatalogPage()
         }
     }
 }

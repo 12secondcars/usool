@@ -14,4 +14,19 @@ extension ContinueCard {
         )
     }
 }
+
+extension DimensionCard {
+    /// The prototype's example values (illustrative, PRD §5.4).
+    struct Sample {
+        let name: String
+        let sub: String
+        let progress: Double
+    }
+
+    static let samples: [Sample] = [
+        Sample(name: "Islam", sub: "Practice", progress: 0.30),
+        Sample(name: "Iman", sub: "Faith", progress: 0.55),
+        Sample(name: "Ihsan", sub: "Refinement", progress: 0.10),
+    ]
+}
 #endif
