@@ -35,4 +35,47 @@ struct PrayerSamplesTests {
             .replacingOccurrences(of: "{hanafiAsr}", with: PreviewSamples.hanafiAsrTime)
         #expect(PreviewSamples.nextPrayerDescription == expected)
     }
+
+    private static func fixtureText() throws -> String {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let url = root.appendingPathComponent("content/fixtures/toronto-2026-11-29.yaml")
+        return try String(contentsOf: url, encoding: .utf8)
+    }
+
+    @Test("G2-03 every prayer's name and time in the samples is a line of the fixture")
+    func namesAndTimesAreTheFixtures() throws {
+        let fixture = try Self.fixtureText()
+        for index in 0..<5 {
+            #expect(fixture.contains("  - name: \(PreviewSamples.prayerNames[index])\n"), "name \(index)")
+            #expect(fixture.contains("    time: \(PreviewSamples.prayerTimes[index])\n"), "time \(index)")
+        }
+        #expect(!fixture.contains("  - name: Nope\n"), "positive control: the reader can say no")
+    }
+
+    @Test("G2-03 every spoken sentence is the app catalog's template with the fixture's name and time")
+    func spokenSentencesAreTheApprovedKeys() throws {
+        let done = try Self.catalogValue("today.markedA11y")
+        let todo = try Self.catalogValue("today.unmarkedA11y")
+        let notStarted = try Self.catalogValue("today.notStartedToast")
+        func filled(_ template: String, _ name: String, _ time: String) -> String {
+            template.replacingOccurrences(of: "{prayer}", with: name).replacingOccurrences(of: "{time}", with: time)
+        }
+        for index in 0..<5 {
+            let name = PreviewSamples.prayerNames[index]
+            let time = PreviewSamples.prayerTimes[index]
+            #expect(PreviewSamples.prayerSpokenDone[index] == filled(done, name, time))
+            #expect(PreviewSamples.prayerSpokenTodo[index] == filled(todo, name, time))
+            #expect(PreviewSamples.prayerSpokenNotStarted[index] == filled(notStarted, name, time))
+        }
+        let hanafi = PreviewSamples.hanafiAsrTime
+        let asr = PreviewSamples.prayerNames[2]
+        #expect(PreviewSamples.hanafiAsrSpokenDone == filled(done, asr, hanafi))
+        #expect(PreviewSamples.hanafiAsrSpokenTodo == filled(todo, asr, hanafi))
+        #expect(PreviewSamples.hanafiAsrSpokenNotStarted == filled(notStarted, asr, hanafi))
+        // Positive control: a changed template is noticed.
+        let wrong = filled(todo, PreviewSamples.prayerNames[0], PreviewSamples.prayerTimes[0])
+        #expect(PreviewSamples.prayerSpokenDone[0] != wrong)
+    }
 }

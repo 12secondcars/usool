@@ -4,7 +4,11 @@
 # ///
 """Writes Sources/UsoolUI/Previews/PrayerG2PreviewSamples.swift.
 
-Run from anywhere:  uv run --script ios/Packages/UsoolUI/Scripts/generate_prayer_preview_samples.py
+Run with the tools project's locked dependencies (PyYAML is among them), from the repository root:
+
+    cd tools && uv run python ../ios/Packages/UsoolUI/Scripts/generate_prayer_preview_samples.py
+
+A second run changes nothing. (`uv run --script` also works; it resolves PyYAML from the header above.)
 
 Reads, and only reads, these sources (no text in the output is typed by hand):
   content/fixtures/toronto-2026-11-29.yaml   prayer names, Arabic, times, units, aloud, windows, Hanafi time
