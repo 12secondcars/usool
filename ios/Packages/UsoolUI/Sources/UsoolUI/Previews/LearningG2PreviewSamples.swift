@@ -29,4 +29,11 @@ extension DimensionCard {
         Sample(name: "Ihsan", sub: "Refinement", progress: 0.10),
     ]
 }
+
+extension DhikrCounter {
+    /// Copied by script from `ios/Usool/Resources/Localizable.xcstrings` (`today.dhikrKicker`,
+    /// `today.dhikrSalawat`). Not typed by hand.
+    static let sampleKicker = "Daily remembrance"
+    static let sampleLine = "Send blessings on the Prophet ﷺ, ten times"
+}
 #endif

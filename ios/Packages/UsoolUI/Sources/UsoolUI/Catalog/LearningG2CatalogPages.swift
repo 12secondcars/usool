@@ -23,4 +23,26 @@ struct DimensionCardCatalogPage: View {
         }
     }
 }
+
+/// The counter holds no count, so the page keeps one the way a screen would.
+struct DhikrCounterCatalogPage: View {
+    @State private var count = 3
+
+    var body: some View {
+        Card(.tintGold) {
+            HStack(spacing: UsoolSpace.scale[7]) {
+                VStack(alignment: .leading, spacing: UsoolSpace.scale[2]) {
+                    UsoolText(verbatim: DhikrCounter.sampleKicker, style: .kicker, color: UsoolColor.Gold.s700)
+                    UsoolText(verbatim: DhikrCounter.sampleLine, style: .bodyXS, weight: .semibold)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                DhikrCounter(count: count, onCount: { count = $0 })
+            }
+        }
+        HStack(spacing: UsoolSpace.scale[8]) {
+            DhikrCounter(count: 0, onCount: { _ in })
+            DhikrCounter(count: 10, onCount: { _ in })
+        }
+    }
+}
 #endif

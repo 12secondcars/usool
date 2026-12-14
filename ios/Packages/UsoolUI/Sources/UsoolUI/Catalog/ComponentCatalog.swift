@@ -45,6 +45,7 @@ public struct ComponentCatalog: View {
         case textArea = "TextArea"
         case continueCard = "ContinueCard"
         case dimensionCard = "DimensionCard"
+        case dhikrCounter = "DhikrCounter"
 
         var id: String { rawValue }
     }
@@ -141,6 +142,7 @@ private struct CatalogPageView: View {
         case .textArea: TextAreaCatalogPage()
         case .continueCard: ContinueCardCatalogPage()
         case .dimensionCard: DimensionCardCatalogPage()
+        case .dhikrCounter: DhikrCounterCatalogPage()
         }
     }
 }
