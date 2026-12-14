@@ -114,7 +114,7 @@ Sizes in iOS points. Every style is created with `Font.custom(_:size:relativeTo:
 | `micro` | 12 | 600 to 800 | 1.45 | 0 | `.caption` | Tags, tab labels |
 | `kicker` | 12 | 700 | 1.45 | 0.05 to 0.06em, UPPERCASE | `.caption` | "NEXT PRAYER", "CONTINUE · STAGE 3 WORSHIP", "THE FOUR SCHOOLS" |
 
-Nothing below 12 pt, ever. Line height is applied with `.lineSpacing((lineHeight − 1) × size)`; letter spacing with `.tracking(em × size)`.
+Nothing below 12 pt, ever. Line height is the distance between two baselines, `lineHeight × size`, applied with `.lineHeight(.exact(points:))` (iOS 26; `.usoolLineHeight(_:)` in UsoolDesign), the points scaling with Dynamic Type like the font; letter spacing with `.tracking(em × size)`. Do not use `.lineSpacing` for Latin text: SwiftUI adds it on top of the font's own line, so it overshoots the prototype's CSS line height.
 
 ### 3.3 Arabic
 

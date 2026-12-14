@@ -59,9 +59,9 @@ struct UsoolTextTests {
         }
     }
 
-    @Test func lineSpacingAndTrackingComeFromTheTokens() {
+    @Test func lineHeightAndTrackingComeFromTheTokens() {
         let text = UsoolText(verbatim: "x", style: .bodyL)
-        #expect(text.baseLineSpacing == UsoolFont.lineSpacing(.bodyL))
+        #expect(text.baseLineHeight == UsoolFont.lineHeightPoints(.bodyL))
         #expect(text.baseTracking == UsoolFont.tracking(.bodyL))
     }
 }

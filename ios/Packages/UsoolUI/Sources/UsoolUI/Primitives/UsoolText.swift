@@ -2,7 +2,7 @@ import SwiftUI
 import UsoolDesign
 
 /// Wraps `Text` with one of the 13 type styles from 03 §3.2. Fonts scale with Dynamic Type; so do the line
-/// spacing and letter spacing. Text wraps rather than truncating.
+/// height and letter spacing. Text wraps rather than truncating.
 public struct UsoolText: View {
     private let content: Text
     private let style: UsoolFont.Style
@@ -10,7 +10,6 @@ public struct UsoolText: View {
     private let color: Color
     private let italic: Bool
     private let alignment: TextAlignment
-    @ScaledMetric private var lineSpacing: CGFloat
     @ScaledMetric private var tracking: CGFloat
 
     private init(
@@ -23,7 +22,6 @@ public struct UsoolText: View {
         self.color = color
         self.italic = italic
         self.alignment = alignment
-        _lineSpacing = ScaledMetric(wrappedValue: UsoolFont.lineSpacing(style), relativeTo: style.relativeTo)
         _tracking = ScaledMetric(wrappedValue: UsoolFont.tracking(style), relativeTo: style.relativeTo)
     }
 
@@ -60,7 +58,7 @@ public struct UsoolText: View {
         content
             .font(UsoolFont.font(style, weight: weight, italic: italic))
             .tracking(max(tracking, UsoolFont.ligatureFreeTracking))
-            .lineSpacing(lineSpacing)
+            .usoolLineHeight(style)
             .textCase(style.isUppercase ? .uppercase : nil)
             .foregroundStyle(color)
             .multilineTextAlignment(alignment)
@@ -69,7 +67,7 @@ public struct UsoolText: View {
 }
 
 extension UsoolText {
-    var baseLineSpacing: CGFloat { UsoolFont.lineSpacing(style) }
+    var baseLineHeight: CGFloat { UsoolFont.lineHeightPoints(style) }
     var baseTracking: CGFloat { UsoolFont.tracking(style) }
 }
 
