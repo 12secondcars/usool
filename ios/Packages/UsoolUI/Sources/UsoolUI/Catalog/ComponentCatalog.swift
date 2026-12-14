@@ -51,6 +51,7 @@ public struct ComponentCatalog: View {
         case nearYouList = "NearYouList"
         case toast = "Toast"
         case confirmSheet = "ConfirmSheet"
+        case permissionPrompt = "PermissionPrompt"
 
         var id: String { rawValue }
     }
@@ -153,6 +154,7 @@ private struct CatalogPageView: View {
         case .nearYouList: NearYouListCatalogPage()
         case .toast: ToastCatalogPage()
         case .confirmSheet: ConfirmSheetCatalogPage()
+        case .permissionPrompt: PermissionPromptCatalogPage()
         }
     }
 }

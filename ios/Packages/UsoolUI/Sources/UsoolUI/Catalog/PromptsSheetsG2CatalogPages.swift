@@ -46,4 +46,37 @@ struct ConfirmSheetCatalogPage: View {
         )
     }
 }
+
+struct PermissionPromptCatalogPage: View {
+    private func prompt(
+        _ kind: PermissionPrompt.Kind, title: String, message: String, allow: String, later: String,
+        isEnabled: Bool = true
+    ) -> PermissionPrompt {
+        PermissionPrompt(
+            kind: kind, title: Samples.resource(title), message: Samples.resource(message),
+            continueAction: StateAction(title: Samples.resource(allow), isEnabled: isEnabled, perform: {}),
+            notNowAction: StateAction(title: Samples.resource(later), isEnabled: isEnabled, perform: {})
+        )
+    }
+
+    var body: some View {
+        prompt(
+            .location, title: Samples.permissionsLocationTitle, message: Samples.permissionsLocationBody,
+            allow: Samples.permissionsLocationAllow, later: Samples.permissionsLocationCity
+        )
+        prompt(
+            .notifications, title: Samples.permissionsNotificationsTitle,
+            message: Samples.permissionsNotificationsBody, allow: Samples.permissionsNotificationsAllow,
+            later: Samples.permissionsNotificationsLater
+        )
+        prompt(
+            .faceID, title: Samples.permissionsNotesLocked, message: Samples.permissionsFaceIDFooter,
+            allow: Samples.permissionsFaceIDLabel, later: Samples.permissionsNotificationsLater
+        )
+        prompt(
+            .location, title: Samples.permissionsLocationTitle, message: Samples.permissionsLocationBody,
+            allow: Samples.permissionsLocationAllow, later: Samples.permissionsLocationCity, isEnabled: false
+        )
+    }
+}
 #endif
