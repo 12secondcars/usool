@@ -1368,6 +1368,7 @@ The remaining 48 of the 80 docs/11 components (10 built in G0, 22 in G1). Two or
 - **Write:** `ios/UsoolUITests/**`, `docs/11` (A11y column only)
 
 #### G2-23 · Haptics, idle timer and network monitor in `UsoolPlatform` · ⬜
+- **Note (ADR 026, 14 Dec 2026):** the types are `NetworkMonitor` (the gate's name), `Haptics` with `HapticMoment`, and `IdleTimerControlling`; they live under `Sources/UsoolPlatform/{IdleTimer,Network,Haptics}/`. `DhikrCounter` and `QiblahDial` already play their two haptics with `.sensoryFeedback`, so `Haptics` has no caller yet and must not be called as well (it would buzz twice).
 - **Owner:** swiftui-builder · **Gate:** none · **Depends:** G0-03
 - **Skills:** test-driven-development, source-driven-development
 - **Read:** PRD §3 (keep awake, haptics); 11 UI Kit `OfflineBanner`
@@ -1381,6 +1382,7 @@ The remaining 48 of the 80 docs/11 components (10 built in G0, 22 in G1). Two or
 - **Write:** `ios/Packages/UsoolPlatform/Sources/{IdleTimer,Network,Haptics}/**`, tests
 
 #### G2-24 · Opt-in analytics and scrubbed crash reporting · ⬜
+- **Note (ADR 026, Proposed, 14 Dec 2026; H-41):** the types are `AnalyticsClient` and `CrashReporter` (the gate's names) under `Sources/UsoolPlatform/{Analytics,Crash}/`. Protocols, the typed `AnalyticsEvent` enum (20 cases from 10 §6), mocks, the allowlist scrubber and tests SP-3, SP-4, SP-5 can be built now; no package and no live transport until Josh answers H-41. `Biometrics` (for `NotesLockGate`, G2-21) is the gate's name for the `Authenticating` seam; `UsoolUI` cannot see `UsoolPlatform`, so the gate takes a lock state and an unlock closure.
 - **Owner:** swiftui-builder (schema-architect adds ADR lines for PostHog iOS and sentry-cocoa) · **Gate:** privacy · **Depends:** G0-03, G0-37; H-11 (keys)
 - **Skills:** test-driven-development, observability-and-instrumentation, security-and-hardening
 - **Read:** 10 Onboarding §6; ARCHITECTURE §7 (sensitive data), §9; PRD §8
