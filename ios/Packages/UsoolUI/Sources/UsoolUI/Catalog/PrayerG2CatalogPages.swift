@@ -67,4 +67,49 @@ struct PrayerTimeCardCatalogPage: View {
         }
     }
 }
+
+/// Catalog state: the ticks toggle by themselves, standing in for the screen that owns the values.
+private struct NextPrayerDemo: View {
+    let time: String
+    let description: String
+    @State private var done: Set<String> = [PreviewSamples.prayerNames[0], PreviewSamples.prayerNames[1]]
+
+    private var prayers: [NextPrayerCard.Prayer] {
+        (0..<5).map { index in
+            let name = PreviewSamples.prayerNames[index]
+            return NextPrayerCard.Prayer(
+                id: name, name: name, time: PreviewSamples.prayerShortTimes[index],
+                isDone: done.contains(name), isFuture: index > 2
+            )
+        }
+    }
+
+    var body: some View {
+        NextPrayerCard(
+            kicker: "Next prayer", name: PreviewSamples.prayerNames[2], time: time,
+            arabicName: PreviewSamples.prayerArabic[2], description: description, prayers: prayers,
+            ctaTitle: "Open the prayer walkthrough",
+            onToggle: { id, value in
+                if value { done.insert(id) } else { done.remove(id) }
+            },
+            onOpenWalkthrough: {}
+        )
+    }
+}
+
+struct NextPrayerCardCatalogPage: View {
+    var body: some View {
+        NextPrayerDemo(time: PreviewSamples.prayerTimes[2], description: PreviewSamples.nextPrayerDescription)
+        NextPrayerDemo(time: PreviewSamples.hanafiAsrTime, description: PreviewSamples.nextPrayerDescriptionHanafi)
+        NextPrayerCard(
+            kicker: "Next prayer",
+            noLocation: .init(
+                title: PreviewSamples.noLocationTitle, message: PreviewSamples.noLocationBody,
+                primaryTitle: PreviewSamples.noLocationUseLocation,
+                secondaryTitle: PreviewSamples.noLocationChooseCity
+            ),
+            onUseLocation: {}, onChooseCity: {}
+        )
+    }
+}
 #endif
