@@ -52,13 +52,13 @@ struct LineHeightTests {
         TextSize(type: .accessibility3, category: .accessibilityExtraLarge, label: "AX3"),
     ]
 
-    @Test func everyLatinStyleHasTheLineHeightOfTheTable() {
+    @Test func underTableLeadingEveryLatinStyleHasTheLineHeightOfTheTable() {
         for style in UsoolFont.Style.allCases {
             for textSize in Self.sizes {
                 let (type, category, label) = (textSize.type, textSize.category, textSize.label)
                 let size = Self.scaledSize(style.size, relativeTo: style.relativeTo, at: category)
                 let expected = style.lineHeight * size
-                let measured = Self.pitch({ UsoolText(verbatim: $0, style: style) }, at: type)
+                let measured = Self.pitch({ UsoolText(verbatim: $0, style: style, leading: .table) }, at: type)
                 #expect(
                     abs(measured - expected) <= Self.tolerance,
                     "\(style) at \(label): expected \(expected) pt between baselines, measured \(measured)"
@@ -67,10 +67,126 @@ struct LineHeightTests {
         }
     }
 
+    // MARK: Rule B, labels keep the font's own line (G2-26b)
+
+    private static func naturalFont(_ style: UsoolFont.Style, scaledTo category: UIContentSizeCategory) -> UIFont {
+        UsoolFonts.register()
+        let size = scaledSize(style.size, relativeTo: style.relativeTo, at: category)
+        return UIFont(name: "\(UsoolFontName.sans)-Regular", size: size) ?? .systemFont(ofSize: size)
+    }
+
+    /// The font's own line, from the font itself (ascender, descender and line gap), at a text size.
+    private static func naturalLine(_ style: UsoolFont.Style, at category: UIContentSizeCategory) -> CGFloat {
+        let font = naturalFont(style, scaledTo: category)
+        return font.ascender - font.descender + font.leading
+    }
+
+    /// SwiftUI rounds a font's ascent and descent separately to the device pixel (1/3 pt at 3x) when it lays out a
+    /// line, so a measured line can differ from UIKit's float metrics by up to two pixels (0.67 pt) plus the
+    /// scaled-size rounding. 1 pt is the tightest bound that holds at every style and size; the plain-Text check
+    /// below is exact.
+    private static let naturalTolerance: CGFloat = 1
+
+    @Test func byDefaultEveryLatinStyleKeepsTheFontsOwnLine() {
+        for style in UsoolFont.Style.allCases {
+            for textSize in Self.sizes {
+                let natural = Self.naturalLine(style, at: textSize.category)
+                let single = Self.height(UsoolText(verbatim: "A", style: style), at: textSize.type)
+                let pitch = Self.pitch({ UsoolText(verbatim: $0, style: style) }, at: textSize.type)
+                #expect(
+                    abs(single - natural) <= Self.naturalTolerance,
+                    "\(style) at \(textSize.label): one line is \(single) pt, the font's own line is \(natural)"
+                )
+                #expect(
+                    abs(pitch - natural) <= Self.naturalTolerance,
+                    "\(style) at \(textSize.label): wrapped pitch \(pitch) pt, the font's own line is \(natural)"
+                )
+            }
+        }
+    }
+
+    /// The default adds nothing: a `UsoolText` is exactly as tall as a plain `Text` in the same font, which is what
+    /// every label drew before the line-height work (1fccdb4).
+    @Test func byDefaultUsoolTextIsAsTallAsAPlainText() {
+        for style in UsoolFont.Style.allCases {
+            for textSize in Self.sizes {
+                let plain = { (string: String) in
+                    Text(verbatim: string).font(UsoolFont.font(style, weight: nil)).tracking(0.01)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                let single = Self.height(UsoolText(verbatim: "A", style: style), at: textSize.type)
+                let pitch = Self.pitch({ UsoolText(verbatim: $0, style: style) }, at: textSize.type)
+                #expect(abs(single - Self.height(plain("A"), at: textSize.type)) < 0.05, "\(style) \(textSize.label)")
+                #expect(abs(pitch - Self.pitch(plain, at: textSize.type)) < 0.05, "\(style) \(textSize.label) pitch")
+            }
+        }
+    }
+
+    /// Space above and below the label's glyph box (ascender above the baseline, descender below it) inside its
+    /// pill, read from the rendered image. The label is "HEH": flat capitals, so the ink ends on the baseline.
+    private struct Centring {
+        let above: CGFloat
+        let below: CGFloat
+    }
+
+    private static func centring(of view: some View, style: UsoolFont.Style, probeColumn: Int) throws -> Centring {
+        let data = try #require(SnapshotRenderer.render(view, textSize: .standard, background: .white))
+        let pixels = try #require(SnapshotPixels(pngData: data))
+        let scale = Int(SnapshotSettings.scale)
+        func pixel(_ col: Int, _ row: Int) -> [Int] {
+            (0..<3).map { Int(pixels.bytes[(row * pixels.width + col) * 4 + $0]) }
+        }
+        let column = probeColumn * scale
+        let rows = (0..<pixels.height).filter { pixel(column, $0) != [255, 255, 255] }
+        let pillTop = try #require(rows.first)
+        let pillBottom = try #require(rows.last)
+        let fill = pixel(column, (pillTop + pillBottom) / 2)
+        func isInk(_ col: Int, _ row: Int) -> Bool {
+            zip(pixel(col, row), fill).map { abs($0 - $1) }.reduce(0, +) > 240
+        }
+        let inside = (column + 4 * scale)..<(pixels.width - column - 4 * scale)
+        let inkBottom = try #require((pillTop...pillBottom).last { row in inside.contains { isInk($0, row) } })
+        let font = naturalFont(style, scaledTo: .large)
+        let baseline = CGFloat(inkBottom + 1) / CGFloat(scale)
+        return Centring(
+            above: baseline - font.ascender - CGFloat(pillTop) / CGFloat(scale),
+            below: CGFloat(pillBottom + 1) / CGFloat(scale) - (baseline - font.descender)
+        )
+    }
+
+    @Test func aPrimaryButtonLabelIsCentredInItsPill() throws {
+        let button = UsoolButtonBody(title: "HEH", variant: .primary, isPressed: false, isEnabled: true).padding(20)
+        let result = try Self.centring(of: button, style: .bodyL, probeColumn: 20 + 30)
+        #expect(
+            abs(result.above - result.below) <= 1,
+            "primary button: \(result.above) pt above the glyph box, \(result.below) pt below"
+        )
+    }
+
+    @Test func aTagLabelIsCentredInItsPill() throws {
+        let tag = Tag(verbatim: "HEH", variant: .neutral).padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        let result = try Self.centring(of: tag, style: .micro, probeColumn: 20 + 9)
+        #expect(
+            abs(result.above - result.below) <= 1,
+            "tag: \(result.above) pt above the glyph box, \(result.below) pt below"
+        )
+    }
+
+    /// A card with a one-line title is as tall as before the first line-height build (1fccdb4): its padding plus the
+    /// font's own line.
+    @Test func aCardWithAOneLineTitleKeepsItsHeight() {
+        for style in [UsoolFont.Style.headline, .bodyS, .titleS] {
+            let card = Card { UsoolText(verbatim: "Dhuhr", style: style) }
+            let expected = 2 * CardVariant.standard.padding + Self.naturalLine(style, at: .large)
+            let measured = Self.height(card, at: .large)
+            #expect(abs(measured - expected) <= Self.tolerance, "\(style): card \(measured) pt, expected \(expected)")
+        }
+    }
+
     @Test func richTextUsesTheSamePitchAsUsoolText() {
         for style in [UsoolFont.Style.bodyS, .caption, .bodyXS] {
             let rich = Self.pitch({ RichText($0, style: style) }, at: .large)
-            let plain = Self.pitch({ UsoolText(verbatim: $0, style: style) }, at: .large)
+            let plain = Self.pitch({ UsoolText(verbatim: $0, style: style, leading: .table) }, at: .large)
             #expect(abs(rich - plain) <= Self.tolerance, "\(style): RichText \(rich) vs UsoolText \(plain)")
         }
     }

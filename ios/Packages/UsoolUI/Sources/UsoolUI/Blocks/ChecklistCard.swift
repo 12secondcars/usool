@@ -21,7 +21,7 @@ struct MarkedList: View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[3]) {
             ForEach(items.indices, id: \.self) { index in
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    UsoolText(verbatim: markerText(at: index), style: style, color: color)
+                    UsoolText(verbatim: markerText(at: index), style: style, color: color, leading: .table)
                         .frame(width: markerWidth, alignment: .leading)
                         .accessibilityHidden(marker == .bullet)
                     RichText(items[index], style: style, color: color)

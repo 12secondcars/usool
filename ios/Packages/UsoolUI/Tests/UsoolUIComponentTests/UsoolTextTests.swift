@@ -58,10 +58,4 @@ struct UsoolTextTests {
             #expect(large.height > standard.height, "\(style) did not grow at AX3")
         }
     }
-
-    @Test func lineHeightAndTrackingComeFromTheTokens() {
-        let text = UsoolText(verbatim: "x", style: .bodyL)
-        #expect(text.baseLineHeight == UsoolFont.lineHeightPoints(.bodyL))
-        #expect(text.baseTracking == UsoolFont.tracking(.bodyL))
-    }
 }

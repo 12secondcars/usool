@@ -90,7 +90,7 @@ public struct SchoolDiffCard: View {
                         color: accent?.solid ?? UsoolColor.Text.primary
                     )
                 }
-                UsoolText(verbatim: row.text, style: .bodyXS, color: UsoolColor.Text.body)
+                UsoolText(verbatim: row.text, style: .bodyXS, color: UsoolColor.Text.body, leading: .table)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
