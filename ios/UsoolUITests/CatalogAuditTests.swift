@@ -1,7 +1,8 @@
 import XCTest
 
 /// Opens the debug component catalog (`-componentCatalog`) and runs the system accessibility audit on every
-/// component page at the top and again at every section, with zero issues allowed.
+/// section of every component page. Only the findings Josh approved, in the sections he approved them for, are
+/// allowed.
 final class CatalogAuditTests: XCTestCase {
     private static let pages = [
         "UsoolText", "ArabicText", "UsoolButton", "IconButton", "Card", "Tag", "ProgressBar",
@@ -38,8 +39,9 @@ final class CatalogAuditTests: XCTestCase {
 
     /// Audit findings where the layout is correct and the audit's Dynamic Type heuristic disagrees. Approved by
     /// Josh: seven on 2 Dec 2026 (docs/HUMAN-PENDING.md H-28) and the takbir on the PhraseBlock and PrayerStep
-    /// pages on 10 Dec 2026 (H-34). Each entry is exact (page, issue type, element label) and has its reason.
-    /// Nothing else may be ignored, and an entry that stops occurring fails the test, so the list only grows
+    /// pages on 10 Dec 2026 (H-34). Each entry is exact (page, issue type, element label), names the sections
+    /// of its page where the finding occurs, and has its reason. Nothing else may be ignored: the same finding
+    /// in another section fails, and so does a listed section where it stops occurring. The list only grows
     /// when Josh approves an entry.
     private struct KnownFalsePositive: Hashable {
         let page: String
@@ -53,43 +55,95 @@ final class CatalogAuditTests: XCTestCase {
         }
     }
 
+    private struct Approval {
+        /// Sections of the page, counted from 1 as the Next section button counts them.
+        let sections: Set<Int>
+        let reason: String
+
+        init(sections: Set<Int>, _ reason: String) {
+            self.sections = sections
+            self.reason = reason
+        }
+    }
+
+    /// One approved finding in one section.
+    private struct Occurrence: Hashable {
+        let finding: KnownFalsePositive
+        let section: Int
+    }
+
+    /// The UsoolTabBar page shows six tab bars, one per section, and each draws all five labels.
+    private static let tabBarSections: Set<Int> = [1, 2, 3, 4, 5, 6]
+
     private static let tabLabelReason =
         "03 §8: tab labels cap at AX1 and show the Large Content Viewer on long press (Apple's tab bar guidance)"
 
     /// The takbir as the audit reports it: the label of `PreviewSamples.takbir` in UsoolUI.
     private static let takbir = "ٱللَّهُ أَكْبَرُ"
 
-    private static let knownFalsePositives: [KnownFalsePositive: String] = [
-        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Today"): tabLabelReason,
-        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Path"): tabLabelReason,
-        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Prayer"): tabLabelReason,
-        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Words"): tabLabelReason,
-        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Heart"): tabLabelReason,
-        KnownFalsePositive(page: "ArabicText", type: .textClipped, label: takbir):
-            "Amiri shapes the takbir with the Allah ligature; it wraps without clipping at AX5 (ArabicTextTests)",
-        KnownFalsePositive(page: "PhraseBlock", type: .textClipped, label: takbir):
-            "H-34: the ArabicText takbir in Amiri; drawn in full in phraseblock_short_default (PhraseBlockTests)",
-        KnownFalsePositive(page: "PrayerStep", type: .textClipped, label: takbir):
-            "H-34: the ArabicText takbir in Amiri; drawn in full in prayerstep_standing_bowing (PrayerStepTests)",
+    private static let knownFalsePositives: [KnownFalsePositive: Approval] = [
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Today"):
+            Approval(sections: tabBarSections, tabLabelReason),
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Path"):
+            Approval(sections: tabBarSections, tabLabelReason),
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Prayer"):
+            Approval(sections: tabBarSections, tabLabelReason),
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Words"):
+            Approval(sections: tabBarSections, tabLabelReason),
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Heart"):
+            Approval(sections: tabBarSections, tabLabelReason),
+        KnownFalsePositive(page: "ArabicText", type: .textClipped, label: takbir): Approval(
+            sections: [3],
+            "Amiri shapes the takbir with the Allah ligature; it wraps without clipping at AX5 (ArabicTextTests)"
+        ),
+        KnownFalsePositive(page: "PhraseBlock", type: .textClipped, label: takbir): Approval(
+            sections: [3],
+            "H-34: the ArabicText takbir in Amiri; drawn in full in phraseblock_short_default (PhraseBlockTests)"
+        ),
+        KnownFalsePositive(page: "PrayerStep", type: .textClipped, label: takbir): Approval(
+            sections: [1, 2],
+            "H-34: the ArabicText takbir in Amiri; drawn in full in prayerstep_standing_bowing (PrayerStepTests)"
+        ),
         KnownFalsePositive(page: "LessonHeader", type: .textClipped, label: "STAGE 3 · WORSHIP · LESSON 1 OF 9"):
-            "tracked uppercase kicker; wraps without clipping at AX3 and AX5 (LessonHeaderTests)",
+            Approval(
+                sections: [2],
+                "tracked uppercase kicker; wraps without clipping at AX3 and AX5 (LessonHeaderTests)"
+            ),
     ]
 
-    private var seenFalsePositives: Set<KnownFalsePositive> = []
+    private var seenFalsePositives: Set<Occurrence> = []
 
     /// Fails once per issue, naming the page, the section and the element, so a failure says what to fix.
     @MainActor
-    private func audit(_ app: XCUIApplication, page: String, section: String) throws {
+    private func audit(_ app: XCUIApplication, page: String, section: Int, of count: Int) throws {
         try app.performAccessibilityAudit { issue in
             let key = KnownFalsePositive(page: page, type: issue.auditType, label: issue.element?.label ?? "")
-            if Self.knownFalsePositives[key] != nil {
-                self.seenFalsePositives.insert(key)
+            if Self.knownFalsePositives[key]?.sections.contains(section) == true {
+                self.seenFalsePositives.insert(Occurrence(finding: key, section: section))
                 return true
             }
             let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' \($0.frame)" } ?? "no element"
-            XCTFail("\(page) \(section): \(issue.compactDescription), \(element)")
+            XCTFail("\(page) section \(section) of \(count): \(issue.compactDescription), \(element)")
             return true
         }
+    }
+
+    /// The audit only checks what is on screen. So a section the Next section button did not bring up, or one
+    /// taller than the screen, would go unaudited in silence. Fails unless the whole section is on screen below
+    /// the navigation bar.
+    @MainActor
+    private func assertSectionIsOnScreen(_ app: XCUIApplication, page: String, section: Int) {
+        let element = app.descendants(matching: .any)["catalogSection.\(section)"]
+        guard element.exists else {
+            return XCTFail("\(page) section \(section): the section is not in the accessibility tree")
+        }
+        let bar = app.navigationBars.firstMatch.frame
+        let window = app.windows.firstMatch.frame
+        let visible = CGRect(x: window.minX, y: bar.maxY, width: window.width, height: window.maxY - bar.maxY)
+        XCTAssertTrue(
+            visible.insetBy(dx: -1, dy: -1).contains(element.frame),
+            "\(page) section \(section): \(element.frame) is not wholly inside the visible area \(visible)"
+        )
     }
 
     /// Waits until the page's first element holds the same frame for 0.25 s, so the audit never starts while the
@@ -112,7 +166,7 @@ final class CatalogAuditTests: XCTestCase {
     /// Audits the page at the top and again after each press of the toolbar's Next section button, which scrolls
     /// the next section of the page to the top of the visible area (CatalogPageView). Every section is in the
     /// accessibility tree the whole time, and a blank screen separates the sections, so each stands alone when
-    /// it is audited. The page is at rest before each audit starts.
+    /// it is audited. The page is at rest and the section is wholly on screen before each audit starts.
     @MainActor
     private func auditEverySection(_ app: XCUIApplication, page: String) throws {
         let next = app.buttons["catalogNextSection"]
@@ -125,7 +179,8 @@ final class CatalogAuditTests: XCTestCase {
         for index in 1...counts[1] {
             let label = "section \(index) of \(counts[1])"
             waitForPageToSettle(app, "\(page) \(label)")
-            try audit(app, page: page, section: label)
+            assertSectionIsOnScreen(app, page: page, section: index)
+            try audit(app, page: page, section: index, of: counts[1])
             if index < counts[1] {
                 waitForPageToSettle(app, "\(page) \(label), after the audit")
                 next.tap()
@@ -138,9 +193,25 @@ final class CatalogAuditTests: XCTestCase {
     func testCatalogListsEveryComponent() {
         let app = launchCatalog()
         XCTAssertTrue(app.descendants(matching: .any)["componentCatalog"].waitForExistence(timeout: 10))
-        for page in Self.pages {
-            XCTAssertTrue(catalogRow(app, page).exists, "\(page) is missing from the catalog")
+        XCTAssertEqual(
+            catalogRowsFromTopToBottom(app), Set(Self.pages),
+            "the audit's page list and the catalog differ, so a catalog page would go unaudited"
+        )
+    }
+
+    /// Every row the catalog list shows, read while scrolling from the top until two swipes bring nothing new.
+    @MainActor
+    private func catalogRowsFromTopToBottom(_ app: XCUIApplication) -> Set<String> {
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "catalog."))
+        var seen: Set<String> = []
+        var swipesWithNothingNew = 0
+        while swipesWithNothingNew < 2 {
+            let visible = Set(rows.allElementsBoundByIndex.map { String($0.identifier.dropFirst("catalog.".count)) })
+            swipesWithNothingNew = visible.isSubset(of: seen) ? swipesWithNothingNew + 1 : 0
+            seen.formUnion(visible)
+            app.swipeUp()
         }
+        return seen
     }
 
     @MainActor
@@ -155,7 +226,12 @@ final class CatalogAuditTests: XCTestCase {
             try auditEverySection(app, page: page)
             app.navigationBars.buttons.firstMatch.tap()
         }
-        let stale = Set(Self.knownFalsePositives.keys).subtracting(seenFalsePositives)
+        let approved = Self.knownFalsePositives.flatMap { finding, approval in
+            approval.sections.map { Occurrence(finding: finding, section: $0) }
+        }
+        let stale = Set(approved).subtracting(seenFalsePositives)
+            .map { "\($0.finding.page) section \($0.section) '\($0.finding.label)'" }
+            .sorted()
         XCTAssertTrue(stale.isEmpty, "approved false positives no longer reported, remove them: \(stale)")
     }
 
