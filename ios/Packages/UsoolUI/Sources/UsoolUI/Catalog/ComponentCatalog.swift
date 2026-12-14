@@ -40,6 +40,7 @@ public struct ComponentCatalog: View {
         case zakatCalculator = "ZakatCalculator"
         case recipientGrid = "RecipientGrid"
         case segmentedProgress = "SegmentedProgress"
+        case chip = "Chip"
 
         var id: String { rawValue }
     }
@@ -131,6 +132,7 @@ private struct CatalogPageView: View {
         case .zakatCalculator: ZakatCalculatorCatalogPage()
         case .recipientGrid: RecipientGridCatalogPage()
         case .segmentedProgress: SegmentedProgressCatalogPage()
+        case .chip: ChipCatalogPage()
         }
     }
 }

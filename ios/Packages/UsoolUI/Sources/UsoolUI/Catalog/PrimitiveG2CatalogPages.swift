@@ -11,4 +11,24 @@ struct SegmentedProgressCatalogPage: View {
         SegmentedProgress(count: 7, current: 4)
     }
 }
+
+struct ChipCatalogPage: View {
+    @State private var school: String? = "maliki"
+
+    var body: some View {
+        ChipGroup(
+            options: ChipGroup.Option.schools, selection: school, accessibilityLabel: "School of law",
+            onSelect: { school = $0 }
+        )
+        ChipGroup.schools(selection: nil)
+        ChipGroup(
+            options: ChipGroup.Option.schools, selection: "hanafi", accessibilityLabel: "Disabled group",
+            isEnabled: false, onSelect: { _ in }
+        )
+        HStack {
+            Chip(label: "Selected", isSelected: true, action: {})
+            Chip(label: "Unselected", isSelected: false, action: {})
+        }
+    }
+}
 #endif
