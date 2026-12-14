@@ -78,23 +78,31 @@ struct UsoolButtonChrome<Label: View>: View {
     let isEnabled: Bool
     @ViewBuilder let label: Label
     @Environment(\.isEnabled) private var environmentEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private static var horizontalPadding: CGFloat { 24 }
+    /// 24 pt at default sizes. At accessibility sizes a long title wraps, so the sides give back 8 pt each to keep
+    /// whole words on a line (the corner curve takes 5 pt at the first line, so 16 stays inside the shape).
+    static func horizontalPadding(isAccessibilitySize: Bool) -> CGFloat {
+        isAccessibilitySize ? UsoolSpace.scale[8] : UsoolSpace.scale[11]
+    }
 
     var body: some View {
         // An ancestor's `.disabled` counts too, so a fixed-state face drawn inside one shows the disabled look.
         let isEnabled = isEnabled && environmentEnabled
+        // The corner radius is half the single-line height at every size, so when the title wraps the corners do
+        // not swallow the first and last lines (a capsule would grow its radius with the height).
+        let shape = RoundedRectangle(cornerRadius: variant.height / 2, style: .continuous)
         label
-            .padding(.horizontal, Self.horizontalPadding)
+            .padding(.horizontal, Self.horizontalPadding(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize))
             .padding(.vertical, UsoolSpace.scale[6])
             .frame(maxWidth: variant.fillsWidth ? .infinity : nil, minHeight: variant.height)
             .background {
-                if let fill = variant.fill(isEnabled: isEnabled) { Capsule().fill(fill) }
+                if let fill = variant.fill(isEnabled: isEnabled) { shape.fill(fill) }
             }
             .overlay {
-                if let border = variant.border { Capsule().strokeBorder(border, lineWidth: 1) }
+                if let border = variant.border { shape.strokeBorder(border, lineWidth: 1) }
             }
-            .usoolPressable(shape: Capsule(), isPressed: isPressed, isEnabled: isEnabled)
+            .usoolPressable(shape: shape, isPressed: isPressed, isEnabled: isEnabled)
     }
 }
 

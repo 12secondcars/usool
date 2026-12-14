@@ -54,34 +54,30 @@ struct PixelProbe {
 
     var pointSize: CGSize { CGSize(width: CGFloat(pixels.width) / scale, height: CGFloat(pixels.height) / scale) }
 
-    private func rgb(px: Int, py: Int) -> RGB {
-        let index = (py * pixels.width + px) * 4
-        return RGB(red: Int(pixels.bytes[index]), green: Int(pixels.bytes[index + 1]), blue: Int(pixels.bytes[index + 2]))
+    private func rgb(column: Int, row: Int) -> RGB {
+        let index = (row * pixels.width + column) * 4
+        return RGB(
+            red: Int(pixels.bytes[index]), green: Int(pixels.bytes[index + 1]), blue: Int(pixels.bytes[index + 2])
+        )
     }
 
-    func color(x: CGFloat, y: CGFloat) -> RGB {
-        rgb(px: min(max(Int(x * scale), 0), pixels.width - 1), py: min(max(Int(y * scale), 0), pixels.height - 1))
+    /// The pixel at a point (in points, origin top left).
+    func color(x pointX: CGFloat, y pointY: CGFloat) -> RGB {
+        rgb(
+            column: min(max(Int(pointX * scale), 0), pixels.width - 1),
+            row: min(max(Int(pointY * scale), 0), pixels.height - 1)
+        )
     }
 
-    /// Bounds (in points) of every pixel that differs from `background`, within `rect` (the whole image by default).
-    func inkBounds(differingFrom background: RGB, in rect: CGRect? = nil, tolerance: Int = 24) -> CGRect? {
-        let area = rect ?? CGRect(origin: .zero, size: pointSize)
-        var minX = Int.max, minY = Int.max, maxX = -1, maxY = -1
-        let x0 = max(Int(area.minX * scale), 0), x1 = min(Int(area.maxX * scale), pixels.width)
-        let y0 = max(Int(area.minY * scale), 0), y1 = min(Int(area.maxY * scale), pixels.height)
-        guard x0 < x1, y0 < y1 else { return nil }
-        for py in y0..<y1 {
-            for px in x0..<x1 where !rgb(px: px, py: py).isClose(to: background, tolerance: tolerance) {
-                minX = min(minX, px)
-                maxX = max(maxX, px)
-                minY = min(minY, py)
-                maxY = max(maxY, py)
+    /// Every pixel (as its centre point, in points) whose colour is within `tolerance` of `color`.
+    func points(near color: RGB, tolerance: Int = 24) -> [CGPoint] {
+        var found: [CGPoint] = []
+        for row in 0..<pixels.height {
+            for column in 0..<pixels.width {
+                guard rgb(column: column, row: row).isClose(to: color, tolerance: tolerance) else { continue }
+                found.append(CGPoint(x: (CGFloat(column) + 0.5) / scale, y: (CGFloat(row) + 0.5) / scale))
             }
         }
-        guard maxX >= 0 else { return nil }
-        return CGRect(
-            x: CGFloat(minX) / scale, y: CGFloat(minY) / scale,
-            width: CGFloat(maxX - minX + 1) / scale, height: CGFloat(maxY - minY + 1) / scale
-        )
+        return found
     }
 }
