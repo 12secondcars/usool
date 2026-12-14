@@ -14,8 +14,6 @@ public struct PrayerTimeCard: View {
     let units: Int
     let firstTwoAloud: Bool
     let isNext: Bool
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.locale) private var locale
 
     /// - Parameters:
     ///   - name: the prayer as shown, for example "ʿAsr".
@@ -42,69 +40,16 @@ public struct PrayerTimeCard: View {
 
     var variant: CardVariant { isNext ? .outlinedGold : .standard }
 
-    /// "ʿAsr, Afternoon", or "Next prayer: ʿAsr, Afternoon" for the next one.
     static func headerLabel(name: String, englishName: String, isNext: Bool) -> String {
-        let base = "\(name), \(englishName)"
-        return isNext ? String(localized: "Next prayer: \(base)", bundle: .module) : base
-    }
-
-    private static var timeMinWidth: CGFloat { 72 }
-
-    private var title: some View {
-        TwoStyleTitle(
-            first: .init(text: name, style: .headline, weight: nil, color: UsoolColor.Text.primary),
-            second: .init(
-                text: " · \(englishName)", style: .caption, weight: .semibold, color: UsoolColor.Text.muted
-            )
-        )
-    }
-
-    private var names: some View {
-        VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
-            title
-            UsoolText(
-                verbatim: UnitBlocks.line(units: units, firstTwoAloud: firstTwoAloud, locale: locale),
-                style: .captionS, weight: .regular, color: UsoolColor.Text.muted
-            )
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            Text(
-                verbatim: Self.headerLabel(name: name, englishName: englishName, isNext: isNext) + ". "
-                    + UnitBlocks.summary(units: units, firstTwoAloud: firstTwoAloud, locale: locale)
-            )
-        )
-    }
-
-    private var arabic: some View {
-        ArabicText(arabicName, style: .s, color: UsoolColor.Green.s700)
-            .fixedSize(horizontal: true, vertical: false)
-    }
-
-    private var timeText: some View {
-        UsoolText(
-            verbatim: time, style: .body, weight: .extrabold, color: UsoolColor.Text.primary, alignment: .trailing
-        )
-            .frame(minWidth: Self.timeMinWidth, alignment: .trailing)
+        PrayerTimeHeader.label(name: name, englishName: englishName, isNext: isNext)
     }
 
     public var body: some View {
         Card(variant, compact: true) {
-            if dynamicTypeSize.isAccessibilitySize {
-                names
-                HStack(alignment: .firstTextBaseline) {
-                    timeText
-                    Spacer(minLength: UsoolSpace.scale[6])
-                    arabic
-                }
-            } else {
-                HStack(alignment: .center, spacing: UsoolSpace.scale[6]) {
-                    names
-                    arabic
-                    timeText
-                }
-            }
+            PrayerTimeHeader(
+                name: name, englishName: englishName, arabicName: arabicName, time: time, units: units,
+                firstTwoAloud: firstTwoAloud, isNext: isNext
+            )
             UnitBlocks(units: units, firstTwoAloud: firstTwoAloud)
                 .accessibilityHidden(true)
             UsoolText(verbatim: window, style: .micro, weight: .regular, color: UsoolColor.Text.secondary)

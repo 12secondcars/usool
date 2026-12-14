@@ -111,4 +111,53 @@ struct PrayerTimeCardTests {
         #expect(UnitBlocks.line(units: 3, firstTwoAloud: true, locale: locale) == "3 units · first two aloud")
         #expect(UnitBlocks(units: 3, firstTwoAloud: true).isAloud == [true, true, false])
     }
+
+    // MARK: Large text
+
+    /// 4:43 PM in Toronto on 29 Nov 2026, formatted the way the app formats a time: the format style puts U+202F
+    /// (narrow no-break space) before PM, so the time is one unbreakable word.
+    private static var maghribTime: String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = SnapshotSettings.timeZone
+        let date = calendar.date(from: DateComponents(year: 2026, month: 11, day: 29, hour: 16, minute: 43))!
+        return date.formatted(
+            Date.FormatStyle(date: .omitted, time: .shortened, locale: SnapshotSettings.locale,
+                             timeZone: SnapshotSettings.timeZone)
+        )
+    }
+
+    private static let smallPhoneContentWidth: CGFloat = 375 - 2 * 20 - 2 * UsoolSpace.scale[8]
+
+    private func header(time: String) -> PrayerTimeHeader {
+        PrayerTimeHeader(
+            name: Samples.prayerNames[3], englishName: Samples.prayerEnglish[3], arabicName: Samples.prayerArabic[3],
+            time: time, units: 3, firstTwoAloud: true, isNext: false
+        )
+    }
+
+    @Test("A11Y-5 at AX5 on 375 pt Maghrib's formatted time keeps its natural width: on one line and not clipped")
+    func maghribTimeKeepsItsWidthAtAX5() {
+        let time = Self.maghribTime
+        #expect(time.contains("\u{202F}"), "the formatted time has a narrow no-break space, so it cannot wrap")
+        let textSize = DynamicTypeSize.accessibility5
+        let sut = header(time: time)
+        let timeSize = LayoutMeasure.size(of: sut.timeText, width: nil, textSize: textSize)
+        let arabicSize = LayoutMeasure.size(of: sut.arabic, width: nil, textSize: textSize)
+        let namesSize = LayoutMeasure.size(of: sut.names, width: Self.smallPhoneContentWidth, textSize: textSize)
+        let gap = CardMetrics.rowSpacing(compact: true)
+        let rowFits = timeSize.width + UsoolSpace.scale[6] + arabicSize.width <= Self.smallPhoneContentWidth
+        // One line for the time is its natural single-line height.
+        let oneLine = LayoutMeasure.size(of: UsoolText(verbatim: time, style: .body, weight: .extrabold), width: nil,
+                                         textSize: textSize)
+        #expect(abs(timeSize.height - oneLine.height) < 1)
+        let size = LayoutMeasure.size(of: sut, width: Self.smallPhoneContentWidth, textSize: textSize)
+        let expected = rowFits
+            ? namesSize.height + gap + max(timeSize.height, arabicSize.height)
+            : namesSize.height + gap + timeSize.height + gap + arabicSize.height
+        #expect(abs(size.height - expected) < 1, "\(size.height) vs \(expected), time \(timeSize.width) pt wide")
+        // The time is never offered less than it needs: the widest thing in the header is at most the content width.
+        #expect(timeSize.width <= Self.smallPhoneContentWidth)
+        // And the row is not chosen when the time and the Arabic name do not both fit whole.
+        #expect(rowFits || size.height > namesSize.height + gap + max(timeSize.height, arabicSize.height) + 1)
+    }
 }
