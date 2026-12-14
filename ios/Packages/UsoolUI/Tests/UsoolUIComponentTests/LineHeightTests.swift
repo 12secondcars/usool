@@ -165,7 +165,7 @@ struct LineHeightTests {
 
     @Test func aTagLabelIsCentredInItsPill() throws {
         let tag = Tag(verbatim: "HEH", variant: .neutral).padding(20).frame(maxWidth: .infinity, alignment: .leading)
-        let result = try Self.centring(of: tag, style: .micro, probeColumn: 20 + 9)
+        let result = try Self.centring(of: tag, style: .micro, probeColumn: 20 + 7)
         #expect(
             abs(result.above - result.below) <= 1,
             "tag: \(result.above) pt above the glyph box, \(result.below) pt below"
