@@ -18,6 +18,10 @@
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld percent" } } }
     },
+    "Blessings counted: %lld of %lld" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld" } } }
+    },
     "Back to the path" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Back to the path" } } }
@@ -68,7 +72,16 @@
     },
     "All %lld questions answered" : {
       "extractionState" : "manual",
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "All %lld questions answered" } } }
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld question answered" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "All %lld questions answered" } }
+            }
+          }
+        }
+      }
     },
     "Reflect" : {
       "extractionState" : "manual",

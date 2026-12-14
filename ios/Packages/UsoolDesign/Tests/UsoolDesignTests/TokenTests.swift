@@ -41,6 +41,10 @@ struct TokenTests {
         #expect(hex(UsoolColor.Surface.canvas) == 0xFAF8F3)
         #expect(hex(UsoolColor.Border.default) == 0xE1DFD7)
         #expect(hex(UsoolColor.School.hanafi.solid) == 0x1A5F8D)
+        // The focus ring is brand.blue (03 §3.1, §6), not a stand-in colour.
+        #expect(hex(UsoolColor.Brand.blue) == 0x1A5F8D)
+        #expect(hex(UsoolColor.Ring.focus) == hex(UsoolColor.Brand.blue))
+        #expect(hex(UsoolColor.Ring.focus) == 0x1A5F8D)
         #expect(hex(UsoolColor.School.hanbali.fill) == 0xF0EEE8)
     }
 

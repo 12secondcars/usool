@@ -13,16 +13,16 @@ struct SegmentedProgressCatalogPage: View {
 }
 
 struct ChipCatalogPage: View {
-    @State private var school: String? = "maliki"
+    @State private var school: SchoolChoice? = .maliki
 
     var body: some View {
         ChipGroup(
-            options: ChipGroup.Option.schools, selection: school, accessibilityLabel: "School of law",
+            options: ChipGroup<SchoolChoice>.Option.schools, selection: school, accessibilityLabel: "School of law",
             onSelect: { school = $0 }
         )
         ChipGroup.schools(selection: nil)
         ChipGroup(
-            options: ChipGroup.Option.schools, selection: "hanafi", accessibilityLabel: "Disabled group",
+            options: ChipGroup<SchoolChoice>.Option.schools, selection: .hanafi, accessibilityLabel: "Disabled group",
             isEnabled: false, onSelect: { _ in }
         )
         HStack {
@@ -60,11 +60,15 @@ struct TextAreaCatalogPage: View {
 
     var body: some View {
         TextArea(
-            label: "Why are you learning this?", placeholder: "In your own words. This stays on your phone.",
+            label: "Why are you learning this?",
+            placeholder: "In your own words. This stays on your phone.",
             text: $text
         )
         TextArea(label: "Filled in", placeholder: "In your own words.", text: $filled)
-        TextArea(label: "Not editable", placeholder: "In your own words.", text: .constant(""), isEnabled: false)
+        TextArea(
+            label: "Not editable", placeholder: "In your own words.", text: .constant(""), isEnabled: false
+        )
+        TextArea(accessibilityLabel: "No visible label", placeholder: "In your own words.", text: .constant(""))
     }
 }
 #endif

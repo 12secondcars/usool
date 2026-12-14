@@ -6,12 +6,14 @@ import UsoolDesign
 /// Values in, a closure out: the caller owns the selection.
 public struct Chip: View {
     static var minimumHeight: CGFloat { 44 }
+    static var minimumWidth: CGFloat { 44 }
 
     private let label: String
     private let school: TagSchool?
     private let isSelected: Bool
     private let isEnabled: Bool
     private let action: () -> Void
+    @Environment(\.isEnabled) private var environmentEnabled
 
     public init(
         label: String,
@@ -27,24 +29,23 @@ public struct Chip: View {
         self.action = action
     }
 
-    static func traits(isSelected: Bool) -> AccessibilityTraits {
-        isSelected ? [.isButton, .isSelected] : .isButton
-    }
-
-    /// Guarded here as well as by `.disabled`, so the rule holds wherever the chip is hosted.
-    func trigger() {
-        guard isEnabled else { return }
+    /// What the button calls. The chip is live only when its own flag and its environment (an ancestor's
+    /// `.disabled(true)`) both allow it, so the rule holds wherever the chip is hosted.
+    func trigger(environmentEnabled: Bool) {
+        guard ChoiceControl.isActive(isEnabled: isEnabled, environmentEnabled: environmentEnabled) else { return }
         action()
     }
 
     public var body: some View {
-        Button(action: trigger) {
-            ChipLabel(label: label, school: school, isSelected: isSelected, isEnabled: isEnabled)
+        Button {
+            trigger(environmentEnabled: environmentEnabled)
+        } label: {
+            ChipLabel(label: label, isSelected: isSelected, isEnabled: nil)
         }
-        .buttonStyle(ChipStyle(school: school, isSelected: isSelected, isEnabled: isEnabled))
+        .buttonStyle(ChipStyle(school: school, isSelected: isSelected))
         .disabled(!isEnabled)
         .accessibilityLabel(label)
-        .accessibilityAddTraits(Self.traits(isSelected: isSelected))
+        .accessibilityAddTraits(ChoiceControl.traits(isSelected: isSelected))
     }
 }
 
@@ -56,7 +57,7 @@ struct ChipPalette {
         return school?.colors.solid ?? UsoolColor.Green.s700
     }
 
-    static func foreground(school: TagSchool?, isSelected: Bool, isEnabled: Bool) -> Color {
+    static func foreground(isSelected: Bool, isEnabled: Bool) -> Color {
         guard isEnabled else { return UsoolColor.Text.muted }
         return isSelected ? UsoolColor.Text.onDark : UsoolColor.Text.primary
     }
@@ -67,16 +68,18 @@ struct ChipPalette {
     }
 }
 
+/// The label. `isEnabled` is explicit on a face (previews and snapshots) and `nil` on the real chip, which follows
+/// the environment so an ancestor's `.disabled` greys it too.
 private struct ChipLabel: View {
     let label: String
-    let school: TagSchool?
     let isSelected: Bool
-    let isEnabled: Bool
+    let isEnabled: Bool?
+    @Environment(\.isEnabled) private var environmentEnabled
 
     var body: some View {
         UsoolText(
             verbatim: label, style: .bodyXS, weight: .bold,
-            color: ChipPalette.foreground(school: school, isSelected: isSelected, isEnabled: isEnabled),
+            color: ChipPalette.foreground(isSelected: isSelected, isEnabled: isEnabled ?? environmentEnabled),
             alignment: .center
         )
     }
@@ -95,7 +98,7 @@ struct ChipChrome<Label: View>: View {
         label
             .padding(.horizontal, UsoolSpace.scale[8])
             .padding(.vertical, UsoolSpace.scale[4])
-            .frame(minHeight: Chip.minimumHeight)
+            .frame(minWidth: Chip.minimumWidth, minHeight: Chip.minimumHeight)
             .background(shape.fill(ChipPalette.fill(school: school, isSelected: isSelected, isEnabled: isEnabled)))
             .overlay(
                 shape.strokeBorder(
@@ -106,13 +109,18 @@ struct ChipChrome<Label: View>: View {
     }
 }
 
+/// The chip's `.disabled(!isEnabled)` wraps this style, so the environment's `isEnabled` already holds the chip's own
+/// flag and an ancestor's; the style reads only that.
 struct ChipStyle: ButtonStyle {
     let school: TagSchool?
     let isSelected: Bool
-    let isEnabled: Bool
+    @Environment(\.isEnabled) private var environmentEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        ChipChrome(school: school, isSelected: isSelected, isPressed: configuration.isPressed, isEnabled: isEnabled) {
+        ChipChrome(
+            school: school, isSelected: isSelected, isPressed: configuration.isPressed,
+            isEnabled: environmentEnabled
+        ) {
             configuration.label
         }
     }
@@ -126,29 +134,22 @@ struct ChipFace: View {
     let isPressed: Bool
     let isEnabled: Bool
 
-    static func fill(school: TagSchool?, isSelected: Bool, isEnabled: Bool) -> Color {
-        ChipPalette.fill(school: school, isSelected: isSelected, isEnabled: isEnabled)
-    }
-
-    static func foreground(school: TagSchool?, isSelected: Bool, isEnabled: Bool) -> Color {
-        ChipPalette.foreground(school: school, isSelected: isSelected, isEnabled: isEnabled)
-    }
-
     var body: some View {
         ChipChrome(school: school, isSelected: isSelected, isPressed: isPressed, isEnabled: isEnabled) {
-            ChipLabel(label: label, school: school, isSelected: isSelected, isEnabled: isEnabled)
+            ChipLabel(label: label, isSelected: isSelected, isEnabled: isEnabled)
         }
     }
 }
 
 /// A wrapping row of chips where exactly one can be selected. The group announces each chip's place ("1 of 5").
-public struct ChipGroup: View {
+/// Generic over the id so a screen passes its own enum.
+public struct ChipGroup<ID: Hashable & Sendable>: View {
     public struct Option: Identifiable, Equatable, Sendable {
-        public let id: String
+        public let id: ID
         public let label: String
         public let school: TagSchool?
 
-        public init(id: String, label: String, school: TagSchool? = nil) {
+        public init(id: ID, label: String, school: TagSchool? = nil) {
             self.id = id
             self.label = label
             self.school = school
@@ -156,17 +157,17 @@ public struct ChipGroup: View {
     }
 
     private let options: [Option]
-    private let selection: String?
+    private let selection: ID?
     private let groupLabel: String
     private let isEnabled: Bool
-    private let onSelect: (String) -> Void
+    private let onSelect: (ID) -> Void
 
     public init(
         options: [Option],
-        selection: String?,
+        selection: ID?,
         accessibilityLabel: String,
         isEnabled: Bool = true,
-        onSelect: @escaping (String) -> Void
+        onSelect: @escaping (ID) -> Void
     ) {
         self.options = options
         self.selection = selection
@@ -203,27 +204,35 @@ public struct ChipGroup: View {
 }
 
 #if DEBUG
-extension ChipGroup.Option {
-    static let schools: [ChipGroup.Option] = [
-        .init(id: "hanafi", label: "Hanafi", school: .hanafi),
-        .init(id: "maliki", label: "Maliki", school: .maliki),
-        .init(id: "shafii", label: "Shafiʿi", school: .shafii),
-        .init(id: "hanbali", label: "Hanbali", school: .hanbali),
-        .init(id: "unsure", label: "Not sure yet", school: .unsure),
-    ]
+/// The five schools of the welcome screen, as a screen would define them.
+enum SchoolChoice: Hashable, Sendable {
+    case hanafi, maliki, shafii, hanbali, unsure
 }
 
-extension ChipGroup {
+extension ChipGroup.Option where ID == SchoolChoice {
+    static var schools: [ChipGroup<SchoolChoice>.Option] {
+        [
+            .init(id: .hanafi, label: "Hanafi", school: .hanafi),
+            .init(id: .maliki, label: "Maliki", school: .maliki),
+            .init(id: .shafii, label: "Shafiʿi", school: .shafii),
+            .init(id: .hanbali, label: "Hanbali", school: .hanbali),
+            .init(id: .unsure, label: "Not sure yet", school: .unsure),
+        ]
+    }
+}
+
+extension ChipGroup where ID == SchoolChoice {
     /// The five schools, as on the welcome screen.
-    static func schools(selection: String?) -> ChipGroup {
+    static func schools(selection: SchoolChoice?, isEnabled: Bool = true) -> ChipGroup<SchoolChoice> {
         ChipGroup(
-            options: Option.schools, selection: selection, accessibilityLabel: "School of law", onSelect: { _ in }
+            options: Option.schools, selection: selection, accessibilityLabel: "School of law",
+            isEnabled: isEnabled, onSelect: { _ in }
         )
     }
 }
 
 #Preview("Schools, Maliki selected") {
-    ChipGroup.schools(selection: "maliki")
+    ChipGroup.schools(selection: .maliki)
         .padding(22)
         .background(UsoolColor.Surface.canvas)
 }
@@ -253,20 +262,48 @@ extension ChipGroup {
 }
 
 #Preview("Disabled") {
-    ChipGroup(
-        options: ChipGroup.Option.schools, selection: "maliki", accessibilityLabel: "School of law",
-        isEnabled: false, onSelect: { _ in }
-    )
+    ChipGroup.schools(selection: .maliki, isEnabled: false)
+        .padding(22)
+        .background(UsoolColor.Surface.canvas)
+}
+
+#Preview("Disabled by an ancestor") {
+    ChipGroup.schools(selection: .maliki)
+        .disabled(true)
+        .padding(22)
+        .background(UsoolColor.Surface.canvas)
+}
+
+#Preview("One-letter label") {
+    HStack {
+        Chip(label: "A", isSelected: true, action: {})
+        Chip(label: "B", isSelected: false, action: {})
+    }
     .padding(22)
     .background(UsoolColor.Surface.canvas)
 }
 
 #Preview("Schools, AX3") {
     ScrollView {
-        ChipGroup.schools(selection: "shafii")
+        ChipGroup.schools(selection: .shafii)
             .padding(22)
     }
     .background(UsoolColor.Surface.canvas)
     .dynamicTypeSize(.accessibility3)
+}
+
+#Preview("Long label, AX5") {
+    ScrollView {
+        ChipGroup(
+            options: [
+                .init(id: SchoolChoice.hanafi, label: "A rather long answer that has to wrap", school: .hanafi),
+                .init(id: SchoolChoice.maliki, label: "Maliki", school: .maliki),
+            ],
+            selection: .hanafi, accessibilityLabel: "School of law", onSelect: { _ in }
+        )
+        .padding(22)
+    }
+    .background(UsoolColor.Surface.canvas)
+    .dynamicTypeSize(.accessibility5)
 }
 #endif
