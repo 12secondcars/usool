@@ -29,20 +29,20 @@ public struct Chip: View {
         self.action = action
     }
 
-    /// Guarded here as well as by `.disabled`, so the rule holds wherever the chip is hosted.
-    func trigger() {
-        guard isEnabled else { return }
+    /// What the button calls. The chip is live only when its own flag and its environment (an ancestor's
+    /// `.disabled(true)`) both allow it, so the rule holds wherever the chip is hosted.
+    func trigger(environmentEnabled: Bool) {
+        guard ChoiceControl.isActive(isEnabled: isEnabled, environmentEnabled: environmentEnabled) else { return }
         action()
     }
 
     public var body: some View {
         Button {
-            guard ChoiceControl.isActive(isEnabled: isEnabled, environmentEnabled: environmentEnabled) else { return }
-            trigger()
+            trigger(environmentEnabled: environmentEnabled)
         } label: {
             ChipLabel(label: label, isSelected: isSelected, isEnabled: nil)
         }
-        .buttonStyle(ChipStyle(school: school, isSelected: isSelected, isEnabled: isEnabled))
+        .buttonStyle(ChipStyle(school: school, isSelected: isSelected))
         .disabled(!isEnabled)
         .accessibilityLabel(label)
         .accessibilityAddTraits(ChoiceControl.traits(isSelected: isSelected))
@@ -113,10 +113,11 @@ struct ChipChrome<Label: View>: View {
     }
 }
 
+/// The chip's `.disabled(!isEnabled)` wraps this style, so the environment's `isEnabled` already holds the chip's own
+/// flag and an ancestor's; the style reads only that.
 struct ChipStyle: ButtonStyle {
     let school: TagSchool?
     let isSelected: Bool
-    let isEnabled: Bool
     @Environment(\.isEnabled) private var environmentEnabled
 
     static func opacity(isPressed: Bool, isEnabled: Bool) -> Double {
@@ -126,7 +127,7 @@ struct ChipStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         ChipChrome(
             school: school, isSelected: isSelected, isPressed: configuration.isPressed,
-            isEnabled: ChoiceControl.isActive(isEnabled: isEnabled, environmentEnabled: environmentEnabled)
+            isEnabled: environmentEnabled
         ) {
             configuration.label
         }

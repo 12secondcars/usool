@@ -55,11 +55,41 @@ struct OptionCardTests {
 
     @Test func anEnabledCardRunsItsActionAndADisabledOneDoesNot() {
         var taps = 0
-        OptionCard(label: Self.first, subLabel: nil, isSelected: false, action: { taps += 1 }).trigger()
+        OptionCard(label: Self.first, subLabel: nil, isSelected: false, action: { taps += 1 })
+            .trigger(environmentEnabled: true)
         #expect(taps == 1)
         OptionCard(label: Self.first, subLabel: nil, isSelected: false, isEnabled: false, action: { taps += 1 })
-            .trigger()
+            .trigger(environmentEnabled: true)
         #expect(taps == 1)
+    }
+
+    // An ancestor's `.disabled(true)` reaches the card as `isEnabled == false` in its environment; the action the
+    // button calls checks it, so the action does not run wherever the card is hosted.
+    @Test func aCardDoesNotFireItsActionWhenAnAncestorIsDisabled() {
+        var taps = 0
+        let card = OptionCard(label: Self.first, subLabel: Self.firstSub, isSelected: false, action: { taps += 1 })
+        card.trigger(environmentEnabled: false)
+        #expect(taps == 0)
+        // Positive control: the same card fires when nothing disables it.
+        card.trigger(environmentEnabled: true)
+        #expect(taps == 1)
+    }
+
+    // The drawn state of a real card follows `.disabled` alone: it matches the face drawn disabled.
+    @Test func aDisabledCardDrawsLikeTheDisabledFaceWhetherTheFlagOrAnAncestorDisablesIt() throws {
+        func card(isEnabled: Bool = true) -> OptionCard {
+            OptionCard(
+                label: Self.first, subLabel: Self.firstSub, isSelected: true, isEnabled: isEnabled, action: {}
+            )
+        }
+        let disabledFace = face(Self.first, Self.firstSub, selected: true, enabled: false)
+        let drawnFace = try #require(RenderedPixels(of: disabledFace))
+        let byFlag = try #require(RenderedPixels(of: card(isEnabled: false)))
+        let byAncestor = try #require(RenderedPixels(of: card().disabled(true)))
+        let enabled = try #require(RenderedPixels(of: card()))
+        #expect(byFlag.differingShare(from: drawnFace) == 0)
+        #expect(byAncestor.differingShare(from: drawnFace) == 0)
+        #expect(enabled.differingShare(from: drawnFace) > 0.001, "positive control")
     }
 
     // Accessibility
@@ -87,7 +117,7 @@ struct OptionCardTests {
         }
     }
 
-    @Test func aCardInsideADisabledAncestorDrawsTheDisabledStateAndDoesNotFire() {
+    @Test func aCardInsideADisabledAncestorDrawsTheDisabledState() {
         assertSnapshot(
             of: VStack(spacing: UsoolSpace.scale[5]) {
                 OptionCard(label: Self.first, subLabel: Self.firstSub, isSelected: true, action: {})
@@ -97,7 +127,6 @@ struct OptionCardTests {
             .disabled(true),
             name: "optioncard_disabled_by_ancestor", devices: [.iPhone17, .iPhoneSE]
         )
-        #expect(!ChoiceControl.isActive(isEnabled: true, environmentEnabled: false))
     }
 
     // Design

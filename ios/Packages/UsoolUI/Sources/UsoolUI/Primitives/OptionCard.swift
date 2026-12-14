@@ -33,20 +33,20 @@ public struct OptionCard: View {
         return "\(label), \(subLabel)"
     }
 
-    /// Guarded here as well as by `.disabled`, so the rule holds wherever the card is hosted.
-    func trigger() {
-        guard isEnabled else { return }
+    /// What the button calls. The card is live only when its own flag and its environment (an ancestor's
+    /// `.disabled(true)`) both allow it, so the rule holds wherever the card is hosted.
+    func trigger(environmentEnabled: Bool) {
+        guard ChoiceControl.isActive(isEnabled: isEnabled, environmentEnabled: environmentEnabled) else { return }
         action()
     }
 
     public var body: some View {
         Button {
-            guard ChoiceControl.isActive(isEnabled: isEnabled, environmentEnabled: environmentEnabled) else { return }
-            trigger()
+            trigger(environmentEnabled: environmentEnabled)
         } label: {
             OptionCardContent(label: label, subLabel: subLabel, isSelected: isSelected, isEnabled: nil)
         }
-        .buttonStyle(OptionCardStyle(isSelected: isSelected, isEnabled: isEnabled))
+        .buttonStyle(OptionCardStyle(isSelected: isSelected))
         .disabled(!isEnabled)
         .accessibilityLabel(Self.spokenText(label: label, subLabel: subLabel))
         .accessibilityAddTraits(ChoiceControl.traits(isSelected: isSelected))
@@ -151,9 +151,10 @@ struct OptionCardChrome<Label: View>: View {
     }
 }
 
+/// The card's `.disabled(!isEnabled)` wraps this style, so the environment's `isEnabled` already holds the card's own
+/// flag and an ancestor's; the style reads only that.
 struct OptionCardStyle: ButtonStyle {
     let isSelected: Bool
-    let isEnabled: Bool
     @Environment(\.isEnabled) private var environmentEnabled
 
     static func opacity(isPressed: Bool, isEnabled: Bool) -> Double {
@@ -163,7 +164,7 @@ struct OptionCardStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         OptionCardChrome(
             isSelected: isSelected, isPressed: configuration.isPressed,
-            isEnabled: ChoiceControl.isActive(isEnabled: isEnabled, environmentEnabled: environmentEnabled)
+            isEnabled: environmentEnabled
         ) {
             configuration.label
         }

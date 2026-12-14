@@ -113,16 +113,39 @@ struct ChipTests {
 
     @Test func aChipRunsItsActionWhenEnabledAndNotWhenDisabled() {
         var taps = 0
-        Chip(label: "Hanafi", isSelected: false, action: { taps += 1 }).trigger()
+        Chip(label: "Hanafi", isSelected: false, action: { taps += 1 }).trigger(environmentEnabled: true)
         #expect(taps == 1)
-        Chip(label: "Hanafi", isSelected: false, isEnabled: false, action: { taps += 1 }).trigger()
+        Chip(label: "Hanafi", isSelected: false, isEnabled: false, action: { taps += 1 })
+            .trigger(environmentEnabled: true)
         #expect(taps == 1)
     }
 
-    @Test func aChipInsideADisabledAncestorDoesNotFire() {
-        #expect(ChoiceControl.isActive(isEnabled: true, environmentEnabled: true))
-        #expect(!ChoiceControl.isActive(isEnabled: true, environmentEnabled: false))
-        #expect(!ChoiceControl.isActive(isEnabled: false, environmentEnabled: true))
+    // An ancestor's `.disabled(true)` reaches the chip as `isEnabled == false` in its environment; the action the
+    // button calls checks it, so the action does not run wherever the chip is hosted.
+    @Test func aChipDoesNotFireItsActionWhenAnAncestorIsDisabled() {
+        var taps = 0
+        let chip = Chip(label: "Hanafi", isSelected: false, action: { taps += 1 })
+        chip.trigger(environmentEnabled: false)
+        #expect(taps == 0)
+        // Positive control: the same chip fires when nothing disables it.
+        chip.trigger(environmentEnabled: true)
+        #expect(taps == 1)
+    }
+
+    // The drawn state of a real chip follows `.disabled` alone: it matches the face drawn disabled.
+    @Test func aDisabledChipDrawsLikeTheDisabledFaceWhetherTheFlagOrAnAncestorDisablesIt() throws {
+        let disabledFace = ChipFace(label: "Hanafi", school: nil, isSelected: true, isPressed: false, isEnabled: false)
+        let face = try #require(RenderedPixels(of: disabledFace))
+        let byFlag = try #require(
+            RenderedPixels(of: Chip(label: "Hanafi", isSelected: true, isEnabled: false, action: {}))
+        )
+        let byAncestor = try #require(
+            RenderedPixels(of: Chip(label: "Hanafi", isSelected: true, action: {}).disabled(true))
+        )
+        let enabled = try #require(RenderedPixels(of: Chip(label: "Hanafi", isSelected: true, action: {})))
+        #expect(byFlag.differingShare(from: face) == 0)
+        #expect(byAncestor.differingShare(from: face) == 0)
+        #expect(enabled.differingShare(from: face) > 0.001, "positive control")
     }
 
     // Accessibility
