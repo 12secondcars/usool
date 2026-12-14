@@ -43,6 +43,7 @@ public struct ComponentCatalog: View {
         case chip = "Chip"
         case optionCard = "OptionCard"
         case textArea = "TextArea"
+        case emptyState = "EmptyState"
 
         var id: String { rawValue }
     }
@@ -137,6 +138,7 @@ private struct CatalogPageView: View {
         case .chip: ChipCatalogPage()
         case .optionCard: OptionCardCatalogPage()
         case .textArea: TextAreaCatalogPage()
+        case .emptyState: EmptyStateCatalogPage()
         }
     }
 }

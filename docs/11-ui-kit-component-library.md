@@ -166,7 +166,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 
 | Component | Variants / states | Proto | Code | Preview | Test | A11y | Notes |
 |---|---|---|---|---|---|---|---|
-| `EmptyState` | icon, title, body, action | ⬜ NEW | ⬜ | ⬜ | ⬜ | ⬜ | Copy in Content Spec §7 |
+| `EmptyState` | icon, title, body, action | ⬜ NEW | ✅ | ✅ | ✅ | 🟡 | Copy in Content Spec §7 G2-19: `UsoolUI/System/EmptyState.swift` (with the shared `StateAction` in `System/StateAction.swift`), `EmptyStateTests.swift`, catalog page. Copy is a required `LocalizedStringResource` from the caller; the one action is a `StateAction` (title, closure, enabled flag). Decorative icon; title has the header trait; the action is the primary green pill, a rounded rectangle from AX sizes so a wrapped title never turns the pill into a blob. No prototype frame, so no fidelity image. A11y 🟡: traits, 44 pt target, contrast and the AX5 word-fit check on 375 pt pass in tests; the catalog audit and the VoiceOver pass are owed (H-37). |
 | `ErrorInline` | message + retry | ⬜ NEW | ⬜ | ⬜ | ⬜ | ⬜ | |
 | `OfflineBanner` | "You're offline. Lessons and guides still work." | ⬜ NEW | ⬜ | ⬜ | ⬜ | ⬜ | Driven by `NWPathMonitor` in `UsoolPlatform` |
 | `Skeleton` | line, card | ⬜ NEW | ⬜ | ⬜ | ⬜ | ⬜ | `.redacted(reason: .placeholder)` on real layouts where possible |
