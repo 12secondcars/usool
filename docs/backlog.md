@@ -1311,8 +1311,8 @@ The remaining 48 of the 80 docs/11 components (10 built in G0, 22 in G1). Two or
 
 | ID | Components | Instance | Depends | Prototype | PRD | Acceptance criteria (in addition to the contract) | Status |
 |---|---|---|---|---|---|---|---|
-| G2-01 | `SegmentedProgress`, `Chip` / `ChipGroup` | A | G0-22 | `Quiz`, `Main`, `Path`, `SchoolsCompare` | §6.1, §6.4 | Chips: `.isSelected`; group announces "1 of 5"; school-coloured selected state with text | ⬜ |
-| G2-02 | `OptionCard`, `TextArea` | A | G0-22 | `Main` | §6.1 | `OptionCard` selected = 2 pt green border + selected trait; `TextArea` 500-char limit, 3 to 5 lines, vertical axis | ⬜ |
+| G2-01 | `SegmentedProgress`, `Chip` / `ChipGroup` | A | G0-22 | `Quiz`, `Main`, `Path`, `SchoolsCompare` | §6.1, §6.4 | Chips: `.isSelected`; group announces "1 of 5"; school-coloured selected state with text | ✅ merged 14 Dec 2026; review follow-ups queued |
+| G2-02 | `OptionCard`, `TextArea` | A | G0-22 | `Main` | §6.1 | `OptionCard` selected = 2 pt green border + selected trait; `TextArea` 500-char limit, 3 to 5 lines, vertical axis | ✅ merged 14 Dec 2026; review follow-ups queued |
 | G2-03 | `PrayerTick`, `NextPrayerCard` | B | G0-22 | `Home` | §6.3 | Tick toggles and exposes `.isSelected`; future tick disabled with hint; Hanafi ʿAsr description variant; no-location variant | ⬜ |
 | G2-04 | `ContinueCard`, `DimensionCard` | A | G0-22 | `Home` | §6.3, §5.4 | Percentages as input; `accessibilityValue` on bars; Essential tag optional | ⬜ |
 | G2-05 | `DhikrCounter`, `LessonCompleteToast` | A | G0-21 | `Home` | §6.3 | Counter wraps 10 → 0 with `.sensoryFeedback(.increase)`, `accessibilityValue` "n of 10"; toast respects Reduce Motion (QA §4.4) | ⬜ |
