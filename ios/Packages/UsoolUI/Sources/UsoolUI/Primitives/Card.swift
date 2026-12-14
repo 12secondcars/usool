@@ -45,21 +45,41 @@ public enum CardVariant: CaseIterable, Sendable {
     var padding: CGFloat { self == .feature ? UsoolSpace.scale[9] : UsoolSpace.scale[8] }
 }
 
+/// Padding and row gap of a card. `compact` is for dense list cards (the prototype's Prayer tab card: 12 top and
+/// bottom, 16 at the sides, 8 between rows); the default is unchanged.
+enum CardMetrics {
+    static func padding(_ variant: CardVariant, compact: Bool) -> EdgeInsets {
+        if compact {
+            return EdgeInsets(
+                top: UsoolSpace.scale[6], leading: UsoolSpace.scale[8], bottom: UsoolSpace.scale[6],
+                trailing: UsoolSpace.scale[8]
+            )
+        }
+        let all = variant.padding
+        return EdgeInsets(top: all, leading: all, bottom: all, trailing: all)
+    }
+
+    static func rowSpacing(compact: Bool) -> CGFloat { compact ? UsoolSpace.scale[4] : UsoolSpace.scale[6] }
+}
+
 /// A surface for one idea. Content comes in as a view builder; the card supplies the fill, border, radius
 /// (continuous corners) and padding.
 public struct Card<Content: View>: View {
     private let variant: CardVariant
+    private let compact: Bool
     private let content: Content
 
-    public init(_ variant: CardVariant = .standard, @ViewBuilder content: () -> Content) {
+    /// - Parameter compact: tighter padding and row gap for dense list cards (the Prayer tab's).
+    public init(_ variant: CardVariant = .standard, compact: Bool = false, @ViewBuilder content: () -> Content) {
         self.variant = variant
+        self.compact = compact
         self.content = content()
     }
 
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: variant.cornerRadius, style: .continuous)
-        VStack(alignment: .leading, spacing: UsoolSpace.scale[6]) { content }
-            .padding(variant.padding)
+        VStack(alignment: .leading, spacing: CardMetrics.rowSpacing(compact: compact)) { content }
+            .padding(CardMetrics.padding(variant, compact: compact))
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(shape.fill(variant.fill))
             .overlay {

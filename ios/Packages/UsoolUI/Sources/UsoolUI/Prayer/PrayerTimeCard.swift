@@ -50,19 +50,18 @@ public struct PrayerTimeCard: View {
 
     private static var timeMinWidth: CGFloat { 72 }
 
-    private var title: Text {
-        var first = AttributedString(name)
-        first.font = UsoolFont.font(.headline)
-        first.foregroundColor = UsoolColor.Text.primary
-        var second = AttributedString(" · \(englishName)")
-        second.font = UsoolFont.font(.caption, weight: .semibold)
-        second.foregroundColor = UsoolColor.Text.muted
-        return Text(first + second)
+    private var title: some View {
+        TwoStyleTitle(
+            first: .init(text: name, style: .headline, weight: nil, color: UsoolColor.Text.primary),
+            second: .init(
+                text: " · \(englishName)", style: .caption, weight: .semibold, color: UsoolColor.Text.muted
+            )
+        )
     }
 
     private var names: some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
-            title.fixedSize(horizontal: false, vertical: true)
+            title
             UsoolText(
                 verbatim: UnitBlocks.line(units: units, firstTwoAloud: firstTwoAloud, locale: locale),
                 style: .captionS, weight: .regular, color: UsoolColor.Text.muted
@@ -91,7 +90,7 @@ public struct PrayerTimeCard: View {
     }
 
     public var body: some View {
-        Card(variant) {
+        Card(variant, compact: true) {
             if dynamicTypeSize.isAccessibilitySize {
                 names
                 HStack(alignment: .firstTextBaseline) {
