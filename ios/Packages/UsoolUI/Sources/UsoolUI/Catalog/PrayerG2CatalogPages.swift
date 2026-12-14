@@ -42,4 +42,16 @@ struct PrayerTickCatalogPage: View {
         }
     }
 }
+
+struct UnitBlocksCatalogPage: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: UsoolSpace.scale[6]) {
+            UnitBlocks(units: 2, aloudCount: 2)
+            UnitBlocks(units: 4, aloudCount: 0)
+            UnitBlocks(units: 3, aloudCount: 2)
+            UnitBlocks(units: 4, aloudCount: 2)
+        }
+        UnitBlocksLegend()
+    }
+}
 #endif

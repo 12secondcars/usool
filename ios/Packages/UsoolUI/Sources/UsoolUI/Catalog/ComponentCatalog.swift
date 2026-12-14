@@ -40,6 +40,7 @@ public struct ComponentCatalog: View {
         case zakatCalculator = "ZakatCalculator"
         case recipientGrid = "RecipientGrid"
         case prayerTick = "PrayerTick"
+        case unitBlocks = "UnitBlocks"
 
         var id: String { rawValue }
     }
@@ -131,6 +132,7 @@ private struct CatalogPageView: View {
         case .zakatCalculator: ZakatCalculatorCatalogPage()
         case .recipientGrid: RecipientGridCatalogPage()
         case .prayerTick: PrayerTickCatalogPage()
+        case .unitBlocks: UnitBlocksCatalogPage()
         }
     }
 }

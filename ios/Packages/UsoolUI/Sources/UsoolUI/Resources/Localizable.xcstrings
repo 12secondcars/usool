@@ -197,6 +197,49 @@
     "You can mark this prayer once its time begins." : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "You can mark this prayer once its time begins." } } }
+    },
+    "%lld units" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld unit"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld units"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "all silent" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "all silent" } } }
+    },
+    "first %@ aloud" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "first %@ aloud" } } }
+    },
+    "Quran aloud" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Quran aloud" } } }
+    },
+    "Quran silent" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Quran silent" } } }
+    },
+    "One block = one prayer-unit" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "One block = one prayer-unit" } } }
     }
   },
   "version" : "1.0"

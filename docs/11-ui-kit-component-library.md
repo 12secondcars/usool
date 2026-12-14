@@ -125,7 +125,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 | Component | Variants / states | Proto | Code | Preview | Test | A11y | Notes |
 |---|---|---|---|---|---|---|---|
 | `PrayerTimeCard` | name · English, units · voice, Arabic, time, window text, unit blocks; next (gold outline) | ✅ 07 | ⬜ | ⬜ | ⬜ | ⬜ | |
-| `UnitBlocks` | n blocks; aloud dark green, silent light green; legend | ✅ 07 | ⬜ | ⬜ | ⬜ | ⬜ | Text alternative required ("4 units, first two aloud") |
+| `UnitBlocks` | n blocks; aloud dark green, silent light green; legend | ✅ 07 | ✅ | ✅ | ✅ | 🟡 | G2-09: `UsoolUI/Prayer/UnitBlocks.swift` (with `UnitBlocksLegend`), `UnitBlocksTests.swift`, catalog page. Caller gives `units` and `aloudCount` (first n aloud); text alternative "4 units, first two aloud" comes from the String Catalog (plural for units, spelled-out number). Silent colour is `Brand.green` at 25% (exactly the prototype's #BFE3BF on white; no token). Fidelity: `docs/fidelity/g2/UnitBlocks.png`. A11y 🟡: unit tests on traits, labels, values and the hit area, and AX3 and AX5 snapshots on both widths; the catalog audit and the VoiceOver pass are owed (H-37). |
 | `QiblahMiniCard` | N marker, bearing, distance, "Open the compass" | ✅ 07 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | `QiblahDial` | 300 pt dial, rotating rose, Kaʿbah marker, aligned state (green ring + tint), status text | ✅ Qiblah | ⬜ | ⬜ | ⬜ | ⬜ | Drawn with `Canvas` or shapes; rotation via a short-way angle from `UsoolDomain`; VoiceOver announcement throttled; `.sensoryFeedback(.success)` on alignment |
 | `QiblahStats` | bearing, distance, from (place) | ✅ Qiblah | ⬜ | ⬜ | ⬜ | ⬜ | |
