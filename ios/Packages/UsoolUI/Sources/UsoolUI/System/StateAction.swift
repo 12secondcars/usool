@@ -41,6 +41,10 @@ struct StateActionLabel: View {
 /// wraps to several lines, a rounded rectangle, because a capsule around three lines turns into a blob that the
 /// text runs out of. Fill, border, minimum height, focus ring and the 0.82 pressed opacity come from the same
 /// `UsoolButton.Variant` and `UsoolButtonStyle` as every other button.
+enum StateActionMetrics {
+    static var horizontalPadding: CGFloat { UsoolSpace.scale[11] }
+}
+
 struct StateActionChrome<Label: View>: View {
     let variant: UsoolButton.Variant
     let isPressed: Bool
@@ -55,7 +59,7 @@ struct StateActionChrome<Label: View>: View {
             style: .continuous
         )
         label
-            .padding(.horizontal, UsoolSpace.scale[11])
+            .padding(.horizontal, StateActionMetrics.horizontalPadding)
             .padding(.vertical, UsoolSpace.scale[6])
             .frame(maxWidth: variant.fillsWidth ? .infinity : nil, minHeight: variant.height)
             .background {

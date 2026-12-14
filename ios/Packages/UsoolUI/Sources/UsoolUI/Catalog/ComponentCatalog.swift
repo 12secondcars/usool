@@ -47,6 +47,7 @@ public struct ComponentCatalog: View {
         case errorInline = "ErrorInline"
         case offlineBanner = "OfflineBanner"
         case skeleton = "Skeleton"
+        case mentorCard = "MentorCard"
 
         var id: String { rawValue }
     }
@@ -145,6 +146,7 @@ private struct CatalogPageView: View {
         case .errorInline: ErrorInlineCatalogPage()
         case .offlineBanner: OfflineBannerCatalogPage()
         case .skeleton: SkeletonCatalogPage()
+        case .mentorCard: MentorCardCatalogPage()
         }
     }
 }

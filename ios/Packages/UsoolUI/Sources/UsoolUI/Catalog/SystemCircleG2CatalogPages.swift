@@ -63,4 +63,24 @@ struct SkeletonCatalogPage: View {
         .skeleton(true)
     }
 }
+
+struct MentorCardCatalogPage: View {
+    var body: some View {
+        MentorCard(
+            title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
+            primary: StateAction(title: Samples.resource(Samples.emptyMentorAction), perform: {})
+        )
+        MentorCard(
+            title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
+            primary: StateAction(title: Samples.resource(Samples.emptyMentorAction), perform: {}),
+            secondary: StateAction(title: Samples.resource(Samples.emptyCircleNoLocationAction), perform: {})
+        )
+        MentorCard(
+            title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
+            primary: StateAction(
+                title: Samples.resource(Samples.emptyMentorAction), isEnabled: false, perform: {}
+            )
+        )
+    }
+}
 #endif
