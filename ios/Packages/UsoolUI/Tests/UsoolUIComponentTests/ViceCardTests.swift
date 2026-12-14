@@ -106,7 +106,7 @@ struct ViceCardTests {
 
     // MARK: Layout
 
-    @Test("the row: 12 pt above and below, 6 pt between its parts, and the remedy panel 8 by 10 pt with the small radius token")
+    @Test("the row: 12 pt above and below, 6 pt between its parts, and the remedy panel 8 by 10 pt")
     func geometry() {
         #expect(ViceCard.verticalPadding == UsoolSpace.scale[6])
         #expect(ViceCard.spacing == UsoolSpace.scale[3])

@@ -84,40 +84,46 @@ extension PreviewSamples {
     /// content/heart.yaml, `states[when: When you obey]` (firstState)
     static let firstState = PreviewHeartState(
         when: "When you obey", response: "Awareness of God’s favor",
-        explanation: "It was God who guided you to that good deed. Let it make you grateful to Him rather than pleased with yourself.",
+        explanation: "It was God who guided you to that good deed. Let it make you grateful to Him rather than pleased" +
+            " with yourself.",
         arabic: "ٱلْحَمْدُ لِلَّهِ", transliteration: "Alhamdulillah",
         english: "Praise belongs to God."
     )
     /// content/heart.yaml, `states[when: When you slip]` (secondState)
     static let secondState = PreviewHeartState(
         when: "When you slip", response: "Repentance",
-        explanation: "Feel the remorse, ask forgiveness, and start again. Every child of Adam makes mistakes, and the best of them are those who repent.",
+        explanation: "Feel the remorse, ask forgiveness, and start again. Every child of Adam makes mistakes, and the best" +
+            " of them are those who repent.",
         arabic: "أَسْتَغْفِرُ ٱللَّهَ", transliteration: "Astaghfirullah",
         english: "I seek God’s forgiveness."
     )
     /// content/heart.yaml, `states[when: When you slip]` (longestState)
     static let longestState = PreviewHeartState(
         when: "When you slip", response: "Repentance",
-        explanation: "Feel the remorse, ask forgiveness, and start again. Every child of Adam makes mistakes, and the best of them are those who repent.",
+        explanation: "Feel the remorse, ask forgiveness, and start again. Every child of Adam makes mistakes, and the best" +
+            " of them are those who repent.",
         arabic: "أَسْتَغْفِرُ ٱللَّهَ", transliteration: "Astaghfirullah",
         english: "I seek God’s forgiveness."
     )
     /// content/heart.yaml, `vices.items[0]` (firstVice)
     static let firstVice = PreviewVice(
         name: "Rage", gloss: nil,
-        description: "Anger so strong it takes over. Anger itself is natural and can drive you to stand against injustice; rage is losing control of it. Asked for advice, the Prophet ﷺ simply said, “Do not become angry.”",
+        description: "Anger so strong it takes over. Anger itself is natural and can drive you to stand against injustice;" +
+            " rage is losing control of it. Asked for advice, the Prophet ﷺ simply said, “Do not become angry.”",
         remedyHeading: "Remedy:", remedy: "When anger rises, stop, seek refuge in God, and wait before acting."
     )
     /// content/heart.yaml, `vices.items[1]` (secondVice)
     static let secondVice = PreviewVice(
         name: "Resentful envy", gloss: "hasad",
-        description: "Wanting what someone has and wishing they lose it. It quietly questions how God shares out His blessings.",
+        description: "Wanting what someone has and wishing they lose it. It quietly questions how God shares out His" +
+            " blessings.",
         remedyHeading: "Remedy:", remedy: "Remember God gives each person what is best for them, and thank Him for what you have."
     )
     /// content/heart.yaml, `vices.items[0]` (longestVice)
     static let longestVice = PreviewVice(
         name: "Rage", gloss: nil,
-        description: "Anger so strong it takes over. Anger itself is natural and can drive you to stand against injustice; rage is losing control of it. Asked for advice, the Prophet ﷺ simply said, “Do not become angry.”",
+        description: "Anger so strong it takes over. Anger itself is natural and can drive you to stand against injustice;" +
+            " rage is losing control of it. Asked for advice, the Prophet ﷺ simply said, “Do not become angry.”",
         remedyHeading: "Remedy:", remedy: "When anger rises, stop, seek refuge in God, and wait before acting."
     )
     /// content/heart.yaml, `vices.items[6]` (longestNameVice)
@@ -129,22 +135,32 @@ extension PreviewSamples {
     /// content/heart.yaml, `virtues.items[0]` (firstVirtue)
     static let firstVirtue = PreviewVirtue(
         name: "Repentance", gloss: "tawbah",
-        description: "There is no need for sacrifice or confession to anyone: you turn to God directly. Four conditions: **(1)** feel remorse; **(2)** stop the sin now; **(3)** resolve never to return to it; **(4)** if you wronged someone, put it right. If you fall again, repent again, as many times as it takes. “One who repents from sin is like one who never sinned.”"
+        description: "There is no need for sacrifice or confession to anyone: you turn to God directly. Four conditions:" +
+            " **(1)** feel remorse; **(2)** stop the sin now; **(3)** resolve never to return to it; **(4)** if" +
+            " you wronged someone, put it right. If you fall again, repent again, as many times as it takes. “One" +
+            " who repents from sin is like one who never sinned.”"
     )
     /// content/heart.yaml, `virtues.items[1]` (secondVirtue)
     static let secondVirtue = PreviewVirtue(
         name: "Conscientiousness", gloss: "taqwa",
-        description: "Mindfulness of God that shapes everything. It shows in four ways: doing what He commands, avoiding what He forbids, growing virtues inside, and removing vices inside. Faith rises and falls; taqwa is how you keep it rising."
+        description: "Mindfulness of God that shapes everything. It shows in four ways: doing what He commands, avoiding" +
+            " what He forbids, growing virtues inside, and removing vices inside. Faith rises and falls; taqwa is" +
+            " how you keep it rising."
     )
     /// content/heart.yaml, `virtues.items[0]` (longestVirtue)
     static let longestVirtue = PreviewVirtue(
         name: "Repentance", gloss: "tawbah",
-        description: "There is no need for sacrifice or confession to anyone: you turn to God directly. Four conditions: **(1)** feel remorse; **(2)** stop the sin now; **(3)** resolve never to return to it; **(4)** if you wronged someone, put it right. If you fall again, repent again, as many times as it takes. “One who repents from sin is like one who never sinned.”"
+        description: "There is no need for sacrifice or confession to anyone: you turn to God directly. Four conditions:" +
+            " **(1)** feel remorse; **(2)** stop the sin now; **(3)** resolve never to return to it; **(4)** if" +
+            " you wronged someone, put it right. If you fall again, repent again, as many times as it takes. “One" +
+            " who repents from sin is like one who never sinned.”"
     )
     /// content/heart.yaml, `virtues.items[5]` (longestNameVirtue)
     static let longestNameVirtue = PreviewVirtue(
         name: "Gratitude and contentment", gloss: "shukr · rida",
-        description: "God promises more to those who are thankful (Quran 14:7). The greatest blessing is faith itself. Be content with His decree, except with your own sins. In worldly things, look to those with less; in faith, look to those with more."
+        description: "God promises more to those who are thankful (Quran 14:7). The greatest blessing is faith itself. Be" +
+            " content with His decree, except with your own sins. In worldly things, look to those with less; in" +
+            " faith, look to those with more."
     )
 }
 #endif

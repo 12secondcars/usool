@@ -95,7 +95,9 @@ struct HeartSamplesTests {
             #expect(state["ar"]?.isEmpty == false)
         }
         for vice in try Self.vices() { #expect(vice["name"]?.isEmpty == false && vice["remedy"]?.isEmpty == false) }
-        for virtue in try Self.virtues() { #expect(virtue["name"]?.isEmpty == false && virtue["text"]?.isEmpty == false) }
+        for virtue in try Self.virtues() {
+            #expect(virtue["name"]?.isEmpty == false && virtue["text"]?.isEmpty == false)
+        }
         // Entries that have a gloss are the ones the frame shows with "· gloss".
         #expect(try Self.vices().filter { $0["gloss"] != nil }.count == 2)
     }

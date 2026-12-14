@@ -12,7 +12,7 @@ struct VirtueCardTests {
         VirtueCard(name: virtue.name, gloss: virtue.gloss, description: virtue.description)
     }
 
-    /// First two virtues (the first has a gloss and an inline bold run) and the one with the longest name (two glosses).
+    /// First two virtues (the first has an inline bold run) and the one with the longest name (two terms).
     private var sampled: [PreviewVirtue] { [Samples.firstVirtue, Samples.secondVirtue, Samples.longestNameVirtue] }
 
     private func list(_ virtues: [PreviewVirtue]) -> some View {

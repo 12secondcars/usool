@@ -46,6 +46,26 @@ def swift(text: str) -> str:
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def swift_long(text: str) -> str:
+    """Like `swift`, but a string over 100 codepoints is written as `"..." +` pieces, each ending after a space.
+
+    Only the place where the source is cut changes: the pieces joined are the string, scalar for scalar.
+    """
+    if len(text) <= 100 or text.count(" ") == 0:
+        return swift(text)
+    pieces: list[str] = []
+    current = ""
+    for word in text.split(" "):
+        piece = word if not current and not pieces else " " + word
+        if len(current) + len(piece) > 100 and current:
+            pieces.append(current)
+            piece = " " + word
+            current = ""
+        current += piece
+    pieces.append(current)
+    return " +\n            ".join(swift(piece) for piece in pieces)
+
+
 def optional(text: str | None) -> str:
     return "nil" if text is None else swift(text)
 
@@ -71,7 +91,7 @@ def state_literal(state: dict, role: str, report: list[str]) -> str:
     return (
         "PreviewHeartState(\n"
         f'        when: {swift(state["when"])}, response: {swift(state["title"])},\n'
-        f'        explanation: {swift(state["text"])},\n'
+        f'        explanation: {swift_long(state["text"])},\n'
         f'        arabic: {swift(state["ar"])}, transliteration: {swift(state["translit"])},\n'
         f'        english: {swift(state["en"])}\n    )'
     )
@@ -86,7 +106,7 @@ def vice_literal(vice: dict, role: str, report: list[str], index: int) -> str:
     return (
         "PreviewVice(\n"
         f'        name: {swift(vice["name"])}, gloss: {optional(vice.get("gloss"))},\n'
-        f'        description: {swift(vice["text"])},\n'
+        f'        description: {swift_long(vice["text"])},\n'
         f"        remedyHeading: {swift(heading)}, remedy: {swift(remedy)}\n    )"
     )
 
@@ -99,7 +119,7 @@ def virtue_literal(virtue: dict, role: str, report: list[str], index: int) -> st
     return (
         "PreviewVirtue(\n"
         f'        name: {swift(virtue["name"])}, gloss: {optional(virtue.get("gloss"))},\n'
-        f'        description: {swift(virtue["text"])}\n    )'
+        f'        description: {swift_long(virtue["text"])}\n    )'
     )
 
 

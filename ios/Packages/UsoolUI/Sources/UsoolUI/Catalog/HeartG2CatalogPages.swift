@@ -2,6 +2,21 @@
 import SwiftUI
 import UsoolDesign
 
+/// Catalog state: the screen would keep the selection; here a tap only has to be possible.
+struct HeartStateCardCatalogPage: View {
+    private func card(_ state: PreviewHeartState, isSelected: Bool) -> HeartStateCard {
+        HeartStateCard(
+            when: state.when, response: state.response, explanation: state.explanation, arabic: state.arabic,
+            transliteration: state.transliteration, english: state.english, isSelected: isSelected, onSelect: {}
+        )
+    }
+
+    var body: some View {
+        card(PreviewSamples.firstState, isSelected: false)
+        card(PreviewSamples.secondState, isSelected: true)
+    }
+}
+
 struct ViceCardCatalogPage: View {
     private func row(_ vice: PreviewVice) -> ViceCard {
         ViceCard(
