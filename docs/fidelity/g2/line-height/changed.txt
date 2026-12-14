@@ -1,7 +1,9 @@
-G2-29: snapshot baselines against 1fccdb4 (before any line-height work), changed and unchanged, with the cause
-Total baselines in the repo: 279; changed: 191; unchanged: 87; new since 1fccdb4: 1
-Changed = bytes differ from the baseline at 1fccdb4. Causes: line height (G2-26b rule B, already on the base 71f5b37),
-progress green, tag padding, pressed fade, long title (G2-29). A baseline moved by two causes lists both.
+G2-34: snapshot baselines against 1fccdb4 (before any line-height work), changed and unchanged, with the cause
+Total baselines in the repo: 280; changed: 191; unchanged: 87; new since 1fccdb4: 2
+Changed = bytes differ from the baseline at 1fccdb4. Causes: line height (G2-26b rule B), progress green, tag padding,
+pressed fade, long title (G2-29), wrapping layout (G2-34: FlowLayout places with the proposal it measured with),
+step title line height (G2-34: PrayerStep title takes the declared line height). A baseline moved by two causes lists both.
+Moved by G2-34 against 7667e90: 13 baselines (the four FlowLayout baselines, the new chip baseline, and the step-title images).
 
 == LessonSnapshotTests: 47 changed, 0 unchanged
   changed   lesson_1.1_default.png                           line height
@@ -54,7 +56,7 @@ progress green, tag padding, pressed fade, long title (G2-29). A baseline moved 
 
 == NewTemplateSnapshotTests: 4 changed, 0 unchanged
   changed   lesson_1.4_default.png                           line height, tag padding
-  changed   lesson_3.5_default.png                           line height
+  changed   lesson_3.5_default.png                           line height, step title line height
   changed   lesson_3.7_default.png                           line height
   changed   lesson_3.9_default.png                           line height
 
@@ -83,7 +85,7 @@ progress green, tag padding, pressed fade, long title (G2-29). A baseline moved 
   changed   checklistcard_variants_ax3.png                   line height
   changed   checklistcard_variants_default.png               line height
 
-== ChipTests: 5 changed, 26 unchanged
+== ChipTests: 6 changed, 26 unchanged
   changed   chip_long_label_ax5.png                          line height
   changed   chip_states_ax3.png                              pressed fade
   changed   chip_states_ax3_se.png                           pressed fade
@@ -97,6 +99,7 @@ progress green, tag padding, pressed fade, long title (G2-29). A baseline moved 
   unchanged chipgroup_hanbali_ax3_se.png                     
   unchanged chipgroup_hanbali_default.png                    
   unchanged chipgroup_hanbali_default_se.png                 
+  new       chipgroup_long_label_ax5_se.png                  new since 1fccdb4, wrapping layout
   unchanged chipgroup_maliki_ax3.png                         
   unchanged chipgroup_maliki_ax3_se.png                      
   unchanged chipgroup_maliki_default.png                     
@@ -189,13 +192,13 @@ progress green, tag padding, pressed fade, long title (G2-29). A baseline moved 
   changed   phraseblock_shown_default.png                    line height
 
 == PrayerStepTests: 7 changed, 0 unchanged
-  changed   prayerstep_arabic_hidden_default.png             line height
-  changed   prayerstep_long_ax5.png                          line height
-  changed   prayerstep_long_ax5_se.png                       line height
-  changed   prayerstep_prostration_sitting_ax3.png           line height
-  changed   prayerstep_prostration_sitting_default.png       line height
-  changed   prayerstep_standing_bowing_ax3.png               line height
-  changed   prayerstep_standing_bowing_default.png           line height
+  changed   prayerstep_arabic_hidden_default.png             line height, step title line height
+  changed   prayerstep_long_ax5.png                          line height, step title line height
+  changed   prayerstep_long_ax5_se.png                       line height, step title line height
+  changed   prayerstep_prostration_sitting_ax3.png           line height, step title line height
+  changed   prayerstep_prostration_sitting_default.png       line height, step title line height
+  changed   prayerstep_standing_bowing_ax3.png               line height, step title line height
+  changed   prayerstep_standing_bowing_default.png           line height, step title line height
 
 == PrayerStructureTableTests: 4 changed, 0 unchanged
   changed   structure_ax5_ax5.png                            line height
@@ -223,9 +226,9 @@ progress green, tag padding, pressed fade, long title (G2-29). A baseline moved 
   changed   quranblock_seven_verses_default.png              line height
 
 == RecipientGridTests: 3 changed, 1 unchanged
-  changed   recipients_ax5_ax5.png                           line height
-  changed   recipients_ax5_ax5_se.png                        line height
-  changed   recipients_grid_ax3.png                          line height
+  changed   recipients_ax5_ax5.png                           line height, wrapping layout
+  changed   recipients_ax5_ax5_se.png                        line height, wrapping layout
+  changed   recipients_grid_ax3.png                          line height, wrapping layout
   unchanged recipients_grid_default.png                      
 
 == ReflectCardTests: 7 changed, 0 unchanged
@@ -341,7 +344,7 @@ progress green, tag padding, pressed fade, long title (G2-29). A baseline moved 
 == WordLinksTests: 2 changed, 4 unchanged
   unchanged wordlinks_four_ax3.png                           
   changed   wordlinks_four_ax5.png                           line height
-  changed   wordlinks_four_ax5_se.png                        line height
+  changed   wordlinks_four_ax5_se.png                        line height, wrapping layout
   unchanged wordlinks_four_default.png                       
   unchanged wordlinks_single_label_ax3.png                   
   unchanged wordlinks_single_label_default.png               
