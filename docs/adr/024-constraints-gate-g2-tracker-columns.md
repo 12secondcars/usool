@@ -1,7 +1,7 @@
 # ADR 024: The G2 gate's `components-80` check reads Code, Preview and Test
 
 ## Status
-Proposed (14 Dec 2026). Drafted by the orchestrator. Josh chose the columns in chat on 14 Dec 2026 ("Code, Preview, Test", HUMAN-PENDING H-38). The change lifts the `g0-complete` freeze on `tools/verify` (CONSTRAINTS.md §4), so it is not applied until Josh approves this ADR and says to apply it and move the tag. The change is prepared, unmerged, on `agent/test-runner/G2-GATE` (`e4f892c`).
+Accepted (14 Dec 2026). Drafted by the orchestrator. Josh chose the columns in chat on 14 Dec 2026 ("Code, Preview, Test", HUMAN-PENDING H-38) and approved this ADR in chat the same day ("Approve, apply it"). The change lifts the `g0-complete` freeze on `tools/verify` (CONSTRAINTS.md §4). On his instruction the orchestrator applied the change `test-runner` prepared on `agent/test-runner/G2-GATE` (`e4f892c`, applied as `3c30758`) and moved the tag.
 
 ## Date
 14 Dec 2026

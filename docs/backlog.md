@@ -36,7 +36,7 @@ Each task below lists every field of the AGENTS.md §3.1 packet. To keep the fil
 |---|---|---|---|
 | G0 Foundations | 1 to 14 Dec 2026 | 36 | Xcode project and API skeleton build in CI; package graph enforced; tokens + 10 primitives with previews and snapshots; 47 lessons extracted and schema-valid; Supabase tables with RLS; CONSTRAINTS.md and all five verify scripts frozen |
 | G1 Engine | 15 to 31 Dec 2026 | 48 | Every `UsoolDomain` function tested (PR, NT, QB, ZK, CI, PG, OP suites green); repositories over SwiftData V1; all API routes green against `mock_upstream` (API-1 to API-9); content pack with 49 lessons and 12 check-ins (CT-1 to CT-13); renderer shows all 49 lessons |
-| G2 Components | 1 to 7 Jan 2027 | 24 | All 80 docs/11 components Code + Preview + Test + A11y ✅; platform services (analytics, crash, haptics, network, biometrics) behind protocols |
+| G2 Components | 1 to 7 Jan 2027 | 24 | All docs/11 components Code + Preview + Test ✅ (A11y may stay 🟡 until the G4 device checks: ADR 024, H-37); the catalog accessibility audit passes; platform services (analytics, crash, haptics, network, biometrics) behind protocols |
 | G3 Screens | 5 to 14 Jan 2027 | 28 | Every PRD §6 screen wired to data; E2E-1 to E2E-8 green on iPhone 17 and iPhone SE (3rd generation); fidelity baselines approved; TestFlight beta build |
 | G4 Hardening | 15 to 22 Jan 2027 | 15 | A11y, performance, security and privacy suites green; fidelity review done; review packets complete; launch-readiness report delivered |
 

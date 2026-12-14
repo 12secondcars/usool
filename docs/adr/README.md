@@ -27,4 +27,4 @@ Decisions are listed in `ARCHITECTURE.md` §11. Each ADR has Status, Date, Conte
 | [021](021-constraints-gate-api-health.md) | The frozen G0 `api-health` check starts the API with the mock upstream, as `make api` does (gate amendment, CONSTRAINTS §4) | Accepted (5 Dec 2026) | 5 Dec 2026 |
 | [022](022-constraints-gate-g1-conflicts.md) | Three frozen gate checks amended so that G1 can pass them: `content-extracted`, `forbidden-code`, `domain-coverage` (CONSTRAINTS §4) | Accepted (5 Dec 2026) | 5 Dec 2026 |
 | [023](023-constraints-prayer-parity-wording.md) | The prayer-time parity row in CONSTRAINTS.md reworded to say what the restated test checks; no number changes (CONSTRAINTS §4) | Accepted (9 Dec 2026) | 9 Dec 2026 |
-| [024](024-constraints-gate-g2-tracker-columns.md) | The frozen G2 `components-80` check reads Code, Preview and Test, not Proto (gate amendment, CONSTRAINTS §4) | Proposed | 14 Dec 2026 |
+| [024](024-constraints-gate-g2-tracker-columns.md) | The frozen G2 `components-80` check reads Code, Preview and Test, not Proto (gate amendment, CONSTRAINTS §4) | Accepted (14 Dec 2026) | 14 Dec 2026 |
