@@ -86,7 +86,6 @@ struct QiblahMiniCardTests {
         #expect(opened == 1)
     }
 
-
     @Test("A11Y-3 the card is one button: its label carries the numbers, its hint is the action, nothing is read twice")
     func accessibility() {
         let attachments = ViewReflection.attachments(in: card())
@@ -105,7 +104,7 @@ struct QiblahMiniCardTests {
 
     @Test("A11Y-7 Voice Control and Full Keyboard Access can say what the button shows: Open the compass")
     func inputLabels() {
-        // SwiftUI stores input labels as an optional array of `Text` under this entry; the hint is the non-optional one.
+        // SwiftUI stores input labels as an optional array of `Text` under this entry; the hint is not optional.
         func strings(in node: Any) -> [String] {
             if let string = node as? String { return [string] }
             return Mirror(reflecting: node).children.flatMap { strings(in: $0.value) }

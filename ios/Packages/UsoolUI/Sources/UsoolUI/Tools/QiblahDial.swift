@@ -226,8 +226,8 @@ public struct QiblahDial: View {
 
     private var pill: some View {
         UsoolText(
-            verbatim: statusString(locale: locale), style: .bodyL, weight: .extrabold, color: Self.pillTextColor(status),
-            alignment: .center
+            verbatim: statusString(locale: locale), style: .bodyL, weight: .extrabold,
+            color: Self.pillTextColor(status), alignment: .center
         )
         .padding(.horizontal, UsoolSpace.scale[8])
         .padding(.vertical, UsoolSpace.scale[4])
