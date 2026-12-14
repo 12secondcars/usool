@@ -42,6 +42,7 @@ public struct ComponentCatalog: View {
         case segmentedProgress = "SegmentedProgress"
         case chip = "Chip"
         case optionCard = "OptionCard"
+        case textArea = "TextArea"
 
         var id: String { rawValue }
     }
@@ -135,6 +136,7 @@ private struct CatalogPageView: View {
         case .segmentedProgress: SegmentedProgressCatalogPage()
         case .chip: ChipCatalogPage()
         case .optionCard: OptionCardCatalogPage()
+        case .textArea: TextAreaCatalogPage()
         }
     }
 }

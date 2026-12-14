@@ -53,4 +53,18 @@ struct OptionCardCatalogPage: View {
         OptionCard(label: "A label with no sub-label", subLabel: nil, isSelected: false, action: {})
     }
 }
+
+struct TextAreaCatalogPage: View {
+    @State private var text = ""
+    @State private var filled = "To pray with my family and understand what I am saying."
+
+    var body: some View {
+        TextArea(
+            label: "Why are you learning this?", placeholder: "In your own words. This stays on your phone.",
+            text: $text
+        )
+        TextArea(label: "Filled in", placeholder: "In your own words.", text: $filled)
+        TextArea(label: "Not editable", placeholder: "In your own words.", text: .constant(""), isEnabled: false)
+    }
+}
 #endif
