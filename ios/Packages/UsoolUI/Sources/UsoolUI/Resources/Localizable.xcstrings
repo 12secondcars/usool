@@ -76,7 +76,16 @@
     },
     "All %lld questions answered" : {
       "extractionState" : "manual",
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "All %lld questions answered" } } }
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld question answered" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "All %lld questions answered" } }
+            }
+          }
+        }
+      }
     },
     "Reflect" : {
       "extractionState" : "manual",
