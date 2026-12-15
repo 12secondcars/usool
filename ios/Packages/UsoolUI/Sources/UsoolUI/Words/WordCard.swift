@@ -4,9 +4,15 @@ import UsoolDesign
 /// One Arabic term from the Words list: its transliteration and English ("Shahadah · The testimony of faith"), the
 /// Arabic, and the definition. Values in, nothing fetched; every string is passed in from the content.
 ///
-/// `isHighlighted` is the state a lesson's word link lands on: the card is tinted green and its border is 2 pt, not
-/// 1 pt, so colour is not the only signal, and VoiceOver hears "selected" (the `isSelected` trait), which is what a
-/// row the user was taken to is in a list. The screen scrolls to the card; this view only draws the state.
+/// It is a row, not a card: the prototype lists the words as rows of one bordered container with a hairline between
+/// them, so this draws the row only, with its own 12 pt above and below, no border, radius or fill, and
+/// `BorderedList` draws the container and the hairlines. The screen supplies the rows, so it keeps its lazy stack and
+/// its scroll ids.
+///
+/// `isHighlighted` is the state a lesson's word link lands on: the row is tinted green across the list and has a 2 pt
+/// border inside it (clipped to the list's rounded shape where the row is first or last), so colour is not the only
+/// signal, and VoiceOver hears "selected" (the `isSelected` trait), which is what a row the user was taken to is in a
+/// list. The screen scrolls to the row; this view only draws the state.
 ///
 /// Layout: the title and the Arabic share a baseline, the Arabic at the trailing end, as in the prototype. From the
 /// accessibility text sizes the Arabic goes on its own line under the title, because the title needs the width.
@@ -24,6 +30,7 @@ public struct WordCard: View {
     private let isHighlighted: Bool
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.borderedListInset) private var listInset
 
     /// - Parameters:
     ///   - transliteration: the word in Latin letters ("Shahadah"), from the content.
@@ -41,9 +48,9 @@ public struct WordCard: View {
         self.isHighlighted = isHighlighted
     }
 
-    static var borderWidth: CGFloat { 1 }
+    /// The row's own 12 pt above and below; the list adds none.
+    static var verticalPadding: CGFloat { UsoolSpace.scale[6] }
     static var highlightedBorderWidth: CGFloat { 2 }
-    static var cornerRadius: CGFloat { CardVariant.standard.cornerRadius }
 
     /// The Arabic goes under the title from the accessibility sizes.
     static func stacksArabic(for size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
@@ -83,35 +90,44 @@ public struct WordCard: View {
         }
     }
 
+    /// The tint of a highlighted row, reaching the list's edges over its inset. The list clips it to its rounded shape.
+    private var highlight: some View {
+        Rectangle().fill(UsoolColor.Surface.greenTint).padding(.horizontal, -listInset)
+    }
+
+    /// The 2 pt border of a highlighted row, inside the list's edges.
+    private var highlightBorder: some View {
+        Rectangle()
+            .strokeBorder(UsoolColor.Green.s700, lineWidth: Self.highlightedBorderWidth)
+            .padding(.horizontal, -listInset)
+    }
+
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
         VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
             titleAndArabic
             UsoolText(verbatim: definition, style: .caption, color: UsoolColor.Text.secondary)
         }
-        .padding(.horizontal, UsoolSpace.scale[7])
-        .padding(.vertical, UsoolSpace.scale[6])
+        .padding(.vertical, Self.verticalPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(shape.fill(isHighlighted ? UsoolColor.Surface.greenTint : UsoolColor.Surface.card))
-        .overlay(
-            shape.strokeBorder(
-                isHighlighted ? UsoolColor.Green.s700 : UsoolColor.Border.default,
-                lineWidth: isHighlighted ? Self.highlightedBorderWidth : Self.borderWidth
-            )
-        )
+        .background { if isHighlighted { highlight } }
+        .overlay { if isHighlighted { highlightBorder } }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isHighlighted ? .isSelected : [])
     }
 }
 
 #if DEBUG
-private func wordPreview(_ word: PreviewWord, isHighlighted: Bool = false) -> some View {
+private func wordRow(_ word: PreviewWord, isHighlighted: Bool = false) -> WordCard {
     WordCard(
         transliteration: word.transliteration, english: word.english, arabic: word.arabic,
         definition: word.definition, isHighlighted: isHighlighted
     )
-    .padding(UsoolSpace.scale[10])
-    .background(UsoolColor.Surface.canvas)
+}
+
+private func wordPreview(_ word: PreviewWord, isHighlighted: Bool = false) -> some View {
+    BorderedList(inset: BorderedListInset.wordsAndNames) { wordRow(word, isHighlighted: isHighlighted) }
+        .padding(UsoolSpace.scale[10])
+        .background(UsoolColor.Surface.canvas)
 }
 
 #Preview("Short") { wordPreview(PreviewSamples.secondWord) }
@@ -121,6 +137,16 @@ private func wordPreview(_ word: PreviewWord, isHighlighted: Bool = false) -> so
 #Preview("Longest transliteration") { wordPreview(PreviewSamples.longestTransliterationWord) }
 
 #Preview("Highlighted") { wordPreview(PreviewSamples.firstWord, isHighlighted: true) }
+
+#Preview("Three in a list, the second highlighted") {
+    BorderedList(inset: BorderedListInset.wordsAndNames) {
+        wordRow(PreviewSamples.secondWord)
+        wordRow(PreviewSamples.firstWord, isHighlighted: true)
+        wordRow(PreviewSamples.longestTransliterationWord)
+    }
+    .padding(UsoolSpace.scale[10])
+    .background(UsoolColor.Surface.canvas)
+}
 
 #Preview("AX3") { ScrollView { wordPreview(PreviewSamples.firstWord) }.dynamicTypeSize(.accessibility3) }
 

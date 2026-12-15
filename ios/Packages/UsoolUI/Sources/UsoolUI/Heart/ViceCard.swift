@@ -6,7 +6,7 @@ import UsoolDesign
 /// ("Remedy:") and its text included; the view has no copy of its own and fetches nothing.
 ///
 /// It is a row, not a card: the prototype lists the vices as rows of one bordered container with a rule between them,
-/// so this draws the row only, with its own 12 pt above and below, and `HeartEntryList` draws the container and the
+/// so this draws the row only, with its own 12 pt above and below, and `BorderedList` draws the container and the
 /// rules. The panel's heading is bold and the text follows it on the same wrapping paragraph, as in the prototype; the
 /// words "Remedy:" say what the panel is, so the green tint is never the only signal.
 ///
@@ -73,19 +73,19 @@ private func viceRow(_ vice: PreviewVice) -> ViceCard {
 }
 
 #Preview("Without a term") {
-    HeartEntryList { viceRow(PreviewSamples.firstVice) }
+    BorderedList(inset: BorderedListInset.heart) { viceRow(PreviewSamples.firstVice) }
         .padding(20)
         .background(UsoolColor.Surface.canvas)
 }
 
 #Preview("With a term") {
-    HeartEntryList { viceRow(PreviewSamples.secondVice) }
+    BorderedList(inset: BorderedListInset.heart) { viceRow(PreviewSamples.secondVice) }
         .padding(20)
         .background(UsoolColor.Surface.canvas)
 }
 
 #Preview("Two in a list") {
-    HeartEntryList {
+    BorderedList(inset: BorderedListInset.heart) {
         viceRow(PreviewSamples.firstVice)
         viceRow(PreviewSamples.secondVice)
     }
@@ -94,14 +94,14 @@ private func viceRow(_ vice: PreviewVice) -> ViceCard {
 }
 
 #Preview("Longest name") {
-    HeartEntryList { viceRow(PreviewSamples.longestNameVice) }
+    BorderedList(inset: BorderedListInset.heart) { viceRow(PreviewSamples.longestNameVice) }
         .padding(20)
         .background(UsoolColor.Surface.canvas)
 }
 
 #Preview("AX3") {
     ScrollView {
-        HeartEntryList { viceRow(PreviewSamples.secondVice) }
+        BorderedList(inset: BorderedListInset.heart) { viceRow(PreviewSamples.secondVice) }
             .padding(20)
     }
     .background(UsoolColor.Surface.canvas)
@@ -110,7 +110,7 @@ private func viceRow(_ vice: PreviewVice) -> ViceCard {
 
 #Preview("AX5") {
     ScrollView {
-        HeartEntryList { viceRow(PreviewSamples.longestNameVice) }
+        BorderedList(inset: BorderedListInset.heart) { viceRow(PreviewSamples.longestNameVice) }
             .padding(20)
     }
     .background(UsoolColor.Surface.canvas)

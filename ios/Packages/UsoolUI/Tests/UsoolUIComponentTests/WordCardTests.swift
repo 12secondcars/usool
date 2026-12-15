@@ -16,33 +16,50 @@ struct WordCardTests {
         )
     }
 
+    /// The row where the frame draws it: in the one bordered list.
+    private func list(_ word: PreviewWord, isHighlighted: Bool = false) -> some View {
+        BorderedList(inset: BorderedListInset.wordsAndNames) { card(word, isHighlighted: isHighlighted) }
+    }
+
     private let sizes: [SnapshotTextSize] = [.standard, .ax3, .ax5]
     private let phones: [SnapshotDevice] = [.iPhone17, .iPhoneSE]
 
     @Test func shortWord() {
         assertSnapshot(
-            of: card(Samples.secondWord).padding(20), name: "wordcard_short", sizes: sizes, devices: phones
+            of: list(Samples.secondWord).padding(20), name: "wordcard_short", sizes: sizes, devices: phones
         )
     }
 
     @Test func longestDefinition() {
         assertSnapshot(
-            of: card(Samples.longestDefinitionWord).padding(20), name: "wordcard_longdef", sizes: sizes,
+            of: list(Samples.longestDefinitionWord).padding(20), name: "wordcard_longdef", sizes: sizes,
             devices: phones
         )
     }
 
     @Test func longestTransliteration() {
         assertSnapshot(
-            of: card(Samples.longestTransliterationWord).padding(20), name: "wordcard_longtranslit", sizes: sizes,
+            of: list(Samples.longestTransliterationWord).padding(20), name: "wordcard_longtranslit", sizes: sizes,
             devices: phones
         )
     }
 
     @Test func highlighted() {
         assertSnapshot(
-            of: card(Samples.firstWord, isHighlighted: true).padding(20), name: "wordcard_highlighted", sizes: sizes,
+            of: list(Samples.firstWord, isHighlighted: true).padding(20), name: "wordcard_highlighted", sizes: sizes,
             devices: phones
+        )
+    }
+
+    @Test func threeInAListTheSecondHighlighted() {
+        // Three rows at AX5 are taller than the renderer can draw: the AX5 pictures are the single rows above.
+        assertSnapshot(
+            of: BorderedList(inset: BorderedListInset.wordsAndNames) {
+                card(Samples.secondWord)
+                card(Samples.firstWord, isHighlighted: true)
+                card(Samples.longestTransliterationWord)
+            }.padding(20),
+            name: "wordcard_list", sizes: [.standard, .ax3], devices: phones
         )
     }
 
@@ -86,11 +103,11 @@ struct WordCardTests {
         })
     }
 
-    @Test("A11Y-6 the highlight is not colour only: its border is heavier than the plain card's")
-    func highlightHasAHeavierBorder() {
+    @Test("A11Y-6 the highlight is not colour only: a plain row draws no border and a highlighted one a 2 pt border")
+    func highlightHasABorder() {
         // `ViewReflection` does not enter an overlay's content, so look inside each overlay modifier for stroke styles.
         func strokes(in node: Any, _ depth: Int = 0) -> [CGFloat] {
-            guard depth < 12 else { return [] }
+            guard depth < 14 else { return [] }
             if let style = node as? StrokeStyle { return [style.lineWidth] }
             return Mirror(reflecting: node).children.flatMap { strokes(in: $0.value, depth + 1) }
         }
@@ -101,9 +118,9 @@ struct WordCardTests {
             }
             return found
         }
-        #expect(widths(card(Samples.firstWord)) == [WordCard.borderWidth])
+        #expect(widths(card(Samples.firstWord)).isEmpty)
         #expect(widths(card(Samples.firstWord, isHighlighted: true)) == [WordCard.highlightedBorderWidth])
-        #expect(WordCard.highlightedBorderWidth > WordCard.borderWidth)
+        #expect(WordCard.highlightedBorderWidth == 2)
     }
 
     @Test("G2-13 the Arabic goes under the title from the accessibility sizes")

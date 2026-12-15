@@ -26,7 +26,7 @@ struct ViceCardCatalogPage: View {
     }
 
     var body: some View {
-        HeartEntryList {
+        BorderedList(inset: BorderedListInset.heart) {
             row(PreviewSamples.firstVice)
             row(PreviewSamples.secondVice)
             row(PreviewSamples.longestNameVice)
@@ -40,7 +40,7 @@ struct VirtueCardCatalogPage: View {
     }
 
     var body: some View {
-        HeartEntryList {
+        BorderedList(inset: BorderedListInset.heart) {
             row(PreviewSamples.firstVirtue)
             row(PreviewSamples.secondVirtue)
             row(PreviewSamples.longestNameVirtue)

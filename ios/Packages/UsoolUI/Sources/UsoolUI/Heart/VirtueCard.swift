@@ -5,7 +5,7 @@ import UsoolDesign
 /// description. Every word is an input, from the content; the view has no copy of its own and fetches nothing.
 ///
 /// It is a row, not a card: the prototype lists the virtues as rows of one bordered container with a rule between
-/// them, so this draws the row only, with its own 12 pt above and below, and `HeartEntryList` draws the container and
+/// them, so this draws the row only, with its own 12 pt above and below, and `BorderedList` draws the container and
 /// the rules. The description goes through the lesson-text parser, so the content's `**bold**` runs (the four
 /// conditions of repentance) show as bold and the markers never show.
 ///
@@ -46,13 +46,13 @@ private func virtueRow(_ virtue: PreviewVirtue) -> VirtueCard {
 }
 
 #Preview("With a term") {
-    HeartEntryList { virtueRow(PreviewSamples.secondVirtue) }
+    BorderedList(inset: BorderedListInset.heart) { virtueRow(PreviewSamples.secondVirtue) }
         .padding(20)
         .background(UsoolColor.Surface.canvas)
 }
 
 #Preview("Three in a list") {
-    HeartEntryList {
+    BorderedList(inset: BorderedListInset.heart) {
         virtueRow(PreviewSamples.firstVirtue)
         virtueRow(PreviewSamples.secondVirtue)
         virtueRow(PreviewSamples.longestNameVirtue)
@@ -62,14 +62,14 @@ private func virtueRow(_ virtue: PreviewVirtue) -> VirtueCard {
 }
 
 #Preview("Longest description") {
-    HeartEntryList { virtueRow(PreviewSamples.longestVirtue) }
+    BorderedList(inset: BorderedListInset.heart) { virtueRow(PreviewSamples.longestVirtue) }
         .padding(20)
         .background(UsoolColor.Surface.canvas)
 }
 
 #Preview("AX3") {
     ScrollView {
-        HeartEntryList {
+        BorderedList(inset: BorderedListInset.heart) {
             virtueRow(PreviewSamples.firstVirtue)
             virtueRow(PreviewSamples.longestNameVirtue)
         }
@@ -81,7 +81,7 @@ private func virtueRow(_ virtue: PreviewVirtue) -> VirtueCard {
 
 #Preview("AX5") {
     ScrollView {
-        HeartEntryList {
+        BorderedList(inset: BorderedListInset.heart) {
             virtueRow(PreviewSamples.firstVirtue)
             virtueRow(PreviewSamples.longestNameVirtue)
         }

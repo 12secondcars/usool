@@ -16,7 +16,7 @@ struct ViceCardTests {
     }
 
     private func list(_ vices: [PreviewVice]) -> some View {
-        HeartEntryList {
+        BorderedList(inset: BorderedListInset.heart) {
             ForEach(Array(vices.enumerated()), id: \.offset) { row($0.element) }
         }
     }
@@ -24,7 +24,7 @@ struct ViceCardTests {
     private let sizes: [SnapshotTextSize] = [.standard, .ax3, .ax5]
     private let phones: [SnapshotDevice] = [.iPhone17, .iPhoneSE]
 
-    private static func rowWidth(phone: CGFloat) -> CGFloat { phone - 2 * 20 - 2 * HeartEntryList<EmptyView>.inset }
+    private static func rowWidth(phone: CGFloat) -> CGFloat { phone - 2 * 20 - 2 * BorderedListInset.heart }
 
     // MARK: Snapshots
 
@@ -173,7 +173,7 @@ struct ViceCardTests {
                 description: Samples.firstVirtue.description
             ), width: width
         ).height
-        let both = HeartEntryList {
+        let both = BorderedList(inset: BorderedListInset.heart) {
             row(Samples.secondVice)
             VirtueCard(
                 name: Samples.firstVirtue.name, gloss: Samples.firstVirtue.gloss,

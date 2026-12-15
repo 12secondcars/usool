@@ -16,25 +16,42 @@ struct NameCardTests {
         )
     }
 
+    /// The row where the frame draws it: in the one bordered list.
+    private func list(_ name: PreviewName) -> some View {
+        BorderedList(inset: BorderedListInset.wordsAndNames) { card(name) }
+    }
+
     private let sizes: [SnapshotTextSize] = [.standard, .ax3, .ax5]
     private let phones: [SnapshotDevice] = [.iPhone17, .iPhoneSE]
 
     @Test func first() {
-        assertSnapshot(of: card(Samples.firstName).padding(20), name: "namecard_first", sizes: sizes, devices: phones)
+        assertSnapshot(of: list(Samples.firstName).padding(20), name: "namecard_first", sizes: sizes, devices: phones)
     }
 
     @Test func third() {
-        assertSnapshot(of: card(Samples.thirdName).padding(20), name: "namecard_third", sizes: sizes, devices: phones)
+        assertSnapshot(of: list(Samples.thirdName).padding(20), name: "namecard_third", sizes: sizes, devices: phones)
     }
 
     @Test func lastWithATwoDigitNumber() {
-        assertSnapshot(of: card(Samples.lastName).padding(20), name: "namecard_last", sizes: sizes, devices: phones)
+        assertSnapshot(of: list(Samples.lastName).padding(20), name: "namecard_last", sizes: sizes, devices: phones)
     }
 
     @Test func longestTransliteration() {
         assertSnapshot(
-            of: card(Samples.longestTransliterationName).padding(20), name: "namecard_longtranslit", sizes: sizes,
+            of: list(Samples.longestTransliterationName).padding(20), name: "namecard_longtranslit", sizes: sizes,
             devices: phones
+        )
+    }
+
+    @Test func threeInAList() {
+        // Three rows at AX5 are taller than the renderer can draw: the AX5 pictures are the single rows above.
+        assertSnapshot(
+            of: BorderedList(inset: BorderedListInset.wordsAndNames) {
+                card(Samples.firstName)
+                card(Samples.thirdName)
+                card(Samples.lastName)
+            }.padding(20),
+            name: "namecard_list", sizes: [.standard, .ax3], devices: phones
         )
     }
 

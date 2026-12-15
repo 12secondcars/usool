@@ -16,7 +16,7 @@ struct VirtueCardTests {
     private var sampled: [PreviewVirtue] { [Samples.firstVirtue, Samples.secondVirtue, Samples.longestNameVirtue] }
 
     private func list(_ virtues: [PreviewVirtue]) -> some View {
-        HeartEntryList {
+        BorderedList(inset: BorderedListInset.heart) {
             ForEach(Array(virtues.enumerated()), id: \.offset) { row($0.element) }
         }
     }
@@ -25,7 +25,7 @@ struct VirtueCardTests {
     private let phones: [SnapshotDevice] = [.iPhone17, .iPhoneSE]
 
     /// The width the rows have inside the list on a phone: 20 pt of screen margin each side, then the list's padding.
-    private static func rowWidth(phone: CGFloat) -> CGFloat { phone - 2 * 20 - 2 * HeartEntryList<EmptyView>.inset }
+    private static func rowWidth(phone: CGFloat) -> CGFloat { phone - 2 * 20 - 2 * BorderedListInset.heart }
 
     // MARK: Snapshots
 
@@ -178,9 +178,9 @@ struct VirtueCardTests {
 
     @Test("the list is inset 16 pt at the sides and draws the standard card's surface, border and radius")
     func listChrome() {
-        #expect(HeartEntryList<EmptyView>.inset == UsoolSpace.scale[8])
-        #expect(HeartEntryList<EmptyView>.cornerRadius == CardVariant.standard.cornerRadius)
-        #expect(HeartEntryList<EmptyView>.cornerRadius == UsoolRadius.xl)
+        #expect(BorderedListInset.heart == UsoolSpace.scale[8])
+        #expect(BorderedList<EmptyView>.cornerRadius == CardVariant.standard.cornerRadius)
+        #expect(BorderedList<EmptyView>.cornerRadius == UsoolRadius.xl)
         #expect(CardVariant.standard.borderColor == UsoolColor.Border.default)
         #expect(CardVariant.standard.fill == UsoolColor.Surface.card)
         // The rows take the width inside the inset: a row's height at that width is what the list gives it.

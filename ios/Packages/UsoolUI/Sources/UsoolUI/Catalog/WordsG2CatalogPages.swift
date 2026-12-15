@@ -21,9 +21,11 @@ struct WordCardCatalogPage: View {
     }
 
     var body: some View {
-        card(PreviewSamples.secondWord)
-        card(PreviewSamples.longestDefinitionWord)
-        card(PreviewSamples.firstWord, isHighlighted: true)
+        BorderedList(inset: BorderedListInset.wordsAndNames) {
+            card(PreviewSamples.secondWord)
+            card(PreviewSamples.longestDefinitionWord)
+            card(PreviewSamples.firstWord, isHighlighted: true)
+        }
     }
 }
 
@@ -46,9 +48,11 @@ struct NameCardCatalogPage: View {
     }
 
     var body: some View {
-        card(PreviewSamples.firstName)
-        card(PreviewSamples.lastName)
-        card(PreviewSamples.longestTransliterationName)
+        BorderedList(inset: BorderedListInset.wordsAndNames) {
+            card(PreviewSamples.firstName)
+            card(PreviewSamples.lastName)
+            card(PreviewSamples.longestTransliterationName)
+        }
     }
 }
 #endif

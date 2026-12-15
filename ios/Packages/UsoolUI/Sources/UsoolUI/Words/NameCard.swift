@@ -2,9 +2,11 @@ import SwiftUI
 import UsoolDesign
 
 /// One row of the list of the 99 Names: its number in a green badge, the transliteration with the Arabic at the
-/// trailing end, the English, and the meaning. The component is the row only. The list of 99, and the laziness that
-/// keeps it cheap to scroll, belong to the screen (G3): this view has no `GeometryReader`, measures nothing per row,
-/// and does the same work whatever its position. The number is an input (the row does not know where it is).
+/// trailing end, the English, and the meaning. The component is the row only: it has its own 12 pt above and below and
+/// no border, radius or fill, because the prototype draws the Names as rows of one bordered container with a hairline
+/// between them, and `BorderedList` draws that. The list of 99, and the laziness that keeps it cheap to scroll, belong
+/// to the screen (G3): this view has no `GeometryReader`, measures nothing per row, and does the same work whatever
+/// its position. The number is an input (the row does not know where it is).
 ///
 /// Values in, nothing fetched; every string is passed in from the content. The Arabic goes through `ArabicText`.
 ///
@@ -104,15 +106,14 @@ public struct NameCard: View {
     }
 
     public var body: some View {
-        let shape = RoundedRectangle(cornerRadius: NameCardMetrics.cornerRadius, style: .continuous)
         layout
-        .padding(.horizontal, UsoolSpace.scale[7])
-        .padding(.vertical, UsoolSpace.scale[6])
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(shape.fill(UsoolColor.Surface.card))
-        .overlay(shape.strokeBorder(UsoolColor.Border.default, lineWidth: 1))
-        .accessibilityElement(children: .combine)
+            .padding(.vertical, Self.verticalPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
     }
+
+    /// The row's own 12 pt above and below; the list adds none.
+    static var verticalPadding: CGFloat { UsoolSpace.scale[6] }
 }
 
 /// Where the row's numbers live, from the prototype's `Names.dc.html`.
@@ -120,22 +121,35 @@ enum NameCardMetrics {
     /// The prototype's 30 pt badge; it grows with the text.
     static let badgeSize: CGFloat = 30
     static var badgePadding: CGFloat { UsoolSpace.scale[2] }
-    static var cornerRadius: CGFloat { CardVariant.standard.cornerRadius }
 }
 
 #if DEBUG
-private func namePreview(_ name: PreviewName) -> some View {
+private func nameRow(_ name: PreviewName) -> NameCard {
     NameCard(
         number: name.number, transliteration: name.transliteration, arabic: name.arabic, english: name.english,
         meaning: name.meaning
     )
-    .padding(UsoolSpace.scale[10])
-    .background(UsoolColor.Surface.canvas)
+}
+
+private func namePreview(_ name: PreviewName) -> some View {
+    BorderedList(inset: BorderedListInset.wordsAndNames) { nameRow(name) }
+        .padding(UsoolSpace.scale[10])
+        .background(UsoolColor.Surface.canvas)
 }
 
 #Preview("First") { namePreview(PreviewSamples.firstName) }
 
 #Preview("Third") { namePreview(PreviewSamples.thirdName) }
+
+#Preview("Three in a list") {
+    BorderedList(inset: BorderedListInset.wordsAndNames) {
+        nameRow(PreviewSamples.firstName)
+        nameRow(PreviewSamples.thirdName)
+        nameRow(PreviewSamples.lastName)
+    }
+    .padding(UsoolSpace.scale[10])
+    .background(UsoolColor.Surface.canvas)
+}
 
 #Preview("Last, 99") { namePreview(PreviewSamples.lastName) }
 
