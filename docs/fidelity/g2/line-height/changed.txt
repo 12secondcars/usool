@@ -18,7 +18,12 @@ LessonCompleteToast 2 (line height), OptionCard 2 (disabled_by_ancestor_ax3: lin
 lesson_3.3_opening_ax3 (step card stacking), TextArea 6 (line height, against the phase branch's baselines).
 No ArabicTextTests baseline differs from 1fccdb4.
 Moved by G2-47 (against the G2-42 head, 1be3413): usoolbutton_variants_ax3 (the black bands at the top and bottom are gone) and the reflect
-card's unlocked pair, replaced by an empty pair and a filled pair (6 files: 1 changed, 2 removed, 4 new). Nothing else moved.
+card's unlocked pair, replaced by an empty pair and a filled pair (6 files: 1 changed, 2 removed, 4 new).
+Moved by G2-53 (against the G2-47 head, 4d3d67d): the four reflect card note-field files (reflectcard_empty_default, reflectcard_empty_ax3,
+reflectcard_filled_default, reflectcard_filled_ax3), because the note field is now drawn by a static face with the real field's metrics.
+At 4d3d67d each was the yellow "unavailable" block that ImageRenderer draws for the UIKit-hosted TextField, and the empty and filled files
+were byte-identical (the same blob, 11b8db3 at default and 2ad7d3b at AX3). The other 5 ReflectCardTests baselines were re-run in record mode
+and are byte-identical. Nothing else moved; the totals above are unchanged (the four files were already counted as new).
 
 == ArabicTextTests: 0 changed, 8 unchanged
   unchanged arabictext_centered_default.png
@@ -316,12 +321,12 @@ card's unlocked pair, replaced by an empty pair and a filled pair (6 files: 1 ch
   changed   reflectcard_locked_default.png                       line height
   changed   reflectcard_prompt_ax3.png                           line height
   changed   reflectcard_prompt_default.png                       line height
-  removed   reflectcard_unlocked_ax3.png                         G2-47: the test shows one card per snapshot (two stacked note fields are one pixel short at AX3 on iOS)
+  removed   reflectcard_unlocked_ax3.png                         G2-47: the test shows one card per snapshot (two stacked cards were one device pixel short at AX3 under ImageRenderer; with the G2-53 static face they are covered, and ReflectCardTests checks it)
   removed   reflectcard_unlocked_default.png                     G2-47: same
-  new       reflectcard_empty_ax3.png                            G2-47, line height
-  new       reflectcard_empty_default.png                        G2-47, line height
-  new       reflectcard_filled_ax3.png                           G2-47, line height
-  new       reflectcard_filled_default.png                       G2-47, line height
+  new       reflectcard_empty_ax3.png                            G2-47, line height; G2-53: static face for the note field (was the yellow block)
+  new       reflectcard_empty_default.png                        G2-47, line height; G2-53: static face for the note field (was the yellow block)
+  new       reflectcard_filled_ax3.png                           G2-47, line height; G2-53: static face for the note field (was the yellow block)
+  new       reflectcard_filled_default.png                       G2-47, line height; G2-53: static face for the note field (was the yellow block)
 
 == SchoolDiffCardTests: 11 changed, 0 unchanged
   changed   schooldiff_hanafi_ax3.png                            line height
