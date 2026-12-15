@@ -176,10 +176,12 @@ struct HeartStateCardTests {
     @Test("A11Y-3 expanded is not colour: the explanation and the phrase appear, in reading order, after the header")
     func expandedIsShapeNotColour() {
         var order: [String] = []
+        var insidePanel = false
         ViewReflection.walk(card(Samples.firstState, isSelected: true), hidden: false) { node, _ in
             if node is HeartStateHeaderContent { order.append("header") }
-            if node is UsoolText { order.append("text") }
-            if node is ArabicPanel { order.append("panel") }
+            if node is ArabicPanel { order.append("panel"); insidePanel = true }
+            // The panel's own lines are drawn inside it: they are the panel's stop, not the card's.
+            if node is UsoolText, !insidePanel { order.append("text") }
         }
         #expect(order.first == "header")
         #expect(order.last == "panel")
@@ -241,7 +243,7 @@ struct HeartStateCardTests {
                     of: ArabicPanel(
                         parts: ArabicPanel.parts(hasTransliteration: true, isArabicVisible: true),
                         arabic: Samples.firstState.arabic, transliteration: Samples.firstState.transliteration,
-                        english: Samples.firstState.english, arabicStyle: .s, onReveal: {}
+                        english: Samples.firstState.english, arabicStyle: .s, layout: .compact, onReveal: {}
                     ), width: inner, textSize: textSize
                 ).height
                 expected += explanation + panel + 2 * HeartStateCard.spacing

@@ -10,7 +10,9 @@ import UsoolDesign
 /// expands it, so a selected card shows the explanation and the phrase and a card that is not selected shows only the
 /// when and the response. Saving the check-in is the screen's business, not the card's.
 ///
-/// The phrase is the shared phrase panel (as `PrayerStep` embeds it), not a card inside this card.
+/// The phrase is the shared phrase panel in its compact variant (`ArabicPanel` with `.compact`): the green tint panel
+/// of `Heart.dc.html` lines 35 to 37 with the Arabic beside the transliteration and the meaning, not a card inside this
+/// card. From the accessibility text sizes the row stacks.
 ///
 /// VoiceOver: the header is one button, "When you obey, Awareness of God's favor", with the selected trait when it is
 /// selected (the state is not colour: the card also expands). Expanding adds the explanation, then the phrase in
@@ -73,7 +75,7 @@ public struct HeartStateCard: View {
                     ArabicPanel(
                         parts: ArabicPanel.parts(hasTransliteration: true, isArabicVisible: isArabicVisible),
                         arabic: arabic, transliteration: transliteration, english: english, arabicStyle: .s,
-                        onReveal: { isRevealed = true }
+                        layout: .compact, onReveal: { isRevealed = true }
                     )
                 }
             }
