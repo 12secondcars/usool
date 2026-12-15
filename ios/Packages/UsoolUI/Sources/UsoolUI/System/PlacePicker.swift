@@ -1,6 +1,20 @@
 import SwiftUI
 import UsoolDesign
 
+/// One city the search offers. The id is opaque: only the search provider can turn it back into a place, and the
+/// screen asks it to. A suggestion holds words to show and nothing else, so no coordinate can reach a view.
+public struct PlaceSuggestion: Identifiable, Hashable, Sendable {
+    public let id: String
+    public let title: String
+    public let subtitle: String
+
+    public init(id: String, title: String, subtitle: String) {
+        self.id = id
+        self.title = title
+        self.subtitle = subtitle
+    }
+}
+
 enum PlacePickerMetrics {
     static var sectionSpacing: CGFloat { UsoolSpace.scale[6] }
     static var rowSpacing: CGFloat { UsoolSpace.scale[4] }
@@ -8,9 +22,6 @@ enum PlacePickerMetrics {
     static var fieldMinimumHeight: CGFloat { 44 }
     static var borderWidth: CGFloat { 1 }
     static var textSpacing: CGFloat { UsoolSpace.scale[1] }
-    /// The least height of UIKit's text field (SwiftUI's `TextField`) when its text is one line. The stand-in
-    /// reserves it so its box is as tall as the real one (a test measures both at several text sizes).
-    static var textFieldMinimumHeight: CGFloat { 34 }
     static var indicatorSize: CGFloat { 20 }
     static var rowHorizontalPadding: CGFloat { UsoolSpace.scale[7] }
     static var rowVerticalPadding: CGFloat { UsoolSpace.scale[6] }
@@ -26,30 +37,35 @@ enum PlacePickerMetrics {
 }
 
 /// The box around the field, with the focus ring when it has focus. The live `TextField` and the snapshot's static
-/// text both sit in it, so their height cannot drift apart.
+/// text both sit in it, so their height cannot drift apart. A hidden one-line `Text` in the field's font reserves
+/// the line (as `TextArea`'s static field does), so the box is a line tall at every text size without a number.
+/// The focus ring is drawn outside the bounds, like every other component's, so the box has no inset for it.
 struct PlacePickerFieldChrome<Content: View>: View {
     let isFocused: Bool
     @ViewBuilder let content: Content
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: UsoolRadius.l, style: .continuous)
-        content
-            .font(UsoolFont.font(.bodyS))
-            .foregroundStyle(PlacePickerMetrics.fieldText)
-            .frame(minHeight: PlacePickerMetrics.textFieldMinimumHeight)
-            .padding(PlacePickerMetrics.fieldPadding)
-            .frame(maxWidth: .infinity, minHeight: PlacePickerMetrics.fieldMinimumHeight, alignment: .leading)
-            .background(shape.fill(PlacePickerMetrics.fieldFill))
-            .overlay(shape.strokeBorder(PlacePickerMetrics.fieldBorder, lineWidth: PlacePickerMetrics.borderWidth))
-            .overlay {
-                if isFocused {
-                    shape
-                        .stroke(UsoolColor.Ring.focus, lineWidth: FocusRing<RoundedRectangle>.lineWidth)
-                        .padding(-(FocusRing<RoundedRectangle>.offset + FocusRing<RoundedRectangle>.lineWidth / 2))
-                        .accessibilityHidden(true)
-                }
+        // The hidden line sets the box's height; the content (a `TextField`, or the stand-in's text) is laid over it,
+        // so the real field and its stand-in are exactly the same height.
+        Text(verbatim: " ")
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .hidden()
+            .overlay(alignment: .leading) { content }
+        .font(UsoolFont.font(.bodyS))
+        .foregroundStyle(PlacePickerMetrics.fieldText)
+        .padding(PlacePickerMetrics.fieldPadding)
+        .frame(maxWidth: .infinity, minHeight: PlacePickerMetrics.fieldMinimumHeight, alignment: .leading)
+        .background(shape.fill(PlacePickerMetrics.fieldFill))
+        .overlay(shape.strokeBorder(PlacePickerMetrics.fieldBorder, lineWidth: PlacePickerMetrics.borderWidth))
+        .overlay {
+            if isFocused {
+                shape
+                    .stroke(UsoolColor.Ring.focus, lineWidth: FocusRing<RoundedRectangle>.lineWidth)
+                    .padding(-(FocusRing<RoundedRectangle>.offset + FocusRing<RoundedRectangle>.lineWidth / 2))
+                    .accessibilityHidden(true)
             }
-            .padding(FocusRing<RoundedRectangle>.offset + FocusRing<RoundedRectangle>.lineWidth)
+        }
     }
 }
 
@@ -147,8 +163,9 @@ struct PlacePickerLayout<Field: View, RowView: View, Indicator: View, Failure: V
 }
 
 /// Search for a city when location is off: a text field and, under it, what the search found. The view is values in,
-/// closures out. It receives the typed text as a binding and the current `State` (a `PlaceSearch`, or anything else
-/// that decides it), shows the suggestions it is given (a title and a region each, never a coordinate) and reports
+/// closures out. It receives the typed text as a binding and the current `State` (the search model that decides it
+/// is a view model with data access, so it is built in `UsoolFeatures` in G3, not here), shows the suggestions it
+/// is given (a title and a region each, never a coordinate) and reports
 /// the one the person taps through `onSelect`. It searches nothing, imports no MapKit and keeps nothing; the typed
 /// text goes only where the screen sends it. Copy comes from the caller.
 public struct PlacePicker: View {

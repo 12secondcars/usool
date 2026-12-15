@@ -68,8 +68,9 @@ struct ToastLayout<ActionView: View>: View {
 /// kind it is, so colour is never the only signal.
 ///
 /// How long it stays is the screen's: the screen shows it, waits `Toast.undoLifetime` (five seconds for an Undo,
-/// Content Spec 7.4), and removes it, animating with `Toast.animation(reduceMotion:)`. The view holds no timer and
-/// no state; it reports the action and the dismissal through closures. Copy comes from the caller (Content Spec 7.4).
+/// PRD 6.3: "Undo snackbar for 5 s"), and removes it, animating with `Toast.animation(reduceMotion:)`. The view holds
+/// no timer and no state; it reports the action and the dismissal through closures. It announces its message when it
+/// appears and again if the message changes. Copy comes from the caller (Content Spec 7.4).
 public struct Toast: View {
     public enum Variant: CaseIterable, Sendable {
         case success, info
@@ -104,7 +105,7 @@ public struct Toast: View {
         }
     }
 
-    /// How long an Undo toast stays on screen (Content Spec 7.4, backlog G2-20). The screen waits this long; the
+    /// How long an Undo toast stays on screen (PRD 6.3: "Undo snackbar for 5 s"). The screen waits this long; the
     /// view does not.
     public static let undoLifetime: Duration = .seconds(5)
 
@@ -173,6 +174,7 @@ public struct Toast: View {
         }
         .transition(Self.entrance(reduceMotion: reduceMotion).transition)
         .onAppear { announce(text) }
+        .onChange(of: text) { _, newText in announce(newText) }
     }
 
     public var body: some View {

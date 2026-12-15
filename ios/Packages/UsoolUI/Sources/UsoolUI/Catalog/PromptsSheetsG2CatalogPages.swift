@@ -36,14 +36,8 @@ struct ConfirmSheetCatalogPage: View {
     }
 
     var body: some View {
-        UsoolButton(LocalizedStringKey(Samples.confirmResetTitle), variant: .secondary) { isPresented = true }
+        UsoolButton(LocalizedStringKey(Samples.settingsResetProgress), variant: .secondary) { isPresented = true }
             .confirmSheet(isPresented: $isPresented, sheet)
-        ConfirmSheetFace(
-            title: Samples.resource(Samples.confirmResetTitle),
-            message: Samples.resource(Samples.confirmResetMessage),
-            destructiveTitle: Samples.resource(Samples.confirmResetDestructive),
-            cancelTitle: Samples.resource(Samples.confirmCancel)
-        )
     }
 }
 
@@ -68,10 +62,6 @@ struct PermissionPromptCatalogPage: View {
             .notifications, title: Samples.permissionsNotificationsTitle,
             message: Samples.permissionsNotificationsBody, allow: Samples.permissionsNotificationsAllow,
             later: Samples.permissionsNotificationsLater
-        )
-        prompt(
-            .faceID, title: Samples.permissionsNotesLocked, message: Samples.permissionsFaceIDFooter,
-            allow: Samples.permissionsFaceIDLabel, later: Samples.permissionsNotificationsLater
         )
         prompt(
             .location, title: Samples.permissionsLocationTitle, message: Samples.permissionsLocationBody,

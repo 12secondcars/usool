@@ -31,15 +31,16 @@ struct PermissionPromptLayout<ActionsView: View>: View {
 /// when `notNowAction` runs. It receives words and shows them; it keeps no record of the choice. Copy comes from the
 /// caller (Content Spec 7.5).
 public struct PermissionPrompt: View {
-    /// What is being asked for. The compass is not here: it needs no permission on iOS (Content Spec 7.5).
+    /// What is being asked for. The compass is not here: it needs no permission on iOS (Content Spec 7.5). Face ID is
+    /// not here either: the system asks for it, when the Settings toggle is switched on, and there is no in-app
+    /// pre-prompt for it (Onboarding plan 2.2).
     public enum Kind: CaseIterable, Sendable {
-        case location, notifications, faceID
+        case location, notifications
 
         var symbol: String {
             switch self {
             case .location: "location"
             case .notifications: "bell"
-            case .faceID: "faceid"
             }
         }
     }
@@ -132,14 +133,6 @@ private var locationPrompt: PermissionPrompt {
     samplePrompt(
         .notifications, title: Samples.permissionsNotificationsTitle, message: Samples.permissionsNotificationsBody,
         allow: Samples.permissionsNotificationsAllow, later: Samples.permissionsNotificationsLater
-    )
-    .background(UsoolColor.Surface.canvas)
-}
-
-#Preview("Face ID") {
-    samplePrompt(
-        .faceID, title: Samples.permissionsNotesLocked, message: Samples.permissionsFaceIDFooter,
-        allow: Samples.permissionsFaceIDLabel, later: Samples.permissionsNotificationsLater
     )
     .background(UsoolColor.Surface.canvas)
 }

@@ -3,40 +3,6 @@ import Testing
 import UsoolDesign
 @testable import UsoolUI
 
-/// A suggester the test controls: it returns what it is told, throws when told to, or waits to be released, and it
-/// records every query it receives. It stands in for the MapKit adapter (G3, `UsoolPlatform`).
-actor MockPlaceSuggester: PlaceSuggesting {
-    enum Behaviour {
-        case answer([PlaceSuggestion])
-        case fail
-        case wait
-    }
-
-    private var behaviours: [String: Behaviour] = [:]
-    private var waiting: [String: CheckedContinuation<[PlaceSuggestion], Error>] = [:]
-    private(set) var queries: [String] = []
-
-    struct Failure: Error {}
-
-    func set(_ behaviour: Behaviour, for query: String) { behaviours[query] = behaviour }
-
-    func suggestions(for query: String) async throws -> [PlaceSuggestion] {
-        queries.append(query)
-        switch behaviours[query] ?? .answer([]) {
-        case .answer(let items): return items
-        case .fail: throw Failure()
-        case .wait:
-            return try await withCheckedThrowingContinuation { waiting[query] = $0 }
-        }
-    }
-
-    func release(_ query: String, with items: [PlaceSuggestion]) {
-        waiting.removeValue(forKey: query)?.resume(returning: items)
-    }
-
-    func waits(for query: String) -> Bool { waiting[query] != nil }
-}
-
 @MainActor
 @Suite("PlacePicker")
 struct PlacePickerTests {
@@ -122,22 +88,49 @@ struct PlacePickerTests {
         )
     }
 
+    // The field: one hidden line reserves its height, the box has no inset, and the stand-in matches the real field
+
+    private func fieldLayout<Field: View>(@ViewBuilder _ field: () -> Field) -> some View {
+        PlacePickerLayout(copy: Self.copy, state: PlacePicker.State.idle, rows: [EmptyView]()) {
+            field()
+        } indicator: { EmptyView() } failure: { EmptyView() }
+    }
+
     @Test func theStandInFieldIsAsTallAsTheRealOneAtDefaultAX3AndAX5() {
         for size in SnapshotTextSize.allCases {
-            let real = HostedSize.size(
-                of: PlacePickerLayout(copy: Self.copy, state: PlacePicker.State.idle, rows: [EmptyView]()) {
-                    PlacePickerField(label: "Choose a city", text: .constant(""), isEnabled: true)
-                } indicator: { EmptyView() } failure: { EmptyView() },
-                width: 402, textSize: size
-            ).height
-            let standIn = HostedSize.size(
-                of: PlacePickerLayout(copy: Self.copy, state: PlacePicker.State.idle, rows: [EmptyView]()) {
-                    PlacePickerStaticField(text: "", isEnabled: true)
-                } indicator: { EmptyView() } failure: { EmptyView() },
-                width: 402, textSize: size
-            ).height
-            #expect(abs(real - standIn) <= 1, "\(size): real \(real) pt, stand-in \(standIn) pt")
+            let real = fieldLayout { PlacePickerField(label: "Choose a city", text: .constant(""), isEnabled: true) }
+            let standIn = fieldLayout { PlacePickerStaticField(text: "", isEnabled: true) }
+            // Measure in a real window when the test host has one. Found on the iPhone 17 simulator: the test host has
+            // no window scene, so `sizeInWindow` returns nil and the (unwindowed) hosting controller is what measures.
+            let realSize = HostedSize.sizeInWindow(of: real, width: 402, textSize: size)
+            let standInSize = HostedSize.sizeInWindow(of: standIn, width: 402, textSize: size)
+            let (realHeight, standInHeight) = (
+                (realSize ?? HostedSize.size(of: real, width: 402, textSize: size)).height,
+                (standInSize ?? HostedSize.size(of: standIn, width: 402, textSize: size)).height
+            )
+            #expect(
+                abs(realHeight - standInHeight) <= 1, "\(size): real \(realHeight) pt, stand-in \(standInHeight) pt"
+            )
         }
+    }
+
+    @Test func theBoxIsOneReservedLineTallPlusItsPaddingWithNoInsetAndNoLiteralHeight() {
+        for size in SnapshotTextSize.allCases {
+            let line = HostedSize.size(
+                of: Text(verbatim: "X").font(UsoolFont.font(.bodyS)).fixedSize(), width: 402, textSize: size
+            ).height
+            let box = HostedSize.size(
+                of: PlacePickerFieldChrome(isFocused: false) { EmptyView() }, width: 402, textSize: size
+            ).height
+            let expected = max(PlacePickerMetrics.fieldMinimumHeight, line + 2 * PlacePickerMetrics.fieldPadding)
+            #expect(abs(box - expected) <= 1, "\(size): box \(box) pt, a line is \(line) pt, expected \(expected) pt")
+        }
+    }
+
+    @Test func theFocusRingChangesNothingAboutTheBoxItIsDrawnOutside() {
+        let plain = HostedSize.size(of: PlacePickerFieldChrome(isFocused: false) { Text(verbatim: "x") }, width: 300)
+        let focused = HostedSize.size(of: PlacePickerFieldChrome(isFocused: true) { Text(verbatim: "x") }, width: 300)
+        #expect(plain == focused)
     }
 
     // No word breaks in the middle
@@ -214,78 +207,13 @@ struct PlacePickerTests {
         #expect(ViewProbe(picker(state: .idle)).buttons.isEmpty)
     }
 
-    @Test func theSearchingIndicatorIsDecorativeAndTheStateHasNoButtons() {
+    @Test func theSearchingIndicatorIsWrappedInAnAttachmentThatIsHiddenFromVoiceOver() {
         let probe = ViewProbe(picker(state: .searching))
         #expect(probe.buttons.isEmpty)
         #expect(probe.typeNames.contains { $0.contains("ProgressView") })
-        #expect(probe.attachments.contains { $0.isHidden == true })
-    }
-
-    // The search behind the view: a protocol, a mock, no MapKit
-
-    @Test func anEmptyQueryIsIdleAndAsksNobody() async {
-        let mock = MockPlaceSuggester()
-        let search = PlaceSearch(suggester: mock)
-        await search.update(query: "   ")
-        #expect(search.state == .idle)
-        #expect(await mock.queries.isEmpty)
-    }
-
-    @Test func resultsNoResultsAndFailureMapToTheirStates() async {
-        let mock = MockPlaceSuggester()
-        await mock.set(.answer(Self.three), for: "abc")
-        await mock.set(.answer([]), for: "zzz")
-        await mock.set(.fail, for: "err")
-        let search = PlaceSearch(suggester: mock)
-        await search.update(query: "abc")
-        #expect(search.state == .results(Self.three))
-        await search.update(query: "zzz")
-        #expect(search.state == .noResults)
-        await search.update(query: "err")
-        #expect(search.state == .failed)
-        await search.update(query: "")
-        #expect(search.state == .idle)
-    }
-
-    @Test func theQueryIsTrimmedBeforeItIsSent() async {
-        let mock = MockPlaceSuggester()
-        let search = PlaceSearch(suggester: mock)
-        await search.update(query: "  Cit \n")
-        #expect(await mock.queries == ["Cit"])
-    }
-
-    @Test func aSlowEarlierAnswerNeverReplacesALaterQuery() async {
-        let mock = MockPlaceSuggester()
-        await mock.set(.wait, for: "slow")
-        await mock.set(.answer(Self.three), for: "fast")
-        let search = PlaceSearch(suggester: mock)
-        let first = Task { await search.update(query: "slow") }
-        while !(await mock.waits(for: "slow")) { await Task.yield() }
-        #expect(search.state == .searching)
-        await search.update(query: "fast")
-        #expect(search.state == .results(Self.three))
-        await mock.release("slow", with: [Self.suggestion(9)])
-        await first.value
-        #expect(search.state == .results(Self.three))
-    }
-
-    // Privacy: no system framework
-
-    @Test func theSourceImportsOnlySwiftUIAndUsoolDesign() throws {
-        let sources = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/UsoolUI/System", isDirectory: true)
-        let allowed: [String: Set<String>] = [
-            "PlacePicker.swift": ["SwiftUI", "UsoolDesign"],
-            "PlaceSearch.swift": ["Foundation", "Observation"],
-        ]
-        for (name, modules) in allowed {
-            let text = try String(contentsOf: sources.appendingPathComponent(name), encoding: .utf8)
-            let lines = text.split(separator: "\n").filter { $0.hasPrefix("import ") }
-            let imports = Set(lines.map { String($0.dropFirst(7)) })
-            #expect(imports.isSubset(of: modules), "\(name) imports \(imports)")
-            #expect(!imports.contains("MapKit") && !imports.contains("CoreLocation"), "\(name) imports \(imports)")
-        }
+        let wrapping = probe.attachments.filter { $0.containedTypes.contains { $0.contains("ProgressView") } }
+        #expect(!wrapping.isEmpty)
+        #expect(wrapping.allSatisfy { $0.isHidden == true })
     }
 
     // Accessibility

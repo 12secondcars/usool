@@ -22,12 +22,6 @@ extension PreviewSamples {
     static let permissionsNotificationsAllow = "Turn on reminders"
     /// app catalog key `permissions.notifications.later`
     static let permissionsNotificationsLater = "Not now"
-    /// app catalog key `permissions.notes.locked`
-    static let permissionsNotesLocked = "Locked"
-    /// app catalog key `permissions.faceID.settingFooter`
-    static let permissionsFaceIDFooter = "Your intention and reflection notes will ask for Face ID or your passcode before they open."
-    /// app catalog key `permissions.faceID.settingLabel`
-    static let permissionsFaceIDLabel = "Lock my notes with Face ID"
     /// app catalog key `report.title`
     static let reportTitle = "Report an issue with this lesson"
     /// app catalog key `report.body`
@@ -42,10 +36,6 @@ extension PreviewSamples {
     static let reportSent = "Thank you. JazakAllahu khayran."
     /// app catalog key `empty.circleNoLocation.action`
     static let placeFieldLabel = "Choose a city"
-    /// app catalog key `empty.circleNoPartners.title`
-    static let placeNoResults = "No partner masjids near you yet"
-    /// app catalog key `error.timesFailed.body`
-    static let placeError = "Check your connection and try again. Times calculated on your phone are shown for now."
     /// app catalog key `error.timesFailed.action`
     static let placeRetry = "Try again"
     /// app catalog key `today.notStartedToast`, with the PRD 6.3 example prayer and time
@@ -64,11 +54,17 @@ extension PreviewSamples {
     static let confirmCancel = "Cancel"
     /// docs/09 section 7.9, the nearest approved Cancel (report.* has no cancel key)
     static let reportCancel = "Cancel"
+    /// docs/09 section 7.9, Settings > Privacy, the Reset progress row (the button that opens the confirmation)
+    static let settingsResetProgress = "Reset progress"
 
     // Synthetic data. Not copy: the lesson title comes from the content pack and a suggestion from the search
     // provider, both at run time.
     static let syntheticLessonTitle = "Lesson title"
     static let syntheticCityTitle = "City name"
     static let syntheticCitySubtitle = "Region, Country"
+    // SYNTHETIC placeholders for PlacePicker states that have no approved copy (a copy gap, listed in the report):
+    // a city search needs its own no-results line and its own error line. Not borrowed from other contexts.
+    static let placeNoResults = "No results text"
+    static let placeError = "Search error text"
 }
 #endif

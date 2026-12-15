@@ -21,6 +21,8 @@ struct ViewProbe {
         var behavior: String?
         var texts: [String] = []
         var containsImage = false
+        /// Names of the view types found beneath this attachment (for example a `ProgressView`).
+        var containedTypes: Set<String> = []
         var isDisabled = false
     }
 
@@ -35,7 +37,16 @@ struct ViewProbe {
     private(set) var texts: [String] = []
     private(set) var appearActions: [@MainActor () -> Void] = []
     private(set) var transitions: [String] = []
+    /// The actions of `.onChange(of:)` on a `String`, called as `(old, new)`.
+    private(set) var stringChangeActions: [(String, String) -> Void] = []
     private(set) var typeNames: Set<String> = []
+    /// How many instances of each type were found (`typeNames` only says which types were).
+    private(set) var typeCounts: [String: Int] = [:]
+
+    /// The number of instances of every type whose name ends with `suffix` (for example `"UsoolUI.TextArea"`).
+    func instanceCount(ofTypeEndingWith suffix: String) -> Int {
+        typeCounts.filter { $0.key.hasSuffix(suffix) }.values.reduce(0, +)
+    }
     /// `String(describing:)` of every modifier applied (for example `_AllowsHitTestingModifier(allowsHitTesting:
     /// false)`), for tests that read a modifier's setting rather than its presence.
     private(set) var modifierDescriptions: [String] = []
@@ -84,19 +95,8 @@ struct ViewProbe {
             var context = context
             context.depth += 1
             let name = String(reflecting: type(of: value))
-            result.typeNames.insert(name)
-
-            if let text = value as? Text {
-                let string = ViewProbe.firstString(in: text) ?? ""
-                result.texts.append(string)
-                for index in context.attachmentIndices { result.attachments[index].texts.append(string) }
-                return
-            }
-            if value is Image {
-                result.imageCount += 1
-                for index in context.attachmentIndices { result.attachments[index].containsImage = true }
-                return
-            }
+            record(typeNamed: name, context)
+            if recordLeaf(value, context) { return }
             if name.hasPrefix("SwiftUI.Button<") {
                 walkButton(value, context)
                 return
@@ -113,6 +113,28 @@ struct ViewProbe {
                 if ViewProbe.isStateStorage(child.value) { continue }
                 walk(child.value, context)
             }
+        }
+
+        private mutating func record(typeNamed name: String, _ context: Context) {
+            result.typeNames.insert(name)
+            result.typeCounts[name, default: 0] += 1
+            for index in context.attachmentIndices { result.attachments[index].containedTypes.insert(name) }
+        }
+
+        /// Texts and images end the walk; returns true when `value` was one.
+        private mutating func recordLeaf(_ value: Any, _ context: Context) -> Bool {
+            if let text = value as? Text {
+                let string = ViewProbe.firstString(in: text) ?? ""
+                result.texts.append(string)
+                for index in context.attachmentIndices { result.attachments[index].texts.append(string) }
+                return true
+            }
+            if value is Image {
+                result.imageCount += 1
+                for index in context.attachmentIndices { result.attachments[index].containsImage = true }
+                return true
+            }
+            return false
         }
 
         private mutating func walkButton(_ value: Any, _ context: Context) {
@@ -183,6 +205,9 @@ struct ViewProbe {
             if name.hasPrefix("SwiftUI._AppearanceActionModifier") {
                 let appear = Mirror(reflecting: modifier).children.first { $0.label == "appear" }?.value
                 if let closure = ViewProbe.closure(ViewProbe.unwrap(appear)) { result.appearActions.append(closure) }
+            } else if name.hasPrefix("SwiftUI._ValueActionModifier2<Swift.String>") {
+                let action = Mirror(reflecting: modifier).children.first { $0.label == "action" }?.value
+                if let action = action as? (String, String) -> Void { result.stringChangeActions.append(action) }
             } else if name.hasPrefix("SwiftUI._TraitWritingModifier<SwiftUI.TransitionTraitKey") {
                 result.transitions.append(ViewProbe.typeTrail(of: modifier))
             }
@@ -191,9 +216,10 @@ struct ViewProbe {
 
     private static var empty: ViewProbe { ViewProbe(empty: ()) }
     private init(empty: Void) {}
+}
 
-    // Reading SwiftUI's own storage
-
+// Reading SwiftUI's own storage
+extension ViewProbe {
     private static func body<V: View>(of view: V) -> Any? {
         V.Body.self == Never.self ? nil : view.body
     }

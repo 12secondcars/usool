@@ -75,6 +75,35 @@ struct ViewProbeTests {
         #expect(ViewProbe(Text(verbatim: "x")).transitions.isEmpty)
     }
 
+    @Test func readsAStringOnChangeActionAndRunsIt() {
+        var seen: [String] = []
+        let probe = ViewProbe(Text(verbatim: "x").onChange(of: "a") { old, new in seen.append("\(old)>\(new)") })
+        #expect(probe.stringChangeActions.count == 1)
+        probe.stringChangeActions.forEach { $0("one", "two") }
+        #expect(seen == ["one>two"])
+        #expect(ViewProbe(Text(verbatim: "x")).stringChangeActions.isEmpty)
+    }
+
+    @Test func countsInstancesNotJustTypeNames() {
+        let two = ViewProbe(VStack { Custom(withHeader: true); Custom(withHeader: false) })
+        #expect(two.instanceCount(ofTypeEndingWith: "Custom") == 2)
+        #expect(two.typeNames.filter { $0.hasSuffix("Custom") }.count == 1)  // the name alone would say "one"
+        #expect(ViewProbe(Custom(withHeader: true)).instanceCount(ofTypeEndingWith: "Custom") == 1)
+        #expect(ViewProbe(Text(verbatim: "x")).instanceCount(ofTypeEndingWith: "Custom") == 0)
+    }
+
+    @Test func tellsWhichAttachmentWrapsWhichViewType() {
+        let hiddenSpinner = ViewProbe(ProgressView().accessibilityHidden(true))
+        let wrapping = hiddenSpinner.attachments.filter { $0.containedTypes.contains { $0.contains("ProgressView") } }
+        #expect(!wrapping.isEmpty && wrapping.allSatisfy { $0.isHidden == true })
+        let shownSpinner = ViewProbe(ProgressView().accessibilityHidden(false))
+        let shown = shownSpinner.attachments.filter { $0.containedTypes.contains { $0.contains("ProgressView") } }
+        #expect(!shown.isEmpty && shown.allSatisfy { $0.isHidden == false })
+        // Something else being hidden does not make the spinner hidden.
+        let other = ViewProbe(VStack { ProgressView(); Text(verbatim: "x").accessibilityHidden(true) })
+        #expect(!other.attachments.contains { $0.containedTypes.contains { $0.contains("ProgressView") } })
+    }
+
     @Test func onlyTheIsEnabledKeyCountsAsDisabled() {
         // `.scrollDisabled(true)` also writes a Bool environment key, through the same kind of modifier.
         let scrolled = ViewProbe(

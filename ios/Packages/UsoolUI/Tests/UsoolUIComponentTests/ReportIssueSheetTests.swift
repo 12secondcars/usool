@@ -142,7 +142,7 @@ struct ReportIssueSheetTests {
         // The only inputs are the lesson title to show, the copy, the one text binding and two closures; the
         // closure out takes a single String. Exactly one TextArea sits in the real view.
         let probe = ViewProbe(sheet(text: "x"))
-        #expect(probe.typeNames.filter { $0.hasSuffix("UsoolUI.TextArea") }.count == 1)
+        #expect(probe.instanceCount(ofTypeEndingWith: "UsoolUI.TextArea") == 1)
         #expect(!probe.typeNames.contains { $0.contains("SecureField") })
         #expect(probe.texts.contains(Samples.syntheticLessonTitle))
     }

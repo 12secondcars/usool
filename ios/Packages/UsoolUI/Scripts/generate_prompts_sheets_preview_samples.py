@@ -30,19 +30,16 @@ CATALOG_SAMPLES = [
     ("permissionsNotificationsBody", "permissions.notifications.body"),
     ("permissionsNotificationsAllow", "permissions.notifications.allow"),
     ("permissionsNotificationsLater", "permissions.notifications.later"),
-    ("permissionsNotesLocked", "permissions.notes.locked"),
-    ("permissionsFaceIDFooter", "permissions.faceID.settingFooter"),
-    ("permissionsFaceIDLabel", "permissions.faceID.settingLabel"),
     ("reportTitle", "report.title"),
     ("reportBody", "report.body"),
     ("reportPlaceholder", "report.placeholder"),
     ("reportPrivacy", "report.privacy"),
     ("reportSend", "report.send"),
     ("reportSent", "report.sent"),
-    # Nearest approved wording for the PlacePicker states; none of them is written for a city search (open question).
+    # Stand-ins for the PlacePicker field label and retry word. Neither is written for a city search (open question):
+    # "Choose a city" is the closest label, and "Try again" is a generic retry. The no-results and error lines have no
+    # approved wording at all, so they are plainly synthetic (below).
     ("placeFieldLabel", "empty.circleNoLocation.action"),
-    ("placeNoResults", "empty.circleNoPartners.title"),
-    ("placeError", "error.timesFailed.body"),
     ("placeRetry", "error.timesFailed.action"),
 ]
 
@@ -71,6 +68,14 @@ def reset_buttons() -> tuple[str, str]:
             if match:
                 return match.group(1), match.group(2)
     raise SystemExit("the privacy.reset.confirm buttons were not found in docs/09 section 7.9")
+
+
+def reset_progress_label() -> str:
+    """09 7.9: '**Privacy** (Share anonymous usage · ... · Export my data · Reset progress)': the last item."""
+    match = re.search(r"\*\*Privacy\*\* \(([^)]+)\)", SPEC.read_text(encoding="utf-8"))
+    if not match:
+        raise SystemExit("the Privacy settings list was not found in docs/09 section 7.9")
+    return match.group(1).split(" · ")[-1].strip()
 
 
 def main() -> None:
@@ -112,6 +117,7 @@ def main() -> None:
         ("confirmResetDestructive", destructive, "docs/09 section 7.9 `privacy.reset.confirm`, first button (no catalog key yet)"),
         ("confirmCancel", cancel, "docs/09 section 7.9 `privacy.reset.confirm`, second button (no catalog key yet)"),
         ("reportCancel", cancel, "docs/09 section 7.9, the nearest approved Cancel (report.* has no cancel key)"),
+        ("settingsResetProgress", reset_progress_label(), "docs/09 section 7.9, Settings > Privacy, the Reset progress row (the button that opens the confirmation)"),
     ]
     for name, value, source in derived:
         lines.append(f"    /// {source}")
@@ -123,6 +129,10 @@ def main() -> None:
         '    static let syntheticLessonTitle = "Lesson title"',
         '    static let syntheticCityTitle = "City name"',
         '    static let syntheticCitySubtitle = "Region, Country"',
+        "    // SYNTHETIC placeholders for PlacePicker states that have no approved copy (a copy gap, listed in the report):",
+        "    // a city search needs its own no-results line and its own error line. Not borrowed from other contexts.",
+        '    static let placeNoResults = "No results text"',
+        '    static let placeError = "Search error text"',
         "}",
         "#endif",
         "",

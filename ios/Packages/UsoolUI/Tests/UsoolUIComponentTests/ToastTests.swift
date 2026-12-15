@@ -82,7 +82,7 @@ struct ToastTests {
         #expect(action.width <= textWidth - 2 * StateActionMetrics.horizontalPadding)
     }
 
-    // The five-second lifetime belongs to the screen; the spec value is named here
+    // The five-second lifetime belongs to the screen; PRD 6.3 gives the value ("Undo snackbar for 5 s")
 
     @Test func theUndoLifetimeIsFiveSeconds() {
         #expect(Toast.undoLifetime == .seconds(5))
@@ -142,6 +142,14 @@ struct ToastTests {
         #expect(probe.appearActions.count == 1)
         probe.appearActions.forEach { $0() }
         #expect(announced == [Samples.toastSuccessMessage])
+    }
+
+    @Test func aChangedMessageIsAnnouncedToo() {
+        var announced: [String] = []
+        let probe = ViewProbe(toast(announce: { announced.append($0) }))
+        #expect(probe.stringChangeActions.count == 1)
+        probe.stringChangeActions.forEach { $0(Samples.toastSuccessMessage, Samples.toastInfoMessage) }
+        #expect(announced == [Samples.toastInfoMessage])
     }
 
     @Test func theIconIsDecorativeAndEachVariantHasItsOwnShape() {

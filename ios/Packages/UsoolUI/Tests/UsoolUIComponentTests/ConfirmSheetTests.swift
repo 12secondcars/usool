@@ -1,8 +1,10 @@
 import SwiftUI
 import Testing
-import UsoolDesign
 @testable import UsoolUI
 
+/// The system confirmation dialog cannot be styled with tokens or drawn by the snapshot renderer, so it has no
+/// snapshot. A G3 UI test taps the real dialog, screenshots it and runs the accessibility audit on it. These tests
+/// read what this type builds the dialog from.
 @MainActor
 @Suite("ConfirmSheet")
 struct ConfirmSheetTests {
@@ -18,38 +20,8 @@ struct ConfirmSheetTests {
         )
     }
 
-    private var face: some View {
-        ConfirmSheetFace(
-            title: Samples.resource(Samples.confirmResetTitle), message: Samples.resource(Samples.confirmResetMessage),
-            destructiveTitle: Samples.resource(Samples.confirmResetDestructive),
-            cancelTitle: Samples.resource(Samples.confirmCancel)
-        )
-        .padding(20)
-    }
-
-    // Snapshots (of the static stand-in: ImageRenderer cannot draw a system confirmation dialog)
-
-    @Test func theResetConfirmationAtDefaultAndAX3OnBothWidths() {
-        assertSnapshot(of: face, name: "confirmsheet_reset", devices: [.iPhone17, .iPhoneSE])
-    }
-
-    @Test func holdsAtAX5OnBothWidths() {
-        assertSnapshot(of: face, name: "confirmsheet_reset", sizes: [.ax5], devices: [.iPhone17, .iPhoneSE])
-    }
-
-    // No word breaks in the middle
-
-    @Test func theLongestStringFitsWithoutBreakingAWordAtAX5OnTheNarrowWidth() {
-        let pagePadding: CGFloat = 20  // the `.padding(20)` the snapshots put around the view
-        let textWidth = SnapshotDevice.iPhoneSE.width - 2 * pagePadding - 2 * ConfirmSheetMetrics.padding
-        let message = WordFit.widestWord(in: Samples.confirmResetMessage, style: .bodyS, textSize: .ax5)
-        #expect(message.width <= textWidth, "\(message.word) is \(message.width) pt in \(textWidth) pt")
-        let title = WordFit.widestWord(in: Samples.confirmResetTitle, style: .bodyS, weight: .bold, textSize: .ax5)
-        #expect(title.width <= textWidth, "\(title.word) is \(title.width) pt in \(textWidth) pt")
-        for button in [Samples.confirmResetDestructive, Samples.confirmCancel] {
-            let widest = WordFit.widestWord(in: button, style: .body, weight: .bold, textSize: .ax5)
-            #expect(widest.width <= textWidth, "\(widest.word) is \(widest.width) pt in \(textWidth) pt")
-        }
+    private func shortcuts(_ probe: ViewProbe) -> [String] {
+        probe.modifierDescriptions.filter { $0.contains("KeyboardShortcut") }
     }
 
     // What the real dialog is built from
@@ -60,6 +32,15 @@ struct ConfirmSheetTests {
         #expect(probe.button(titled: Samples.confirmResetDestructive)?.role == .destructive)
         #expect(probe.button(titled: Samples.confirmCancel)?.role == .cancel)
         #expect(probe.buttons.allSatisfy { !$0.isDisabled })
+    }
+
+    @Test func cancelIsTheDefaultActionAndTheDestructiveButtonIsNot() {
+        let cancel = ViewProbe(sheet().cancelButton())
+        #expect(!shortcuts(cancel).isEmpty, "\(cancel.modifierDescriptions)")
+        // Positive control: the same probe reports no shortcut on the destructive button, which has none.
+        #expect(shortcuts(ViewProbe(sheet().destructiveButton())).isEmpty)
+        // And the two together carry exactly what the cancel button carries, so the shortcut sits on no other button.
+        #expect(shortcuts(ViewProbe(sheet().actions())).count == shortcuts(cancel).count)
     }
 
     @Test func theViewModifierPutsTheSheetOnAConfirmationDialog() {
@@ -78,26 +59,5 @@ struct ConfirmSheetTests {
         #expect(events == ["confirm"])
         value.cancel()
         #expect(events == ["confirm", "cancel"])
-    }
-
-    // Accessibility
-
-    @Test func theStandInsTitleIsAHeaderAndItsDestructiveRowShowsItsWords() {
-        let probe = ViewProbe(face)
-        #expect(probe.hasHeader(containing: Samples.confirmResetTitle))
-        #expect(probe.texts.contains(Samples.confirmResetDestructive))
-    }
-
-    @Test func textMeetsContrastOnTheStandIn() {
-        #expect(Contrast.ratio(ConfirmSheetMetrics.titleColor, ConfirmSheetMetrics.fill) >= 4.5)
-        #expect(Contrast.ratio(ConfirmSheetMetrics.messageColor, ConfirmSheetMetrics.fill) >= 4.5)
-        #expect(Contrast.ratio(ConfirmSheetMetrics.destructiveColor, ConfirmSheetMetrics.fill) >= 4.5)
-        #expect(Contrast.ratio(ConfirmSheetMetrics.cancelColor, ConfirmSheetMetrics.fill) >= 4.5)
-    }
-
-    @Test func eachRowOfTheStandInIsAtLeast44PointsTall() {
-        #expect(ConfirmSheetMetrics.rowMinimumHeight >= 44)
-        let height = HostedSize.size(of: face, width: 402).height
-        #expect(height >= 2 * ConfirmSheetMetrics.rowMinimumHeight)
     }
 }

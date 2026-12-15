@@ -28,10 +28,6 @@ struct PermissionPromptTests {
             message: Samples.permissionsNotificationsBody, continueTitle: Samples.permissionsNotificationsAllow,
             notNowTitle: Samples.permissionsNotificationsLater
         ),
-        Case(
-            kind: .faceID, title: Samples.permissionsNotesLocked, message: Samples.permissionsFaceIDFooter,
-            continueTitle: Samples.permissionsFaceIDLabel, notNowTitle: Samples.permissionsNotificationsLater
-        ),
     ]
 
     private func prompt(
@@ -74,10 +70,6 @@ struct PermissionPromptTests {
         )
     }
 
-    @Test func faceIDAtDefaultAndAX3OnBothWidths() {
-        assertSnapshot(of: variants(Self.cases[2]), name: "permissionprompt_faceid", devices: [.iPhone17, .iPhoneSE])
-    }
-
     @Test func everyKindHoldsAtAX5OnBothWidths() {
         assertSnapshot(
             of: variants(Self.cases[0]), name: "permissionprompt_location", sizes: [.ax5],
@@ -85,10 +77,6 @@ struct PermissionPromptTests {
         )
         assertSnapshot(
             of: variants(Self.cases[1]), name: "permissionprompt_notifications", sizes: [.ax5],
-            devices: [.iPhone17, .iPhoneSE]
-        )
-        assertSnapshot(
-            of: variants(Self.cases[2]), name: "permissionprompt_faceid", sizes: [.ax5],
             devices: [.iPhone17, .iPhoneSE]
         )
     }
@@ -104,7 +92,7 @@ struct PermissionPromptTests {
             devices: [.iPhone17, .iPhoneSE]
         )
         assertSnapshot(
-            of: face(Self.cases[2], enabled: false).padding(20), name: "permissionprompt_disabled",
+            of: face(Self.cases[0], enabled: false).padding(20), name: "permissionprompt_disabled",
             devices: [.iPhone17, .iPhoneSE]
         )
     }
@@ -157,28 +145,10 @@ struct PermissionPromptTests {
         #expect(taps == 0)
     }
 
-    @Test func thereAreThreeKindsAndNoSeparateCompassPrompt() {
-        // Content Spec 7.5: the compass on iOS needs no permission, so it has no prompt of its own.
-        #expect(PermissionPrompt.Kind.allCases == [.location, .notifications, .faceID])
-    }
-
-    @Test func theSourceImportsNoSystemFrameworkThatCouldAskForAPermission() throws {
-        let forbidden = [
-            "CoreLocation", "UserNotifications", "LocalAuthentication", "MapKit", "CoreMotion", "Contacts",
-            "AVFoundation", "Network",
-        ]
-        let sources = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Sources/UsoolUI/System", isDirectory: true)
-        for name in ["PermissionPrompt.swift", "ReportIssueSheet.swift"] {
-            let text = try String(contentsOf: sources.appendingPathComponent(name), encoding: .utf8)
-            let imports = text.split(separator: "\n").filter { $0.hasPrefix("import ") }.map { String($0.dropFirst(7)) }
-            #expect(!imports.isEmpty, "\(name) has no imports to check")
-            for module in imports {
-                #expect(!forbidden.contains(module), "\(name) imports \(module)")
-            }
-            #expect(Set(imports).isSubset(of: ["SwiftUI", "UsoolDesign"]), "\(name) imports \(imports)")
-        }
+    @Test func thereAreTwoKindsAndNeitherACompassNorAFaceIDPrompt() {
+        // Content Spec 7.5: the compass on iOS needs no permission. Onboarding plan 2.2: Face ID is asked only by
+        // the system, when the Settings toggle is switched on, with no in-app pre-prompt.
+        #expect(PermissionPrompt.Kind.allCases == [.location, .notifications])
     }
 
     // Accessibility
