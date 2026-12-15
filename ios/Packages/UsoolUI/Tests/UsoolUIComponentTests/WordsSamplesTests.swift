@@ -169,4 +169,57 @@ struct WordsSamplesTests {
     func entryArabicIsAllah() throws {
         #expect(Self.scalars(PreviewSamples.namesEntryArabic) == (try word("allah"))["ar"])
     }
+
+    // MARK: The header and the entry card
+
+    private static func stages() throws -> [[String: [Unicode.Scalar]]] {
+        try entries(in: "content/stages.yaml", listKey: "stages")
+    }
+
+    /// The scalars of `value` before the first occurrence of `separator` (all of it when there is none).
+    private static func prefix(of value: [Unicode.Scalar], before separator: [Unicode.Scalar]) -> [Unicode.Scalar] {
+        guard !separator.isEmpty, value.count >= separator.count else { return value }
+        for start in 0...(value.count - separator.count) where Array(value[start..<(start + separator.count)]) ==
+            separator {
+            return Array(value[..<start])
+        }
+        return value
+    }
+
+    /// The lines of a text file as scalars, split on the newline only.
+    private static func lines(of file: String) throws -> [[Unicode.Scalar]] {
+        let text = try String(contentsOf: contentURL(file), encoding: .utf8)
+        return text.components(separatedBy: "\n").map(scalars)
+    }
+
+    @Test("G2-41 the set's name and dimension are the kicker and dimLabel of the stage of the first set")
+    func setNameAndDimensionAreTheStage() throws {
+        let firstSet = try #require(try Self.words().first?["set"])
+        let stage = try #require(try Self.stages().first { $0["dimension"] == firstSet })
+        #expect(Self.scalars(PreviewSamples.wordSetName) == stage["kicker"])
+        let label = try #require(stage["dimLabel"])
+        let separator = Self.scalars(" \u{00B7} ")
+        #expect(Self.scalars(PreviewSamples.wordSetDimension) == Self.prefix(of: label, before: separator))
+        // Control: the other stages do not have these, so the lookup is not matching everything.
+        let others = try Self.stages().filter { $0["dimension"] != firstSet }
+        #expect(!others.contains { $0["kicker"] == Self.scalars(PreviewSamples.wordSetName) })
+    }
+
+    @Test("G2-41 the entry card's title is lesson 2.4's front matter title, and a line of the frame")
+    func entryTitleIsTheLessonTitle() throws {
+        let lesson = try Self.lines(of: "content/lessons/2.4.md")
+        let key = Self.scalars("title: ")
+        let line = try #require(lesson.prefix(12).first { $0.starts(with: key) })
+        #expect(Self.scalars(PreviewSamples.namesEntryTitle) == Self.unquoted(Array(line.dropFirst(key.count))))
+        let frame = try Self.lines(of: "prototype/txt/Words.txt")
+        #expect(frame.contains(Self.scalars(PreviewSamples.namesEntryTitle)))
+    }
+
+    @Test("G2-41 the entry card's caption is a whole line of the frame text, scalar for scalar")
+    func entryCaptionIsAFrameLine() throws {
+        let frame = try Self.lines(of: "prototype/txt/Words.txt")
+        #expect(frame.contains(Self.scalars(PreviewSamples.namesEntryCaption)))
+        // Control: a caption that differs by one scalar is not a line.
+        #expect(!frame.contains(Self.scalars(PreviewSamples.namesEntryCaption + "\u{0651}")))
+    }
 }
