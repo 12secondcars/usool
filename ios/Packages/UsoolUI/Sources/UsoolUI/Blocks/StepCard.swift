@@ -26,6 +26,7 @@ public struct StepCard: View {
     private let text: String
     @ScaledMetric(relativeTo: .body) private var detailedBadge: CGFloat = 36
     @ScaledMetric(relativeTo: .body) private var compactBadge: CGFloat = 32
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(number: Int, title: String, count: String? = nil, level: StepLevel? = nil, text: String) {
         self.number = number
@@ -48,31 +49,65 @@ public struct StepCard: View {
         .accessibilityLabel(numberLabel)
     }
 
+    private var titleAndCount: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            UsoolText(verbatim: title, style: .headline)
+            if let count {
+                UsoolText(verbatim: count, style: .captionS, weight: .bold, color: UsoolColor.Gold.s700)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// One row at default size (badge, title and count, tag). At accessibility sizes the row would leave the title a
+    /// narrow column and break words, so it stacks: the badge, then the title and count, then the tag (03 §8).
+    @ViewBuilder private var header: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {
+                badge(size: detailedBadge)
+                titleAndCount
+                if let level {
+                    Tag(verbatim: level.label, variant: level.tagVariant)
+                }
+            }
+        } else {
+            HStack(alignment: .center, spacing: UsoolSpace.scale[6]) {
+                badge(size: detailedBadge)
+                titleAndCount
+                if let level {
+                    Tag(verbatim: level.label, variant: level.tagVariant)
+                }
+            }
+        }
+    }
+
+    /// Badge beside the title and instruction; stacked above them at accessibility sizes, for the same reason as the
+    /// header (03 §8).
+    @ViewBuilder private var compactLayout: some View {
+        let words = VStack(alignment: .leading, spacing: UsoolSpace.scale[3]) {
+            UsoolText(verbatim: title, style: .bodyL, weight: .extrabold)
+            RichText(text, style: .bodyXS)
+        }
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {
+                badge(size: compactBadge)
+                words
+            }
+        } else {
+            HStack(alignment: .top, spacing: UsoolSpace.scale[6]) {
+                badge(size: compactBadge)
+                words
+            }
+        }
+    }
+
     public var body: some View {
         Card {
             if isCompact {
-                HStack(alignment: .top, spacing: UsoolSpace.scale[6]) {
-                    badge(size: compactBadge)
-                    VStack(alignment: .leading, spacing: UsoolSpace.scale[3]) {
-                        UsoolText(verbatim: title, style: .bodyL, weight: .extrabold)
-                        RichText(text, style: .bodyXS)
-                    }
-                }
+                compactLayout
             } else {
                 VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {
-                    HStack(alignment: .center, spacing: UsoolSpace.scale[6]) {
-                        badge(size: detailedBadge)
-                        VStack(alignment: .leading, spacing: 0) {
-                            UsoolText(verbatim: title, style: .headline)
-                            if let count {
-                                UsoolText(verbatim: count, style: .captionS, weight: .bold, color: UsoolColor.Gold.s700)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        if let level {
-                            Tag(verbatim: level.label, variant: level.tagVariant)
-                        }
-                    }
+                    header
                     RichText(text, style: .bodyS)
                 }
             }
