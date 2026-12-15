@@ -10,7 +10,8 @@ import UsoolDesign
 /// its scroll ids.
 ///
 /// `isHighlighted` is the state a lesson's word link lands on: the row is tinted green across the list and has a 2 pt
-/// border inside it (clipped to the list's rounded shape where the row is first or last), so colour is not the only
+/// border inside it (the list draws the border, so it follows the list's rounded corners where the row is first or
+/// last; a row outside a list draws its own), so colour is not the only
 /// signal. It does not carry the `isSelected` trait: the highlight is brief, and "selected" would tell a VoiceOver
 /// user the list is selectable. G3 moves accessibility focus to the row when a word link lands. The screen scrolls to
 /// the row; this view only draws the state.
@@ -32,6 +33,7 @@ public struct WordCard: View {
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.borderedListInset) private var listInset
+    @Environment(\.isInBorderedList) private var isInList
 
     /// - Parameters:
     ///   - transliteration: the word in Latin letters, from the content.
@@ -54,7 +56,7 @@ public struct WordCard: View {
 
     /// The row's own 12 pt above and below; the list adds none.
     static var verticalPadding: CGFloat { UsoolSpace.scale[6] }
-    static var highlightedBorderWidth: CGFloat { 2 }
+    static var highlightedBorderWidth: CGFloat { BorderedListHighlight.borderWidth }
 
     /// The Arabic goes under the title from the accessibility sizes.
     static func stacksArabic(for size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
@@ -99,7 +101,8 @@ public struct WordCard: View {
         Rectangle().fill(UsoolColor.Surface.greenTint).padding(.horizontal, -listInset)
     }
 
-    /// The 2 pt border of a highlighted row, inside the list's edges.
+    /// The 2 pt border of a highlighted row that is not in a list. In a list the row reports its bounds instead and the
+    /// list draws the border, so it follows the list's rounded corners.
     private var highlightBorder: some View {
         Rectangle()
             .strokeBorder(UsoolColor.Green.s700, lineWidth: Self.highlightedBorderWidth)
@@ -114,7 +117,8 @@ public struct WordCard: View {
         .padding(.vertical, Self.verticalPadding)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background { if isHighlighted { highlight } }
-        .overlay { if isHighlighted { highlightBorder } }
+        .overlay { if isHighlighted, !isInList { highlightBorder } }
+        .anchorPreference(key: BorderedListHighlightKey.self, value: .bounds) { isHighlighted && isInList ? [$0] : [] }
         .accessibilityElement(children: .combine)
     }
 }

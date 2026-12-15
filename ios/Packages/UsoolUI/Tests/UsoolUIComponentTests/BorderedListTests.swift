@@ -179,6 +179,71 @@ struct BorderedListTests {
         #expect(pixels.has(UsoolColor.Surface.greenTint, left: Self.origin + 60, top: Self.origin + 2.5))
     }
 
+    private struct Corner {
+        let name: String
+        let highlighted: Bool
+        let colours: [[Int]]
+    }
+
+    /// The corner is a continuous curve, not a circle, so it is found in the picture: from the corner's centre outwards
+    /// the last pixel that is not the canvas is the list's outer edge, and 0.75 pt inside it, where a 2 pt border is,
+    /// the pixel is the highlight's green (or, for a plain row, the list's own 1 pt border colour).
+    private func edgeColours(_ pixels: RenderedPixels, center: CGPoint, direction: CGFloat) -> [[Int]] {
+        let radius = BorderedList<EmptyView>.cornerRadius
+        return stride(from: 5.0, through: 85.0, by: 10.0).map { degrees in
+            let angle = degrees * .pi / 180
+            let unit = CGPoint(x: direction * cos(angle), y: direction * sin(angle))
+            var edge: CGFloat = 0
+            var step: CGFloat = radius + 3
+            while step > 0 {
+                let (left, top) = (center.x + unit.x * step, center.y + unit.y * step)
+                if !pixels.has(UsoolColor.Surface.canvas, left: left, top: top) {
+                    edge = step
+                    break
+                }
+                step -= 0.25
+            }
+            return pixels.color(left: center.x + unit.x * (edge - 0.75), top: center.y + unit.y * (edge - 0.75))
+        }
+    }
+
+    @Test("G2-48 a highlighted first row and a highlighted last row keep their border on the list's rounded corners")
+    func highlightFollowsTheCorner() throws {
+        let radius = BorderedList<EmptyView>.cornerRadius
+        let width: CGFloat = 402 - 2 * Self.origin
+        func picture(_ rows: [Bool]) throws -> (RenderedPixels, CGSize) {
+            let list = BorderedList(inset: Self.inset) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, highlighted in
+                    word(index.isMultiple(of: 2) ? Samples.firstWord : Samples.secondWord, isHighlighted: highlighted)
+                }
+            }
+            return (try render(list.padding(Self.origin)), LayoutMeasure.size(of: list, width: width))
+        }
+        let topLeft = CGPoint(x: Self.origin + radius, y: Self.origin + radius)
+        for rows in [[true, false], [true], [false, true]] {
+            let (pixels, size) = try picture(rows)
+            let bottomRight = CGPoint(x: Self.origin + size.width - radius, y: Self.origin + size.height - radius)
+            let corners = [
+                Corner(
+                    name: "top left", highlighted: rows.first == true,
+                    colours: edgeColours(pixels, center: topLeft, direction: -1)
+                ),
+                Corner(
+                    name: "bottom right", highlighted: rows.last == true,
+                    colours: edgeColours(pixels, center: bottomRight, direction: 1)
+                ),
+            ]
+            for corner in corners {
+                for colour in corner.colours {
+                    #expect(
+                        RenderedPixels.matches(colour, UsoolColor.Green.s700) == corner.highlighted,
+                        "\(rows) \(corner.name): \(colour), highlighted \(corner.highlighted)"
+                    )
+                }
+            }
+        }
+    }
+
     @Test("a highlighted row outside a list draws no border past its own width (the inset is the list's)")
     func highlightOutsideAList() throws {
         let pixels = try render(word(Samples.firstWord, isHighlighted: true).padding(Self.origin))
