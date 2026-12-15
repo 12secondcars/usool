@@ -103,4 +103,35 @@ struct PrayerStepTests {
         let two = [phrase, phrase]
         #expect(step(.standing, label: "l", phrases: two).phrases.count == 2)
     }
+
+    // MARK: Words stay whole at accessibility sizes (03 §8)
+
+    private func measurements() throws -> [TitleMeasurement] {
+        var all: [TitleMeasurement] = []
+        for step in try ContentSteps.all() where step.drawnBy == .prayerStep {
+            for size in [SnapshotTextSize.ax3, .ax5] {
+                for device in [SnapshotDevice.iPhoneSE, .iPhone17] {
+                    all += TitleMeasurement.words(of: step, kind: .prayerStep, size: size, device: device)
+                }
+            }
+        }
+        return all
+    }
+
+    @Test("03 §8 every word of every real PrayerStep title fits the card's text width at AX3 and AX5")
+    func everyWordOfAPrayerStepTitleFits() throws {
+        let all = try measurements()
+        let words = try ContentSteps.all().filter { $0.drawnBy == .prayerStep }.map(\.words.count).reduce(0, +)
+        #expect(words >= 30, "the scan found the twelve steps of lesson 3.5")
+        #expect(all.count == words * 4, "every word, at 2 sizes on 2 widths")
+        for item in all {
+            #expect(item.fits, "\(item.description)")
+        }
+    }
+
+    @Test func theTitlesAreTheOnesLessonThreePointFiveDraws() throws {
+        let steps = try ContentSteps.all().filter { $0.drawnBy == .prayerStep }
+        #expect(steps.count == 12)
+        #expect(steps.allSatisfy { $0.lesson == "3.5" })
+    }
 }
