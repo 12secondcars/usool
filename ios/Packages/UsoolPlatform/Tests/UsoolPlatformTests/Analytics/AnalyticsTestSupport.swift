@@ -63,25 +63,24 @@ final class SequentialIDs: Sendable {
     }
 }
 
-/// Suspends inside its first `send` until `resume()`, so a test can opt out or reset while a flush is under way.
+/// Counts each `send` the moment it begins and, inside the first one, runs the test's action (an opt-out, a reset)
+/// before the send returns. The action runs exactly while that request is out, so the test needs neither a timer,
+/// nor a count of `Task.yield()`s, nor a second task to wait on: it awaits `flush()` itself.
 actor GatedRequestSender: RequestSending {
     private(set) var requests: [AnalyticsRequest] = []
     private(set) var attempts = 0
-    private var continuation: CheckedContinuation<Void, Never>?
+    private var whileFirstSendIsOut: (@MainActor @Sendable () -> Void)?
 
-    var isSuspended: Bool { continuation != nil }
+    func whileFirstSendIsOut(_ action: @escaping @MainActor @Sendable () -> Void) {
+        whileFirstSendIsOut = action
+    }
 
     func send(_ request: AnalyticsRequest) async {
         attempts += 1
-        if attempts == 1 {
-            await withCheckedContinuation { continuation = $0 }
+        if attempts == 1, let action = whileFirstSendIsOut {
+            await MainActor.run { action() }
         }
         requests.append(request)
-    }
-
-    func resume() {
-        continuation?.resume()
-        continuation = nil
     }
 }
 

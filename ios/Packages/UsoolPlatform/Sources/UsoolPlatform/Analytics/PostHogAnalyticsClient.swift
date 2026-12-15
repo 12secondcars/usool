@@ -126,7 +126,7 @@ public final class PostHogAnalyticsClient: AnalyticsClient, AnalyticsFlushing {
     /// The bundle's version is one to four groups of one to four digits (`1.0.0`); anything else is
     /// replaced, so this field cannot carry text.
     private static func sanitised(version: String) -> String {
-        version.wholeMatch(of: /\d{1,4}(\.\d{1,4}){0,3}/) == nil ? "unknown" : version
+        version.wholeMatch(of: /[0-9]{1,4}(\.[0-9]{1,4}){0,3}/) == nil ? "unknown" : version
     }
 }
 
