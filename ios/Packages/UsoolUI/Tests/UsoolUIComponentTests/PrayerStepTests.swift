@@ -129,6 +129,27 @@ struct PrayerStepTests {
         }
     }
 
+    @Test("03 §8 a rendered PrayerStep title breaks between words at AX3 and AX5 on 375 pt")
+    func aRenderedTitleBreaksBetweenWords() throws {
+        let steps = try ContentSteps.all().filter { $0.drawnBy == .prayerStep }
+        let device = SnapshotDevice.iPhoneSE
+        for step in try ContentSteps.extremes(of: steps, kind: .prayerStep) {
+            for size in [SnapshotTextSize.ax3, .ax5] {
+                let view = PrayerStep(
+                    label: PreviewSamples.prayerStep1Label, posture: .standing, title: step.title,
+                    text: PreviewSamples.prayerStep1Body
+                )
+                let probe = try #require(PixelProbe(view.padding(20), device: device, textSize: size))
+                let wrapped = RenderedTitle.wrappedLines(
+                    of: step.title, width: RenderedTitle.titleWidth(on: device), kind: .prayerStep,
+                    at: size.dynamicType
+                )
+                let drawn = RenderedTitle.drawnLines(probe)
+                #expect(drawn == wrapped, "\"\(step.title)\" at \(size) on 375 pt: \(drawn) drawn, \(wrapped) by word wrap")
+            }
+        }
+    }
+
     @Test func theTitlesAreTheOnesLessonThreePointFiveDraws() throws {
         let steps = try ContentSteps.all().filter { $0.drawnBy == .prayerStep }
         #expect(steps.count == 12)

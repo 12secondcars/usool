@@ -55,3 +55,30 @@ struct TitleMeasurement {
         }
     }
 }
+
+/// The width of a level tag ("Essential", "Recommended") as `StepCard` draws it, against the inner width of the card.
+/// At accessibility sizes the tag sits on its own row, so it has the whole inner width.
+struct TagMeasurement {
+    let level: StepLevel
+    let width: CGFloat
+    let available: CGFloat
+    let size: SnapshotTextSize
+    let device: SnapshotDevice
+
+    var fits: Bool { width <= available }
+    var margin: CGFloat { available - width }
+
+    var description: String {
+        "tag \"\(level.label)\" \(width) of \(available) pt (margin \(margin)) at \(size) on \(device.width) pt"
+    }
+
+    @MainActor static func of(_ level: StepLevel, size: SnapshotTextSize, device: SnapshotDevice) -> TagMeasurement {
+        UsoolFonts.register()
+        let tag = Tag(verbatim: level.label, variant: level.tagVariant).fixedSize()
+        let host = UIHostingController(rootView: AnyView(tag.environment(\.dynamicTypeSize, size.dynamicType)))
+        let width = host.sizeThatFits(in: CGSize(width: 4000, height: 4000)).width
+        return TagMeasurement(
+            level: level, width: width, available: RenderedTitle.titleWidth(on: device), size: size, device: device
+        )
+    }
+}

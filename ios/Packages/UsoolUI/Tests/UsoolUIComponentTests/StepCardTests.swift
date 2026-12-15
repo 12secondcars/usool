@@ -99,16 +99,90 @@ struct StepCardTests {
         }
     }
 
-    @Test("The widest StepCard word is a compact title: congregation, lesson 6.2")
-    func widestWordIsCongregation() throws {
+    // Reports the widest word and how far it is from the edge, and does not assert which word it is: the fit tests
+    // above fail if a word does not fit; this one fails when the margin is thin enough to need another look.
+    @Test("The widest StepCard word and its margin, at AX5 on 375 pt")
+    func widestWordAndItsMargin() throws {
         let all = try measurements(compact: true) + measurements(compact: false)
-        let widest = try #require(all.filter { $0.size == .ax5 && $0.device == .iPhoneSE }.max { $0.width < $1.width })
-        #expect(widest.word.lowercased().hasPrefix("congregation"), "\(widest.description)")
+        let narrow = all.filter { $0.size == .ax5 && $0.device == .iPhoneSE }
+        let widest = try #require(narrow.max { $0.width < $1.width })
+        let margin = widest.available - widest.width
+        print("widest StepCard word: \(widest.description); margin \(margin) pt")
+        #expect(margin >= 2, "the widest word has \(margin) pt to spare: \(widest.description)")
+    }
+
+    @Test("03 §8 both level tags fit the card's text width at AX3 and AX5 on both widths")
+    func bothLevelTagsFit() {
+        for level in StepLevel.allCases {
+            for size in [SnapshotTextSize.ax3, .ax5] {
+                for device in [SnapshotDevice.iPhoneSE, .iPhone17] {
+                    let tag = TagMeasurement.of(level, size: size, device: device)
+                    print(tag.description)
+                    // "Recommended" at AX5 on 375 pt is the thin one: 1.3 pt to spare (not-fixed.md). A tag that
+                    // wider by that much would wrap inside its own shape.
+                    #expect(tag.fits, "\(tag.description)")
+                    #expect(tag.margin >= 1, "\(tag.description)")
+                }
+            }
+        }
+    }
+
+    // MARK: Rendered: the title is drawn between words (03 §8)
+
+    /// Renders a card with a real title and counts the lines of title ink against a word wrap of the same title.
+    private func expectNoWordBreaks(
+        title step: ContentStep, level: StepLevel?, size: SnapshotTextSize, kind: TitleKind
+    ) throws {
+        let device = SnapshotDevice.iPhoneSE
+        let card = StepCard(
+            number: 3, title: step.title, count: level == nil ? nil : (step.count ?? "Once"), level: level,
+            text: body
+        )
+        let probe = try #require(PixelProbe(card.padding(20), device: device, textSize: size))
+        let wrapped = RenderedTitle.wrappedLines(
+            of: step.title, width: RenderedTitle.titleWidth(on: device), kind: kind, at: size.dynamicType
+        )
+        let drawn = RenderedTitle.drawnLines(probe)
+        let what = "\"\(step.title)\" (\(step.lesson), \(level.map { "\($0)" } ?? "compact")) at \(size) on 375 pt"
+        #expect(drawn == wrapped, "\(what): \(drawn) lines drawn, \(wrapped) by word wrap")
+    }
+
+    @Test("03 §8 a rendered compact StepCard title breaks between words at AX3 and AX5 on 375 pt")
+    func aRenderedCompactTitleBreaksBetweenWords() throws {
+        for step in try ContentSteps.extremes(of: Self.stepCardSteps(compact: true), kind: .stepCardCompact) {
+            for size in [SnapshotTextSize.ax3, .ax5] {
+                try expectNoWordBreaks(title: step, level: nil, size: size, kind: .stepCardCompact)
+            }
+        }
+    }
+
+    @Test("03 §8 a rendered detailed StepCard title breaks between words at AX3 and AX5 on 375 pt, with either tag")
+    func aRenderedDetailedTitleBreaksBetweenWords() throws {
+        for step in try ContentSteps.extremes(of: Self.stepCardSteps(compact: false), kind: .stepCardDetailed) {
+            for size in [SnapshotTextSize.ax3, .ax5] {
+                for level in StepLevel.allCases {
+                    try expectNoWordBreaks(title: step, level: level, size: size, kind: .stepCardDetailed)
+                }
+            }
+        }
+    }
+
+    // Positive control: the scan counts lines of title ink, so it sees three lines when three are drawn.
+    @Test func theLineCountSeesAsManyLinesAsAreDrawn() throws {
+        let three = VStack(alignment: .leading, spacing: 0) {
+            UsoolText(verbatim: "First line", style: .headline)
+            UsoolText(verbatim: "Second line", style: .headline)
+            UsoolText(verbatim: "Third line", style: .headline)
+        }
+        .padding(20)
+        let probe = try #require(PixelProbe(three, textSize: .ax3))
+        #expect(RenderedTitle.drawnLines(probe) == 3)
     }
 
     @Test func theTitlesAreRealAndAreNotThePrayerStepOnes() throws {
         let cards = try ContentSteps.all().filter { $0.drawnBy == .stepCard }
-        #expect(cards.count >= 60, "the scan found the steps of the lessons")
+        // The same count `StepComponentCountTests` in UsoolFeatures gets from the pack through the renderer's rule.
+        #expect(cards.count == 65, "the scan found the steps of the lessons")
         #expect(cards.allSatisfy { $0.lesson != "3.5" }, "lesson 3.5 is drawn by PrayerStep")
     }
 }
