@@ -1,4 +1,5 @@
 import SwiftUI
+import Testing
 import UsoolDesign
 
 /// Whether the area a view's background covers is the whole rendered image.
@@ -56,18 +57,24 @@ struct FrameCoverage {
         uncoveredRightColumns = rows.isEmpty ? 0 : uncoveredColumns(from: pixels.width - 1, step: -1)
     }
 
-    /// Renders `view` as the snapshot does, but not opaque, and reads the edges. Nil when it did not render.
+    /// Renders `view` as the snapshot does, but not opaque, and reads the edges. Nil when it did not render or the
+    /// image could not be read, and then an issue is recorded, so a check that could not run never passes quietly.
     @MainActor
     static func measure(
         _ view: some View, device: SnapshotDevice = .iPhone17, textSize: SnapshotTextSize = .standard,
-        background: Color = UsoolColor.Surface.canvas
+        background: Color = UsoolColor.Surface.canvas, sourceLocation: SourceLocation = #_sourceLocation
     ) -> FrameCoverage? {
         guard
             let png = SnapshotRenderer.render(
                 view, device: device, textSize: textSize, background: background, isOpaque: false
             ),
             let pixels = SnapshotPixels(pngData: png)
-        else { return nil }
+        else {
+            Issue.record(
+                "FrameCoverage: the view did not render, so its edges were not checked", sourceLocation: sourceLocation
+            )
+            return nil
+        }
         return FrameCoverage(pixels)
     }
 }

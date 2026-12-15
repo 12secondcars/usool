@@ -1,4 +1,5 @@
 import SwiftUI
+import Testing
 import UsoolUI
 
 /// Whether the area a view's background covers is the whole rendered image.
@@ -58,11 +59,18 @@ struct FrameCoverage {
 
     /// Renders `view` as the snapshot does, but not opaque, and reads the edges. Nil when it did not render.
     @MainActor
-    static func measure(_ view: some View, textSize: SnapshotTextSize = .standard) -> FrameCoverage? {
+    static func measure(
+        _ view: some View, textSize: SnapshotTextSize = .standard, sourceLocation: SourceLocation = #_sourceLocation
+    ) -> FrameCoverage? {
         guard
             let png = SnapshotRenderer.render(view, textSize: textSize, isOpaque: false),
             let pixels = SnapshotPixels(pngData: png)
-        else { return nil }
+        else {
+            Issue.record(
+                "FrameCoverage: the view did not render, so its edges were not checked", sourceLocation: sourceLocation
+            )
+            return nil
+        }
         return FrameCoverage(pixels)
     }
 }
