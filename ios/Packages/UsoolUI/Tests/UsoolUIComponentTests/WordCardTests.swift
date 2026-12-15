@@ -92,6 +92,16 @@ struct WordCardTests {
         #expect(labels == [spoken])
     }
 
+    @Test("G2-41 the middle dot never starts a line: it is joined to the transliteration by a no-break space")
+    func dotStaysWithTheTransliteration() throws {
+        let titles = ViewReflection.values(of: TwoStyleTitle.self, in: card(Samples.firstWord))
+        let title = try #require(titles.first)
+        let runs = Mirror(reflecting: title).children.compactMap { $0.value as? TwoStyleTitle.Run }
+        #expect(runs.count == 2)
+        #expect(runs.first?.text == Samples.firstWord.transliteration + "\u{00A0}")
+        #expect(runs.last?.text == "· " + Samples.firstWord.english)
+    }
+
     @Test("A11Y-3 a highlighted row is not announced as selected: the list is not selectable (G3 moves focus to it)")
     func highlightIsNotSelected() {
         let highlighted = ViewReflection.attachments(in: card(Samples.firstWord, isHighlighted: true))

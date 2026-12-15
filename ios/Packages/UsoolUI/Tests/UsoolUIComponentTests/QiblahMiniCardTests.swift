@@ -141,6 +141,21 @@ struct QiblahMiniCardTests {
         #expect(beside.number.minX > beside.dial.maxX, "dial \(beside.dial), number \(beside.number)")
     }
 
+    @Test("G2-41 the distance is one unit: no line break between the number and km")
+    func distanceDoesNotBreak() {
+        let text = QiblahMiniCardBody.distanceText(Samples.qiblahDistanceKmJakarta, locale: locale)
+        let scalars = Array(text.unicodeScalars)
+        let unit = Array(" km".unicodeScalars).dropFirst()
+        let unitStart = scalars.indices.first { index in
+            scalars[index...].starts(with: unit) && index > 0 && scalars[index - 1].properties.isWhitespace
+        }
+        let gap = unitStart.map { scalars[$0 - 1] }
+        // A no-break space (U+00A0) or a narrow one (U+202F): a line may not break at either.
+        #expect(gap == "\u{00A0}" || gap == "\u{202F}", "the gap before km is \(String(describing: gap)) in \(text)")
+        // Control: the sentence around it does break at ordinary spaces.
+        #expect(scalars.contains(" "))
+    }
+
     @Test("G2-36 the three-digit card at 162 pt, on the 375 pt phone")
     func threeDigitSnapshots() {
         let jakarta = QiblahMiniCard(
@@ -173,7 +188,7 @@ struct QiblahMiniCardTests {
         let mini = card()
         #expect(mini.bearingText(locale: locale) == "54.6°")
         #expect(mini.directionText == "from north, NE")
-        #expect(mini.distanceText(locale: locale) == "The Kaʿbah is 10,496 km away")
+        #expect(mini.distanceText(locale: locale) == "The Kaʿbah is 10,496\u{00A0}km away")
         #expect(mini.actionText == "Open the compass")
     }
 
@@ -186,7 +201,7 @@ struct QiblahMiniCardTests {
         let strings = try #require(root["strings"] as? [String: Any])
         #expect(strings["QiblahMiniCard.spoken"] != nil)
         #expect(strings["no such key, a control for this reader"] == nil)
-        let sentence = "Qiblah, 54.6 degrees from north, north-east. The Kaʿbah is 10,496 km away"
+        let sentence = "Qiblah, 54.6 degrees from north, north-east. The Kaʿbah is 10,496\u{00A0}km away"
         #expect(card().labelText(locale: locale) == sentence)
     }
 
@@ -210,7 +225,7 @@ struct QiblahMiniCardTests {
     func accessibility() {
         let attachments = ViewReflection.attachments(in: card())
         #expect(attachments.flatMap(\.labels) == [
-            "Qiblah, 54.6 degrees from north, north-east. The Kaʿbah is 10,496 km away",
+            "Qiblah, 54.6 degrees from north, north-east. The Kaʿbah is 10,496\u{00A0}km away",
         ])
         #expect(attachments.flatMap(\.hints) == ["Open the compass"])
     }

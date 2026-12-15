@@ -37,7 +37,9 @@ enum QiblahFormat {
         value.formatted(.number.precision(.fractionLength(fractionDigits)).locale(locale))
     }
 
-    /// "10,496 km". `usage: .asProvided` keeps kilometres whatever the region (the prototype always shows km).
+    /// "10,496 km". `usage: .asProvided` keeps kilometres whatever the region (the prototype always shows km). The
+    /// formatter puts an ordinary space before the unit (checked for en_CA: U+0020), where a line could break, so it
+    /// is made a no-break space: the number and its unit stay on one line.
     static func kilometres(_ value: Double, locale: Locale) -> String {
         Measurement(value: value, unit: UnitLength.kilometers).formatted(
             .measurement(
@@ -46,5 +48,6 @@ enum QiblahFormat {
             )
             .locale(locale)
         )
+        .replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }

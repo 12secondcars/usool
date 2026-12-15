@@ -49,6 +49,9 @@ public struct WordCard: View {
         self.isHighlighted = isHighlighted
     }
 
+    /// The space between the transliteration and the middle dot is a no-break space, so the dot never starts a line.
+    static var dotJoin: String { "\u{00A0}" }
+
     /// The row's own 12 pt above and below; the list adds none.
     static var verticalPadding: CGFloat { UsoolSpace.scale[6] }
     static var highlightedBorderWidth: CGFloat { 2 }
@@ -64,7 +67,7 @@ public struct WordCard: View {
     private var title: some View {
         TwoStyleTitle(
             first: .init(
-                text: transliteration + " ", style: .bodyL, weight: .extrabold, color: UsoolColor.Text.primary
+                text: transliteration + Self.dotJoin, style: .bodyL, weight: .extrabold, color: UsoolColor.Text.primary
             ),
             second: .init(text: "· " + english, style: .bodyXS, weight: .bold, color: UsoolColor.Green.s700)
         )

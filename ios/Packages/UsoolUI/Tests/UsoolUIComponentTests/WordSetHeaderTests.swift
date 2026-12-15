@@ -31,26 +31,27 @@ struct WordSetHeaderTests {
     @Test("G2-13 the count is an input, never a literal: it is shown and spoken as given, with a correct plural")
     func countIsAnInput() {
         let count = Samples.wordSetCount
-        #expect(header().countText(locale: locale) == "\(count) words")
-        #expect(header(count: count + 9).countText(locale: locale) == "\(count + 9) words")
-        #expect(header(count: 1).countText(locale: locale) == "1 word")
-        #expect(header(count: 0).countText(locale: locale) == "0 words")
-        #expect(header(count: count + 1).detailText(locale: locale) == "\(dimension) · \(count + 1) words")
+        #expect(header().countText(locale: locale) == "\(count)\u{00A0}words")
+        #expect(header(count: count + 9).countText(locale: locale) == "\(count + 9)\u{00A0}words")
+        #expect(header(count: 1).countText(locale: locale) == "1\u{00A0}word")
+        #expect(header(count: 0).countText(locale: locale) == "0\u{00A0}words")
+        let next = header(count: count + 1).detailText(locale: locale)
+        #expect(next == "\(dimension)\u{00A0}· \(count + 1)\u{00A0}words")
     }
 
     @Test("G2-13 the eye reads the dimension, a middle dot and the count; VoiceOver reads a comma instead")
     func detail() {
         let count = Samples.wordSetCount
-        #expect(header().detailText(locale: locale) == "\(dimension) · \(count) words")
-        #expect(header().spokenDetail(locale: locale) == "\(dimension), \(count) words")
-        #expect(header(count: 1).spokenDetail(locale: locale) == "\(dimension), 1 word")
+        #expect(header().detailText(locale: locale) == "\(dimension)\u{00A0}· \(count)\u{00A0}words")
+        #expect(header().spokenDetail(locale: locale) == "\(dimension), \(count)\u{00A0}words")
+        #expect(header(count: 1).spokenDetail(locale: locale) == "\(dimension), 1\u{00A0}word")
     }
 
     @Test("A11Y-2 the set's name is the heading and nothing else is; the detail is read in words")
     func headerTrait() {
         let attachments = ViewReflection.attachments(in: header())
         #expect(attachments.filter { $0.has(.isHeader) }.count == 1)
-        #expect(attachments.flatMap(\.labels) == ["\(dimension), \(Samples.wordSetCount) words"])
+        #expect(attachments.flatMap(\.labels) == ["\(dimension), \(Samples.wordSetCount)\u{00A0}words"])
         // Positive control: the reader sees a header trait when there is one.
         let control = ViewReflection.attachments(in: Text(verbatim: "x").accessibilityAddTraits(.isHeader))
         #expect(control.contains { $0.has(.isHeader) })
@@ -60,7 +61,7 @@ struct WordSetHeaderTests {
     func readingOrder() {
         let strings = ViewReflection.texts(in: header()).map(\.string)
         let name = strings.firstIndex(of: Samples.wordSetName)
-        let detail = strings.firstIndex(of: "\(dimension) · \(Samples.wordSetCount) words")
+        let detail = strings.firstIndex(of: "\(dimension)\u{00A0}· \(Samples.wordSetCount)\u{00A0}words")
         #expect(name != nil && detail != nil && (name ?? 0) < (detail ?? 0), "\(strings)")
     }
 

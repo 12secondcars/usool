@@ -100,8 +100,8 @@
         "en" : {
           "variations" : {
             "plural" : {
-              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld word" } },
-              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld words" } }
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld\u00a0word" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld\u00a0words" } }
             }
           }
         }
@@ -113,7 +113,7 @@
     },
     "WordSetHeader.detail" : {
       "extractionState" : "manual",
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ · %@" } } }
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@\u00a0· %@" } } }
     },
     "WordSetHeader.spokenDetail" : {
       "extractionState" : "manual",

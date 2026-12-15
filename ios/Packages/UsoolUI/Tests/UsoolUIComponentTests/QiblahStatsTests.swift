@@ -62,7 +62,7 @@ struct QiblahStatsTests {
     @Test("G2-11 the bearing has one decimal and the compass point; the distance is whole kilometres with a unit")
     func formatting() {
         #expect(stats().bearingText(locale: locale) == "54.6° NE")
-        #expect(stats().distanceText(locale: locale) == "10,496 km")
+        #expect(stats().distanceText(locale: locale) == "10,496\u{00A0}km")
     }
 
     @Test("G2-11 numbers follow the locale: French Canadian uses a comma and a space")
@@ -91,7 +91,7 @@ struct QiblahStatsTests {
         let labels = stats().cellLabels(locale: locale)
         #expect(labels.count == 3)
         #expect(labels[0] == "Qiblah, 54.6 degrees from north, north-east")
-        #expect(labels[1] == "Makkah, 10,496 km away")
+        #expect(labels[1] == "Makkah, 10,496\u{00A0}km away")
         #expect(labels[2] == "From Toronto, approximate")
     }
 
