@@ -15,11 +15,15 @@ struct HeartEntryTitle: View {
         gloss.map { "\(name), \($0)" } ?? name
     }
 
+    /// The term after its dot. The space before the dot is a no-break space, so the dot stays on the name's line and a
+    /// line never starts with it.
+    static func glossText(_ gloss: String) -> String { "\u{00A0}· \(gloss)" }
+
     @ViewBuilder private var title: some View {
         if let gloss {
             TwoStyleTitle(
                 first: .init(text: name, style: .bodyL, weight: .extrabold, color: UsoolColor.Text.primary),
-                second: .init(text: " · \(gloss)", style: .caption, weight: .semibold, color: UsoolColor.Text.muted)
+                second: .init(text: Self.glossText(gloss), style: .caption, weight: .semibold, color: UsoolColor.Text.muted)
             )
         } else {
             UsoolText(verbatim: name, style: .bodyL, weight: .extrabold)

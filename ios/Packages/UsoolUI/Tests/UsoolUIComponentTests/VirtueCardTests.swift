@@ -83,6 +83,23 @@ struct VirtueCardTests {
             .isEmpty)
     }
 
+    @Test("G2-43 the dot before the gloss is joined to the name by a no-break space, so a line never starts with it")
+    func noLineStartsWithTheDot() {
+        func secondRun(of view: some View) -> String? {
+            let title = ViewReflection.values(of: TwoStyleTitle.self, in: view).first
+            let run = title.flatMap { Mirror(reflecting: $0).children.first { $0.label == "second" }?.value }
+            return (run as? TwoStyleTitle.Run)?.text
+        }
+        let gloss = Samples.secondVirtue.gloss ?? ""
+        let drawn = secondRun(of: HeartEntryTitle(name: Samples.secondVirtue.name, gloss: gloss))
+        #expect(drawn == "\u{00A0}· \(gloss)")
+        // A real control: a plain space before the dot is not what is drawn (it would break there).
+        #expect(drawn != " · \(gloss)")
+        #expect(drawn?.unicodeScalars.first?.value == 0x00A0)
+        // What VoiceOver says is unchanged: the name, a comma and the term.
+        #expect(ViewReflection.attachments(in: HeartEntryTitle(name: "N", gloss: gloss)).flatMap(\.labels) == ["N, \(gloss)"])
+    }
+
     // MARK: What VoiceOver says
 
     @Test("A11Y-3 the name is a heading (so the rotor can jump between entries) and the description is not")
