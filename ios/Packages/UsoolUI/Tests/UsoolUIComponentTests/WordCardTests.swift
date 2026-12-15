@@ -92,11 +92,11 @@ struct WordCardTests {
         #expect(labels == [spoken])
     }
 
-    @Test("A11Y-3 a highlighted card is selected for VoiceOver; a plain one is not")
-    func highlightIsSelected() {
-        let selected = ViewReflection.attachments(in: card(Samples.firstWord, isHighlighted: true))
+    @Test("A11Y-3 a highlighted row is not announced as selected: the list is not selectable (G3 moves focus to it)")
+    func highlightIsNotSelected() {
+        let highlighted = ViewReflection.attachments(in: card(Samples.firstWord, isHighlighted: true))
         let plain = ViewReflection.attachments(in: card(Samples.firstWord))
-        #expect(selected.contains { $0.has(.isSelected) })
+        #expect(!highlighted.contains { $0.has(.isSelected) })
         #expect(!plain.contains { $0.has(.isSelected) })
         // Positive control: the reader sees the trait when it is there.
         #expect(ViewReflection.attachments(in: Text(verbatim: "x").accessibilityAddTraits(.isSelected)).contains {

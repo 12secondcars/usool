@@ -11,8 +11,9 @@ import UsoolDesign
 ///
 /// `isHighlighted` is the state a lesson's word link lands on: the row is tinted green across the list and has a 2 pt
 /// border inside it (clipped to the list's rounded shape where the row is first or last), so colour is not the only
-/// signal, and VoiceOver hears "selected" (the `isSelected` trait), which is what a row the user was taken to is in a
-/// list. The screen scrolls to the row; this view only draws the state.
+/// signal. It does not carry the `isSelected` trait: the highlight is brief, and "selected" would tell a VoiceOver
+/// user the list is selectable. G3 moves accessibility focus to the row when a word link lands. The screen scrolls to
+/// the row; this view only draws the state.
 ///
 /// Layout: the title and the Arabic share a baseline, the Arabic at the trailing end, as in the prototype. From the
 /// accessibility text sizes the Arabic goes on its own line under the title, because the title needs the width.
@@ -112,7 +113,6 @@ public struct WordCard: View {
         .background { if isHighlighted { highlight } }
         .overlay { if isHighlighted { highlightBorder } }
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(isHighlighted ? .isSelected : [])
     }
 }
 
