@@ -1,5 +1,5 @@
 G2-42: every snapshot baseline in the repo against the phase branch as it would be without this branch, with every cause
-Total baselines in the repo: 336; changed: 217; unchanged: 116; new on this branch: 3; removed: 1
+Total baselines in the repo: 338; changed: 215; unchanged: 116; new on this branch: 7; removed: 3
 Comparison base. A file that is in the phase head (9079998) as added or re-recorded there (the eight phase-side
 components: ContinueCard, DimensionCard, DhikrCounter, LessonCompleteToast, the Chip and OptionCard groups,
 SegmentedProgress and TextArea) is compared with 9079998. Every other file that existed at 1fccdb4 is compared with 1fccdb4
@@ -17,6 +17,8 @@ remembrance line takes its declared line height; pressed: the one-layer fade), D
 LessonCompleteToast 2 (line height), OptionCard 2 (disabled_by_ancestor_ax3: line height), StepCard 3 and
 lesson_3.3_opening_ax3 (step card stacking), TextArea 6 (line height, against the phase branch's baselines).
 No ArabicTextTests baseline differs from 1fccdb4.
+Moved by G2-47 (against the G2-42 head, 1be3413): usoolbutton_variants_ax3 (the black bands at the top and bottom are gone) and the reflect
+card's unlocked pair, replaced by an empty pair and a filled pair (6 files: 1 changed, 2 removed, 4 new). Nothing else moved.
 
 == ArabicTextTests: 0 changed, 8 unchanged
   unchanged arabictext_centered_default.png
@@ -308,14 +310,18 @@ No ArabicTextTests baseline differs from 1fccdb4.
   changed   recipients_grid_ax3.png                              line height, wrapping layout
   unchanged recipients_grid_default.png
 
-== ReflectCardTests: 7 changed, 0 unchanged
+== ReflectCardTests: 5 changed, 0 unchanged, 4 new, 2 removed
   changed   reflectcard_locked_ax3.png                           line height, button shape and padding at accessibility sizes
   changed   reflectcard_locked_ax5_se.png                        line height, button shape and padding at accessibility sizes
   changed   reflectcard_locked_default.png                       line height
   changed   reflectcard_prompt_ax3.png                           line height
   changed   reflectcard_prompt_default.png                       line height
-  changed   reflectcard_unlocked_ax3.png                         line height
-  changed   reflectcard_unlocked_default.png                     line height
+  removed   reflectcard_unlocked_ax3.png                         G2-47: the test shows one card per snapshot (two stacked note fields are one pixel short at AX3 on iOS)
+  removed   reflectcard_unlocked_default.png                     G2-47: same
+  new       reflectcard_empty_ax3.png                            G2-47, line height
+  new       reflectcard_empty_default.png                        G2-47, line height
+  new       reflectcard_filled_ax3.png                           G2-47, line height
+  new       reflectcard_filled_default.png                       G2-47, line height
 
 == SchoolDiffCardTests: 11 changed, 0 unchanged
   changed   schooldiff_hanafi_ax3.png                            line height
@@ -389,7 +395,7 @@ No ArabicTextTests baseline differs from 1fccdb4.
   removed   usoolbutton_long_title_ax5.png                       test renamed: the long title is now drawn on 375 pt (_se); see G2-29
   new       usoolbutton_long_title_ax5_se.png                    new since 1fccdb4, button shape and padding at accessibility sizes
   changed   usoolbutton_pressed_default.png                      pressed fade
-  changed   usoolbutton_variants_ax3.png                         button shape and padding at accessibility sizes
+  changed   usoolbutton_variants_ax3.png                         button shape and padding at accessibility sizes; G2-47: the 6 pt black bands at the top and bottom are gone (button height no longer flexible)
   unchanged usoolbutton_variants_default.png
 
 == UsoolDividerTests: 0 changed, 2 unchanged
