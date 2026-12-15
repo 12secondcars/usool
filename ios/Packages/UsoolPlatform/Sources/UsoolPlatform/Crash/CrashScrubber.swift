@@ -14,8 +14,9 @@ import Foundation
 /// exception text, frame variables and source lines, thread names, `extra`, free `tags`, breadcrumbs, `request`,
 /// `modules`, `transaction`, `server_name`, `fingerprint` and every other context.
 ///
-/// Even a kept value is checked: one that holds a pair of coordinates is dropped, and an exception type or
-/// mechanism that is not shaped like a name is replaced.
+/// Even a kept value is checked: one that could hold a location is dropped, an exception type, mechanism type,
+/// release, dist or environment that is not shaped like a name is dropped, and a file path loses its install-specific
+/// directories.
 enum CrashScrubber {
     /// Context key names are Sentry's documented ones
     /// (https://develop.sentry.dev/sdk/data-model/event-payloads/contexts/, read 15 Dec 2026), except
@@ -36,9 +37,9 @@ enum CrashScrubber {
         clean.timestamp = event.timestamp
         clean.level = safe(event.level)
         clean.platform = safe(event.platform)
-        clean.release = safe(event.release)
-        clean.dist = safe(event.dist)
-        clean.environment = safe(event.environment)
+        clean.release = releaseIdentifier(event.release)
+        clean.dist = releaseIdentifier(event.dist)
+        clean.environment = releaseIdentifier(event.environment)
         if let sdk = event.sdk, let name = safe(sdk.name), let version = safe(sdk.version) {
             clean.sdk = CrashEvent.SDKInfo(name: name, version: version)
         }
@@ -71,47 +72,104 @@ enum CrashScrubber {
         return (1...11).contains(digits.utf8.count) && digits.utf8.allSatisfy { (0x30...0x39).contains($0) }
     }
 
-    /// A kept string, or nil when it holds a coordinate pair: two or more numbers with at least three decimals
-    /// (`43.65321, -79.38318`, `lat=43.65321&lon=-79.38318`). Versions and builds do not look like that.
+    /// A kept string, or nil when it could hold a location (see `holdsCoordinates`).
     private static func safe(_ text: String?) -> String? {
         guard let text else { return nil }
         return holdsCoordinates(text) ? nil : text
     }
 
-    private static func holdsCoordinates(_ text: String) -> Bool {
-        var found = 0
-        var index = text.startIndex
-        while index < text.endIndex {
-            guard text[index].isASCIIDigit else {
-                index = text.index(after: index)
+    /// True when the text holds a single number with 3 or more decimals (`43.65321`), or 2 or more numbers with 2
+    /// or more decimals (`43.65,-79.38`, the shape of the app's own 2 dp area key). A decimal mark is `.`, `,` or
+    /// the Arabic decimal separator, between digits; Arabic-Indic and Eastern Arabic-Indic digits count as digits.
+    /// The seconds of a clock time (`00:50:00.123`) are not a decimal number, so an ISO 8601 time is kept. A version
+    /// (`9.37.0`, `25.6.0`, `xnu-12377.41.6`) has at most one number with 2 decimals, so it is kept.
+    /// Known cost: a thousands-grouped number such as `1,234` reads as 3 decimals and is dropped.
+    static func holdsCoordinates(_ text: String) -> Bool {
+        let chars = Array(text.unicodeScalars.map(asciiDigitOrSelf))
+        var twoDecimals = 0
+        var index = 0
+        while index < chars.count {
+            guard isDigit(chars[index]) else {
+                index += 1
                 continue
             }
-            var cursor = index
-            while cursor < text.endIndex, text[cursor].isASCIIDigit { cursor = text.index(after: cursor) }
-            if cursor < text.endIndex, text[cursor] == "." {
-                var decimals = 0
-                var after = text.index(after: cursor)
-                while after < text.endIndex, text[after].isASCIIDigit {
+            let start = index
+            while index < chars.count, isDigit(chars[index]) { index += 1 }
+            var decimals = 0
+            if index + 1 < chars.count, isDecimalMark(chars[index]), isDigit(chars[index + 1]) {
+                let integerEnd = index
+                index += 1
+                while index < chars.count, isDigit(chars[index]) {
                     decimals += 1
-                    after = text.index(after: after)
+                    index += 1
                 }
-                if decimals >= 3 { found += 1 }
-                cursor = after
+                if isClockSeconds(chars, integerStart: start, integerEnd: integerEnd) {
+                    decimals = 0
+                }
             }
-            index = cursor
+            if decimals >= 3 { return true }
+            if decimals == 2 { twoDecimals += 1 }
         }
-        return found >= 2
+        return twoDecimals >= 2
     }
 
-    /// A name: letters, digits and `_ . $ : -`, up to 200 characters.
+    private static func asciiDigitOrSelf(_ scalar: Unicode.Scalar) -> Unicode.Scalar {
+        switch scalar.value {
+        case 0x0660...0x0669: Unicode.Scalar(scalar.value - 0x0660 + 0x30) ?? scalar
+        case 0x06F0...0x06F9: Unicode.Scalar(scalar.value - 0x06F0 + 0x30) ?? scalar
+        default: scalar
+        }
+    }
+
+    private static func isDigit(_ scalar: Unicode.Scalar) -> Bool {
+        (0x30...0x39).contains(scalar.value)
+    }
+
+    private static func isDecimalMark(_ scalar: Unicode.Scalar) -> Bool {
+        scalar == "." || scalar == "," || scalar.value == 0x066B
+    }
+
+    /// `hh:mm:ss.fff`: two digits and a `.` fraction, preceded by `hh:mm:`.
+    private static func isClockSeconds(_ chars: [Unicode.Scalar], integerStart: Int, integerEnd: Int) -> Bool {
+        guard chars[integerEnd] == ".", integerEnd - integerStart == 2, integerStart >= 6 else { return false }
+        let shape = Array(chars[(integerStart - 6)..<integerStart])
+        return isDigit(shape[0]) && isDigit(shape[1]) && shape[2] == ":" && isDigit(shape[3]) && isDigit(shape[4])
+            && shape[5] == ":"
+    }
+
+    /// A name: letters, digits and `_ . $ : -`, up to 200 characters. A coordinate-like value is not a name.
     private static func name(_ text: String?) -> String? {
+        identifier(safe(text), extra: [0x5F, 0x2E, 0x24, 0x3A, 0x2D])
+    }
+
+    /// A release, dist or environment: a name that may also hold `@` and `+` (`org.usool.app@1.0.0+42`).
+    private static func releaseIdentifier(_ text: String?) -> String? {
+        identifier(safe(text), extra: [0x5F, 0x2E, 0x24, 0x3A, 0x2D, 0x40, 0x2B])
+    }
+
+    private static func identifier(_ text: String?, extra: Set<UInt8>) -> String? {
         guard let text, (1...200).contains(text.utf8.count),
               text.utf8.allSatisfy({ byte in
                   (0x30...0x39).contains(byte) || (0x41...0x5A).contains(byte) || (0x61...0x7A).contains(byte)
-                      || [0x5F, 0x2E, 0x24, 0x3A, 0x2D].contains(byte)
+                      || extra.contains(byte)
               })
         else { return nil }
         return text
+    }
+
+    /// An install-specific path is cut to start at its `<Name>.app` component, so the app's container UUID and any
+    /// user directory go. `/usr/lib/` and `/System/` paths are the same on every device and stay. Any other path
+    /// keeps only its last component. Text without a `/` is not a path and is kept as it is.
+    static func scrubbed(path: String?) -> String? {
+        guard let path = safe(path) else { return nil }
+        guard path.contains("/") else { return path }
+        let parts = path.split(separator: "/", omittingEmptySubsequences: true)
+        if let app = parts.firstIndex(where: { $0.hasSuffix(".app") && !$0.hasPrefix(".") }) {
+            return parts[app...].joined(separator: "/")
+        }
+        let isSystem = path.hasPrefix("/usr/lib/") || path.hasPrefix("/System/")
+        if isSystem, !parts.contains("..") { return path }
+        return parts.last.map(String.init)
     }
 
     private static func scrub(exception: CrashEvent.Exception) -> CrashEvent.Exception {
@@ -133,8 +191,8 @@ enum CrashScrubber {
         CrashEvent.Frame(
             function: safe(frame.function),
             module: safe(frame.module),
-            package: safe(frame.package),
-            filename: safe(frame.filename),
+            package: scrubbed(path: frame.package),
+            filename: scrubbed(path: frame.filename),
             lineNumber: frame.lineNumber,
             instructionAddress: safe(frame.instructionAddress)
         )
@@ -146,7 +204,7 @@ enum CrashScrubber {
             uuid: safe(image.uuid),
             imageAddress: safe(image.imageAddress),
             imageSize: image.imageSize,
-            codeFile: safe(image.codeFile)
+            codeFile: scrubbed(path: image.codeFile)
         )
     }
 
@@ -163,8 +221,4 @@ enum CrashScrubber {
         }
         return clean
     }
-}
-
-private extension Character {
-    var isASCIIDigit: Bool { ("0"..."9").contains(self) }
 }
