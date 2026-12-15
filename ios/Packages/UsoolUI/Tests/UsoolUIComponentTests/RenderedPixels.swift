@@ -66,9 +66,9 @@ struct RenderedPixels {
     }
 
     /// The smallest rectangle, in points, holding every pixel for which `test` is true (nil when there is none).
-    func bounds(where test: ([Int]) -> Bool) -> CGRect? {
+    func bounds(rows: ClosedRange<CGFloat>? = nil, where test: ([Int]) -> Bool) -> CGRect? {
         var minX = Int.max, minY = Int.max, maxX = -1, maxY = -1
-        for row in 0..<height {
+        for row in 0..<height where rows?.contains(CGFloat(row) / SnapshotSettings.scale) ?? true {
             for column in 0..<width {
                 let pixel = color(
                     left: CGFloat(column) / SnapshotSettings.scale, top: CGFloat(row) / SnapshotSettings.scale

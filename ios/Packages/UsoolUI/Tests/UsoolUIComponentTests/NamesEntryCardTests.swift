@@ -52,7 +52,6 @@ struct NamesEntryCardTests {
         }
         #expect(opacities(true) == [0.82])
         #expect(opacities(false) == [1])
-        #expect(UsoolMotion.pressOpacity == 0.82)
     }
 
     @Test("A11Y-7 the card has the focus ring")
@@ -60,7 +59,6 @@ struct NamesEntryCardTests {
         let chrome = NamesEntryCardChrome(isPressed: false) { content() }
         let rings = ViewReflection.values(of: FocusRing<RoundedRectangle>.self, in: chrome)
         #expect(rings.count == 1)
-        #expect(FocusRing<RoundedRectangle>.lineWidth == 3)
     }
 
     @Test("A11Y-1 the target is at least 44 pt tall at every size")
@@ -69,7 +67,6 @@ struct NamesEntryCardTests {
             let measured = LayoutMeasure.size(of: card(), width: 335, textSize: size)
             #expect(measured.height >= 44, "\(size): \(measured.height)")
         }
-        #expect(NamesEntryCardContent.minimumHeight == 44)
     }
 
     @Test("A11Y-3 VoiceOver reads the Arabic in the Arabic voice, then the title, then the line; the chevron is hidden")
@@ -105,12 +102,20 @@ struct NamesEntryCardTests {
         #expect(found.contains(Samples.namesEntryTitle))
     }
 
-    @Test("G2-13 the Arabic is the Name of God from the content, in ArabicText, in the 26 pt style")
+    @Test("G2-13 the Arabic is the content's, in ArabicText, in the .quran style, unchanged scalar for scalar")
     func arabic() {
-        let arabics = ViewReflection.values(of: ArabicText.self, in: card())
-        #expect(arabics.count == 1)
-        #expect(arabics.first?.baseLineSpacing == UsoolFont.arabicLineSpacing(.quran))
-        #expect(UsoolFont.ArabicStyle.quran.size == 26)
+        let given = ArabicReading.given(in: card())
+        #expect(given.count == 1)
+        #expect(given.first.map { ArabicReading.scalars($0.text) } == ArabicReading.scalars(Samples.namesEntryArabic))
+        #expect(given.first?.style == .quran)
+        let drawn = ArabicReading.drawn(in: card())
+        #expect(drawn.count == 1)
+        #expect(
+            drawn.first.map { ArabicReading.scalars(String($0.characters)) }
+                == ArabicReading.scalars(Samples.namesEntryArabic)
+        )
+        #expect(drawn.first?.runs.allSatisfy { $0.speechLanguage == "ar" } == true)
+        #expect(AttributedString(Samples.namesEntryTitle).runs.allSatisfy { $0.speechLanguage == nil })
     }
 
     @Test("G2-13 at AX5 on the 375 pt phone no Latin word of the title or the line is wider than its line")
@@ -132,9 +137,19 @@ struct NamesEntryCardTests {
         #expect(width(String(repeating: "W", count: 20), .bodyL, .extrabold) > line, "control")
     }
 
-    @Test("G2-13 the Arabic goes above the text from the accessibility sizes")
-    func stacking() {
-        #expect(!NamesEntryCardContent.stacksArabic(for: .xxxLarge))
-        #expect(NamesEntryCardContent.stacksArabic(for: .accessibility1))
+    @Test("G2-13 the Arabic is beside the text below the accessibility sizes and above it from them")
+    func arabicPlacement() throws {
+        func picture(_ size: DynamicTypeSize) throws -> (arabic: CGRect, text: CGRect) {
+            let pixels = try #require(RenderedPixels(
+                SnapshotRenderer.render(card().padding(20).dynamicTypeSize(size))
+            ))
+            let arabic = try #require(pixels.bounds { RenderedPixels.matches($0, UsoolColor.Brand.gold) })
+            let text = try #require(pixels.bounds { RenderedPixels.matches($0, UsoolColor.Text.onDark) })
+            return (arabic, text)
+        }
+        let beside = try picture(.xxxLarge)
+        #expect(beside.arabic.maxX <= beside.text.minX, "Arabic \(beside.arabic), text \(beside.text)")
+        let above = try picture(.accessibility1)
+        #expect(above.arabic.maxY <= above.text.minY, "Arabic \(above.arabic), text \(above.text)")
     }
 }

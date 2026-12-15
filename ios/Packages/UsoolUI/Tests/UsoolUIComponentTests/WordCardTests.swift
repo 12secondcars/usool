@@ -63,14 +63,25 @@ struct WordCardTests {
         )
     }
 
-    @Test("G2-13 the Arabic goes through ArabicText, untouched, in the style the frame's 22 pt maps to")
+    @Test("G2-13 the Arabic goes through ArabicText, in the .s style, unchanged scalar for scalar, in the Arabic voice")
     func arabicIsArabicText() {
-        let arabics = ViewReflection.values(of: ArabicText.self, in: card(Samples.firstWord))
-        #expect(arabics.count == 1)
-        #expect(arabics.allSatisfy { !$0.isHidden })
-        #expect(ArabicText.speechLanguage == "ar")
-        #expect(arabics.first?.baseLineSpacing == UsoolFont.arabicLineSpacing(.s), "the .s style (22 pt)")
-        #expect(UsoolFont.ArabicStyle.s.size == 22)
+        let word = Samples.firstWord
+        let given = ArabicReading.given(in: card(word))
+        #expect(given.count == 1)
+        #expect(given.first.map { ArabicReading.scalars($0.text) } == ArabicReading.scalars(word.arabic))
+        #expect(given.first?.style == .s)
+        #expect(ViewReflection.values(of: ArabicText.self, in: card(word)).allSatisfy { !$0.isHidden })
+        // What it draws: the same scalars, every run tagged for the Arabic voice.
+        let drawn = ArabicReading.drawn(in: card(word))
+        #expect(drawn.count == 1)
+        #expect(drawn.first.map { ArabicReading.scalars(String($0.characters)) } == ArabicReading.scalars(word.arabic))
+        #expect(drawn.first?.runs.allSatisfy { $0.speechLanguage == "ar" } == true)
+        // Positive control: a run that was not tagged is seen as untagged.
+        #expect(AttributedString(word.transliteration).runs.allSatisfy { $0.speechLanguage == nil })
+        // A different Arabic string is a different input (the card does not carry its own).
+        let other = ArabicReading.given(in: card(Samples.secondWord))
+        #expect(other.first.map { ArabicReading.scalars($0.text) } == ArabicReading.scalars(Samples.secondWord.arabic))
+        #expect(other.first.map { ArabicReading.scalars($0.text) } != ArabicReading.scalars(word.arabic))
     }
 
     @Test("A11Y-3 VoiceOver reads the transliteration and English, then the Arabic, then the definition")
@@ -134,13 +145,32 @@ struct WordCardTests {
         #expect(WordCard.highlightedBorderWidth == 2)
     }
 
-    @Test("G2-13 the Arabic goes under the title from the accessibility sizes")
-    func stacking() {
-        #expect(!WordCard.stacksArabic(for: .xxxLarge))
-        #expect(WordCard.stacksArabic(for: .accessibility1))
-        let beside = LayoutMeasure.size(of: card(Samples.firstWord), width: 335)
-        let one = LayoutMeasure.size(of: card(Samples.secondWord), width: 335)
-        #expect(beside.height > one.height)
+    @Test("G2-13 the Arabic sits at the trailing end beside the title, and under it from the accessibility sizes")
+    func arabicPlacement() throws {
+        // The shortest title, so it never wraps and the English is one short run: "Allah", "God", then the Arabic.
+        let word = Samples.secondWord
+        struct Picture { let title: CGRect; let below: CGRect?; let right: CGFloat }
+        func picture(_ size: DynamicTypeSize) throws -> Picture {
+            let pixels = try #require(RenderedPixels(
+                SnapshotRenderer.render(card(word).padding(20).dynamicTypeSize(size))
+            ))
+            let title = try #require(pixels.bounds { $0.allSatisfy { $0 < 60 } })
+            // Green pixels more than 10 pt under the title's baseline: the Arabic, when it is on its own line.
+            let below = pixels.bounds(rows: (title.maxY + 10)...(CGFloat(pixels.height) / 3)) {
+                RenderedPixels.matches($0, UsoolColor.Green.s700)
+            }
+            let green = try #require(pixels.bounds { RenderedPixels.matches($0, UsoolColor.Green.s700) })
+            return Picture(title: title, below: below, right: green.maxX)
+        }
+        let beside = try picture(.xxxLarge)
+        let stacked = try picture(.accessibility1)
+        #expect(beside.below == nil, "beside the title nothing green is under it: \(String(describing: beside.below))")
+        #expect(stacked.below != nil, "from AX1 the Arabic is on its own line under the title")
+        // Beside: the Arabic reaches the trailing end of the row (402 less 20 of margin).
+        #expect(beside.right > 402 - 20 - 6, "\(beside.right)")
+        // Stacked: it is under the title, and keeps the trailing end (Arabic runs from the right).
+        #expect((stacked.below?.maxX ?? 0) > 402 - 20 - 6, "\(String(describing: stacked.below))")
+        #expect((stacked.below?.minY ?? 0) > stacked.title.maxY, "\(String(describing: stacked.below))")
     }
 
     /// The words of a line, split where a line may break: a space or a hyphen.

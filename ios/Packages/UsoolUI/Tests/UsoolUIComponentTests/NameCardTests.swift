@@ -84,12 +84,21 @@ struct NameCardTests {
         ])
     }
 
-    @Test("G2-13 the Arabic goes through ArabicText, untouched, in the 22 pt style")
+    @Test("G2-13 the Arabic goes through ArabicText, in the .s style, unchanged scalar for scalar, in the Arabic voice")
     func arabic() {
-        let arabics = ViewReflection.values(of: ArabicText.self, in: card(Samples.firstName))
-        #expect(arabics.count == 1)
-        #expect(arabics.first?.baseLineSpacing == UsoolFont.arabicLineSpacing(.s))
-        #expect(ArabicText.speechLanguage == "ar")
+        let name = Samples.firstName
+        let given = ArabicReading.given(in: card(name))
+        #expect(given.count == 1)
+        #expect(given.first.map { ArabicReading.scalars($0.text) } == ArabicReading.scalars(name.arabic))
+        #expect(given.first?.style == .s)
+        let drawn = ArabicReading.drawn(in: card(name))
+        #expect(drawn.count == 1)
+        #expect(drawn.first.map { ArabicReading.scalars(String($0.characters)) } == ArabicReading.scalars(name.arabic))
+        #expect(drawn.first?.runs.allSatisfy { $0.speechLanguage == "ar" } == true)
+        // Positive control: a run that was not tagged is seen as untagged.
+        #expect(AttributedString(name.transliteration).runs.allSatisfy { $0.speechLanguage == nil })
+        let other = ArabicReading.given(in: card(Samples.lastName))
+        #expect(other.first.map { ArabicReading.scalars($0.text) } == ArabicReading.scalars(Samples.lastName.arabic))
     }
 
     @Test("PERF-1 the row is cheap to draw: no GeometryReader and nothing measured per row")
@@ -106,10 +115,24 @@ struct NameCardTests {
         #expect(hasGeometryReader(GeometryReader { _ in Color.clear }))
     }
 
-    @Test("G2-13 the Arabic goes under the transliteration from the accessibility sizes, where the badge goes above")
-    func stacking() {
-        #expect(!NameCard.stacksArabic(for: .xxxLarge))
-        #expect(NameCard.stacksArabic(for: .accessibility1))
+    /// Where the badge (the only green-tint shape) and the transliteration (the only black text) were drawn.
+    private func placement(of name: PreviewName, at size: DynamicTypeSize) throws -> (badge: CGRect, title: CGRect) {
+        let pixels = try #require(RenderedPixels(
+            SnapshotRenderer.render(card(name).padding(20).dynamicTypeSize(size))
+        ))
+        let badge = try #require(pixels.solidBounds(of: UsoolColor.Surface.greenTint, minimumRun: 3))
+        let title = try #require(pixels.bounds { $0.allSatisfy { $0 < 60 } })
+        return (badge, title)
+    }
+
+    @Test("G2-13 the badge is beside the text below the accessibility sizes and above it from them")
+    func badgePlacement() throws {
+        let beside = try placement(of: Samples.firstName, at: .xxxLarge)
+        #expect(beside.badge.maxX <= beside.title.minX, "badge \(beside.badge), title \(beside.title)")
+        let above = try placement(of: Samples.firstName, at: .accessibility1)
+        #expect(above.badge.maxY <= above.title.minY, "badge \(above.badge), title \(above.title)")
+        // At the stacked size the text has the whole width: it starts where the badge starts.
+        #expect(abs(above.badge.minX - above.title.minX) < 6, "badge \(above.badge), title \(above.title)")
     }
 
     private func pieces(_ text: String) -> [String] {
@@ -144,11 +167,15 @@ struct NameCardTests {
         #expect(width(of: String(repeating: "W", count: 20), style: .bodyL, weight: .extrabold) > line)
     }
 
-    @Test("G2-13 the badge grows with the text and is never narrower than the 30 pt of the frame")
-    func badge() {
-        let one = LayoutMeasure.size(of: card(Samples.firstName), width: 335)
-        let ninetyNine = LayoutMeasure.size(of: card(Samples.lastName), width: 335)
-        #expect(one.height > 0 && ninetyNine.height > 0)
-        #expect(NameCardMetrics.badgeSize == 30)
+    @Test("G2-13 the badge is drawn at least 30 pt, wide enough for two digits, and grows with the text")
+    func badge() throws {
+        let one = try placement(of: Samples.firstName, at: .large).badge
+        let two = try placement(of: Samples.lastName, at: .large).badge
+        let large = try placement(of: Samples.firstName, at: .accessibility3).badge
+        #expect(one.height >= 28 && one.height <= 31, "one digit: \(one)")
+        #expect(one.width >= 28, "one digit: \(one)")
+        #expect(two.width >= one.width, "two digits \(two) against one \(one)")
+        #expect(two.height >= 28 && two.height <= 31, "two digits: \(two)")
+        #expect(large.height > one.height * 1.3 && large.width > one.width * 1.3, "AX3 \(large) against \(one)")
     }
 }
