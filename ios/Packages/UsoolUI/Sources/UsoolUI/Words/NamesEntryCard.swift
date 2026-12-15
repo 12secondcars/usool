@@ -2,9 +2,9 @@ import SwiftUI
 import UsoolDesign
 
 /// The black card at the top of the Words screen that opens the 99 Names: the Name of God in Arabic in gold, the title
-/// ("The 99 Names of God"), a line under it, and a chevron. The whole card is one button with a closure. Every string
-/// is passed in (the Arabic from the content, the title from the content, the line from the caller); the view has no
-/// copy of its own.
+/// (`PreviewSamples.namesEntryTitle`), a line under it, and a chevron. The whole card is one button with a closure.
+/// Every string is passed in (the Arabic from the content, the title from the content, the line from the caller); the
+/// view has no copy of its own.
 ///
 /// Pressed dims to 0.82 (03 §6), the focus ring is the system one drawn by `usoolFocusRing`, and the card is never
 /// under 44 pt tall.
@@ -20,7 +20,7 @@ public struct NamesEntryCard: View {
 
     /// - Parameters:
     ///   - arabic: the Name of God in Arabic, from the content. Passed to `ArabicText` untouched.
-    ///   - title: "The 99 Names of God", from the content.
+    ///   - title: the title of the Names page, from the content.
     ///   - caption: the line under the title.
     ///   - onOpen: opens the list of the 99 Names.
     public init(arabic: String, title: String, caption: String, onOpen: @escaping () -> Void) {

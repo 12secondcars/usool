@@ -10,7 +10,7 @@ import UsoolDesign
 /// rules. The panel's heading is bold and the text follows it on the same wrapping paragraph, as in the prototype; the
 /// words "Remedy:" say what the panel is, so the green tint is never the only signal.
 ///
-/// VoiceOver: three stops. The name is a heading, "Resentful envy, hasad"; then the description; then the remedy,
+/// VoiceOver: three stops. The name is a heading (the name, a comma, the term); then the description; then the remedy,
 /// "Remedy: ...". Nothing here is tappable.
 public struct ViceCard: View {
     static var verticalPadding: CGFloat { UsoolSpace.scale[6] }
@@ -28,7 +28,7 @@ public struct ViceCard: View {
     ///   - name: the vice's name.
     ///   - gloss: the Arabic term for it in Latin letters, when the content has one.
     ///   - description: the content's text.
-    ///   - remedyHeading: the remedy's heading as the content has it, for example "Remedy:".
+    ///   - remedyHeading: the remedy's heading as the content has it (`PreviewSamples.firstVice.remedyHeading`).
     ///   - remedy: the remedy's text.
     public init(name: String, gloss: String? = nil, description: String, remedyHeading: String, remedy: String) {
         self.name = name

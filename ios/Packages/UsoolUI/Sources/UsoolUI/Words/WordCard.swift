@@ -1,7 +1,7 @@
 import SwiftUI
 import UsoolDesign
 
-/// One Arabic term from the Words list: its transliteration and English ("Shahadah · The testimony of faith"), the
+/// One Arabic term from the Words list: its transliteration and English (`PreviewSamples.firstWord`, joined by a middle dot), the
 /// Arabic, and the definition. Values in, nothing fetched; every string is passed in from the content.
 ///
 /// It is a row, not a card: the prototype lists the words as rows of one bordered container with a hairline between
@@ -17,7 +17,7 @@ import UsoolDesign
 /// Layout: the title and the Arabic share a baseline, the Arabic at the trailing end, as in the prototype. From the
 /// accessibility text sizes the Arabic goes on its own line under the title, because the title needs the width.
 ///
-/// VoiceOver reads one element in this order: the transliteration and English ("Shahadah, The testimony of faith"),
+/// VoiceOver reads one element in this order: the transliteration and English (a comma between them, as in `PreviewSamples.firstWord`),
 /// the Arabic in the Arabic voice, then the definition. `PhraseBlock` reads Arabic first because there the reader is
 /// about to say the Arabic aloud and needs it before its transliteration; here the entry is a glossary term, so the
 /// term the user knows (in English letters) names the entry, the Arabic is the term itself, and the definition
@@ -33,8 +33,8 @@ public struct WordCard: View {
     @Environment(\.borderedListInset) private var listInset
 
     /// - Parameters:
-    ///   - transliteration: the word in Latin letters ("Shahadah"), from the content.
-    ///   - english: what it means in English ("The testimony of faith"), from the content.
+    ///   - transliteration: the word in Latin letters, from the content.
+    ///   - english: what it means in English, from the content.
     ///   - arabic: the word in Arabic script, from the content. Passed to `ArabicText` untouched.
     ///   - definition: the definition, from the content.
     ///   - isHighlighted: true when a word link took the user to this card.
@@ -55,7 +55,7 @@ public struct WordCard: View {
     /// The Arabic goes under the title from the accessibility sizes.
     static func stacksArabic(for size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
 
-    /// "Shahadah, The testimony of faith": the title as VoiceOver reads it (no middle dot).
+    /// The transliteration, a comma and the English: the title as VoiceOver reads it (no middle dot).
     func spokenTitle(locale: Locale) -> String {
         UsoolCatalog.string("WordCard.spokenTitle", defaultValue: "\(transliteration), \(english)", locale: locale)
     }

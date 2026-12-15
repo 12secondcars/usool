@@ -6,10 +6,10 @@ import UsoolDesign
 ///
 /// It is a row, not a card: the prototype lists the virtues as rows of one bordered container with a rule between
 /// them, so this draws the row only, with its own 12 pt above and below, and `BorderedList` draws the container and
-/// the rules. The description goes through the lesson-text parser, so the content's `**bold**` runs (the four
-/// conditions of repentance) show as bold and the markers never show.
+/// the rules. The description goes through the lesson-text parser, so the content's `**bold**` runs (as in
+/// `PreviewSamples.firstVirtue`) show as bold and the markers never show.
 ///
-/// VoiceOver: two stops. The name is a heading, "Repentance, tawbah" (the term follows the name); the description is
+/// VoiceOver: two stops. The name is a heading, then the term (the name, a comma, the term); the description is
 /// read as printed. Nothing here is tappable.
 public struct VirtueCard: View {
     static var verticalPadding: CGFloat { UsoolSpace.scale[6] }

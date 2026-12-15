@@ -86,9 +86,10 @@ struct WordCardTests {
 
     @Test("A11Y-3 the title is read with a comma, not the middle dot the eye sees")
     func spokenTitle() {
-        #expect(card(Samples.firstWord).spokenTitle(locale: locale) == "Shahadah, The testimony of faith")
+        let spoken = "\(Samples.firstWord.transliteration), \(Samples.firstWord.english)"
+        #expect(card(Samples.firstWord).spokenTitle(locale: locale) == spoken)
         let labels = ViewReflection.attachments(in: card(Samples.firstWord)).flatMap(\.labels)
-        #expect(labels == ["Shahadah, The testimony of faith"])
+        #expect(labels == [spoken])
     }
 
     @Test("A11Y-3 a highlighted card is selected for VoiceOver; a plain one is not")

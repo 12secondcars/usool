@@ -55,14 +55,16 @@ struct NameCardTests {
         )
     }
 
-    @Test("G2-13 the number is an input: it is shown as given and spoken as \"Name 99\"")
+    @Test("G2-13 the number is an input: it is shown as given and spoken as the word Name and the number")
     func numberIsAnInput() {
-        #expect(card(Samples.firstName).spokenNumber(locale: locale) == "Name 1")
-        #expect(card(Samples.lastName).spokenNumber(locale: locale) == "Name 99")
+        let first = Samples.firstName.number
+        let last = Samples.lastName.number
+        #expect(card(Samples.firstName).spokenNumber(locale: locale) == "Name \(first)")
+        #expect(card(Samples.lastName).spokenNumber(locale: locale) == "Name \(last)")
         let labels = ViewReflection.attachments(in: card(Samples.lastName)).flatMap(\.labels)
-        #expect(labels == ["Name 99"])
+        #expect(labels == ["Name \(last)"])
         let texts = ViewReflection.texts(in: card(Samples.lastName)).map(\.string)
-        #expect(texts.contains("99"))
+        #expect(texts.contains("\(last)"))
     }
 
     @Test("A11Y-3 one element, read in the order the row shows: number, transliteration, Arabic, English, meaning")

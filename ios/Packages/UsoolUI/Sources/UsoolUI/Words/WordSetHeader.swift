@@ -1,16 +1,16 @@
 import SwiftUI
 import UsoolDesign
 
-/// The heading of one set of words on the Words screen: the set's name ("Belief"), and at the other end the Arabic
-/// dimension it belongs to with the number of words ("Iman · 16 words"). The prototype sets them on one baseline;
-/// from the accessibility text sizes the detail goes under the name.
+/// The heading of one set of words on the Words screen: the set's name, and at the other end the Arabic
+/// dimension it belongs to with the number of words (`PreviewSamples.wordSetDimension` and `wordSetCount`). The
+/// prototype sets them on one baseline; from the accessibility text sizes the detail goes under the name.
 ///
 /// Values in, nothing fetched. The name and the dimension are display strings from the content; the count is an
 /// input, never a literal in the view (counts come from the content pack). The count is shown and spoken with a
-/// plural from the String Catalog: "16 words", "1 word".
+/// plural from the String Catalog ("N words", "1 word").
 ///
-/// VoiceOver: two elements in reading order. The set's name is a heading. Then "Iman, 16 words" (a comma, not the
-/// middle dot the eye reads). What VoiceOver says is expected, to be confirmed on a device (H-37).
+/// VoiceOver: two elements in reading order. The set's name is a heading. Then the dimension, a comma and the count
+/// (not the middle dot the eye reads). What VoiceOver says is expected, to be confirmed on a device (H-37).
 public struct WordSetHeader: View {
     private let name: String
     private let dimension: String
@@ -19,8 +19,8 @@ public struct WordSetHeader: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// - Parameters:
-    ///   - name: the set's name, as the content gives it ("Belief").
-    ///   - dimension: the Arabic dimension the set belongs to ("Iman"), as the content gives it.
+    ///   - name: the set's name, as the content gives it.
+    ///   - dimension: the Arabic dimension the set belongs to, as the content gives it.
     ///   - count: how many words are in the set, from the content pack.
     public init(name: String, dimension: String, count: Int) {
         self.name = name
@@ -28,18 +28,18 @@ public struct WordSetHeader: View {
         self.count = count
     }
 
-    /// "16 words" or "1 word": a String Catalog plural.
+    /// "N words" or "1 word": a String Catalog plural.
     func countText(locale: Locale) -> String {
         String(localized: "\(count) words", bundle: .module, locale: locale)
     }
 
-    /// What the eye reads under the name's baseline: "Iman · 16 words".
+    /// What the eye reads on the name's baseline: the dimension, a middle dot, the count.
     func detailText(locale: Locale) -> String {
         let words = countText(locale: locale)
         return UsoolCatalog.string("WordSetHeader.detail", defaultValue: "\(dimension) · \(words)", locale: locale)
     }
 
-    /// What VoiceOver reads for it: "Iman, 16 words".
+    /// What VoiceOver reads for it: the dimension, a comma, the count.
     func spokenDetail(locale: Locale) -> String {
         let words = countText(locale: locale)
         return UsoolCatalog.string("WordSetHeader.spokenDetail", defaultValue: "\(dimension), \(words)", locale: locale)
