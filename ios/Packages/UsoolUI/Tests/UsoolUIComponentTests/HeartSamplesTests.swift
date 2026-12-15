@@ -153,8 +153,8 @@ struct HeartSamplesTests {
             #expect(same(sample.name, source["name"]))
             #expect(same(sample.gloss, source["gloss"]))
             #expect(same(sample.description, source["text"]))
-            // The remedy is `**Remedy:** text` in the content: the two parts are the content's, re-joined.
-            #expect(Self.scalars("**\(sample.remedyHeading)** \(sample.remedy)") == source["remedy"])
+            // The remedy is the content's own markup string, `**Remedy:** text`, whole.
+            #expect(same(sample.remedy, source["remedy"]))
         }
     }
 

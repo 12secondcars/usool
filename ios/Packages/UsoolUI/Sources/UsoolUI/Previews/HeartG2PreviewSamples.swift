@@ -5,7 +5,7 @@
 // as read, and `HeartSamplesTests` compares each one with its source scalar for scalar.
 // Entries are chosen by position (the first two of each list, the longest description of each list, the longest
 // name of the vices and of the virtues) and taken whole. A state has no source line in the content, so none is shown.
-// A remedy is `**Remedy:** text` in the content; here the heading (`Remedy:`) and the text are the two parts of it.
+// A remedy is `**Remedy:** text` in the content and is copied whole, markers included.
 // No frame text without a key is used: every word on these samples is from content/heart.yaml.
 //
 // Codepoints per copied field:
@@ -68,7 +68,6 @@ struct PreviewVice: Equatable {
     let name: String
     let gloss: String?
     let description: String
-    let remedyHeading: String
     let remedy: String
 }
 
@@ -110,27 +109,27 @@ extension PreviewSamples {
         name: "Rage", gloss: nil,
         description: "Anger so strong it takes over. Anger itself is natural and can drive you to stand against injustice;" +
             " rage is losing control of it. Asked for advice, the Prophet ﷺ simply said, “Do not become angry.”",
-        remedyHeading: "Remedy:", remedy: "When anger rises, stop, seek refuge in God, and wait before acting."
+        remedy: "**Remedy:** When anger rises, stop, seek refuge in God, and wait before acting."
     )
     /// content/heart.yaml, `vices.items[1]` (secondVice)
     static let secondVice = PreviewVice(
         name: "Resentful envy", gloss: "hasad",
         description: "Wanting what someone has and wishing they lose it. It quietly questions how God shares out His" +
             " blessings.",
-        remedyHeading: "Remedy:", remedy: "Remember God gives each person what is best for them, and thank Him for what you have."
+        remedy: "**Remedy:** Remember God gives each person what is best for them, and thank Him for what you have."
     )
     /// content/heart.yaml, `vices.items[0]` (longestVice)
     static let longestVice = PreviewVice(
         name: "Rage", gloss: nil,
         description: "Anger so strong it takes over. Anger itself is natural and can drive you to stand against injustice;" +
             " rage is losing control of it. Asked for advice, the Prophet ﷺ simply said, “Do not become angry.”",
-        remedyHeading: "Remedy:", remedy: "When anger rises, stop, seek refuge in God, and wait before acting."
+        remedy: "**Remedy:** When anger rises, stop, seek refuge in God, and wait before acting."
     )
     /// content/heart.yaml, `vices.items[6]` (longestNameVice)
     static let longestNameVice = PreviewVice(
         name: "Avoiding the thought of death", gloss: nil,
         description: "Shying away from your own mortality, which lets your priorities drift.",
-        remedyHeading: "Remedy:", remedy: "Remember death often. It clarifies what matters and turns you back toward God."
+        remedy: "**Remedy:** Remember death often. It clarifies what matters and turns you back toward God."
     )
     /// content/heart.yaml, `virtues.items[0]` (firstVirtue)
     static let firstVirtue = PreviewVirtue(

@@ -20,8 +20,7 @@ struct HeartStateCardCatalogPage: View {
 struct ViceCardCatalogPage: View {
     private func row(_ vice: PreviewVice) -> ViceCard {
         ViceCard(
-            name: vice.name, gloss: vice.gloss, description: vice.description, remedyHeading: vice.remedyHeading,
-            remedy: vice.remedy
+            name: vice.name, gloss: vice.gloss, description: vice.description, remedy: vice.remedy
         )
     }
 

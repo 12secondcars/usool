@@ -24,9 +24,8 @@ with a field of another):
   the first two entries of each list, the entry with the longest description (`text`) of each list, and, for the
   vices and virtues, the entry with the longest name (the first wins a tie everywhere; lengths are in codepoints).
 
-A vice's `remedy` is stored in the content as `**Remedy:** the text`. The script splits it at the first `** ` into
-the heading (`Remedy:`, the part between the markers) and the text (everything after that one space); no scalar is
-changed, and the sample test joins them back to compare with the source.
+A vice's `remedy` is stored in the content as `**Remedy:** the text` and is written out whole, markers included: the
+view draws it with the lesson-text parser, as it draws a virtue's description.
 """
 
 from __future__ import annotations
@@ -78,13 +77,6 @@ def longest(entries: list[dict], key: str) -> dict:
     return best
 
 
-def split_remedy(remedy: str) -> tuple[str, str]:
-    if not remedy.startswith("**"):
-        sys.exit(f"a remedy does not start with ** : {remedy!r}")
-    end = remedy.index("** ", 2)
-    return remedy[2:end], remedy[end + 3 :]
-
-
 def state_literal(state: dict, role: str, report: list[str]) -> str:
     for field in ("when", "title", "text", "ar", "translit", "en"):
         report.append(f"{role}: content/heart.yaml states[when={state['when']!r}].{field}: {len(state[field])} codepoints")
@@ -98,7 +90,6 @@ def state_literal(state: dict, role: str, report: list[str]) -> str:
 
 
 def vice_literal(vice: dict, role: str, report: list[str], index: int) -> str:
-    heading, remedy = split_remedy(vice["remedy"])
     where = f"content/heart.yaml vices.items[{index}]"
     for field in ("name", "gloss", "text", "remedy"):
         if field in vice:
@@ -107,7 +98,7 @@ def vice_literal(vice: dict, role: str, report: list[str], index: int) -> str:
         "PreviewVice(\n"
         f'        name: {swift(vice["name"])}, gloss: {optional(vice.get("gloss"))},\n'
         f'        description: {swift_long(vice["text"])},\n'
-        f"        remedyHeading: {swift(heading)}, remedy: {swift(remedy)}\n    )"
+        f'        remedy: {swift(vice["remedy"])}\n    )'
     )
 
 
@@ -173,7 +164,7 @@ def main() -> None:
 // as read, and `HeartSamplesTests` compares each one with its source scalar for scalar.
 // Entries are chosen by position (the first two of each list, the longest description of each list, the longest
 // name of the vices and of the virtues) and taken whole. A state has no source line in the content, so none is shown.
-// A remedy is `**Remedy:** text` in the content; here the heading (`Remedy:`) and the text are the two parts of it.
+// A remedy is `**Remedy:** text` in the content and is copied whole, markers included.
 // No frame text without a key is used: every word on these samples is from content/heart.yaml.
 //
 // Codepoints per copied field:
@@ -193,7 +184,6 @@ struct PreviewVice: Equatable {{
     let name: String
     let gloss: String?
     let description: String
-    let remedyHeading: String
     let remedy: String
 }}
 

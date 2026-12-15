@@ -10,9 +10,15 @@ struct ViceCardTests {
 
     private func row(_ vice: PreviewVice) -> ViceCard {
         ViceCard(
-            name: vice.name, gloss: vice.gloss, description: vice.description, remedyHeading: vice.remedyHeading,
-            remedy: vice.remedy
+            name: vice.name, gloss: vice.gloss, description: vice.description, remedy: vice.remedy
         )
+    }
+
+    /// The markup each `RichText` in the view was given, in order (what the view hands to the drawing, not a copy).
+    private func richSources(in view: some View) -> [String] {
+        ViewReflection.values(of: RichText.self, in: view).compactMap { text in
+            Mirror(reflecting: text).children.first { $0.label == "source" }?.value as? String
+        }
     }
 
     private func list(_ vices: [PreviewVice]) -> some View {
@@ -56,22 +62,20 @@ struct ViceCardTests {
 
     // MARK: Every word is an input
 
-    @Test("G2-14 every word is an input, the remedy's heading and text included")
+    @Test("G2-14 every word is an input; the remedy is the content's own markup string, drawn by RichText")
     func everythingIsAnInput() {
-        let other = ViceCard(
-            name: "N", gloss: "G", description: "D", remedyHeading: "H:", remedy: "R"
-        )
+        let other = ViceCard(name: "N", gloss: "G", description: "D", remedy: "**H:** R")
         #expect(ViewReflection.attachments(in: other).flatMap(\.labels).contains("N, G"))
-        #expect(ViceCard.remedySource(heading: "H:", remedy: "R") == "**H:** R")
-        #expect(InlineMarkup.plain(ViceCard.remedySource(heading: "H:", remedy: "R")) == "H: R")
+        // The description and the remedy reach RichText as they were given, the remedy with its markers.
+        #expect(richSources(in: other) == ["D", "**H:** R"])
+        #expect(InlineMarkup.plain("**H:** R") == "H: R")
         let sample = Samples.secondVice
-        #expect(
-            InlineMarkup.plain(ViceCard.remedySource(heading: sample.remedyHeading, remedy: sample.remedy))
-                == sample.remedyHeading + " " + sample.remedy
-        )
+        let drawn = richSources(in: row(sample))
+        #expect(drawn.count == 2)
+        #expect(ArabicReading.scalars(drawn[1]) == ArabicReading.scalars(sample.remedy))
         // The heading is bold and the text is not.
-        let runs = InlineMarkup.runs(ViceCard.remedySource(heading: sample.remedyHeading, remedy: sample.remedy))
-        #expect(runs.first?.isBold == true && runs.first?.text == sample.remedyHeading)
+        let runs = InlineMarkup.runs(drawn[1])
+        #expect(runs.first?.isBold == true)
         #expect(runs.dropFirst().allSatisfy { !$0.isBold })
         #expect(!ViewReflection.attachments(in: other).flatMap(\.labels).contains(Samples.firstVice.name))
     }
@@ -98,10 +102,10 @@ struct ViceCardTests {
 
     @Test("A11Y-3 the colour of the remedy panel is not the only signal: its heading says what it is")
     func remedyIsLabelledInWords() {
-        #expect(Samples.firstVice.remedyHeading.isEmpty == false)
-        #expect(
-            InlineMarkup.plain(ViceCard.remedySource(heading: "H:", remedy: "R")).hasPrefix("H:")
-        )
+        // The content's remedy starts with its bold heading: the panel says what it is in words.
+        let runs = InlineMarkup.runs(Samples.firstVice.remedy)
+        #expect(runs.first?.isBold == true && runs.first?.text.isEmpty == false)
+        #expect(InlineMarkup.plain(Samples.firstVice.remedy).hasPrefix(runs.first?.text ?? "\u{0}"))
     }
 
     // MARK: Layout
@@ -123,10 +127,7 @@ struct ViceCardTests {
                 of: RichText(vice.description, style: .bodyXS), width: width, textSize: textSize
             ).height
             let remedy = LayoutMeasure.size(
-                of: RichText(
-                    ViceCard.remedySource(heading: vice.remedyHeading, remedy: vice.remedy), style: .caption,
-                    color: UsoolColor.Green.s900
-                ),
+                of: RichText(vice.remedy, style: .caption, color: UsoolColor.Green.s900),
                 width: width - 2 * ViceCard.remedyPadding.horizontal, textSize: textSize
             ).height
             let size = LayoutMeasure.size(of: row(vice), width: width, textSize: textSize)
@@ -152,7 +153,7 @@ struct ViceCardTests {
             #expect(name.1 <= width, "\(name.0) is \(name.1) pt")
             let description = widest(InlineMarkup.plain(vice.description), .bodyXS, nil)
             #expect(description.1 <= width, "\(description.0) is \(description.1) pt")
-            let remedy = widest(vice.remedyHeading + " " + vice.remedy, .caption, .bold)
+            let remedy = widest(InlineMarkup.plain(vice.remedy), .caption, .bold)
             #expect(remedy.1 <= remedyWidth, "\(remedy.0) is \(remedy.1) pt on a \(remedyWidth) pt line")
             if let gloss = vice.gloss {
                 let word = widest(gloss, .caption, .semibold)
