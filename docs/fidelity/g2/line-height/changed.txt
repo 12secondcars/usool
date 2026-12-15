@@ -1,14 +1,21 @@
-G2-37: snapshot baselines against 1fccdb4 (before any line-height work), changed and unchanged, with every cause
-Total baselines in the repo: 281; changed: 191; unchanged: 87; new since 1fccdb4: 3; removed since 1fccdb4: 1
-Changed = bytes differ from the baseline at 1fccdb4. Each cause is a round whose re-record moved this file: the
-file at the end of the line-height work (f1096fa) differs from 1fccdb4 = line height; changed by the G0 fixes
-(51beff3) = the cause for its component (progress green, tag padding, pressed fade, button shape and padding at
-accessibility sizes); changed by G2-34 (29472fc) = wrapping layout or step title line height; changed by G2-37 =
-tag size (the imam tag, 10 pt at the sides) or text cap (NextLessonButton title capped at AX4). A baseline moved by
-several rounds lists every cause. Moved by G2-37 against 192cff2: 8 changed and 1 new (the five imam_*
-baselines and lesson_1.4_default: tag size; nextlessonbutton_long_ax5 and _ax5_se: text cap; new
-nextlessonbutton_check_ax5_se).
-Removed: UsoolButtonTests/usoolbutton_long_title_ax5.png (the long-title test now renders on 375 pt only).
+G2-42: every snapshot baseline in the repo against the phase branch as it would be without this branch, with every cause
+Total baselines in the repo: 336; changed: 217; unchanged: 116; new on this branch: 3; removed: 1
+Comparison base. A file that is in the phase head (9079998) as added or re-recorded there (the eight phase-side
+components: ContinueCard, DimensionCard, DhikrCounter, LessonCompleteToast, the Chip and OptionCard groups,
+SegmentedProgress and TextArea) is compared with 9079998. Every other file that existed at 1fccdb4 is compared with 1fccdb4
+(before any line-height work). A file in neither is "new". Changed = the bytes differ from that base.
+Causes. Each cause is a round whose re-record moved the file: line height (G2-26 and G2-26b, rule B: labels keep the font's own
+line, declared prose gets the table's); progress green, tag padding, pressed fade, button shape and padding at accessibility
+sizes (the four G0 fixes, 51beff3); wrapping layout and step title line height (G2-34); tag size (the imam tag, 10 pt at the
+sides) and text cap (NextLessonButton title capped at AX4) (G2-37); and, in G2-42, step card stacking (StepCard header and
+compact layout stacked at accessibility sizes, so no word breaks mid-word) and, for the phase-side components recorded under
+the old line spacing, line height, progress green, tag padding and the one-layer pressed fade. A baseline moved by several
+rounds lists every cause.
+Moved by G2-42 against the merge commit of the phase head (21e78cf), 36 baselines (35 in UsoolUI, 1 in UsoolFeatures):
+ContinueCard 12 (line height, progress green, tag padding; pressed also the pressed fade), DhikrCounter 8 (card: the daily
+remembrance line takes its declared line height; pressed: the one-layer fade), DimensionCard 2 (pressed fade),
+LessonCompleteToast 2 (line height), OptionCard 2 (disabled_by_ancestor_ax3: line height), StepCard 3 and
+lesson_3.3_opening_ax3 (step card stacking), TextArea 6 (line height, against the phase branch's baselines).
 No ArabicTextTests baseline differs from 1fccdb4.
 
 == ArabicTextTests: 0 changed, 8 unchanged
@@ -36,12 +43,16 @@ No ArabicTextTests baseline differs from 1fccdb4.
   changed   checklistcard_variants_ax3.png                       line height
   changed   checklistcard_variants_default.png                   line height
 
-== ChipTests: 5 changed, 26 unchanged, 1 new
+== ChipTests: 5 changed, 30 unchanged, 1 new
   changed   chip_long_label_ax5.png                              line height
   changed   chip_states_ax3.png                                  pressed fade
   changed   chip_states_ax3_se.png                               pressed fade
   changed   chip_states_default.png                              pressed fade
   changed   chip_states_default_se.png                           pressed fade
+  unchanged chipgroup_disabled_by_ancestor_ax3.png
+  unchanged chipgroup_disabled_by_ancestor_ax3_se.png
+  unchanged chipgroup_disabled_by_ancestor_default.png
+  unchanged chipgroup_disabled_by_ancestor_default_se.png
   unchanged chipgroup_hanafi_ax3.png
   unchanged chipgroup_hanafi_ax3_se.png
   unchanged chipgroup_hanafi_default.png
@@ -70,11 +81,58 @@ No ArabicTextTests baseline differs from 1fccdb4.
   unchanged chipgroup_unsure_default.png
   unchanged chipgroup_unsure_default_se.png
 
+== ContinueCardTests: 12 changed, 0 unchanged
+  changed   continuecard_essential_ax3.png                       line height, progress green, tag padding
+  changed   continuecard_essential_ax3_se.png                    line height, progress green, tag padding
+  changed   continuecard_essential_ax5.png                       line height, progress green, tag padding
+  changed   continuecard_essential_ax5_se.png                    line height, progress green, tag padding
+  changed   continuecard_essential_default.png                   line height, progress green, tag padding
+  changed   continuecard_essential_default_se.png                line height, progress green, tag padding
+  changed   continuecard_pressed_default.png                     line height, progress green, tag padding, pressed fade
+  changed   continuecard_pressed_default_se.png                  line height, progress green, tag padding, pressed fade
+  changed   continuecard_variants_ax3.png                        line height, progress green, tag padding
+  changed   continuecard_variants_ax3_se.png                     line height, progress green, tag padding
+  changed   continuecard_variants_default.png                    line height, progress green, tag padding
+  changed   continuecard_variants_default_se.png                 line height, progress green, tag padding
+
 == DataTableTests: 4 changed, 0 unchanged
   changed   datatable_four_columns_ax3.png                       line height
   changed   datatable_four_columns_ax5.png                       line height
   changed   datatable_four_columns_default.png                   line height
   changed   datatable_two_columns_default_se.png                 line height
+
+== DhikrCounterTests: 8 changed, 6 unchanged
+  changed   dhikrcounter_card_ax3.png                            line height
+  changed   dhikrcounter_card_ax3_se.png                         line height
+  changed   dhikrcounter_card_ax5.png                            line height
+  changed   dhikrcounter_card_ax5_se.png                         line height
+  changed   dhikrcounter_card_default.png                        line height
+  changed   dhikrcounter_card_default_se.png                     line height
+  unchanged dhikrcounter_counts_ax3.png
+  unchanged dhikrcounter_counts_ax3_se.png
+  unchanged dhikrcounter_counts_ax5.png
+  unchanged dhikrcounter_counts_ax5_se.png
+  unchanged dhikrcounter_counts_default.png
+  unchanged dhikrcounter_counts_default_se.png
+  changed   dhikrcounter_pressed_default.png                     pressed fade
+  changed   dhikrcounter_pressed_default_se.png                  pressed fade
+
+== DimensionCardTests: 2 changed, 13 unchanged
+  unchanged dimensioncard_column_ax3.png
+  unchanged dimensioncard_column_ax3_se.png
+  unchanged dimensioncard_column_ax5.png
+  unchanged dimensioncard_column_ax5_se.png
+  unchanged dimensioncard_column_default.png
+  unchanged dimensioncard_column_default_se.png
+  unchanged dimensioncard_extremes_ax3.png
+  unchanged dimensioncard_extremes_ax3_se.png
+  unchanged dimensioncard_extremes_default.png
+  unchanged dimensioncard_extremes_default_se.png
+  changed   dimensioncard_pressed_default.png                    pressed fade
+  changed   dimensioncard_pressed_default_se.png                 pressed fade
+  unchanged dimensioncard_row_default.png
+  unchanged dimensioncard_row_default_se.png
+  unchanged dimensioncard_row_xxxlarge_default_se.png
 
 == IconButtonTests: 1 changed, 2 unchanged
   changed   iconbutton_pressed_default.png                       pressed fade
@@ -92,6 +150,14 @@ No ArabicTextTests baseline differs from 1fccdb4.
   changed   keypoints_three_ax3.png                              line height
   changed   keypoints_three_ax5.png                              line height
   changed   keypoints_three_default.png                          line height
+
+== LessonCompleteToastTests: 2 changed, 4 unchanged
+  unchanged lessoncompletetoast_variants_ax3.png
+  unchanged lessoncompletetoast_variants_ax3_se.png
+  changed   lessoncompletetoast_variants_ax5.png                 line height
+  changed   lessoncompletetoast_variants_ax5_se.png              line height
+  unchanged lessoncompletetoast_variants_default.png
+  unchanged lessoncompletetoast_variants_default_se.png
 
 == LessonHeaderTests: 5 changed, 0 unchanged
   changed   lessonheader_essential_ax3.png                       line height
@@ -120,7 +186,7 @@ No ArabicTextTests baseline differs from 1fccdb4.
   changed   lesson_3.2_default.png                               line height
   changed   lesson_3.3_arabic_hidden_default.png                 line height, tag padding
   changed   lesson_3.3_default.png                               line height, tag padding
-  changed   lesson_3.3_opening_ax3.png                           line height, tag padding
+  changed   lesson_3.3_opening_ax3.png                           line height, tag padding, step card stacking
   changed   lesson_3.4_default.png                               line height
   changed   lesson_3.6_default.png                               line height
   changed   lesson_3.8_default.png                               line height
@@ -146,7 +212,7 @@ No ArabicTextTests baseline differs from 1fccdb4.
   changed   lesson_7.4_default.png                               line height
   changed   lesson_7.5_default.png                               line height
   changed   lesson_7.6_default.png                               line height
-  changed   lesson_7.7_default.png                               line height, button shape and padding (title wraps at default size)
+  changed   lesson_7.7_default.png                               line height, button shape (G0 fix; against the line-height round only the button differs, 444 px)
   changed   lesson_7.8_default.png                               line height
 
 == LessonTopBarTests: 0 changed, 4 unchanged
@@ -174,7 +240,11 @@ No ArabicTextTests baseline differs from 1fccdb4.
   unchanged nisab_card_ax3.png
   unchanged nisab_card_default.png
 
-== OptionCardTests: 8 changed, 2 unchanged
+== OptionCardTests: 10 changed, 4 unchanged
+  changed   optioncard_disabled_by_ancestor_ax3.png              line height
+  changed   optioncard_disabled_by_ancestor_ax3_se.png           line height
+  unchanged optioncard_disabled_by_ancestor_default.png
+  unchanged optioncard_disabled_by_ancestor_default_se.png
   changed   optioncard_pair_ax3.png                              line height
   changed   optioncard_pair_ax3_se.png                           line height
   changed   optioncard_pair_ax5.png                              line height
@@ -292,9 +362,9 @@ No ArabicTextTests baseline differs from 1fccdb4.
   unchanged harness_sample_default_se.png
 
 == StepCardTests: 4 changed, 0 unchanged
-  changed   stepcard_long_ax5.png                                line height, tag padding
-  changed   stepcard_long_ax5_se.png                             line height, tag padding
-  changed   stepcard_variants_ax3.png                            line height, tag padding
+  changed   stepcard_long_ax5.png                                line height, tag padding, step card stacking
+  changed   stepcard_long_ax5_se.png                             line height, tag padding, step card stacking
+  changed   stepcard_variants_ax3.png                            line height, tag padding, step card stacking
   changed   stepcard_variants_default.png                        line height, tag padding
 
 == TagTests: 3 changed, 0 unchanged

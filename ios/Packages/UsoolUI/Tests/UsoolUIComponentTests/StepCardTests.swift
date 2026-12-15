@@ -225,7 +225,7 @@ struct StepCardTests {
 
     // Recorded, not hidden: the one real word that is wider than the card's text width. It breaks in the card
     // however the header is laid out; the fix is a design decision (ADR 025 notes it), not this layout.
-    @Test func theOnlyRealWordWiderThanTheCardIsProstrationsAtAX5On375Points() throws {
+    @Test func theOnlyRealWordWiderThanTheCardHasTwelveLettersAtAX5On375Points() throws {
         let tooWide = try everyFit(kind: .detailed).filter { !$0.wordFits }
         #expect(tooWide.count == 2, "\(tooWide.map(\.what))")
         #expect(tooWide.allSatisfy { $0.what.contains("at ax5 on 375.0 pt") && $0.widest.width - $0.given < 10 })
