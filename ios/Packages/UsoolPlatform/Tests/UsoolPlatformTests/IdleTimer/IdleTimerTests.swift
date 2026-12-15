@@ -32,14 +32,29 @@ struct IdleTimerTests {
         #expect(fake.writes == [true, false])
     }
 
-    @Test("Holding twice with the same name is one hold")
+    @Test("Holding twice with the same name is two holds: each needs its own release")
     func sameHolderTwice() {
         let (timer, fake) = makeSubject()
         timer.hold(.guideMode)
         timer.hold(.guideMode)
         timer.release(.guideMode)
+        #expect(fake.isDisabled, "the second hold is still alive")
+        timer.release(.guideMode)
         #expect(!fake.isDisabled)
         #expect(fake.writes == [true, false])
+    }
+
+    @Test("Two tokens of one kind: dropping one keeps the screen awake, dropping the second restores once")
+    func twoTokensOfOneKind() {
+        let (timer, fake) = makeSubject()
+        var old: IdleTimerHold? = timer.holding(.guideMode)
+        var new: IdleTimerHold? = timer.holding(.guideMode)
+        old = nil
+        #expect(fake.isDisabled, "the new view's hold must survive the old view going away")
+        new = nil
+        #expect(!fake.isDisabled)
+        #expect(fake.writes == [true, false])
+        _ = (old, new)
     }
 
     @Test("Two overlapping holders: the screen stays awake until the second one ends")
@@ -114,6 +129,12 @@ struct IdleTimerTests {
         mock.release(.guideMode)
         #expect(mock.activeHolders == [.largeSteps])
         mock.release(.largeSteps)
+        #expect(mock.activeHolders.isEmpty)
+        mock.hold(.guideMode)
+        mock.hold(.guideMode)
+        mock.release(.guideMode)
+        #expect(mock.activeHolders == [.guideMode])
+        mock.release(.guideMode)
         #expect(mock.activeHolders.isEmpty)
     }
 }

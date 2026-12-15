@@ -9,9 +9,11 @@ public enum IdleTimerHolder: Hashable, Sendable {
 /// Apple: set `isIdleTimerDisabled` "only if necessary" and reset it "when the need no longer exists".
 @MainActor
 public protocol IdleTimerControlling: AnyObject {
-    /// The first hold remembers `UIApplication.isIdleTimerDisabled` and sets it to true. Holding twice is one hold.
+    /// The first hold remembers `UIApplication.isIdleTimerDisabled` and sets it to true. Holds are counted per
+    /// holder: holding twice is two holds, and each needs its own `release`.
     func hold(_ holder: IdleTimerHolder)
-    /// Ends that hold. When no hold is left, the remembered value is put back. An unknown holder is ignored.
+    /// Ends one hold of that holder. When no hold is left, the remembered value is put back. A holder with no
+    /// hold is ignored.
     func release(_ holder: IdleTimerHolder)
 }
 
@@ -66,7 +68,7 @@ final class ApplicationIdleTimerSwitch: IdleTimerSwitch {
 @MainActor
 public final class IdleTimerController: IdleTimerControlling {
     private let timerSwitch: any IdleTimerSwitch
-    private var holders: Set<IdleTimerHolder> = []
+    private var holds: [IdleTimerHolder: Int] = [:]
     private var remembered = false
 
     public convenience init() {
@@ -78,15 +80,21 @@ public final class IdleTimerController: IdleTimerControlling {
     }
 
     public func hold(_ holder: IdleTimerHolder) {
-        if holders.isEmpty {
+        if holds.isEmpty {
             remembered = timerSwitch.isDisabled
             timerSwitch.isDisabled = true
         }
-        holders.insert(holder)
+        holds[holder, default: 0] += 1
     }
 
     public func release(_ holder: IdleTimerHolder) {
-        guard holders.remove(holder) != nil, holders.isEmpty else { return }
+        guard let count = holds[holder] else { return }
+        if count > 1 {
+            holds[holder] = count - 1
+            return
+        }
+        holds[holder] = nil
+        guard holds.isEmpty else { return }
         timerSwitch.isDisabled = remembered
     }
 }
@@ -94,15 +102,17 @@ public final class IdleTimerController: IdleTimerControlling {
 /// Keeps the holders in memory for tests and previews of screens that hold the timer.
 @MainActor
 public final class RecordingIdleTimer: IdleTimerControlling {
-    public private(set) var activeHolders: Set<IdleTimerHolder> = []
+    private var holds: [IdleTimerHolder: Int] = [:]
+    public var activeHolders: Set<IdleTimerHolder> { Set(holds.keys) }
 
     public init() {}
 
     public func hold(_ holder: IdleTimerHolder) {
-        activeHolders.insert(holder)
+        holds[holder, default: 0] += 1
     }
 
     public func release(_ holder: IdleTimerHolder) {
-        activeHolders.remove(holder)
+        guard let count = holds[holder] else { return }
+        holds[holder] = count > 1 ? count - 1 : nil
     }
 }
