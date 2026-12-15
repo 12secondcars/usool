@@ -34,6 +34,7 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -61,10 +62,13 @@ def scalars(text: str) -> int:
 def front_matter_title(path: Path) -> str:
     text = path.read_text(encoding="utf-8")
     block = text.split("---\n")[1]
-    return yaml.safe_load(block)["title"]
+    title = yaml.safe_load(block)["title"]
+    if not isinstance(title, str):
+        sys.exit(f"the front matter title of {path} is not a string")
+    return title
 
 
-def longest(entries: list[dict], key: str) -> dict:
+def longest(entries: list[dict[str, Any]], key: str) -> dict[str, Any]:
     best = entries[0]
     for entry in entries[1:]:
         if len(entry[key]) > len(best[key]):  # strictly longer: the first wins a tie
@@ -72,7 +76,7 @@ def longest(entries: list[dict], key: str) -> dict:
     return best
 
 
-def word_literal(word: dict, role: str, report: list[str]) -> str:
+def word_literal(word: dict[str, Any], role: str, report: list[str]) -> str:
     for field in ("translit", "en", "ar", "definition"):
         report.append(
             f"{role}: content/words.yaml words[id={word['id']}].{field}: {scalars(word[field])} codepoints"
@@ -85,7 +89,7 @@ def word_literal(word: dict, role: str, report: list[str]) -> str:
     )
 
 
-def name_literal(name: dict, role: str, report: list[str]) -> str:
+def name_literal(name: dict[str, Any], role: str, report: list[str]) -> str:
     for field in ("translit", "ar", "en", "meaning"):
         report.append(f"{role}: content/names.yaml names[n={name['n']}].{field}: {scalars(name[field])} codepoints")
     return (
