@@ -70,9 +70,10 @@ struct UsoolButtonTests {
         )
     }
 
-    /// The prototype's `button:active{opacity:.82}` fades the whole control as one layer: the fill and the label
-    /// are each the unpressed colour blended at 0.82 over the canvas, and the label is not tinted twice.
-    @Test func aPressedPrimaryButtonFadesAsOneLayer() throws {
+    /// The pressed fill and the pressed label are each the unpressed colour blended at 0.82 over the canvas. This does
+    /// not prove the fade is one layer (it passes with the compositing group removed, because the fill and the label
+    /// do not overlap); `aPressedButtonLeavesNoDarkerEdge`, on a black background, is the guard for that.
+    @Test func aPressedPrimaryButtonsFillAndLabelAreTheUnpressedColoursBlendedAt082OverTheCanvas() throws {
         let canvas = PixelProbe.RGB(UsoolColor.Surface.canvas)
         let view = UsoolButtonBody(title: "Continue", variant: .primary, isPressed: true, isEnabled: true)
             .padding(inset)
@@ -194,9 +195,10 @@ struct UsoolButtonTests {
         return try #require(best)
     }
 
-    /// 03 §8: text scales to AX5 without clipping and nothing breaks mid-word. At AX5 on a 375 pt screen the title with
+    /// 03 §8: text scales to AX5 without clipping and nothing breaks mid-word. At AX5 on a 375 and a 402 pt screen the title with
     /// the widest word stays inside its shape, wraps only between words, and keeps the 56 pt minimum.
-    @Test func aLongTitleAtAX5StaysInsideItsShapeAndNeverBreaksMidWord() throws {
+    @Test(arguments: [SnapshotDevice.iPhoneSE, SnapshotDevice.iPhone17])
+    func aLongTitleAtAX5StaysInsideItsShapeAndNeverBreaksMidWord(device: SnapshotDevice) throws {
         let widest = try widestWordTitle()
         let view = UsoolButtonBody(
             title: LocalizedStringKey(widest.title), variant: .primary, isPressed: false, isEnabled: true
@@ -204,7 +206,7 @@ struct UsoolButtonTests {
         .padding(inset)
         let check = try #require(
             PillLabelCheck(
-                view: view, title: widest.title, device: .iPhoneSE, renderedAt: .ax5, labelSize: .accessibility5,
+                view: view, title: widest.title, device: device, renderedAt: .ax5, labelSize: .accessibility5,
                 fill: PixelProbe.RGB(UsoolColor.Green.s700), ink: PixelProbe.RGB(UsoolColor.Text.onDark),
                 radius: UsoolButton.Variant.primary.height / 2,
                 horizontalPadding: UsoolButtonChrome<EmptyView>.horizontalPadding(isAccessibilitySize: true)
@@ -221,7 +223,7 @@ struct UsoolButtonTests {
         #expect(check.outsideShape == 0, "\(check.outsideShape) label pixels outside the shape \(check.shape)")
         #expect(check.outsideFill == 0, "\(check.outsideFill) label pixels outside the drawn fill")
         #expect(check.shape.height >= UsoolButton.Variant.primary.height)
-        let screen = SnapshotDevice.iPhoneSE.width
+        let screen = device.width
         #expect(abs(check.shape.width - (screen - 2 * inset)) <= 1, "button width \(check.shape.width)")
         #expect(
             check.drawnLines == check.wrappedLines,

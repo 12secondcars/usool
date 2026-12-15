@@ -195,7 +195,8 @@ struct LineHeightTests {
     /// the table's `titleS` pitch, not the font's own line. A third line adds exactly one pitch to the step's height
     /// (the title is the tallest part of the heading at both sizes once it has two lines).
     @Test func aPrayerStepTitleHasTheDeclaredPitchOfTitleS() {
-        for textSize in Self.sizes {
+        let ax5 = TextSize(type: .accessibility5, category: .accessibilityExtraExtraExtraLarge, label: "AX5")
+        for textSize in Self.sizes + [ax5] {
             let step = { (title: String) in
                 PrayerStep(label: "Step 1 of 12 · Standing", posture: .standing, title: title, text: "Body")
             }
@@ -207,6 +208,18 @@ struct LineHeightTests {
                 abs(pitch - expected) <= Self.tolerance,
                 "step title at \(textSize.label): expected \(expected) pt between baselines, measured \(pitch)"
             )
+            // The declared pitch (1.25 × size) and the font's own line differ by about half a point at accessibility
+            // sizes (0.39 pt at AX3, 0.49 pt at AX5), so the measured pitch must be closer to the declared one.
+            if textSize.type.isAccessibilitySize {
+                let natural = Self.naturalLine(style, at: textSize.category)
+                #expect(
+                    abs(expected - natural) > 0.3, "\(textSize.label): the two pitches are \(expected) and \(natural)"
+                )
+                #expect(
+                    abs(pitch - expected) < abs(pitch - natural),
+                    "step title at \(textSize.label): \(pitch) pt, declared \(expected), natural \(natural)"
+                )
+            }
         }
     }
 
