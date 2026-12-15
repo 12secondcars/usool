@@ -14,6 +14,10 @@ public enum NetworkStatus: Hashable, Sendable {
 
 /// Whether the phone has a usable network path (`NWPathMonitor`), for `OfflineBanner` and retry on reconnect
 /// (ADR 026 §6). It reads the path's status only: no interface names, addresses or hosts.
+///
+/// **Features never gate a request on it.** Usool is offline first: try, then fall back to what is on the device.
+/// The status can be stale or wrong (a captive portal, a path that has just changed), so it drives only the
+/// banner and the retry on reconnect.
 @MainActor
 public protocol NetworkMonitor: AnyObject {
     /// `.online` until the first path arrives, so the offline banner never flashes at launch.

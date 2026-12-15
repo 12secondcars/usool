@@ -89,6 +89,8 @@ public final class LiveNetworkMonitor: NetworkMonitor {
         guard continuations.isEmpty, let source else { return }
         source.cancel()
         self.source = nil
+        // Nobody is watching, so the last path is no longer known; the next reader starts from `.online` again.
+        status = .online
         pump?.cancel()
         pump = nil
     }

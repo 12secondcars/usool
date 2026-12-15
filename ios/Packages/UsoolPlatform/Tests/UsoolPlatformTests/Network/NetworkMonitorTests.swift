@@ -113,6 +113,19 @@ struct NetworkMonitorTests {
         #expect(source.starts == 1)
     }
 
+    @Test("Live monitor: when the last reader leaves, a stale offline status goes back to online")
+    func liveResetsStatusWhenSourceStops() async {
+        let source = FakePathSource()
+        let monitor = LiveNetworkMonitor(makeSource: { source })
+        let reader = Task { @MainActor in for await _ in monitor.statuses() {} }
+        #expect(await eventually { source.starts == 1 })
+        source.emit(.offline)
+        #expect(await eventually { monitor.status == .offline })
+        reader.cancel()
+        #expect(await eventually { source.cancels == 1 })
+        #expect(monitor.status == .online, "nobody is watching, so the old value is no longer known")
+    }
+
     @Test("Live monitor: reading again after everyone left starts a fresh source")
     func liveRestarts() async {
         let sources = [FakePathSource(), FakePathSource()]
