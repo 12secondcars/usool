@@ -157,7 +157,7 @@ struct CrashScrubberTests {
     @Test("Only the listed os and app keys are kept")
     func osAndApp() throws {
         let scrubbed = CrashScrubber.scrub(makePlantedEvent())
-        #expect(Set(try #require(scrubbed.contexts["os"]).keys) == ["name", "version", "build", "kernel_version"])
+        #expect(Set(try #require(scrubbed.contexts["os"]).keys) == ["name", "version", "build"])
         #expect(Set(try #require(scrubbed.contexts["app"]).keys) == [
             "app_version", "app_build", "build_type", "app_start_time", "in_foreground",
         ])
@@ -180,19 +180,18 @@ struct CrashScrubberTests {
         #expect(exception.type == "NSRangeException")
         #expect(exception.mechanismType == "mach")
         let frame = try #require(exception.frames.first)
-        #expect(frame.function == "Usool.NotesStore.save()")
-        #expect(frame.module == "Usool")
-        #expect(frame.lineNumber == 41)
         #expect(frame.instructionAddress == "0x0000000102a3c4f0")
+        #expect(frame.function == nil && frame.module == nil && frame.package == nil, "symbols come from the server")
+        #expect(frame.filename == nil && frame.lineNumber == nil)
         #expect(frame.variables.isEmpty && frame.contextLine == nil)
         #expect(frame.contextBefore.isEmpty && frame.contextAfter.isEmpty)
         let thread = try #require(scrubbed.threads.first)
         #expect(thread.id == 1 && thread.isCrashed)
         #expect(thread.name == nil, "a thread name is text we did not write")
         #expect(thread.frames.count == 1)
-        #expect(scrubbed.debugImages.first?.codeFile == "Usool.app/Usool", "cut to start at the .app bundle")
-        #expect(scrubbed.debugImages.first?.uuid == original.debugImages.first?.uuid)
-        #expect(scrubbed.debugImages.first?.imageAddress == original.debugImages.first?.imageAddress)
+        var expected = original.debugImages
+        expected[0].codeFile = "Usool.app/Usool"
+        #expect(scrubbed.debugImages == expected, "the whole image list, with only the code file cut to the bundle")
         #expect(scrubbed.contexts["device"]?["model"] == .string("iPhone17,1"))
         #expect(scrubbed.contexts["os"]?["version"] == .string("26.1"))
         #expect(scrubbed.contexts["app"]?["in_foreground"] == .bool(true))

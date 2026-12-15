@@ -1,58 +1,175 @@
 import Foundation
 
-/// SP-5: what leaves the phone in a crash report (ADR 026 §3.2). **An allowlist, not a search for note text**: it
-/// cannot know the text, so it keeps named fields and builds a new event from them; anything it does not name is
-/// never copied. A pure function, safe to call from any queue (Sentry calls `beforeSend` on its own).
+/// SP-5: what leaves the phone in a crash report (ADR 026 §3.2). **Every kept field has a declared shape, and a
+/// value that does not match its field's shape is dropped.** The scrubber cannot know what a note says, so it never
+/// asks "does this look like a note or a coordinate"; it keeps a value only when it is the kind of value the field
+/// is for. `holdsCoordinates` still runs on every kept string as a backstop. A pure function, safe to call from any
+/// queue (Sentry calls `beforeSend` on its own). It builds a new event; a field it does not name is never copied.
 ///
-/// Kept: event id, timestamp, level, platform, release, dist, environment, SDK info; each exception's type and
-/// mechanism; stack frames (function, module, package, file, line, address) of exceptions and threads; thread id
-/// and crashed flag; debug images; the listed keys of the `os`, `device` and `app` contexts; and, for a
-/// `Diagnostic`, its fixed message and tags.
+/// The field-to-shape table (`CrashTextShape`, `CrashContextShape`; ASCII only, whole-string match):
 ///
-/// Dropped, among everything else: `user` (Sentry sets its random installation id there before `beforeSend`),
-/// `contexts.app.device_app_hash`, the device's `name` (a hostname that can hold a person's name), message and
-/// exception text, frame variables and source lines, thread names, `extra`, free `tags`, breadcrumbs, `request`,
-/// `modules`, `transaction`, `server_name`, `fingerprint` and every other context.
+///     eventID                  32 lower-case hex digits
+///     timestamp                a date from 2017 to 2100, cut to whole seconds
+///     level                    fatal | error | warning | info | debug
+///     platform                 cocoa
+///     release                  org.usool.app@<version>[+<digits, up to 10>]
+///     dist                     digits, up to 10
+///     environment              production | staging | development | testflight | debug
+///     sdk.name / sdk.version   sentry.cocoa / version
+///     message                  one of the two fixed diagnostic messages
+///     tags                     the diagnostic's own keys, each with its closed values or an integer
+///     exception.type           identifier, up to 100 (digit runs up to 4); else "Unknown"
+///     exception.mechanismType  identifier without digits, up to 40
+///     frame.instructionAddress 0x + 1 to 16 lower-case hex digits (a frame without one is dropped)
+///     thread.id, isCrashed     integer 0 to 1,000,000; flag
+///     debugImage.type          macho (an image of another type is dropped)
+///     debugImage.uuid          8-4-4-4-12 hex
+///     debugImage.imageAddress  hex address
+///     debugImage.imageSize     integer 1 to 2^36
+///     debugImage.codeFile      see `CrashPath`: `Usool.app/...`, `/System/Library/...`, `/usr/lib/...`, or the
+///                              last component (letters, digits, `_ . + -`)
+///     contexts                 `contextShapes`: os (name, version, build), device (model, model_id, arch,
+///                              simulator, memory_size, free_memory, usable_memory, thermal_state, low_power_mode),
+///                              app (app_version, app_build, build_type, app_start_time, in_foreground)
 ///
-/// Even a kept value is checked: one that could hold a location is dropped, an exception type, mechanism type,
-/// release, dist or environment that is not shaped like a name is dropped, and a file path loses its install-specific
-/// directories.
+/// Not kept at all: frame function, module, package, file name and line (Sentry symbolicates on the server from the
+/// debug image's UUID, the image address and size, and the instruction address, once the dSYM is uploaded; a
+/// free-text channel the app does not need is a channel it does not have), `user`, `contexts.app.device_app_hash`,
+/// the device `name`, `os.kernel_version` (`os.build` says the same), message and exception text, frame variables
+/// and source lines, thread names, `extra`, free `tags`, breadcrumbs, `request`, `modules`, `transaction`,
+/// `server_name`, `fingerprint` and every other context.
 enum CrashScrubber {
+    // MARK: Shapes
+
+    private static let imageSizes = 1...(1 << 36)
+    private static let memory = 0...(1 << 40)
+
     /// Context key names are Sentry's documented ones
     /// (https://develop.sentry.dev/sdk/data-model/event-payloads/contexts/, read 15 Dec 2026), except
     /// `thermal_state` and `low_power_mode`, which ADR 026 §3.2 lists for Sentry Cocoa and which are checked when
     /// the live reporter is built.
-    static let allowedContextKeys: [String: Set<String>] = [
-        "os": ["name", "version", "build", "kernel_version"],
-        "device": [
-            "model", "model_id", "arch", "simulator", "memory_size", "free_memory", "usable_memory",
-            "thermal_state", "low_power_mode",
+    static let contextShapes: [String: [String: CrashContextShape]] = [
+        "os": [
+            "name": .text(.oneOf(["iOS", "iPadOS"])),
+            "version": .text(.version),
+            "build": .text(.osBuild),
         ],
-        "app": ["app_version", "app_build", "build_type", "app_start_time", "in_foreground"],
+        "device": [
+            "model": .text(.anyOf([.deviceModel, .oneOf(["arm64", "arm64e", "x86_64"])])),
+            "model_id": .text(.anyOf([.boardID, .deviceModel])),
+            "arch": .text(.oneOf(["arm64", "arm64e", "x86_64"])),
+            "simulator": .flag,
+            "memory_size": .integer(memory),
+            "free_memory": .integer(memory),
+            "usable_memory": .integer(memory),
+            "thermal_state": .text(.oneOf(["nominal", "fair", "serious", "critical"])),
+            "low_power_mode": .flag,
+        ],
+        "app": [
+            "app_version": .text(.version),
+            "app_build": .text(.digits(maxLength: 10)),
+            "build_type": .text(.oneOf(["simulator", "debug", "test", "testflight", "enterprise", "app store"])),
+            "app_start_time": .text(.isoTime),
+            "in_foreground": .flag,
+        ],
     ]
+
+    private static let eventID = CrashTextShape.lowerHex(length: 32)
+    private static let level = CrashTextShape.oneOf(["fatal", "error", "warning", "info", "debug"])
+    private static let platform = CrashTextShape.oneOf(["cocoa"])
+    private static let dist = CrashTextShape.digits(maxLength: 10)
+    private static let environment = CrashTextShape.oneOf([
+        "production", "staging", "development", "testflight", "debug",
+    ])
+    private static let sdkName = CrashTextShape.oneOf(["sentry.cocoa"])
+    private static let exceptionType = CrashTextShape.identifier(maxLength: 100, allowDigits: true)
+    private static let mechanismType = CrashTextShape.identifier(maxLength: 40, allowDigits: false)
+    private static let imageType = CrashTextShape.oneOf(["macho"])
+    private static let validDates = 1_500_000_000.0...4_102_444_800.0
+
+    // MARK: Scrub
 
     static func scrub(_ event: CrashEvent) -> CrashEvent {
         var clean = CrashEvent()
-        clean.eventID = safe(event.eventID)
-        clean.timestamp = event.timestamp
-        clean.level = safe(event.level)
-        clean.platform = safe(event.platform)
-        clean.release = releaseIdentifier(event.release)
-        clean.dist = releaseIdentifier(event.dist)
-        clean.environment = releaseIdentifier(event.environment)
-        if let sdk = event.sdk, let name = safe(sdk.name), let version = safe(sdk.version) {
+        clean.eventID = keep(event.eventID, eventID)
+        clean.timestamp = event.timestamp.flatMap(wholeSeconds)
+        clean.level = keep(event.level, level)
+        clean.platform = keep(event.platform, platform)
+        clean.release = keep(event.release, .release)
+        clean.dist = keep(event.dist, dist)
+        clean.environment = keep(event.environment, environment)
+        if let sdk = event.sdk, let name = keep(sdk.name, sdkName), let version = keep(sdk.version, .version) {
             clean.sdk = CrashEvent.SDKInfo(name: name, version: version)
         }
         clean.exceptions = event.exceptions.map(scrub(exception:))
-        clean.threads = event.threads.map(scrub(thread:))
-        clean.debugImages = event.debugImages.map(scrub(image:))
+        clean.threads = event.threads.compactMap(scrub(thread:))
+        clean.debugImages = event.debugImages.compactMap(scrub(image:))
         clean.contexts = scrub(contexts: event.contexts)
         clean.message = event.message.flatMap { fixedMessages.contains($0) ? $0 : nil }
         clean.tags = event.tags.filter { diagnosticTagIsValid(key: $0.key, value: $0.value) }
         return clean
     }
 
-    // MARK: Kept values
+    /// The value in its shape, and then through the coordinate backstop.
+    private static func keep(_ text: String?, _ shape: CrashTextShape) -> String? {
+        guard let text, let shaped = shape.accept(text), !holdsCoordinates(shaped) else { return nil }
+        return shaped
+    }
+
+    private static func wholeSeconds(_ date: Date) -> Date? {
+        let seconds = date.timeIntervalSince1970
+        return validDates.contains(seconds) ? Date(timeIntervalSince1970: seconds.rounded(.down)) : nil
+    }
+
+    private static func scrub(exception: CrashEvent.Exception) -> CrashEvent.Exception {
+        CrashEvent.Exception(
+            type: keep(exception.type, exceptionType) ?? "Unknown",
+            value: nil,
+            mechanismType: keep(exception.mechanismType, mechanismType),
+            frames: exception.frames.compactMap(scrub(frame:))
+        )
+    }
+
+    private static func scrub(thread: CrashEvent.Thread) -> CrashEvent.Thread? {
+        guard (0...1_000_000).contains(thread.id) else { return nil }
+        return CrashEvent.Thread(
+            id: thread.id, isCrashed: thread.isCrashed, name: nil, frames: thread.frames.compactMap(scrub(frame:))
+        )
+    }
+
+    /// Only the instruction address. A frame without a valid one has nothing to symbolicate and is dropped.
+    private static func scrub(frame: CrashEvent.Frame) -> CrashEvent.Frame? {
+        guard let address = keep(frame.instructionAddress, .hexAddress) else { return nil }
+        return CrashEvent.Frame(instructionAddress: address)
+    }
+
+    private static func scrub(image: CrashEvent.DebugImage) -> CrashEvent.DebugImage? {
+        guard let type = keep(image.type, imageType) else { return nil }
+        return CrashEvent.DebugImage(
+            type: type,
+            uuid: keep(image.uuid, .uuid),
+            imageAddress: keep(image.imageAddress, .hexAddress),
+            imageSize: image.imageSize.flatMap { imageSizes.contains($0) ? $0 : nil },
+            codeFile: keep(image.codeFile, .path)
+        )
+    }
+
+    private static func scrub(contexts: CrashEvent.Contexts) -> CrashEvent.Contexts {
+        var clean = CrashEvent.Contexts()
+        for (context, shapes) in contextShapes {
+            guard let values = contexts[context] else { continue }
+            var kept: [String: CrashEvent.ContextValue] = [:]
+            for (key, shape) in shapes {
+                guard let value = values[key], let shaped = shape.accept(value) else { continue }
+                if let text = shaped.text, holdsCoordinates(text) { continue }
+                kept[key] = shaped
+            }
+            if !kept.isEmpty { clean[context] = kept }
+        }
+        return clean
+    }
+
+    // MARK: Diagnostics
 
     private static let fixedMessages: Set<String> = [Diagnostic.storeMessage, Diagnostic.contentMessage]
 
@@ -72,20 +189,17 @@ enum CrashScrubber {
         return (1...11).contains(digits.utf8.count) && digits.utf8.allSatisfy { (0x30...0x39).contains($0) }
     }
 
-    /// A kept string, or nil when it could hold a location (see `holdsCoordinates`).
-    private static func safe(_ text: String?) -> String? {
-        guard let text else { return nil }
-        return holdsCoordinates(text) ? nil : text
-    }
+    // MARK: Backstop
 
     /// True when the text holds a single number with 3 or more decimals (`43.65321`), or 2 or more numbers with 2
-    /// or more decimals (`43.65,-79.38`, the shape of the app's own 2 dp area key). A decimal mark is `.`, `,` or
-    /// the Arabic decimal separator, between digits; Arabic-Indic and Eastern Arabic-Indic digits count as digits.
-    /// The seconds of a clock time (`00:50:00.123`) are not a decimal number, so an ISO 8601 time is kept. A version
-    /// (`9.37.0`, `25.6.0`, `xnu-12377.41.6`) has at most one number with 2 decimals, so it is kept.
-    /// Known cost: a thousands-grouped number such as `1,234` reads as 3 decimals and is dropped.
+    /// or more decimals (`43.65,-79.38`, the shape of the app's own 2 dp area key). A decimal mark is `.`, `,`,
+    /// the Arabic decimal separator or the fullwidth full stop and comma, between digits. Every scalar whose Unicode
+    /// numeric type is decimal (Arabic-Indic, Bengali, Devanagari, fullwidth and the rest) counts as the digit its
+    /// numeric value names. There is no clock-time exemption: a time with fractional seconds reads as a number.
+    /// A version (`9.37.0`, `25.6.0`) has at most one number with 2 decimals, so it passes. Known cost: a
+    /// thousands-grouped number such as `1,234` reads as 3 decimals. This is the second check, after the shape.
     static func holdsCoordinates(_ text: String) -> Bool {
-        let chars = Array(text.unicodeScalars.map(asciiDigitOrSelf))
+        let chars = text.unicodeScalars.map(asciiDigitOrSelf)
         var twoDecimals = 0
         var index = 0
         while index < chars.count {
@@ -93,18 +207,13 @@ enum CrashScrubber {
                 index += 1
                 continue
             }
-            let start = index
             while index < chars.count, isDigit(chars[index]) { index += 1 }
             var decimals = 0
             if index + 1 < chars.count, isDecimalMark(chars[index]), isDigit(chars[index + 1]) {
-                let integerEnd = index
                 index += 1
                 while index < chars.count, isDigit(chars[index]) {
                     decimals += 1
                     index += 1
-                }
-                if isClockSeconds(chars, integerStart: start, integerEnd: integerEnd) {
-                    decimals = 0
                 }
             }
             if decimals >= 3 { return true }
@@ -114,11 +223,10 @@ enum CrashScrubber {
     }
 
     private static func asciiDigitOrSelf(_ scalar: Unicode.Scalar) -> Unicode.Scalar {
-        switch scalar.value {
-        case 0x0660...0x0669: Unicode.Scalar(scalar.value - 0x0660 + 0x30) ?? scalar
-        case 0x06F0...0x06F9: Unicode.Scalar(scalar.value - 0x06F0 + 0x30) ?? scalar
-        default: scalar
-        }
+        guard scalar.properties.numericType == .decimal, let value = scalar.properties.numericValue,
+              (0...9).contains(value), let digit = Unicode.Scalar(0x30 + UInt32(value))
+        else { return scalar }
+        return digit
     }
 
     private static func isDigit(_ scalar: Unicode.Scalar) -> Bool {
@@ -126,99 +234,6 @@ enum CrashScrubber {
     }
 
     private static func isDecimalMark(_ scalar: Unicode.Scalar) -> Bool {
-        scalar == "." || scalar == "," || scalar.value == 0x066B
-    }
-
-    /// `hh:mm:ss.fff`: two digits and a `.` fraction, preceded by `hh:mm:`.
-    private static func isClockSeconds(_ chars: [Unicode.Scalar], integerStart: Int, integerEnd: Int) -> Bool {
-        guard chars[integerEnd] == ".", integerEnd - integerStart == 2, integerStart >= 6 else { return false }
-        let shape = Array(chars[(integerStart - 6)..<integerStart])
-        return isDigit(shape[0]) && isDigit(shape[1]) && shape[2] == ":" && isDigit(shape[3]) && isDigit(shape[4])
-            && shape[5] == ":"
-    }
-
-    /// A name: letters, digits and `_ . $ : -`, up to 200 characters. A coordinate-like value is not a name.
-    private static func name(_ text: String?) -> String? {
-        identifier(safe(text), extra: [0x5F, 0x2E, 0x24, 0x3A, 0x2D])
-    }
-
-    /// A release, dist or environment: a name that may also hold `@` and `+` (`org.usool.app@1.0.0+42`).
-    private static func releaseIdentifier(_ text: String?) -> String? {
-        identifier(safe(text), extra: [0x5F, 0x2E, 0x24, 0x3A, 0x2D, 0x40, 0x2B])
-    }
-
-    private static func identifier(_ text: String?, extra: Set<UInt8>) -> String? {
-        guard let text, (1...200).contains(text.utf8.count),
-              text.utf8.allSatisfy({ byte in
-                  (0x30...0x39).contains(byte) || (0x41...0x5A).contains(byte) || (0x61...0x7A).contains(byte)
-                      || extra.contains(byte)
-              })
-        else { return nil }
-        return text
-    }
-
-    /// An install-specific path is cut to start at its `<Name>.app` component, so the app's container UUID and any
-    /// user directory go. `/usr/lib/` and `/System/` paths are the same on every device and stay. Any other path
-    /// keeps only its last component. Text without a `/` is not a path and is kept as it is.
-    static func scrubbed(path: String?) -> String? {
-        guard let path = safe(path) else { return nil }
-        guard path.contains("/") else { return path }
-        let parts = path.split(separator: "/", omittingEmptySubsequences: true)
-        if let app = parts.firstIndex(where: { $0.hasSuffix(".app") && !$0.hasPrefix(".") }) {
-            return parts[app...].joined(separator: "/")
-        }
-        let isSystem = path.hasPrefix("/usr/lib/") || path.hasPrefix("/System/")
-        if isSystem, !parts.contains("..") { return path }
-        return parts.last.map(String.init)
-    }
-
-    private static func scrub(exception: CrashEvent.Exception) -> CrashEvent.Exception {
-        CrashEvent.Exception(
-            type: name(exception.type) ?? "Unknown",
-            value: nil,
-            mechanismType: name(exception.mechanismType),
-            frames: exception.frames.map(scrub(frame:))
-        )
-    }
-
-    private static func scrub(thread: CrashEvent.Thread) -> CrashEvent.Thread {
-        CrashEvent.Thread(
-            id: thread.id, isCrashed: thread.isCrashed, name: nil, frames: thread.frames.map(scrub(frame:))
-        )
-    }
-
-    private static func scrub(frame: CrashEvent.Frame) -> CrashEvent.Frame {
-        CrashEvent.Frame(
-            function: safe(frame.function),
-            module: safe(frame.module),
-            package: scrubbed(path: frame.package),
-            filename: scrubbed(path: frame.filename),
-            lineNumber: frame.lineNumber,
-            instructionAddress: safe(frame.instructionAddress)
-        )
-    }
-
-    private static func scrub(image: CrashEvent.DebugImage) -> CrashEvent.DebugImage {
-        CrashEvent.DebugImage(
-            type: safe(image.type) ?? "unknown",
-            uuid: safe(image.uuid),
-            imageAddress: safe(image.imageAddress),
-            imageSize: image.imageSize,
-            codeFile: scrubbed(path: image.codeFile)
-        )
-    }
-
-    private static func scrub(contexts: CrashEvent.Contexts) -> CrashEvent.Contexts {
-        var clean = CrashEvent.Contexts()
-        for (context, allowedKeys) in allowedContextKeys {
-            guard let values = contexts[context] else { continue }
-            let kept = values.compactMapValues { value -> CrashEvent.ContextValue? in
-                guard let text = value.text else { return value }
-                return safe(text).map(CrashEvent.ContextValue.string)
-            }
-            .filter { allowedKeys.contains($0.key) }
-            if !kept.isEmpty { clean[context] = kept }
-        }
-        return clean
+        [0x2E, 0x2C, 0x66B, 0xFF0E, 0xFF0C].contains(scalar.value)
     }
 }

@@ -174,8 +174,11 @@ struct AnalyticsBatchTests {
     @Test("A version that does not match the pattern is replaced, even when it is all digits")
     func versionPattern() async throws {
         let legal = ["1.0.0", "12.34.56.78", "7"]
-        for version in legal + ["1234567890", "12345.1", "1.2.3.4.5", "1..2", ".1", "1.",
-            "\u{661}.\u{660}.\u{660}", "\u{FF11}.\u{660}", "\u{967}.\u{660}"] {
+        let rejected = [
+            "1234567890", "12345.1", "1.2.3.4.5", "1..2", ".1", "1.",
+            "\u{661}.\u{660}.\u{660}", "\u{FF11}.\u{660}", "\u{967}.\u{660}",
+        ]
+        for version in legal + rejected {
             let rig = AnalyticsRig(appVersion: version)
             rig.client.setConsent(.optedIn)
             rig.client.track(.appOpened(isFirstOpen: true))

@@ -32,33 +32,36 @@ struct CrashScrubberLocationTests {
         ]
         for text in leaking {
             var event = CrashEvent()
-            event.contexts = ["os": ["kernel_version": .string(text), "name": .string("iOS")]]
+            event.contexts = ["os": ["version": .string(text), "name": .string("iOS")]]
             event.release = text
             let scrubbed = CrashScrubber.scrub(event)
-            #expect(scrubbed.contexts["os"]?["kernel_version"] == nil, "kept: \(text)")
+            #expect(scrubbed.contexts["os"]?["version"] == nil, "kept: \(text)")
             #expect(scrubbed.release == nil, "kept: \(text)")
         }
     }
 
-    @Test("Real version strings and times are still kept")
+    @Test("Real versions and times are still kept; an app start time is cut to whole seconds")
     func legitimateNumbersStay() {
-        let kernel = "Darwin Kernel Version 25.6.0: Tue Nov 25 21:27:41 PST 2026; "
-            + "root:xnu-12377.41.6~2/RELEASE_ARM64_T8132"
-        let kept = [
-            kernel, "9.37.0", "2026-11-30T00:50:00Z", "2026-11-30T00:50:00.123Z", "2026-11-30T00:50:00.000Z",
-            "1.0.0+42", "org.usool.app@1.0.0+42", "26.1", "23B85",
-        ]
-        for text in kept {
+        for text in ["9.37.0", "1.0.0", "26.1", "26"] {
             var event = CrashEvent()
-            event.contexts = [
-                "os": ["kernel_version": .string(text)],
-                "app": ["app_start_time": .string(text)],
-            ]
+            event.contexts = ["os": ["version": .string(text)], "app": ["app_version": .string(text)]]
             event.sdk = CrashEvent.SDKInfo(name: "sentry.cocoa", version: text)
             let scrubbed = CrashScrubber.scrub(event)
-            #expect(scrubbed.contexts["os"]?["kernel_version"] == .string(text), "dropped: \(text)")
-            #expect(scrubbed.contexts["app"]?["app_start_time"] == .string(text), "dropped: \(text)")
+            #expect(scrubbed.contexts["os"]?["version"] == .string(text), "dropped: \(text)")
+            #expect(scrubbed.contexts["app"]?["app_version"] == .string(text), "dropped: \(text)")
             #expect(scrubbed.sdk?.version == text, "dropped: \(text)")
+        }
+        let times = [
+            ("2026-11-30T00:50:00Z", "2026-11-30T00:50:00Z"),
+            ("2026-11-30T00:50:00.123Z", "2026-11-30T00:50:00Z"),
+            ("2026-11-30T00:50:00.000000Z", "2026-11-30T00:50:00Z"),
+            ("2026-11-29T19:50:00.5-05:00", "2026-11-29T19:50:00-05:00"),
+            ("2026-11-29T19:50:00+0530", "2026-11-29T19:50:00+0530"),
+        ]
+        for (input, expected) in times {
+            var event = CrashEvent()
+            event.contexts = ["app": ["app_start_time": .string(input)]]
+            #expect(CrashScrubber.scrub(event).contexts["app"]?["app_start_time"] == .string(expected), "\(input)")
         }
     }
 
@@ -88,6 +91,10 @@ struct CrashScrubberLocationTests {
         let simulator = "/Users/planted/Library/Developer/CoreSimulator/Devices/ABC/data/Containers/Bundle"
             + "/Application/DEF/Usool.app/Usool"
         let uikit = "/System/Library/Frameworks/UIKitCore.framework/UIKitCore"
+        let dotted = "/private/var/containers/Bundle/Application/6F1D2C3B-0000-4000-8000-ABCDEF012345/Usool.app"
+            + "/../../../../mobile/Containers/Data/Application/AAAA-BBBB/Documents/planted.txt"
+        let volumes = "/System/Volumes/Data/private/var/mobile/Containers/Data/Application/"
+            + "6F1D2C3B-0000-4000-8000-ABCDEF012345/x"
         let table: [(String, String)] = [
             (install, "Usool.app/Usool"),
             (framework, "Usool.app/Frameworks/Sentry.framework/Sentry"),
@@ -96,6 +103,12 @@ struct CrashScrubberLocationTests {
             (uikit, uikit),
             ("/Users/planted-name/Dev/Usool/NotesStore.swift", "NotesStore.swift"),
             ("/System/../Users/planted-name/x.dylib", "x.dylib"),
+            (dotted, "planted.txt"),
+            (volumes, "x"),
+            ("/System/Library/../../Users/planted-name/y.dylib", "y.dylib"),
+            ("/usr/lib/./libobjc.A.dylib", "libobjc.A.dylib"),
+            ("/usr/libexec/helper", "helper"),
+            ("/Users/planted-name/Josh.app/Josh", "Josh"),
             ("Usool.app/Usool", "Usool.app/Usool"),
             ("UIKitCore", "UIKitCore"),
         ]
@@ -110,10 +123,10 @@ struct CrashScrubberLocationTests {
             ]
             let scrubbed = CrashScrubber.scrub(event)
             #expect(scrubbed.debugImages.first?.codeFile == expected, "\(input)")
-            #expect(scrubbed.exceptions.first?.frames.first?.package == expected, "\(input)")
-            #expect(scrubbed.exceptions.first?.frames.first?.filename == expected, "\(input)")
-            #expect(!String(reflecting: scrubbed).contains("planted"), "\(input)")
-            #expect(!String(reflecting: scrubbed).contains("6F1D2C3B"), "\(input)")
+            #expect(scrubbed.exceptions.first?.frames.first == nil, "a frame without an address is dropped")
+            for directory in ["planted-name", "AAAA-BBBB", "6F1D2C3B", "Containers", "mobile", "Documents"] {
+                #expect(!String(reflecting: scrubbed).contains(directory), "\(input) kept \(directory)")
+            }
         }
     }
 }
