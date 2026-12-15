@@ -16,71 +16,8 @@ struct BorderedListTests {
     /// The list is drawn 20 pt from the left and the top of the picture.
     private static let origin: CGFloat = 20
 
-    private struct Pixels {
-        let width: Int
-        let height: Int
-        private let bytes: [UInt8]
-
-        init?(_ png: Data?) {
-            guard let png, let image = UIImage(data: png)?.cgImage else { return nil }
-            width = image.width
-            height = image.height
-            var bytes = [UInt8](repeating: 0, count: width * height * 4)
-            let drawn = bytes.withUnsafeMutableBytes { raw -> Bool in
-                guard let context = CGContext(
-                    data: raw.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
-                    bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
-                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-                ) else { return false }
-                context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-                return true
-            }
-            guard drawn else { return nil }
-            self.bytes = bytes
-        }
-
-        /// The colour at a point in points (the picture is drawn at 3x).
-        func color(left: CGFloat, top: CGFloat) -> [Int] {
-            let column = min(max(Int(left * SnapshotSettings.scale), 0), width - 1)
-            let row = min(max(Int(top * SnapshotSettings.scale), 0), height - 1)
-            let start = (row * width + column) * 4
-            return [Int(bytes[start]), Int(bytes[start + 1]), Int(bytes[start + 2])]
-        }
-
-        func has(_ color: Color, left: CGFloat, top: CGFloat) -> Bool {
-            Self.matches(self.color(left: left, top: top), color)
-        }
-
-        static func matches(_ pixel: [Int], _ color: Color) -> Bool {
-            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-            UIColor(color).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-            let wanted = [red, green, blue].map { Int(($0 * 255).rounded()) }
-            return zip(pixel, wanted).allSatisfy { abs($0 - $1) <= 3 }
-        }
-
-        /// How many separate stretches of `color` there are going down the column at `left` points.
-        func runs(of color: Color, column left: CGFloat, rows: ClosedRange<CGFloat>? = nil) -> Int {
-            var runs = 0
-            var inside = false
-            for row in 0..<height where rows?.contains(CGFloat(row) / SnapshotSettings.scale) ?? true {
-                let now = Self.matches(self.color(left: left, top: CGFloat(row) / SnapshotSettings.scale), color)
-                if now && !inside { runs += 1 }
-                inside = now
-            }
-            return runs
-        }
-
-        /// How many pixels of the column at `left` points are `color`, in points.
-        func length(of color: Color, column left: CGFloat, rows: ClosedRange<CGFloat>? = nil) -> CGFloat {
-            let count = (0..<height).filter { rows?.contains(CGFloat($0) / SnapshotSettings.scale) ?? true }.filter {
-                Self.matches(self.color(left: left, top: CGFloat($0) / SnapshotSettings.scale), color)
-            }.count
-            return CGFloat(count) / SnapshotSettings.scale
-        }
-    }
-
-    private func render(_ view: some View) throws -> Pixels {
-        try #require(Pixels(SnapshotRenderer.render(view)))
+    private func render(_ view: some View) throws -> RenderedPixels {
+        try #require(RenderedPixels(SnapshotRenderer.render(view)))
     }
 
     private func emptyRow(_ height: CGFloat = 40) -> some View {
@@ -159,7 +96,7 @@ struct BorderedListTests {
     // MARK: Rows have no chrome of their own
 
     /// The band above the first line of text: 12 pt of the row's own padding, where chrome would show.
-    private func bandIsCanvas(_ pixels: Pixels) -> Bool {
+    private func bandIsCanvas(_ pixels: RenderedPixels) -> Bool {
         let band = 10.0
         for row in 0..<Int(band * Self.scale) {
             for column in stride(from: 0, to: pixels.width, by: 3)

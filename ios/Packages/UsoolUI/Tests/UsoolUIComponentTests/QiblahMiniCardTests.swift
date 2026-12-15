@@ -108,6 +108,39 @@ struct QiblahMiniCardTests {
         #expect(abs(forced.height - 82) < 0.5, "forced: \(forced)")
     }
 
+    private func jakartaBody() -> QiblahMiniCardBody {
+        QiblahMiniCardBody(
+            bearingDegrees: Samples.qiblahBearingJakarta, direction: .northWest,
+            distanceKm: Samples.qiblahDistanceKmJakarta, isPressed: false, isEnabled: true
+        )
+    }
+
+    /// Where the dial (its green-tint disc) and the bearing number (the only black text on the card) were drawn.
+    private func placement(of view: some View) throws -> (dial: CGRect, number: CGRect) {
+        let pixels = try #require(RenderedPixels(
+            SnapshotRenderer.render(view.frame(width: 162).padding(20).dynamicTypeSize(.xxxLarge))
+        ))
+        let dial = try #require(pixels.solidBounds(of: UsoolColor.Surface.greenTint, minimumRun: 20))
+        let number = try #require(pixels.bounds { $0.allSatisfy { $0 < 60 } })
+        return (dial, number)
+    }
+
+    @Test("G2-41 QB-10: the real card, at xxxLarge in 162 pt, is stacked: taller than the 54.6 degree card, and the dial drawn above the number")
+    func threeDigitCardIsStacked() throws {
+        let tall = LayoutMeasure.size(of: jakartaBody(), width: 162, textSize: .xxxLarge).height
+        let fixture = LayoutMeasure.size(of: body(), width: 162, textSize: .xxxLarge).height
+        // Not a whole dial taller: stacked, the text gets the full width and wraps less, which gives some of it back.
+        #expect(tall > fixture, "\(tall) pt against \(fixture) pt")
+        // Placement, not only size: the dial sits above the number, and the number starts at the dial's left edge.
+        let stacked = try placement(of: jakartaBody())
+        #expect(stacked.dial.maxY <= stacked.number.minY + 1, "dial \(stacked.dial), number \(stacked.number)")
+        #expect(abs(stacked.dial.minX - stacked.number.minX) < 6, "dial \(stacked.dial), number \(stacked.number)")
+        // Control: the 54.6 degree card, which fits beside the dial, is drawn with the number beside the dial.
+        let beside = try placement(of: body())
+        #expect(beside.number.minY < beside.dial.maxY, "dial \(beside.dial), number \(beside.number)")
+        #expect(beside.number.minX > beside.dial.maxX, "dial \(beside.dial), number \(beside.number)")
+    }
+
     @Test("G2-36 the three-digit card at 162 pt, on the 375 pt phone")
     func threeDigitSnapshots() {
         let jakarta = QiblahMiniCard(

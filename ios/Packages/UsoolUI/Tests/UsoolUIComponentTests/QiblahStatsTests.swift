@@ -107,7 +107,8 @@ struct QiblahStatsTests {
     func bearingRoundingUp() {
         let wrapped = QiblahStats(
             bearingDegrees: 359.96, direction: .north, distanceKm: Samples.qiblahDistanceKm,
-            placeName: Samples.qiblahPlace, placeNote: Samples.qiblahPlaceNote
+            // A made-up word, not a place: a real place is not paired with numbers that are not its own.
+            placeName: Samples.qiblahLongWord, placeNote: Samples.qiblahPlaceNote
         )
         #expect(wrapped.bearingText(locale: locale) == "0.0° N")
         #expect(wrapped.cellLabels(locale: locale)[0] == "Qiblah, 0.0 degrees from north, north")
