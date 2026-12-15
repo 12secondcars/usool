@@ -1,8 +1,8 @@
 import SwiftUI
 import UsoolDesign
 
-/// One Arabic term from the Words list: its transliteration and English (`PreviewSamples.firstWord`, joined by a middle dot), the
-/// Arabic, and the definition. Values in, nothing fetched; every string is passed in from the content.
+/// One Arabic term from the Words list: its transliteration and English (`PreviewSamples.firstWord`, joined by a
+/// middle dot), the Arabic, and the definition. Values in, nothing fetched; every string is passed in from the content.
 ///
 /// It is a row, not a card: the prototype lists the words as rows of one bordered container with a hairline between
 /// them, so this draws the row only, with its own 12 pt above and below, no border, radius or fill, and
@@ -17,11 +17,11 @@ import UsoolDesign
 /// Layout: the title and the Arabic share a baseline, the Arabic at the trailing end, as in the prototype. From the
 /// accessibility text sizes the Arabic goes on its own line under the title, because the title needs the width.
 ///
-/// VoiceOver reads one element in this order: the transliteration and English (a comma between them, as in `PreviewSamples.firstWord`),
-/// the Arabic in the Arabic voice, then the definition. `PhraseBlock` reads Arabic first because there the reader is
-/// about to say the Arabic aloud and needs it before its transliteration; here the entry is a glossary term, so the
-/// term the user knows (in English letters) names the entry, the Arabic is the term itself, and the definition
-/// explains it, in that order. What VoiceOver says is expected, to be confirmed on a device (H-37).
+/// VoiceOver reads one element in this order: the transliteration and English (a comma between them, as in
+/// `PreviewSamples.firstWord`), the Arabic in the Arabic voice, then the definition. `PhraseBlock` reads Arabic first
+/// because there the reader is about to say the Arabic aloud and needs it before its transliteration; here the entry
+/// is a glossary term, so the term the user knows (in English letters) names the entry, the Arabic is the term itself,
+/// and the definition explains it, in that order. What VoiceOver says is expected, to be confirmed on a device (H-37).
 public struct WordCard: View {
     private let transliteration: String
     private let english: String
