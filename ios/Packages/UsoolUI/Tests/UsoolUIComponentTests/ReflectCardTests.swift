@@ -12,17 +12,65 @@ struct ReflectCardTests {
         assertSnapshot(of: ReflectCard(prompt: prompt).padding(20), name: "reflectcard_prompt")
     }
 
-    // One card per snapshot, as on a lesson (there is one reflect card per lesson). Two cards with note fields in
-    // one stack are not a layout the app has, and iOS lays two vertical-axis `TextField`s in a `VStack` out one
-    // device pixel short at AX3 even with no Usool view around them (G2-47); the frame-coverage check reports it.
+    /// A card whose note field is drawn as plain text. `ImageRenderer` cannot draw the UIKit-hosted `TextField`, so a
+    /// snapshot of the real field is a yellow "unavailable" block, the same for every text (see `ReflectNoteMetrics`).
+    private func card(note: String) -> some View {
+        ReflectCard(prompt: prompt, note: .constant(note)).environment(\.reflectNoteIsDrawnStatically, true).padding(20)
+    }
+
     @Test func withNoteFieldEmpty() {
-        assertSnapshot(of: ReflectCard(prompt: prompt, note: .constant("")).padding(20), name: "reflectcard_empty")
+        assertSnapshot(of: card(note: ""), name: "reflectcard_empty")
     }
 
     @Test func withNoteFieldFilled() {
-        assertSnapshot(
-            of: ReflectCard(prompt: prompt, note: .constant("Note text")).padding(20), name: "reflectcard_filled"
-        )
+        assertSnapshot(of: card(note: "Note text"), name: "reflectcard_filled")
+    }
+
+    @Test func twoStackedCardsWithNoteFieldsAreCoveredAtAX3() throws {
+        let stack = VStack(spacing: 16) { card(note: ""); card(note: "Note text") }
+        let coverage = try #require(FrameCoverage.measure(stack, textSize: .ax3))
+        #expect(coverage.isCovered, "\(coverage.description)")
+    }
+
+    // The empty field and the filled one must not draw the same image (the real field in a snapshot draws neither).
+    @Test(arguments: [SnapshotTextSize.standard, .ax3])
+    func anEmptyNoteFieldAndAFilledOneAreDrawnDifferently(size: SnapshotTextSize) throws {
+        let empty = try #require(SnapshotRenderer.render(card(note: ""), textSize: size))
+        let filled = try #require(SnapshotRenderer.render(card(note: "Note text"), textSize: size))
+        #expect(empty != filled)
+    }
+
+    @Test func theNoteFieldIsNotTheUnavailableBlock() throws {
+        let probe = try #require(PixelProbe(card(note: "Note text")))
+        // The "unavailable" placeholder `ImageRenderer` draws for a hosted view is yellow with a red slash.
+        let yellow = probe.points(near: PixelProbe.RGB(red: 255, green: 204, blue: 0), tolerance: 40)
+        #expect(yellow.isEmpty, "\(yellow.count) yellow pixels")
+    }
+
+    // The real field fills the width of the card, so the stand-in does too.
+    @Test(arguments: [SnapshotTextSize.standard, .ax3])
+    func theNoteBoxFillsTheCardsInnerWidth(size: SnapshotTextSize) throws {
+        let device = SnapshotDevice.iPhone17
+        let probe = try #require(PixelProbe(card(note: "Note text"), device: device, textSize: size))
+        // The box is the only pure white in the picture (the card is tinted, the canvas is off-white).
+        let white = probe.points(near: PixelProbe.RGB(UsoolColor.Surface.card), tolerance: 0)
+        let right = try #require(white.map(\.x).max())
+        let innerRight = device.width - 20 - CardVariant.standard.padding
+        #expect(right >= innerRight - 2, "the box ends at \(right) pt, the card's inner edge is \(innerRight) pt")
+    }
+
+    // The snapshot stand-in must not drift from the real field.
+    @Test(arguments: [SnapshotTextSize.standard, .ax3])
+    func theStandInIsTheSameHeightAsTheRealField(size: SnapshotTextSize) {
+        let lines = (1...9).map { "Line \($0)" }.joined(separator: "\n")
+        for text in ["", "Note text", lines] {
+            let real = fittedSize(of: ReflectCard(prompt: prompt, note: .constant(text)), textSize: size).height
+            let stand = fittedSize(
+                of: ReflectCard(prompt: prompt, note: .constant(text)).environment(\.reflectNoteIsDrawnStatically, true),
+                textSize: size
+            ).height
+            #expect(abs(real - stand) <= 1, "\(text.count) characters at \(size): real \(real), stand-in \(stand)")
+        }
     }
 
     @Test func lockedAtDefaultAndAX3() {

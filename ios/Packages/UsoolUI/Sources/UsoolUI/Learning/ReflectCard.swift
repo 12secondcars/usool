@@ -12,6 +12,7 @@ public struct ReflectCard: View {
     private let isLocked: Bool
     private let onUnlock: (() -> Void)?
     @FocusState private var isFocused: Bool
+    @Environment(\.reflectNoteIsDrawnStatically) private var drawsStatically
 
     public init(
         prompt: String,
@@ -51,16 +52,21 @@ public struct ReflectCard: View {
 
     private func editor(_ text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[2]) {
-            TextField(
-                text: text, axis: .vertical,
-                label: { Text("Write a note for yourself", bundle: .module) }
-            )
-            .font(UsoolFont.font(.bodyS))
-            .foregroundStyle(UsoolColor.Text.body)
-            .lineLimit(3...8)
-            .focused($isFocused)
-            .padding(UsoolSpace.scale[6])
-            .frame(minHeight: 44, alignment: .topLeading)
+            Group {
+                if drawsStatically {
+                    ReflectNoteStaticField(text: text.wrappedValue)
+                } else {
+                    TextField(
+                        text: text, axis: .vertical,
+                        label: { Text("Write a note for yourself", bundle: .module) }
+                    )
+                    .font(ReflectNoteMetrics.font)
+                    .foregroundStyle(UsoolColor.Text.body)
+                    .lineLimit(ReflectNoteMetrics.lineLimits)
+                    .focused($isFocused)
+                    .reflectNoteBox()
+                }
+            }
             .background(
                 RoundedRectangle(cornerRadius: UsoolRadius.m, style: .continuous).fill(UsoolColor.Surface.card)
             )
@@ -85,6 +91,53 @@ public struct ReflectCard: View {
             case .locked: lockedView
             }
         }
+    }
+}
+
+/// What the real note field and the snapshot stand-in share, so they cannot drift apart.
+enum ReflectNoteMetrics {
+    static var lineLimits: ClosedRange<Int> { 3...8 }
+    static var minimumHeight: CGFloat { 44 }
+    static var padding: CGFloat { UsoolSpace.scale[6] }
+    static var font: Font { UsoolFont.font(.bodyS) }
+}
+
+extension View {
+    /// The padding and minimum height inside the bordered note box.
+    fileprivate func reflectNoteBox() -> some View {
+        padding(ReflectNoteMetrics.padding)
+            .frame(maxWidth: .infinity, minHeight: ReflectNoteMetrics.minimumHeight, alignment: .topLeading)
+    }
+}
+
+extension EnvironmentValues {
+    /// Draws the note field as plain text. A `TextField` is hosted by UIKit, which `ImageRenderer` cannot draw (it
+    /// paints a yellow "unavailable" block, the same for every text), so snapshots turn this on, as `TextAreaFace`
+    /// does for `TextArea`. Off in the app.
+    @Entry var reflectNoteIsDrawnStatically = false
+}
+
+/// Draws what the note field shows with plain text: the placeholder when the note is empty, else the note. Font,
+/// padding and line limits come from `ReflectNoteMetrics`, like the real field, and a test compares the two heights.
+private struct ReflectNoteStaticField: View {
+    let text: String
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            // Reserves the minimum number of lines.
+            Text(verbatim: String(repeating: "\n", count: ReflectNoteMetrics.lineLimits.lowerBound - 1))
+                .font(ReflectNoteMetrics.font).hidden()
+            Group {
+                if text.isEmpty {
+                    Text("Write a note for yourself", bundle: .module).foregroundStyle(UsoolColor.Text.muted)
+                } else {
+                    Text(verbatim: text).foregroundStyle(UsoolColor.Text.body)
+                }
+            }
+            .font(ReflectNoteMetrics.font)
+            .lineLimit(ReflectNoteMetrics.lineLimits.upperBound)
+        }
+        .reflectNoteBox()
     }
 }
 
