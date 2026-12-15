@@ -90,9 +90,9 @@ public final class LiveBiometrics: Biometrics {
     public func availability() -> BiometricsAvailability {
         let preflight = check.preflight()
         guard preflight.canEvaluate else {
-            // `passcodeNotSet` is the documented case; any other reason it cannot run also hides the lock, so a
-            // lock that could never open is never offered.
-            return .noPasscode
+            // Only the documented `passcodeNotSet` hides the lock as "no passcode". Any other reason (no interaction
+            // allowed, an invalid context, an error we do not know) is a setup problem, not a missing passcode.
+            return preflight.errorCode == LAError.passcodeNotSet.rawValue ? .noPasscode : .unavailable
         }
         switch preflight.biometry {
         case .faceID: return .faceID
@@ -103,6 +103,9 @@ public final class LiveBiometrics: Biometrics {
     }
 
     public func authenticate(reason: String) async -> AuthenticationResult {
+        // LAContext.h: "localizedReason parameter is mandatory and the call will throw NSInvalidArgumentException if
+        // nil or empty string is specified." Swift cannot catch that, so never call it with an empty reason.
+        guard !reason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .unavailable }
         do {
             try await check.evaluate(reason: reason)
             return .authenticated

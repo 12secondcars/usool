@@ -60,15 +60,24 @@ struct BiometricsTests {
         #expect(biometrics.availability() == .noPasscode)
     }
 
-    @Test("Any other reason the policy cannot be evaluated also hides the lock, the conservative reading")
+    @Test("A setup error is not 'no passcode': it is its own case, so the lock is not hidden for the wrong reason")
     func otherPreflightFailure() {
-        let preflight = DeviceOwnerPreflight(
-            canEvaluate: false, biometry: .none, errorCode: LAError.notInteractive.rawValue
-        )
-        let (biometrics, _) = live(preflight)
-        #expect(biometrics.availability() == .noPasscode)
+        for code in [LAError.notInteractive.rawValue, LAError.invalidContext.rawValue, 99_999] {
+            let preflight = DeviceOwnerPreflight(canEvaluate: false, biometry: .none, errorCode: code)
+            let (biometrics, _) = live(preflight)
+            #expect(biometrics.availability() == .unavailable, "code \(code)")
+        }
         let (unknown, _) = live(.init(canEvaluate: false, biometry: .none, errorCode: nil))
-        #expect(unknown.availability() == .noPasscode)
+        #expect(unknown.availability() == .unavailable)
+    }
+
+    @Test("An empty reason never reaches LAContext, which would raise an uncatchable exception")
+    func emptyReason() async {
+        for reason in ["", "   ", "\n"] {
+            let (biometrics, check) = live()
+            #expect(await biometrics.authenticate(reason: reason) == .unavailable)
+            #expect(check.reasons.isEmpty, "evaluate must not be called")
+        }
     }
 
     @Test("Availability is asked every time, never stored")
