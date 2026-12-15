@@ -36,6 +36,11 @@ struct ViewProbe {
     private(set) var appearActions: [@MainActor () -> Void] = []
     private(set) var transitions: [String] = []
     private(set) var typeNames: Set<String> = []
+    /// `String(describing:)` of every modifier applied (for example `_AllowsHitTestingModifier(allowsHitTesting:
+    /// false)`), for tests that read a modifier's setting rather than its presence.
+    private(set) var modifierDescriptions: [String] = []
+    /// What each `.redacted(reason:)` in the view adds to an empty set of redaction reasons.
+    private(set) var appliedRedactions: [RedactionReasons] = []
     private(set) var imageCount = 0
 
     init(_ view: some View) {
@@ -131,34 +136,56 @@ struct ViewProbe {
             if let modifier {
                 let modifierName = String(reflecting: type(of: modifier))
                 result.typeNames.insert(modifierName)
-                if modifierName == "SwiftUI.AccessibilityAttachmentModifier" {
-                    var attachment = ViewProbe.readAttachment(modifier)
-                    attachment.isDisabled = context.isDisabled
-                    result.attachments.append(attachment)
-                    context.attachmentIndices.append(result.attachments.count - 1)
-                } else if modifierName == "SwiftUI.AccessibilityContainerModifier" {
-                    var attachment = Attachment()
-                    attachment.behavior = ViewProbe.typeTrail(of: modifier)
-                    attachment.isDisabled = context.isDisabled
-                    result.attachments.append(attachment)
-                    context.attachmentIndices.append(result.attachments.count - 1)
-                } else if modifierName.hasPrefix("SwiftUI._EnvironmentKeyTransformModifier<Swift.Bool>") {
-                    let transform = Mirror(reflecting: modifier).children.first { $0.label == "transform" }?.value
-                    if let transform = transform as? (inout Bool) -> Void {
-                        var enabled = true
-                        transform(&enabled)
-                        if !enabled { context.isDisabled = true }
-                    }
-                } else if modifierName.hasPrefix("SwiftUI._AppearanceActionModifier") {
-                    let appear = Mirror(reflecting: modifier).children.first { $0.label == "appear" }?.value
-                    if let closure = ViewProbe.closure(ViewProbe.unwrap(appear)) {
-                        result.appearActions.append(closure)
-                    }
-                } else if modifierName.hasPrefix("SwiftUI._TraitWritingModifier<SwiftUI.TransitionTraitKey") {
-                    result.transitions.append(ViewProbe.typeTrail(of: modifier))
-                }
+                result.modifierDescriptions.append(String(describing: modifier))
+                applyAccessibility(modifier, named: modifierName, context: &context)
+                applyEnvironment(modifier, named: modifierName, context: &context)
+                applyActions(modifier, named: modifierName)
             }
             if let content { walk(content, context) }
+        }
+
+        private mutating func applyAccessibility(_ modifier: Any, named name: String, context: inout Context) {
+            if name == "SwiftUI.AccessibilityAttachmentModifier" {
+                var attachment = ViewProbe.readAttachment(modifier)
+                attachment.isDisabled = context.isDisabled
+                result.attachments.append(attachment)
+                context.attachmentIndices.append(result.attachments.count - 1)
+            } else if name == "SwiftUI.AccessibilityContainerModifier" {
+                var attachment = Attachment()
+                attachment.behavior = ViewProbe.typeTrail(of: modifier)
+                attachment.isDisabled = context.isDisabled
+                result.attachments.append(attachment)
+                context.attachmentIndices.append(result.attachments.count - 1)
+            }
+        }
+
+        private mutating func applyEnvironment(_ modifier: Any, named name: String, context: inout Context) {
+            let transform = Mirror(reflecting: modifier).children.first { $0.label == "transform" }?.value
+            if name.hasPrefix("SwiftUI._EnvironmentKeyTransformModifier<Swift.Bool>") {
+                // Only `isEnabled` means "disabled": `.scrollDisabled(true)` and others write Bool keys too.
+                let keyPath = Mirror(reflecting: modifier).children.first { $0.label == "keyPath" }?.value
+                guard let keyPath = keyPath as? WritableKeyPath<EnvironmentValues, Bool>,
+                    keyPath == \EnvironmentValues.isEnabled,
+                    let transform = transform as? (inout Bool) -> Void
+                else { return }
+                var enabled = true
+                transform(&enabled)
+                if !enabled { context.isDisabled = true }
+            } else if name.hasPrefix("SwiftUI._EnvironmentKeyTransformModifier<SwiftUI.RedactionReasons>") {
+                guard let transform = transform as? (inout RedactionReasons) -> Void else { return }
+                var reasons: RedactionReasons = []
+                transform(&reasons)
+                result.appliedRedactions.append(reasons)
+            }
+        }
+
+        private mutating func applyActions(_ modifier: Any, named name: String) {
+            if name.hasPrefix("SwiftUI._AppearanceActionModifier") {
+                let appear = Mirror(reflecting: modifier).children.first { $0.label == "appear" }?.value
+                if let closure = ViewProbe.closure(ViewProbe.unwrap(appear)) { result.appearActions.append(closure) }
+            } else if name.hasPrefix("SwiftUI._TraitWritingModifier<SwiftUI.TransitionTraitKey") {
+                result.transitions.append(ViewProbe.typeTrail(of: modifier))
+            }
         }
     }
 

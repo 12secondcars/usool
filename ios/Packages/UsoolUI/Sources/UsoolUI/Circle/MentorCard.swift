@@ -4,88 +4,116 @@ import UsoolDesign
 enum MentorCardMetrics {
     static var actionSpacing: CGFloat { UsoolSpace.scale[4] }
     static var textSpacing: CGFloat { UsoolSpace.scale[3] }
-    /// The space inside each action pill, left and right of its title.
-    static var buttonTextInset: CGFloat { StateActionMetrics.horizontalPadding }
+    static let actionVariant = UsoolButton.Variant.secondary
     static let titleColor = UsoolColor.Text.onDark
     static let messageColor = UsoolColor.Text.onDarkMuted
 }
 
-/// The one layout. The live view puts real buttons in the action slots; the face puts fixed-state ones there.
-struct MentorCardLayout<PrimaryView: View, SecondaryView: View>: View {
+/// The action's pill, full width like the frame's buttons (`flex: 1`, `Circle.dc.html`). Fill, border, height, focus
+/// ring and the 0.82 pressed opacity come from `UsoolButton.Variant.secondary` and `UsoolButtonStyle`. From
+/// accessibility text sizes the pill becomes a rounded rectangle so a wrapped title does not turn it into a blob.
+struct MentorCardActionChrome<Label: View>: View {
+    let isPressed: Bool
+    let isEnabled: Bool
+    @ViewBuilder let label: Label
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let variant = MentorCardMetrics.actionVariant
+        let shape = RoundedRectangle(
+            cornerRadius: dynamicTypeSize.isAccessibilitySize ? UsoolRadius.xl : variant.height / 2,
+            style: .continuous
+        )
+        label
+            .padding(.horizontal, StateActionMetrics.horizontalPadding)
+            .padding(.vertical, UsoolSpace.scale[6])
+            .frame(maxWidth: .infinity, minHeight: variant.height)
+            .background {
+                if let fill = variant.fill(isEnabled: isEnabled) { shape.fill(fill) }
+            }
+            .overlay {
+                if let border = variant.border { shape.strokeBorder(border, lineWidth: 1) }
+            }
+            .contentShape(shape)
+            .usoolFocusRing(shape)
+            .opacity(UsoolButtonStyle.opacity(isPressed: isPressed, isEnabled: isEnabled))
+            .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
+    }
+}
+
+struct MentorCardActionStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        MentorCardActionChrome(isPressed: configuration.isPressed, isEnabled: isEnabled) { configuration.label }
+    }
+}
+
+/// The one layout. The live view puts a real button in `action`; the face puts a fixed-state one there.
+struct MentorCardLayout<ActionView: View>: View {
     let title: String
     let message: String
-    @ViewBuilder let primary: PrimaryView
-    @ViewBuilder let secondary: SecondaryView
+    @ViewBuilder let action: ActionView
 
     var body: some View {
         Card(.feature) {
             VStack(alignment: .leading, spacing: MentorCardMetrics.textSpacing) {
                 UsoolText(verbatim: title, style: .headline, color: MentorCardMetrics.titleColor)
                     .accessibilityAddTraits(MentorCard.titleTraits)
-                UsoolText(verbatim: message, style: .bodyS, color: MentorCardMetrics.messageColor)
+                // The frame's in-card secondary text is 12.5 px (`Circle.dc.html`): `captionS`.
+                UsoolText(verbatim: message, style: .captionS, color: MentorCardMetrics.messageColor)
             }
-            VStack(spacing: MentorCardMetrics.actionSpacing) {
-                primary
-                secondary
-            }
+            action
         }
     }
 }
 
 /// The mentor section of "Your circle" in the MVP (PRD 6.16): a card that says what a mentor is and points to the
-/// next step. Which step is the caller's: with a partner set it is "Ask {partner} for a mentor" (their contact
-/// link); without one, "See masjids near you". Every word comes from the caller, with no default, and each action is
-/// a closure. The PRD defines no matched-mentor state for the MVP (name, "matched through", Message, Meet up), so
-/// there is none here.
+/// next step. The next step is one action, and which one is the caller's: with a partner set it is "Ask {partner}
+/// for a mentor" (their contact link); without one, "See masjids near you". They are alternatives, so the card takes
+/// one. Every word comes from the caller, with no default, and the action is a closure. The PRD defines no
+/// matched-mentor state for the MVP (name, "matched through", Message, Meet up), so there is none here.
 public struct MentorCard: View {
     static let titleTraits: AccessibilityTraits = .isHeader
 
     private let title: LocalizedStringResource
     private let message: LocalizedStringResource
-    private let primary: StateAction
-    private let secondary: StateAction?
+    private let action: StateAction
 
-    public init(
-        title: LocalizedStringResource,
-        message: LocalizedStringResource,
-        primary: StateAction,
-        secondary: StateAction? = nil
-    ) {
+    public init(title: LocalizedStringResource, message: LocalizedStringResource, action: StateAction) {
         self.title = title
         self.message = message
-        self.primary = primary
-        self.secondary = secondary
+        self.action = action
     }
 
-    func triggerPrimary() { primary.trigger() }
-    func triggerSecondary() { secondary?.trigger() }
+    func trigger() { action.trigger() }
 
     public var body: some View {
         MentorCardLayout(title: String(localized: title), message: String(localized: message)) {
-            StateActionButton(action: primary, variant: .secondary, onTrigger: triggerPrimary)
-        } secondary: {
-            if let secondary {
-                StateActionButton(action: secondary, variant: .secondary, onTrigger: triggerSecondary)
+            Button(action: trigger) {
+                StateActionLabel(title: action.title, variant: MentorCardMetrics.actionVariant)
             }
+            .buttonStyle(MentorCardActionStyle())
+            .disabled(!action.isEnabled)
         }
     }
 }
 
-/// The card with its first action in a fixed pressed or disabled state (previews and snapshots).
+/// The card with its action in a fixed pressed or disabled state (previews and snapshots).
 struct MentorCardFace: View {
     let title: LocalizedStringResource
     let message: LocalizedStringResource
-    let primaryTitle: LocalizedStringResource
-    let secondaryTitle: LocalizedStringResource?
+    let actionTitle: LocalizedStringResource
     let isPressed: Bool
     let isEnabled: Bool
 
     var body: some View {
         MentorCardLayout(title: String(localized: title), message: String(localized: message)) {
-            StateActionFace(title: primaryTitle, variant: .secondary, isPressed: isPressed, isEnabled: isEnabled)
-        } secondary: {
-            if let secondaryTitle {
-                StateActionFace(title: secondaryTitle, variant: .secondary, isPressed: false, isEnabled: true)
+            MentorCardActionChrome(isPressed: isPressed, isEnabled: isEnabled) {
+                StateActionLabel(
+                    title: actionTitle, variant: MentorCardMetrics.actionVariant, isEnabled: isEnabled
+                )
             }
         }
     }
@@ -94,45 +122,38 @@ struct MentorCardFace: View {
 #if DEBUG
 private typealias Samples = PreviewSamples
 
-private func sampleCard(twoActions: Bool, isEnabled: Bool = true) -> MentorCard {
+private func sampleCard(isEnabled: Bool = true) -> MentorCard {
     MentorCard(
         title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
-        primary: StateAction(title: Samples.resource(Samples.emptyMentorAction), isEnabled: isEnabled, perform: {}),
-        secondary: twoActions
-            ? StateAction(title: Samples.resource(Samples.emptyCircleNoLocationAction), perform: {}) : nil
+        action: StateAction(title: Samples.resource(Samples.emptyMentorAction), isEnabled: isEnabled, perform: {})
     )
 }
 
-#Preview("One action") {
-    sampleCard(twoActions: false).padding(20).background(UsoolColor.Surface.canvas)
-}
-
-#Preview("Two actions") {
-    sampleCard(twoActions: true).padding(20).background(UsoolColor.Surface.canvas)
+#Preview("Action") {
+    sampleCard().padding(20).background(UsoolColor.Surface.canvas)
 }
 
 #Preview("Action pressed") {
     MentorCardFace(
         title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
-        primaryTitle: Samples.resource(Samples.emptyMentorAction), secondaryTitle: nil, isPressed: true,
-        isEnabled: true
+        actionTitle: Samples.resource(Samples.emptyMentorAction), isPressed: true, isEnabled: true
     )
     .padding(20)
     .background(UsoolColor.Surface.canvas)
 }
 
 #Preview("Action disabled") {
-    sampleCard(twoActions: false, isEnabled: false).padding(20).background(UsoolColor.Surface.canvas)
+    sampleCard(isEnabled: false).padding(20).background(UsoolColor.Surface.canvas)
 }
 
-#Preview("Two actions, AX3") {
-    ScrollView { sampleCard(twoActions: true).padding(20) }
+#Preview("Action, AX3") {
+    ScrollView { sampleCard().padding(20) }
         .background(UsoolColor.Surface.canvas)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Two actions, AX5") {
-    ScrollView { sampleCard(twoActions: true).padding(20) }
+#Preview("Action, AX5") {
+    ScrollView { sampleCard().padding(20) }
         .background(UsoolColor.Surface.canvas)
         .dynamicTypeSize(.accessibility5)
 }

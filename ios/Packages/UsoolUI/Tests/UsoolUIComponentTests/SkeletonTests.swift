@@ -52,6 +52,37 @@ struct SkeletonTests {
         assertSnapshot(of: loadingOverRealLayout(false), name: "skeleton_real_loaded", devices: [.iPhone17, .iPhoneSE])
     }
 
+    // Accessibility and motion, read off the view
+
+    @Test func whileLoadingTheViewIsHiddenFromVoiceOverRedactedAndIgnoresTaps() {
+        let loading = ViewProbe(realLayout().skeleton(true))
+        #expect(loading.attachments.contains { $0.isHidden == true })
+        #expect(loading.modifierDescriptions.contains { $0.contains("allowsHitTesting: false") })
+        #expect(loading.appliedRedactions.contains(.placeholder), "\(loading.appliedRedactions)")
+    }
+
+    @Test func onceLoadedNothingIsHiddenRedactedOrBlockedWhichIsTheControlForTheTestAbove() {
+        let loaded = ViewProbe(realLayout().skeleton(false))
+        #expect(!loaded.attachments.contains { $0.isHidden == true })
+        #expect(loaded.attachments.contains { $0.isHidden == false })
+        #expect(!loaded.modifierDescriptions.contains { $0.contains("allowsHitTesting: false") })
+        #expect(!loaded.appliedRedactions.contains(.placeholder))
+    }
+
+    @Test func theLineAndCardVariantsAreSkeletonsToo() {
+        for variant in Skeleton.Variant.allCases {
+            let probe = ViewProbe(Skeleton(variant))
+            #expect(probe.attachments.contains { $0.isHidden == true }, "\(variant)")
+        }
+    }
+
+    @Test func nothingMovesSoReduceMotionHasNothingToStop() {
+        #expect(!SkeletonBehaviour.animates)
+        let probe = ViewProbe(realLayout().skeleton(true))
+        #expect(probe.appearActions.isEmpty)
+        #expect(probe.transitions.isEmpty)
+    }
+
     @Test func redactedRealLayoutAtAX5OnBothWidths() {
         assertSnapshot(
             of: loadingOverRealLayout(true), name: "skeleton_real_loading", sizes: [.ax5],
@@ -59,21 +90,4 @@ struct SkeletonTests {
         )
     }
 
-    // Accessibility and motion
-
-    @Test func aSkeletonIsHiddenFromVoiceOverAndCannotBeTapped() {
-        #expect(SkeletonBehaviour.hiddenFromVoiceOver)
-        #expect(!SkeletonBehaviour.allowsHitTesting)
-    }
-
-    @Test func nothingMovesSoReduceMotionHasNothingToStop() {
-        #expect(!SkeletonBehaviour.animates)
-    }
-
-    @Test func noRedactionOrHidingOnceLoaded() {
-        #expect(SkeletonBehaviour.redaction(isLoading: true) == .placeholder)
-        #expect(SkeletonBehaviour.redaction(isLoading: false).isEmpty)
-        #expect(SkeletonBehaviour.isHidden(isLoading: true))
-        #expect(!SkeletonBehaviour.isHidden(isLoading: false))
-    }
 }

@@ -75,6 +75,26 @@ struct ViewProbeTests {
         #expect(ViewProbe(Text(verbatim: "x")).transitions.isEmpty)
     }
 
+    @Test func onlyTheIsEnabledKeyCountsAsDisabled() {
+        // `.scrollDisabled(true)` also writes a Bool environment key, through the same kind of modifier.
+        let scrolled = ViewProbe(
+            VStack { Button {} label: { Text(verbatim: "Open") } }.scrollDisabled(true)
+        )
+        #expect(scrolled.button(titled: "Open")?.isDisabled == false)
+        let disabled = ViewProbe(VStack { Button {} label: { Text(verbatim: "Open") } }.disabled(true))
+        #expect(disabled.button(titled: "Open")?.isDisabled == true)
+    }
+
+    @Test func seesRedactionAndHitTestingSettings() {
+        let applied = ViewProbe(Text(verbatim: "x").redacted(reason: .placeholder).allowsHitTesting(false))
+        #expect(applied.appliedRedactions.contains(.placeholder))
+        #expect(applied.modifierDescriptions.contains { $0.contains("allowsHitTesting: false") })
+        let off = ViewProbe(Text(verbatim: "x").redacted(reason: []).allowsHitTesting(true))
+        #expect(!off.appliedRedactions.contains(.placeholder))
+        #expect(!off.modifierDescriptions.contains { $0.contains("allowsHitTesting: false") })
+        #expect(ViewProbe(Text(verbatim: "x")).appliedRedactions.isEmpty)
+    }
+
     @Test func readsTextsLocalisedAndVerbatim() {
         let probe = ViewProbe(VStack { Text(verbatim: "Plain words"); Text("Key words") })
         #expect(probe.texts.contains("Plain words"))

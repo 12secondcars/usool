@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import Testing
 import UsoolDesign
 @testable import UsoolUI
@@ -9,33 +10,22 @@ struct MentorCardTests {
     private typealias Samples = PreviewSamples
 
     private func face(
-        secondary: String? = Samples.emptyMentorAction, pressed: Bool = false, enabled: Bool = true
+        title: String = Samples.emptyMentorTitle, message: String = Samples.emptyMentorBody,
+        action: String = Samples.emptyMentorAction, pressed: Bool = false, enabled: Bool = true
     ) -> some View {
         MentorCardFace(
-            title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
-            primaryTitle: Samples.resource(Samples.emptyMentorAction),
-            secondaryTitle: secondary.map(Samples.resource), isPressed: pressed, isEnabled: enabled
+            title: Samples.resource(title), message: Samples.resource(message),
+            actionTitle: Samples.resource(action), isPressed: pressed, isEnabled: enabled
         )
     }
 
     private func card(isEnabled: Bool = true, taps: @escaping () -> Void = {}) -> MentorCard {
         MentorCard(
             title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
-            primary: StateAction(
+            action: StateAction(
                 title: Samples.resource(Samples.emptyMentorAction), isEnabled: isEnabled, perform: taps
-            ),
-            secondary: StateAction(
-                title: Samples.resource(Samples.emptyCircleNoLocationAction), isEnabled: isEnabled, perform: taps
             )
         )
-    }
-
-    private var variants: some View {
-        VStack(spacing: 16) {
-            face(secondary: nil)
-            face()
-        }
-        .padding(20)
     }
 
     private var states: some View {
@@ -48,82 +38,100 @@ struct MentorCardTests {
 
     // Snapshots
 
-    @Test func oneActionAndTwoActionsAtDefaultAndAX3OnBothWidths() {
-        assertSnapshot(of: variants, name: "mentorcard_variants", devices: [.iPhone17, .iPhoneSE])
+    @Test func theCardAtDefaultAndAX3OnBothWidths() {
+        assertSnapshot(of: face().padding(20), name: "mentorcard_variants", devices: [.iPhone17, .iPhoneSE])
     }
 
     @Test func holdsAtAX5OnBothWidths() {
-        assertSnapshot(of: variants, name: "mentorcard_variants", sizes: [.ax5], devices: [.iPhone17, .iPhoneSE])
+        assertSnapshot(
+            of: face().padding(20), name: "mentorcard_variants", sizes: [.ax5], devices: [.iPhone17, .iPhoneSE]
+        )
     }
 
-    @Test func pressedAndDisabledActionsAtDefaultAndAX3OnBothWidths() {
+    @Test func pressedAndDisabledActionAtDefaultAndAX3OnBothWidths() {
         assertSnapshot(of: states, name: "mentorcard_states", devices: [.iPhone17, .iPhoneSE])
     }
 
-    @Test func theRealViewDrawsWithItsActions() {
+    @Test func theRealViewDrawsWithItsAction() {
         assertSnapshot(of: card().padding(20), name: "mentorcard_real", devices: [.iPhone17, .iPhoneSE])
     }
 
-    // No word breaks in the middle
+    // No word breaks in the middle, measured on the rendered view at AX5 on 375 pt
 
-    @Test func theLongestStringInSection77FitsWithoutBreakingAWordAtAX5OnTheNarrowWidth() {
-        let pagePadding: CGFloat = 20  // the `.padding(20)` the snapshots put around the view
-        let cardWidth = SnapshotDevice.iPhoneSE.width - 2 * pagePadding - 2 * CardVariant.feature.padding
-        let body = WordFit.widestWord(in: Samples.emptyMentorBody, style: .bodyS, textSize: .ax5)
-        #expect(body.width <= cardWidth, "\(body.word) is \(body.width) pt in \(cardWidth) pt")
-        let title = WordFit.widestWord(in: Samples.emptyMentorTitle, style: .headline, textSize: .ax5)
-        #expect(title.width <= cardWidth, "\(title.word) is \(title.width) pt in \(cardWidth) pt")
-        let buttonWidth = cardWidth - 2 * MentorCardMetrics.buttonTextInset
-        for action in [Samples.emptyMentorAction, Samples.emptyCircleNoLocationAction] {
-            let widest = WordFit.widestWord(in: action, style: .bodyS, weight: .bold, textSize: .ax5)
-            #expect(widest.width <= buttonWidth, "\(widest.word) is \(widest.width) pt in \(buttonWidth) pt")
+    private func growth(word: String, title: Bool = false, message: Bool = false, action: Bool = false) -> CGFloat {
+        WordFit.heightGrowth(ofWord: word) { text in
+            face(
+                title: title ? text : "x", message: message ? text : "x", action: action ? text : "x"
+            )
+            .padding(20)
         }
+    }
+
+    @Test func theWidestWordsKeepTheirLinesWholeAtAX5OnTheNarrowWidth() {
+        let body = WordFit.widestWord(in: Samples.emptyMentorBody, style: .captionS, textSize: .ax5).word
+        #expect(growth(word: body, message: true) == 0, "\(body)")
+        let title = WordFit.widestWord(in: Samples.emptyMentorTitle, style: .headline, textSize: .ax5).word
+        #expect(growth(word: title, title: true) == 0, "\(title)")
+        let action = WordFit.widestWord(
+            in: Samples.emptyMentorAction, style: .bodyS, weight: .bold, textSize: .ax5
+        ).word
+        #expect(growth(word: action, action: true) == 0, "\(action)")
+    }
+
+    @Test func aWordWiderThanTheCardDoesGrowIt() {  // positive control for the test above
+        let wide = String(repeating: "W", count: 60)
+        #expect(growth(word: wide, message: true) > 0)
+        #expect(growth(word: wide, action: true) > 0)
+    }
+
+    // Layout
+
+    /// The width a view takes when offered `width`, without being forced to it.
+    private func takenWidth(_ view: some View, offered width: CGFloat) -> CGFloat {
+        UsoolFonts.register()
+        let host = UIHostingController(rootView: view)
+        return host.sizeThatFits(in: CGSize(width: width, height: .greatestFiniteMagnitude)).width
+    }
+
+    @Test func theActionFillsTheWidthItIsOffered() {
+        let filling = takenWidth(
+            MentorCardActionChrome(isPressed: false, isEnabled: true) { Text(verbatim: "x") }, offered: 300
+        )
+        #expect(filling == 300, "the button takes \(filling) pt of 300")
+        // Positive control: the plain secondary state button hugs its title.
+        let hugging = takenWidth(
+            StateActionChrome(variant: .secondary, isPressed: false, isEnabled: true) { Text(verbatim: "x") },
+            offered: 300
+        )
+        #expect(hugging < 300, "the plain button takes \(hugging) pt")
     }
 
     // Behaviour
 
-    @Test func eachActionRunsItsOwnClosure() {
-        var primary = 0
-        var secondary = 0
-        let view = MentorCard(
-            title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
-            primary: StateAction(title: Samples.resource(Samples.emptyMentorAction), perform: { primary += 1 }),
-            secondary: StateAction(
-                title: Samples.resource(Samples.emptyCircleNoLocationAction), perform: { secondary += 1 }
-            )
-        )
-        view.triggerPrimary()
-        #expect((primary, secondary) == (1, 0))
-        view.triggerSecondary()
-        #expect((primary, secondary) == (1, 1))
-    }
-
-    @Test func disabledActionsBlockTheirClosures() {
+    @Test func theActionRunsItsClosureWhenEnabledAndNotWhenDisabled() {
         var taps = 0
-        let view = card(isEnabled: false, taps: { taps += 1 })
-        view.triggerPrimary()
-        view.triggerSecondary()
-        #expect(taps == 0)
+        card(taps: { taps += 1 }).trigger()
+        #expect(taps == 1)
+        card(isEnabled: false, taps: { taps += 1 }).trigger()
+        #expect(taps == 1)
     }
 
-    @Test func withoutASecondaryActionNothingFiresForIt() {
-        var taps = 0
-        MentorCard(
-            title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
-            primary: StateAction(title: Samples.resource(Samples.emptyMentorAction), perform: { taps += 1 })
-        ).triggerSecondary()
-        #expect(taps == 0)
+    // Accessibility, read off the view
+
+    @Test func theTitleIsTheOnlyHeaderAndThereIsExactlyOneButton() {
+        let probe = ViewProbe(card())
+        #expect(probe.hasHeader(containing: Samples.emptyMentorTitle))
+        #expect(!probe.hasHeader(containing: Samples.emptyMentorBody))
+        #expect(probe.buttons.count == 1)
+        #expect(probe.button(titled: Samples.emptyMentorAction)?.isDisabled == false)
+        #expect(ViewProbe(card(isEnabled: false)).button(titled: Samples.emptyMentorAction)?.isDisabled == true)
     }
 
-    // Accessibility
-
-    @Test func theTitleCarriesTheHeaderTrait() {
-        #expect(MentorCard.titleTraits.contains(.isHeader))
-    }
-
-    @Test func actionsAreAtLeast44PointsTallAndEightPointsApart() {
-        #expect(UsoolButton.Variant.secondary.height >= 44)
-        #expect(MentorCardMetrics.actionSpacing >= 8)
+    @Test func theActionIsAtLeast44PointsTall() {
+        let height = HostedSize.size(
+            of: MentorCardActionChrome(isPressed: false, isEnabled: true) { Text(verbatim: "x") }, width: 300
+        ).height
+        #expect(height >= 44, "the action is \(height) pt tall")
     }
 
     @Test func textMeetsContrastOnTheBlackCard() {
@@ -132,9 +140,5 @@ struct MentorCardTests {
         #expect(Contrast.ratio(MentorCardMetrics.messageColor, black) >= 4.5)
         let button = UsoolButton.Variant.secondary
         #expect(Contrast.ratio(button.foreground, button.fill ?? black) >= 4.5)
-    }
-
-    @Test func pressedDimsTo082() {
-        #expect(UsoolButtonStyle.opacity(isPressed: true, isEnabled: true) == 0.82)
     }
 }

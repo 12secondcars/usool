@@ -41,7 +41,10 @@ struct ErrorInlineCatalogPage: View {
             title: Samples.resource(Samples.errorTimesFailedTitle),
             message: Samples.resource(Samples.errorTimesFailedBody), retry: retry()
         )
-        ErrorInline(title: nil, message: Samples.resource(Samples.errorCompassMagneticBody), retry: retry())
+        ErrorInline(
+            title: nil, message: Samples.resource(Samples.errorCompassMagneticBody),
+            retry: StateAction(title: Samples.resource(Samples.errorCompassMagneticAction), perform: {})
+        )
         ErrorInline(
             title: Samples.resource(Samples.errorTimesFailedTitle),
             message: Samples.resource(Samples.errorTimesFailedBody), retry: retry(isEnabled: false)
@@ -76,16 +79,11 @@ struct MentorCardCatalogPage: View {
     var body: some View {
         MentorCard(
             title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
-            primary: StateAction(title: Samples.resource(Samples.emptyMentorAction), perform: {})
+            action: StateAction(title: Samples.resource(Samples.emptyMentorAction), perform: {})
         )
         MentorCard(
             title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
-            primary: StateAction(title: Samples.resource(Samples.emptyMentorAction), perform: {}),
-            secondary: StateAction(title: Samples.resource(Samples.emptyCircleNoLocationAction), perform: {})
-        )
-        MentorCard(
-            title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
-            primary: StateAction(
+            action: StateAction(
                 title: Samples.resource(Samples.emptyMentorAction), isEnabled: false, perform: {}
             )
         )

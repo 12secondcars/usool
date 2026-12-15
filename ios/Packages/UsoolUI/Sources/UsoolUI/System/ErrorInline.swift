@@ -27,7 +27,7 @@ struct ErrorInlineLayout<RetryView: View>: View {
 
     private var icon: some View {
         let glyph = min(scaledGlyph, ErrorInlineMetrics.glyphLimit)
-        return Image(systemName: "exclamationmark.triangle")
+        return Image(systemName: "exclamationmark.circle.fill")
             .resizable()
             .scaledToFit()
             .frame(width: glyph, height: glyph)
@@ -71,28 +71,31 @@ struct ErrorInlineLayout<RetryView: View>: View {
 
 /// A failure shown where it happened ("Couldn't load prayer times"): an icon, the message and a retry action. The
 /// icon and the words both say something went wrong, so colour is never the only signal. Copy comes from the caller
-/// (Content Spec 7.7); the retry is a closure.
+/// (Content Spec 7.7); the action is optional (`error.timesOffline`, `compassNone` and `compassUnavailable` have none)
+/// and is a closure: "Try again", or "Open Settings" for the compass message.
 ///
-/// Not announced when it appears: QA plan 4.4 lists announcements only for `AnswerOption`, and an inline error sits
-/// in the reading order of the screen that owns it.
+/// Not announced by the view: an inline error sits in the reading order of the screen that owns it. A screen that
+/// shows one because a retry just failed announces that itself.
 public struct ErrorInline: View {
     static let iconIsDecorative = true
 
     private let title: LocalizedStringResource?
     private let message: LocalizedStringResource
-    private let retry: StateAction
+    private let retry: StateAction?
 
-    public init(title: LocalizedStringResource?, message: LocalizedStringResource, retry: StateAction) {
+    public init(title: LocalizedStringResource?, message: LocalizedStringResource, retry: StateAction? = nil) {
         self.title = title
         self.message = message
         self.retry = retry
     }
 
-    func triggerRetry() { retry.trigger() }
+    func triggerRetry() { retry?.trigger() }
 
     public var body: some View {
         ErrorInlineLayout(title: title.map { String(localized: $0) }, message: String(localized: message)) {
-            StateActionButton(action: retry, variant: .secondary, onTrigger: triggerRetry)
+            if let retry {
+                StateActionButton(action: retry, variant: .secondary, onTrigger: triggerRetry)
+            }
         }
     }
 }
@@ -101,13 +104,15 @@ public struct ErrorInline: View {
 struct ErrorInlineFace: View {
     let title: LocalizedStringResource?
     let message: LocalizedStringResource
-    let retryTitle: LocalizedStringResource
+    let retryTitle: LocalizedStringResource?
     let isPressed: Bool
     let isEnabled: Bool
 
     var body: some View {
         ErrorInlineLayout(title: title.map { String(localized: $0) }, message: String(localized: message)) {
-            StateActionFace(title: retryTitle, variant: .secondary, isPressed: isPressed, isEnabled: isEnabled)
+            if let retryTitle {
+                StateActionFace(title: retryTitle, variant: .secondary, isPressed: isPressed, isEnabled: isEnabled)
+            }
         }
     }
 }
@@ -129,7 +134,10 @@ private func sampleRetry(isEnabled: Bool = true) -> StateAction {
 }
 
 #Preview("Message only") {
-    ErrorInline(title: nil, message: Samples.resource(Samples.errorCompassMagneticBody), retry: sampleRetry())
+    ErrorInline(
+        title: nil, message: Samples.resource(Samples.errorCompassMagneticBody),
+        retry: StateAction(title: Samples.resource(Samples.errorCompassMagneticAction), perform: {})
+    )
         .padding(20)
         .background(UsoolColor.Surface.canvas)
 }
