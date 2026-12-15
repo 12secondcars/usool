@@ -4,7 +4,7 @@
 // remedy; `virtues.items[]`: name, gloss, text). Nothing here is typed, trimmed or normalised: every string is copied
 // as read, and `HeartSamplesTests` compares each one with its source scalar for scalar.
 // Entries are chosen by position (the first two of each list, the longest description of each list, the longest
-// name of the vices and of the virtues) and taken whole. A state has no source line in the content, so none is shown.
+// Arabic phrase of the states, the longest name of the vices and of the virtues) and taken whole. A state has no source line in the content, so none is shown.
 // A remedy is `**Remedy:** text` in the content and is copied whole, markers included.
 // No frame text without a key is used: every word on these samples is from content/heart.yaml.
 //
@@ -27,6 +27,12 @@
 //   longestState: content/heart.yaml states[when='When you slip'].ar: 20 codepoints
 //   longestState: content/heart.yaml states[when='When you slip'].translit: 14 codepoints
 //   longestState: content/heart.yaml states[when='When you slip'].en: 25 codepoints
+//   longestArabicState: content/heart.yaml states[when='When life is hard'].when: 17 codepoints
+//   longestArabicState: content/heart.yaml states[when='When life is hard'].title: 8 codepoints
+//   longestArabicState: content/heart.yaml states[when='When life is hard'].text: 109 codepoints
+//   longestArabicState: content/heart.yaml states[when='When life is hard'].ar: 41 codepoints
+//   longestArabicState: content/heart.yaml states[when='When life is hard'].translit: 34 codepoints
+//   longestArabicState: content/heart.yaml states[when='When life is hard'].en: 48 codepoints
 //   firstVice: content/heart.yaml vices.items[0].name: 4 codepoints
 //   firstVice: content/heart.yaml vices.items[0].text: 198 codepoints
 //   firstVice: content/heart.yaml vices.items[0].remedy: 79 codepoints
@@ -103,6 +109,14 @@ extension PreviewSamples {
             " of them are those who repent.",
         arabic: "أَسْتَغْفِرُ ٱللَّهَ", transliteration: "Astaghfirullah",
         english: "I seek God’s forgiveness."
+    )
+    /// content/heart.yaml, `states[when: When life is hard]` (longestArabicState)
+    static let longestArabicState = PreviewHeartState(
+        when: "When life is hard", response: "Patience",
+        explanation: "You will be asked about how you responded, not about what happened to you. Bear it patiently and" +
+            " lean on God.",
+        arabic: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِٱللَّهِ", transliteration: "La hawla wa la quwwata illa billah",
+        english: "There is no strength and no power except by God."
     )
     /// content/heart.yaml, `vices.items[0]` (firstVice)
     static let firstVice = PreviewVice(

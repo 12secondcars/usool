@@ -21,8 +21,9 @@ Reads, and only reads:
 
 Samples are chosen by position, never by taste, and each entry is taken whole (no field of one entry is ever paired
 with a field of another):
-  the first two entries of each list, the entry with the longest description (`text`) of each list, and, for the
-  vices and virtues, the entry with the longest name (the first wins a tie everywhere; lengths are in codepoints).
+  the first two entries of each list, the entry with the longest description (`text`) of each list, for the states
+  the entry with the longest Arabic phrase (`ar`), and, for the vices and virtues, the entry with the longest name
+  (the first wins a tie everywhere; lengths are in codepoints).
 
 A vice's `remedy` is stored in the content as `**Remedy:** the text` and is written out whole, markers included: the
 view draws it with the lesson-text parser, as it draws a virtue's description.
@@ -127,6 +128,7 @@ def main() -> None:
         "firstState": states[0],
         "secondState": states[1],
         "longestState": longest(states, "text"),
+        "longestArabicState": longest(states, "ar"),
     }
     picked_vices = {
         "firstVice": vices[0],
@@ -163,7 +165,7 @@ def main() -> None:
 // remedy; `virtues.items[]`: name, gloss, text). Nothing here is typed, trimmed or normalised: every string is copied
 // as read, and `HeartSamplesTests` compares each one with its source scalar for scalar.
 // Entries are chosen by position (the first two of each list, the longest description of each list, the longest
-// name of the vices and of the virtues) and taken whole. A state has no source line in the content, so none is shown.
+// Arabic phrase of the states, the longest name of the vices and of the virtues) and taken whole. A state has no source line in the content, so none is shown.
 // A remedy is `**Remedy:** text` in the content and is copied whole, markers included.
 // No frame text without a key is used: every word on these samples is from content/heart.yaml.
 //

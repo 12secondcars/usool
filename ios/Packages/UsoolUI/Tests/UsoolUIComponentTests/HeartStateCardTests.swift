@@ -62,6 +62,27 @@ struct HeartStateCardTests {
         )
     }
 
+    @Test("G2-43 the state with the longest Arabic phrase at AX5 on 375 pt, the Arabic shown and hidden")
+    func longestArabicAtAX5() {
+        let state = Samples.longestArabicState
+        assertSnapshot(
+            of: card(state, isSelected: true).padding(20), name: "heartstate_longest_arabic",
+            sizes: [.ax5], devices: [.iPhoneSE]
+        )
+        assertSnapshot(
+            of: card(state, isSelected: true, showArabic: false).padding(20), name: "heartstate_longest_arabic_hidden",
+            sizes: [.ax5], devices: [.iPhoneSE]
+        )
+        // The card is never wider than the room it is given, with the Arabic or the link in the panel.
+        for showArabic in [true, false] {
+            let size = LayoutMeasure.size(
+                of: card(state, isSelected: true, showArabic: showArabic), width: 375 - 40,
+                textSize: .accessibility5
+            )
+            #expect(size.width <= 375 - 40 + 0.5, "showArabic \(showArabic): \(size.width) pt")
+        }
+    }
+
     @Test func pressedHeader() {
         assertSnapshot(
             of: Card {

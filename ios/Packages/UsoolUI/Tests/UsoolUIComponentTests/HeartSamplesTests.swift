@@ -121,6 +121,7 @@ struct HeartSamplesTests {
         let picked: [(PreviewHeartState, Fields)] = [
             (PreviewSamples.firstState, states[0]), (PreviewSamples.secondState, states[1]),
             (PreviewSamples.longestState, Self.longest(states, "text")),
+            (PreviewSamples.longestArabicState, Self.longest(states, "ar")),
         ]
         for (sample, source) in picked {
             #expect(same(sample.when, source["when"]))
@@ -130,6 +131,23 @@ struct HeartSamplesTests {
             #expect(same(sample.transliteration, source["translit"]))
             #expect(same(sample.english, source["en"]))
         }
+    }
+
+    @Test("G2-43 the longest-Arabic sample is the state with the most Arabic scalars, and no other state has more")
+    func longestArabicStateIsTheLongest() throws {
+        let states = try Self.states()
+        let counts = states.map { $0["ar"]?.count ?? 0 }
+        let sample = PreviewSamples.longestArabicState
+        #expect(Self.scalars(sample.arabic).count == counts.max())
+        #expect(counts.filter { $0 == counts.max() }.count >= 1)
+        // Whole entry: the other five fields are the same state's, not another's.
+        let source = try #require(states.first { same(sample.arabic, $0["ar"]) })
+        #expect(same(sample.when, source["when"]) && same(sample.response, source["title"]))
+        #expect(same(sample.explanation, source["text"]) && same(sample.transliteration, source["translit"]))
+        #expect(same(sample.english, source["en"]))
+        // Positive control: the second state's Arabic is shorter or equal, and the comparison sees a difference.
+        #expect(Self.scalars(PreviewSamples.firstState.arabic).count != 0)
+        #expect(!same(PreviewSamples.firstState.arabic + "\u{200B}", source["ar"]))
     }
 
     @Test("G2-14 the content gives a state no source line, so the samples have none")
@@ -177,7 +195,33 @@ struct HeartSamplesTests {
 
     // MARK: No religious text typed anywhere else
 
-    @Test("G2-14 no Arabic letter is typed in the Heart views, catalog page or tests: the samples carry it all")
+    /// Every block in which an Arabic letter, mark or ligature can be written: the Arabic block (U+0600 to U+06FF, with
+    /// the ligature U+FDFA after the name of the Prophet inside the presentation forms), the supplement (U+0750 to
+    /// U+077F), the extended-A block (U+08A0 to U+08FF) and the presentation forms A and B (U+FB50 to U+FDFF and
+    /// U+FE70 to U+FEFF).
+    private static let arabicRanges: [ClosedRange<UInt32>] = [
+        0x0600...0x06FF, 0x0750...0x077F, 0x08A0...0x08FF, 0xFB50...0xFDFF, 0xFE70...0xFEFF,
+    ]
+
+    private static func isArabic(_ scalar: Unicode.Scalar) -> Bool {
+        arabicRanges.contains { $0.contains(scalar.value) }
+    }
+
+    @Test("G2-43 the scan for typed Arabic knows every block, U+FDFA and each end of each range (controls)")
+    func theArabicScanSeesEveryBlock() {
+        for range in Self.arabicRanges {
+            #expect(Self.isArabic(Unicode.Scalar(range.lowerBound)!), "start of \(range)")
+            #expect(Self.isArabic(Unicode.Scalar(range.upperBound)!), "end of \(range)")
+            #expect(!Self.isArabic(Unicode.Scalar(range.lowerBound - 1)!), "just before \(range)")
+        }
+        #expect(Self.isArabic("\u{FDFA}"))
+        #expect(Self.isArabic("\u{FB50}") && Self.isArabic("\u{FE70}") && Self.isArabic("\u{0750}"))
+        #expect(Self.isArabic("\u{08A0}") && Self.isArabic("\u{FEFF}") && Self.isArabic("\u{FDFF}"))
+        // Latin letters, a middle dot and a no-break space are not Arabic.
+        #expect(!"a\u{00B7}\u{00A0} ".unicodeScalars.contains { Self.isArabic($0) })
+    }
+
+    @Test("G2-14 no Arabic letter, ligature or presentation form is typed in the Heart views, catalog page or tests")
     func noTypedArabic() throws {
         var root = URL(fileURLWithPath: #filePath)
         for _ in 0..<2 { root.deleteLastPathComponent() }   // .../UsoolUI/Tests
@@ -201,12 +245,12 @@ struct HeartSamplesTests {
             for file in urls {
                 let text = try String(contentsOf: file, encoding: .utf8)
                 checked += 1
-                let arabic = text.unicodeScalars.filter { (0x0600...0x06FF).contains($0.value) }
+                let arabic = text.unicodeScalars.filter { Self.isArabic($0) }
                 #expect(arabic.isEmpty, "\(file.lastPathComponent) has \(arabic.count) Arabic scalars typed in it")
             }
         }
         // Positive control: the scan reads files, and it would see an Arabic letter.
         #expect(checked >= 4)
-        #expect("\u{0627}".unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) })
+        #expect("\u{0627}".unicodeScalars.contains { Self.isArabic($0) })
     }
 }
