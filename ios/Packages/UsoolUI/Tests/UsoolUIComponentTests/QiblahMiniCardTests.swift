@@ -125,7 +125,7 @@ struct QiblahMiniCardTests {
         return (dial, number)
     }
 
-    @Test("G2-41 QB-10: the real card, at xxxLarge in 162 pt, is stacked: taller than the 54.6 degree card, and the dial drawn above the number")
+    @Test("G2-41 QB-10: the real card, at xxxLarge in 162 pt, is stacked, with the dial above the number")
     func threeDigitCardIsStacked() throws {
         let tall = LayoutMeasure.size(of: jakartaBody(), width: 162, textSize: .xxxLarge).height
         let fixture = LayoutMeasure.size(of: body(), width: 162, textSize: .xxxLarge).height
