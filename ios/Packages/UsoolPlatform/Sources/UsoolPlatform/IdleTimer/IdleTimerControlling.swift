@@ -10,10 +10,15 @@ public enum IdleTimerHolder: Hashable, Sendable {
 @MainActor
 public protocol IdleTimerControlling: AnyObject {
     /// The first hold remembers `UIApplication.isIdleTimerDisabled` and sets it to true. Holds are counted per
-    /// holder: holding twice is two holds, and each needs its own `release`.
+    /// holder: holding twice is two holds, and each one is ended once.
+    ///
+    /// Features do not call this directly. They call `holding(_:)`, keep the `IdleTimerHold` token, and end it
+    /// (`end()`, or let it go). A feature never pairs a token with a raw `release`: the token releases for itself,
+    /// so a raw `release` on top would end somebody else's hold. `hold` and `release` are the protocol's
+    /// primitives for `holding(_:)` and for implementations.
     func hold(_ holder: IdleTimerHolder)
     /// Ends one hold of that holder. When no hold is left, the remembered value is put back. A holder with no
-    /// hold is ignored.
+    /// hold is ignored. Called by `IdleTimerHold`, not by features.
     func release(_ holder: IdleTimerHolder)
 }
 

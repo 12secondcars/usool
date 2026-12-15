@@ -3,9 +3,10 @@ import Foundation
 public enum BiometricsAvailability: Hashable, Sendable {
     /// A passcode is set; the case is what the system offers first.
     case faceID, touchID, opticID, passcodeOnly
-    /// No passcode, so the notes lock setting is hidden (PRD §6.17, ARCHITECTURE §10).
+    /// No passcode is set (`LAError.passcodeNotSet`). Nothing can unlock.
     case noPasscode
     /// The check cannot run for another reason (no interaction allowed, an invalid context, an unknown error).
+    /// Nothing can unlock now; ask again next time.
     case unavailable
 }
 
@@ -31,8 +32,10 @@ public enum AuthenticationResult: Hashable, Sendable {
 public protocol Biometrics: AnyObject {
     /// Asked every time; Apple says not to rely on the answer for long.
     ///
-    /// A caller that has the notes lock enabled stays locked for any case that is not passcode-capable
-    /// (`.noPasscode` and `.unavailable`): it must never treat either as "nothing to unlock with, so open".
+    /// `.faceID`, `.touchID`, `.opticID`, `.passcodeOnly`: the lock can be turned on and can unlock.
+    /// `.noPasscode` or `.unavailable` with the lock off: the setting is not offered. With the lock on: the notes
+    /// stay locked, never shown; whether Settings still lets the person turn the lock off is an open product
+    /// decision (H-41 (13)). Never read either case as "nothing to unlock with, so open".
     func availability() -> BiometricsAvailability
     /// `LAPolicy.deviceOwnerAuthentication`; `reason` is the catalog's `faceID.reason` ("Unlock your private notes.").
     func authenticate(reason: String) async -> AuthenticationResult
