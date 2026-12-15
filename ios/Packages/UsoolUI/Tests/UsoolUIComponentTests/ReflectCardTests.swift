@@ -12,13 +12,17 @@ struct ReflectCardTests {
         assertSnapshot(of: ReflectCard(prompt: prompt).padding(20), name: "reflectcard_prompt")
     }
 
-    @Test func withNoteFieldEmptyAndFilled() {
-        let view = VStack(spacing: 12) {
-            ReflectCard(prompt: prompt, note: .constant(""))
-            ReflectCard(prompt: prompt, note: .constant("Note text"))
-        }
-        .padding(20)
-        assertSnapshot(of: view, name: "reflectcard_unlocked")
+    // One card per snapshot, as on a lesson (there is one reflect card per lesson). Two cards with note fields in one
+    // stack are not a layout the app has, and iOS lays two vertical-axis `TextField`s in a `VStack` out one device pixel
+    // short at AX3 even with no Usool view around them (G2-47), which the frame-coverage check rightly reports.
+    @Test func withNoteFieldEmpty() {
+        assertSnapshot(of: ReflectCard(prompt: prompt, note: .constant("")).padding(20), name: "reflectcard_empty")
+    }
+
+    @Test func withNoteFieldFilled() {
+        assertSnapshot(
+            of: ReflectCard(prompt: prompt, note: .constant("Note text")).padding(20), name: "reflectcard_filled"
+        )
     }
 
     @Test func lockedAtDefaultAndAX3() {

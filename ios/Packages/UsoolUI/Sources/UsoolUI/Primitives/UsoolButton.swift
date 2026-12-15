@@ -96,6 +96,7 @@ struct UsoolButtonChrome<Label: View>: View {
             .padding(.horizontal, Self.horizontalPadding(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize))
             .padding(.vertical, UsoolSpace.scale[6])
             .frame(maxWidth: variant.fillsWidth ? .infinity : nil, minHeight: variant.height)
+            .fixedSize(horizontal: false, vertical: true)
             .background {
                 if let fill = variant.fill(isEnabled: isEnabled) { shape.fill(fill) }
             }

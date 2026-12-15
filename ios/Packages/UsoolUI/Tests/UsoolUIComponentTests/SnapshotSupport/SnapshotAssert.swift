@@ -29,6 +29,13 @@ func assertSnapshot(
                 Issue.record("\(fileName): the view did not render", sourceLocation: sourceLocation)
                 continue
             }
+            // The background must cover the whole image: no uncovered band at an edge (see `FrameCoverage`).
+            if let coverage = FrameCoverage.measure(view(), device: device, textSize: size), !coverage.isCovered {
+                Issue.record(
+                    "\(fileName): the background does not cover the rendered image, \(coverage.description)",
+                    sourceLocation: sourceLocation
+                )
+            }
             let baseline = snapshotBaselineURL(name: fileName, filePath: filePath)
             switch SnapshotComparison.verify(rendered: png, baseline: baseline, record: SnapshotSettings.isRecording) {
             case .matched:
