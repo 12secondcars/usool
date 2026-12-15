@@ -120,6 +120,7 @@ Proposed (15 Dec 2026). Drafted by schema-architect. It changes locked rules in 
 - `ImageRenderer` cannot draw the UIKit-hosted `TextField`. It painted a yellow "unavailable" block, so the empty and filled baselines were the same file.
 - `ReflectNoteStaticField` shares the real field's font, padding, line limits and minimum height (`ReflectNoteMetrics`). A test checks the two heights agree within 1 pt.
 - The app always draws the real field. It is exercised only by `make test-ui`.
+- One difference: the stand-in's placeholder is `Text.muted` (#5E5E5E, about 6.5:1 on white). The real field's placeholder is the system grey, about 1.7:1. Option: give the real field `Text.muted` as its prompt colour, as `TextArea` already does. The snapshots then match the app and the placeholder is easier to read. The note field is new, so no frame decides it.
 
 **B11. 03 §6 "Progress" names the gold stage bars.**
 - The stage bars on Path and Tour are gold until the stage is complete, then `green.700`, as the frames draw them.
@@ -180,7 +181,7 @@ If Josh chooses option (ii) in B4, §4.1 and §4.3 also gain the two new tokens.
 - **Open branches.** Open component branches in lanes A to D re-record their own baselines when they rebase onto the merge. G2-44 (lane C) already waits for it. A rebase re-record is a consequence of this ADR, not a new design change. A baseline that moves for a cause not listed here is a finding for the fidelity gate.
 - **Thin margins at AX5 on 375 pt.** A change to card padding, tag padding or the title styles must rerun these tests.
   - "congregation" (compact `StepCard`, lesson 6.2) fits by 3.0 pt.
-  - The "Recommended" tag fits by 1.3 pt, measured by `StepCardTests.bothLevelTagsFit`. H-39 (ab) says "about 2 pt".
+  - The "Recommended" tag fits by 1.3 pt (301.7 of 303.0), measured by `StepCardTests.bothLevelTagsFit`. H-39 (ab) said "about 2 pt". The test's tripwire is 1 pt: it was first written as 2 pt and failed at 1.33. The width is layout arithmetic (the same 301.667 pt in two runs), so a 1 pt tripwire still catches any font, token or OS text change.
   - "prostrations" (`PrayerStep`, lesson 3.5) fits by 6.3 pt.
   - "understanding" still breaks on a 320 pt Display Zoom screen, even with the cap.
 - **Not fixed.**
@@ -191,7 +192,8 @@ If Josh chooses option (ii) in B4, §4.1 and §4.3 also gain the two new tokens.
   - The imam tag differs from its frame (B4), and the Home and Tour tag radius differs too (B9).
 - **Owed before the merge.**
   - `make test-ui` on the branch head. `not-fixed.md` says it has not passed there.
-  - The full green `make snapshots` and `make lint` that G2-53 asks for.
+  - UsoolUI `make snapshots` (417 tests) and `make lint` passed at `5db6987` (code-reviewer, 15 Dec 2026). Owed: one UsoolFeatures run with every test green. `LessonOpenPerformanceTests.opensUnderBudget` failed once at a machine load of about 350 (0.578 s against 0.3 s) and passed alone (0.233 s).
+  - `compose.py` (evidence tooling only, never in the app or CI) uses Pillow. This ADR is its dependency line: Pillow, pinned in the folder's README to the version that built the images, run through `uv run --with pillow==<version>`. The file passes the `tools/` ruff and mypy settings before the merge.
   - docs/11 rows for `Tag`, `UsoolButton`, `NextLessonButton` and `StepCard` saying what they now draw.
   - PRD §9 rows for whichever of B4 and B9 Josh accepts.
 - **Afterwards.** A later change to any of these rules is again an ADR under 03 §10.
@@ -199,7 +201,7 @@ If Josh chooses option (ii) in B4, §4.1 and §4.3 also gain the two new tokens.
 ## Evidence
 All paths are on `agent/swiftui-builder/G2-53` (`5db6987`) unless marked.
 - `docs/fidelity/g2/line-height/changed.txt`: every baseline with its causes.
-- `docs/fidelity/g2/line-height/*Tests.png`: before and after, one image per suite. `compose.py` rebuilds `StepCardTests.png`, `ImamCardTests.png` and `ReflectCardTests.png` from git; the command is in the folder's `README.md`.
+- `docs/fidelity/g2/line-height/*Tests.png`: before and after, one image per suite. `compose.py` rebuilds `StepCardTests.png`, `ImamCardTests.png` and `ReflectCardTests.png` from git, byte-identical when code-reviewer reran it; the command is in the folder's `README.md`. The other images were composed by hand and reviewed at their commits (G2-42, G2-47).
 - `docs/fidelity/g2/line-height/prototype-check.png`: `PhraseBlock`, `StepCard` and the primary button under rule B, beside `Wudu.dc.html` in Chrome.
 - `docs/fidelity/g2/line-height/g0-fixes-check.png`: the progress bar, both tag sizes, the pressed button and "Check your understanding", each beside its frame's CSS redrawn in Chrome.
 - `docs/fidelity/g2/line-height/not-fixed.md`: what remains, one line of evidence each.
@@ -221,3 +223,4 @@ All paths are on `agent/swiftui-builder/G2-53` (`5db6987`) unless marked.
 3. B4, the imam tag: nearest tokens with a PRD §9 row (i), or new tokens 5 and 9 (ii)?
 4. B5 to B11 together: the fade on more controls, the compact card stacking, the table over the frame for declared text, `fixedSize`, radius 8 on Home and Tour tags, the snapshot stand-in, and the stage-bar wording. Yes, or which to drop?
 5. The 03 text above as the text that lands with the merge.
+6. B10's placeholder: give the reflection note field the `Text.muted` placeholder colour (recommended), or keep the system grey?
