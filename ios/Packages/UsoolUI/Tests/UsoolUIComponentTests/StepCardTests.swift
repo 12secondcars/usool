@@ -107,7 +107,6 @@ struct StepCardTests {
         let narrow = all.filter { $0.size == .ax5 && $0.device == .iPhoneSE }
         let widest = try #require(narrow.max { $0.width < $1.width })
         let margin = widest.available - widest.width
-        print("widest StepCard word: \(widest.description); margin \(margin) pt")
         #expect(margin >= 2, "the widest word has \(margin) pt to spare: \(widest.description)")
     }
 
@@ -117,7 +116,6 @@ struct StepCardTests {
             for size in [SnapshotTextSize.ax3, .ax5] {
                 for device in [SnapshotDevice.iPhoneSE, .iPhone17] {
                     let tag = TagMeasurement.of(level, size: size, device: device)
-                    print(tag.description)
                     // "Recommended" at AX5 on 375 pt is the thin one: 1.3 pt to spare (not-fixed.md). A tag that
                     // wider by that much would wrap inside its own shape.
                     #expect(tag.fits, "\(tag.description)")

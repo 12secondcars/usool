@@ -65,10 +65,9 @@ struct ReflectCardTests {
         let lines = (1...9).map { "Line \($0)" }.joined(separator: "\n")
         for text in ["", "Note text", lines] {
             let real = fittedSize(of: ReflectCard(prompt: prompt, note: .constant(text)), textSize: size).height
-            let stand = fittedSize(
-                of: ReflectCard(prompt: prompt, note: .constant(text)).environment(\.reflectNoteIsDrawnStatically, true),
-                textSize: size
-            ).height
+            let standIn = ReflectCard(prompt: prompt, note: .constant(text))
+                .environment(\.reflectNoteIsDrawnStatically, true)
+            let stand = fittedSize(of: standIn, textSize: size).height
             #expect(abs(real - stand) <= 1, "\(text.count) characters at \(size): real \(real), stand-in \(stand)")
         }
     }

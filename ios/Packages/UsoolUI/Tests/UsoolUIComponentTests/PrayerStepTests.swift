@@ -145,7 +145,9 @@ struct PrayerStepTests {
                     at: size.dynamicType
                 )
                 let drawn = RenderedTitle.drawnLines(probe)
-                #expect(drawn == wrapped, "\"\(step.title)\" at \(size) on 375 pt: \(drawn) drawn, \(wrapped) by word wrap")
+                #expect(
+                    drawn == wrapped, "\"\(step.title)\" at \(size) on 375 pt: \(drawn) drawn, \(wrapped) by word wrap"
+                )
             }
         }
     }
