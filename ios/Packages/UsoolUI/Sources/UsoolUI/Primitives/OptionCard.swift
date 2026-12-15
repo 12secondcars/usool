@@ -36,7 +36,7 @@ public struct OptionCard: View {
     /// What the button calls. The card is live only when its own flag and its environment (an ancestor's
     /// `.disabled(true)`) both allow it, so the rule holds wherever the card is hosted.
     func trigger(environmentEnabled: Bool) {
-        guard ChoiceControl.isActive(isEnabled: isEnabled, environmentEnabled: environmentEnabled) else { return }
+        guard UsoolEnabled.combined(isEnabled, environmentEnabled) else { return }
         action()
     }
 
