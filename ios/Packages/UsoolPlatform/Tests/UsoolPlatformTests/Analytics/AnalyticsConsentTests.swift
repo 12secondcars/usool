@@ -118,4 +118,17 @@ struct AnalyticsConsentTests {
         client.setConsent(.optedOut)
         #expect(client.consent == .optedOut)
     }
+
+    @Test("The recording client rejects what the real client drops: an out-of-range event is listed, not kept")
+    func recordingClientRejects() {
+        let client = RecordingAnalyticsClient()
+        client.setConsent(.optedIn)
+        client.track(.tourStepViewed(step: 0, profile: .new))
+        client.track(.tourStepViewed(step: 3, profile: .new))
+        #expect(client.tracked == [.tourStepViewed(step: 3, profile: .new)])
+        #expect(client.rejected == [.tourStepViewed(step: 0, profile: .new)])
+        client.setConsent(.optedOut)
+        client.track(.tourStepViewed(step: 0, profile: .new))
+        #expect(client.rejected.isEmpty, "opting out clears the list, and an event dropped for consent is not listed")
+    }
 }

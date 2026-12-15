@@ -49,22 +49,32 @@ public final class RecordingAnalyticsClient: AnalyticsClient {
     public private(set) var consent: AnalyticsConsent = .optedOut
     public private(set) var tracked: [AnalyticsEvent] = []
     public private(set) var resetCount = 0
+    public private(set) var rejected: [AnalyticsEvent] = []
 
     public init() {}
 
     public func setConsent(_ consent: AnalyticsConsent) {
         self.consent = consent
-        if consent == .optedOut { tracked = [] }
+        if consent == .optedOut {
+            tracked = []
+            rejected = []
+        }
     }
 
     public func track(_ event: AnalyticsEvent) {
         guard consent == .optedIn else { return }
+        // The same wire rules as the real client: an event it would drop is listed in `rejected`, not `tracked`.
+        guard event.wire(appVersion: "1.0.0") != nil else {
+            rejected.append(event)
+            return
+        }
         tracked.append(event)
     }
 
     public func resetAnonymousID() {
         resetCount += 1
         tracked = []
+        rejected = []
     }
 }
 

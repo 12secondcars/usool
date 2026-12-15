@@ -124,4 +124,78 @@ struct AnalyticsBatchTests {
         await client.flush()
         #expect(await sender.attempts == 1)
     }
+
+    @Test("A failed send drops the rest of that flush, not only the failing batch")
+    func failureDropsRestOfFlush() async {
+        let sender = RecordingRequestSender(failing: true)
+        let configuration = AnalyticsConfiguration(projectToken: "test-token", region: .europe)!
+        let client = PostHogAnalyticsClient(configuration: configuration, sender: sender, appVersion: "1")
+        client.setConsent(.optedIn)
+        for _ in 0..<19 { client.track(.dhikrCompleted(.salawat)) }
+        client.track(.dhikrCompleted(.salawat))
+        client.track(.dhikrCompleted(.salawat))
+        await client.flush()
+        #expect(await sender.attempts == 1, "the second batch is not tried")
+        #expect(client.queuedEventCount == 0)
+    }
+
+    private func gatedClient() -> (PostHogAnalyticsClient, GatedRequestSender) {
+        let sender = GatedRequestSender()
+        let configuration = AnalyticsConfiguration(projectToken: "test-token", region: .europe)!
+        let client = PostHogAnalyticsClient(configuration: configuration, sender: sender, appVersion: "1")
+        client.setConsent(.optedIn)
+        for _ in 0..<40 { client.track(.dhikrCompleted(.salawat)) }
+        return (client, sender)
+    }
+
+    private func waitUntilSuspended(_ sender: GatedRequestSender) async {
+        for _ in 0..<2_000 where await !sender.isSuspended { await Task.yield() }
+    }
+
+    private func settle() async {
+        for _ in 0..<300 { await Task.yield() }
+    }
+
+    @Test("Opting out during a multi-batch flush: the request already handed over is the last one")
+    func optOutDuringFlush() async {
+        let (client, sender) = gatedClient()
+        let flushing = Task { await client.flush() }
+        await waitUntilSuspended(sender)
+        #expect(await sender.attempts == 1)
+        client.setConsent(.optedOut)
+        await sender.resume()
+        await flushing.value
+        await settle()
+        #expect(await sender.attempts == 1, "no second batch after opt-out")
+        #expect(await sender.requests.count == 1)
+        #expect(client.queuedEventCount == 0)
+    }
+
+    @Test("Resetting the id during a multi-batch flush: nothing more of the old queue is sent")
+    func resetDuringFlush() async {
+        let (client, sender) = gatedClient()
+        let flushing = Task { await client.flush() }
+        await waitUntilSuspended(sender)
+        #expect(await sender.attempts == 1)
+        client.resetAnonymousID()
+        await sender.resume()
+        await flushing.value
+        await settle()
+        #expect(await sender.attempts == 1, "no second batch under the old id after reset")
+        #expect(client.queuedEventCount == 0)
+    }
+
+    @Test("A version that does not match the pattern is replaced, even when it is all digits")
+    func versionPattern() async throws {
+        let legal = ["1.0.0", "12.34.56.78", "7"]
+        for version in legal + ["1234567890", "12345.1", "1.2.3.4.5", "1..2", ".1", "1."] {
+            let rig = AnalyticsRig(appVersion: version)
+            rig.client.setConsent(.optedIn)
+            rig.client.track(.appOpened(isFirstOpen: true))
+            await rig.client.flush()
+            let event = try #require(try await rig.sentEvents().first)
+            let shipped = event.properties["app_version"] as? String
+            #expect(shipped == (legal.contains(version) ? version : "unknown"), "version \(version)")
+        }
+    }
 }

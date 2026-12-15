@@ -9,7 +9,10 @@ import Foundation
 /// - Each event carries its own typed properties and three fixed values: a random anonymous `distinct_id`,
 ///   `$process_person_profile: false` and `$geoip_disable: true`. There is no identify, alias, group or register.
 /// - Keeps at most 100 events in memory (the oldest go first) and sends them in batches of at most 20: when 20 are
-///   waiting, and on `flush()`. Nothing is written to disk. A request that fails is dropped, not retried.
+///   waiting, and on `flush()`. Nothing is written to disk. A request that fails is dropped, not retried, and a
+///   failed send also drops the rest of that flush: the batches after it are not tried.
+/// - Opting out or resetting the id during a flush stops the batches not yet handed to the sender. A request already
+///   handed to the sender cannot be recalled: it may still go out, under the old id, after the call returns.
 @MainActor
 public final class PostHogAnalyticsClient: AnalyticsClient, AnalyticsFlushing {
     static let batchSize = 20
@@ -31,7 +34,8 @@ public final class PostHogAnalyticsClient: AnalyticsClient, AnalyticsFlushing {
     private let makeID: @Sendable () -> String
     private let now: @Sendable () -> Date
     private var queue: [Queued] = []
-    /// Bumped on opt-out and reset, so a send already under way stops before its next batch.
+    /// Bumped on opt-out and reset, so a send already under way stops before its next batch (tests:
+    /// `optOutDuringFlush`, `resetDuringFlush`).
     private var generation = 0
     private var flushScheduled = false
 
@@ -119,11 +123,10 @@ public final class PostHogAnalyticsClient: AnalyticsClient, AnalyticsFlushing {
         return AnalyticsRequest(url: configuration.batchURL, body: data)
     }
 
-    /// The bundle's version is digits and dots; anything else is replaced, so this field cannot carry text.
+    /// The bundle's version is one to four groups of one to four digits (`1.0.0`); anything else is
+    /// replaced, so this field cannot carry text.
     private static func sanitised(version: String) -> String {
-        let valid = (1...20).contains(version.utf8.count)
-            && version.utf8.allSatisfy { ($0 >= 0x30 && $0 <= 0x39) || $0 == 0x2E }
-        return valid ? version : "unknown"
+        version.wholeMatch(of: /\d{1,4}(\.\d{1,4}){0,3}/) == nil ? "unknown" : version
     }
 }
 

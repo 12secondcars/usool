@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 @testable import UsoolPlatform
 
@@ -51,15 +52,36 @@ enum AnalyticsSamples {
 }
 
 /// Hands out ids "id-1", "id-2", ... so a test can tell a rotated id from the old one.
-final class SequentialIDs: @unchecked Sendable {
-    private let lock = NSLock()
-    private var next = 0
+final class SequentialIDs: Sendable {
+    private let next = Mutex(0)
 
     func make() -> String {
-        lock.lock()
-        defer { lock.unlock() }
-        next += 1
-        return "id-\(next)"
+        next.withLock { value in
+            value += 1
+            return "id-\(value)"
+        }
+    }
+}
+
+/// Suspends inside its first `send` until `resume()`, so a test can opt out or reset while a flush is under way.
+actor GatedRequestSender: RequestSending {
+    private(set) var requests: [AnalyticsRequest] = []
+    private(set) var attempts = 0
+    private var continuation: CheckedContinuation<Void, Never>?
+
+    var isSuspended: Bool { continuation != nil }
+
+    func send(_ request: AnalyticsRequest) async {
+        attempts += 1
+        if attempts == 1 {
+            await withCheckedContinuation { continuation = $0 }
+        }
+        requests.append(request)
+    }
+
+    func resume() {
+        continuation?.resume()
+        continuation = nil
     }
 }
 
