@@ -2,7 +2,7 @@ import SwiftUI
 import UsoolDesign
 
 /// A test seam: SwiftUI's `isFocused` can only be read, so a snapshot or pixel test sets this to draw the ring.
-/// It is only the fallback when a parent passes no explicit focus, so a test override never beats a parent's real focus.
+/// It is only the fallback when a parent passes no explicit focus, so a test never overrides a parent's real focus.
 private struct ForcesFocusRingKey: EnvironmentKey {
     static let defaultValue = false
 }

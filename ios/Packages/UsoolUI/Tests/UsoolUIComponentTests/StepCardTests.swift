@@ -67,14 +67,16 @@ struct StepCardTests {
     /// test uses is a real one and is never typed here.
     private static func contentSteps() throws -> [ContentStep] {
         var root = URL(fileURLWithPath: #filePath)
-        for _ in 0..<6 { root.deleteLastPathComponent() }  // file, UsoolUIComponentTests, Tests, UsoolUI, Packages, ios: the repository root
+        // file, UsoolUIComponentTests, Tests, UsoolUI, Packages, ios: up to the repository root
+        for _ in 0..<6 { root.deleteLastPathComponent() }
         let folder = root.appendingPathComponent("content/lessons")
         func unquoted(_ value: String) -> String {
             guard value.count >= 2, value.hasPrefix("'"), value.hasSuffix("'") else { return value }
             return String(value.dropFirst().dropLast()).replacingOccurrences(of: "''", with: "'")
         }
         var steps: [ContentStep] = []
-        for file in try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted() where file.hasSuffix(".md") {
+        let files = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
+        for file in files where file.hasSuffix(".md") {
             let text = try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
             var inSteps = false
             var title: String?

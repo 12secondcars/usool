@@ -195,8 +195,9 @@ struct UsoolButtonTests {
         return try #require(best)
     }
 
-    /// 03 §8: text scales to AX5 without clipping and nothing breaks mid-word. At AX5 on a 375 and a 402 pt screen the title with
-    /// the widest word stays inside its shape, wraps only between words, and keeps the 56 pt minimum.
+    /// 03 §8: text scales to AX5 without clipping and nothing breaks mid-word. At AX5 on a 375 and a 402 pt
+    /// screen the title with the widest word stays inside its shape, wraps only between words, and keeps the 56 pt
+    /// minimum.
     @Test(arguments: [SnapshotDevice.iPhoneSE, SnapshotDevice.iPhone17])
     func aLongTitleAtAX5StaysInsideItsShapeAndNeverBreaksMidWord(device: SnapshotDevice) throws {
         let widest = try widestWordTitle()

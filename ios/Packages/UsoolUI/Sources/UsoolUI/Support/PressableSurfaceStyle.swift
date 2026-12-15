@@ -21,7 +21,8 @@ struct PressableSurfaceChrome<Content: View>: View {
         )
     }
 
-    /// The hit shape, focus ring, 0.82 fade, Reduce Motion rule and enabled rule are the shared ones in `Pressable.swift`.
+    /// The hit shape, focus ring, 0.82 fade, Reduce Motion rule and enabled rule are the shared ones in
+    /// `Pressable.swift`.
     var body: some View {
         content.usoolPressable(shape: shape, isPressed: isPressed)
     }
