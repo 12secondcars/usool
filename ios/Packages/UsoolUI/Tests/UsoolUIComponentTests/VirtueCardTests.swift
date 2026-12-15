@@ -97,7 +97,8 @@ struct VirtueCardTests {
         #expect(drawn != " · \(gloss)")
         #expect(drawn?.unicodeScalars.first?.value == 0x00A0)
         // What VoiceOver says is unchanged: the name, a comma and the term.
-        #expect(ViewReflection.attachments(in: HeartEntryTitle(name: "N", gloss: gloss)).flatMap(\.labels) == ["N, \(gloss)"])
+        let said = ViewReflection.attachments(in: HeartEntryTitle(name: "N", gloss: gloss)).flatMap(\.labels)
+        #expect(said == ["N, \(gloss)"])
     }
 
     // MARK: What VoiceOver says

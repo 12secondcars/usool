@@ -29,11 +29,13 @@ struct HeartPhrasePanelTests {
     }
 
     /// The Arabic's ink (green 700) and the transliteration's ink (green 900), in points, inside the panel.
-    private func inks(_ pixels: RenderedPixels) throws -> (arabic: CGRect, text: CGRect, panel: CGRect) {
+    private struct Inks { let arabic: CGRect; let text: CGRect; let panel: CGRect }
+
+    private func inks(_ pixels: RenderedPixels) throws -> Inks {
         let tint = try #require(pixels.solidBounds(of: UsoolColor.Surface.greenTint, minimumRun: 20))
         let arabic = try #require(pixels.bounds(of: UsoolColor.Green.s700, in: tint))
         let text = try #require(pixels.bounds(of: UsoolColor.Green.s900, in: tint))
-        return (arabic, text, tint)
+        return Inks(arabic: arabic, text: text, panel: tint)
     }
 
     // MARK: Tint and shape
@@ -49,7 +51,7 @@ struct HeartPhrasePanelTests {
         #expect(!stacked.has(UsoolColor.Surface.greenTint, left: Self.origin + 3, top: Self.origin + 20))
     }
 
-    @Test("G2-43 the corners are rounded with the token nearest to the frame's 14: 12 (the radius of the stacked panel)")
+    @Test("G2-43 the corners are rounded with the token nearest to the frame's 14: 12, as the stacked panel's")
     func radius() throws {
         #expect(ArabicPanel.compactRadius == UsoolRadius.m)
         let pixels = try render(panel())
@@ -78,7 +80,7 @@ struct HeartPhrasePanelTests {
         #expect(stackedText.minY >= stackedInk.maxY - 1)
     }
 
-    @Test("G2-43 the panel is its content 10 pt above and below and 14 pt at the sides, 12 pt between the Arabic and the text")
+    @Test("G2-43 the panel is 10 pt taller than its content above and below, 14 at the sides, 12 between the parts")
     func paddingAndGap() {
         #expect(ArabicPanel.compactPadding.vertical == UsoolSpace.scale[5])
         #expect(ArabicPanel.compactPadding.vertical == 10)
@@ -154,20 +156,28 @@ struct HeartPhrasePanelTests {
 
     @Test("G2-43 the compact text is the frame's: 13 pt bold upright transliteration, 12 pt regular meaning")
     func textStyles() throws {
-        var found: [(String, UsoolFont.Style, UsoolFonts.SansWeight?, Bool)] = []
+        struct Drawn {
+            let string: String
+            let style: UsoolFont.Style
+            let weight: UsoolFonts.SansWeight?
+            let italic: Bool
+        }
+        var found: [Drawn] = []
         for text in ViewReflection.values(of: UsoolText.self, in: panel()) {
             let fields = Dictionary(uniqueKeysWithValues: Mirror(reflecting: text).children.compactMap { child in
                 child.label.map { ($0, child.value) }
             })
-            found.append((
-                ViewReflection.texts(in: text).first?.string ?? "", fields["style"] as? UsoolFont.Style ?? .body,
-                fields["weight"] as? UsoolFonts.SansWeight, fields["italic"] as? Bool ?? true
+            found.append(Drawn(
+                string: ViewReflection.texts(in: text).first?.string ?? "",
+                style: fields["style"] as? UsoolFont.Style ?? .body,
+                weight: fields["weight"] as? UsoolFonts.SansWeight, italic: fields["italic"] as? Bool ?? true
             ))
         }
         let state = Samples.firstState
-        let translit = try #require(found.first { $0.0 == state.transliteration })
-        #expect(translit.1 == .caption && translit.1.size == 13 && translit.2 == .bold && !translit.3)
-        let meaning = try #require(found.first { $0.0 == state.english })
-        #expect(meaning.1 == .micro && meaning.1.size == 12 && meaning.2 == .regular)
+        let translit = try #require(found.first { $0.string == state.transliteration })
+        #expect(translit.style == .caption && translit.style.size == 13 && translit.weight == .bold)
+        #expect(!translit.italic)
+        let meaning = try #require(found.first { $0.string == state.english })
+        #expect(meaning.style == .micro && meaning.style.size == 12 && meaning.weight == .regular)
     }
 }

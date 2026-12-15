@@ -2,18 +2,22 @@
 import SwiftUI
 import UsoolDesign
 
-/// Catalog state: the screen would keep the selection; here a tap only has to be possible.
+/// Catalog state: the screen would keep the selection; here the page holds it in `@State`, so a tap on a header
+/// selects that state (one at a time, as the check-in does) and the accessibility audit sees the selected trait move.
 struct HeartStateCardCatalogPage: View {
-    private func card(_ state: PreviewHeartState, isSelected: Bool) -> HeartStateCard {
+    @State private var selected: Int? = 1
+
+    private func card(_ index: Int, _ state: PreviewHeartState) -> HeartStateCard {
         HeartStateCard(
             when: state.when, response: state.response, explanation: state.explanation, arabic: state.arabic,
-            transliteration: state.transliteration, english: state.english, isSelected: isSelected, onSelect: {}
+            transliteration: state.transliteration, english: state.english, isSelected: selected == index,
+            onSelect: { selected = index }
         )
     }
 
     var body: some View {
-        card(PreviewSamples.firstState, isSelected: false)
-        card(PreviewSamples.secondState, isSelected: true)
+        card(0, PreviewSamples.firstState)
+        card(1, PreviewSamples.secondState)
     }
 }
 

@@ -23,7 +23,9 @@ struct HeartEntryTitle: View {
         if let gloss {
             TwoStyleTitle(
                 first: .init(text: name, style: .bodyL, weight: .extrabold, color: UsoolColor.Text.primary),
-                second: .init(text: Self.glossText(gloss), style: .caption, weight: .semibold, color: UsoolColor.Text.muted)
+                second: .init(
+                    text: Self.glossText(gloss), style: .caption, weight: .semibold, color: UsoolColor.Text.muted
+                )
             )
         } else {
             UsoolText(verbatim: name, style: .bodyL, weight: .extrabold)
