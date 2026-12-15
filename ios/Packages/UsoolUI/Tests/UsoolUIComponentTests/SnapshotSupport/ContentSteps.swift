@@ -51,38 +51,44 @@ enum ContentSteps {
         let files = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
         for file in files where file.hasSuffix(".md") {
             let text = try String(contentsOf: folder.appendingPathComponent(file), encoding: .utf8)
-            let lesson = String(file.dropLast(3))
-            var template = ""
-            var inFrontMatter = false
-            var inSteps = false
-            var fields: [String: String] = [:]
-            func flush() {
-                if let title = fields["title"] {
-                    steps.append(
-                        ContentStep(
-                            lesson: lesson, template: template, title: title, count: fields["count"],
-                            tag: fields["tag"], posture: fields["posture"], label: fields["label"]
-                        )
+            steps += parse(text, lesson: String(file.dropLast(3)))
+        }
+        return steps
+    }
+
+    private static let keys = ["title", "count", "tag", "posture", "label"]
+
+    /// The steps of one lesson file: the `template` from the front matter, then each `:::steps` block.
+    private static func parse(_ text: String, lesson: String) -> [ContentStep] {
+        var steps: [ContentStep] = []
+        var template = ""
+        var inFrontMatter = false
+        var inSteps = false
+        var fields: [String: String] = [:]
+        func flush() {
+            if let title = fields["title"] {
+                steps.append(
+                    ContentStep(
+                        lesson: lesson, template: template, title: title, count: fields["count"],
+                        tag: fields["tag"], posture: fields["posture"], label: fields["label"]
                     )
-                }
-                fields = [:]
+                )
             }
-            var lineNumber = 0
-            for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
-                lineNumber += 1
-                if lineNumber == 1, line == "---" { inFrontMatter = true; continue }
-                if inFrontMatter {
-                    if line == "---" { inFrontMatter = false }
-                    if line.hasPrefix("template: ") { template = String(line.dropFirst(10)) }
-                    continue
-                }
-                if line.hasPrefix(":::steps") { inSteps = true; continue }
-                if inSteps, line.hasPrefix(":::") { flush(); inSteps = false; continue }
-                guard inSteps else { continue }
-                if line.hasPrefix("- n:") { flush() }
-                for key in ["title", "count", "tag", "posture", "label"] where line.hasPrefix("  \(key): ") {
-                    fields[key] = unquoted(String(line.dropFirst(key.count + 4)))
-                }
+            fields = [:]
+        }
+        for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+            if index == 0, line == "---" { inFrontMatter = true; continue }
+            if inFrontMatter {
+                if line == "---" { inFrontMatter = false }
+                if line.hasPrefix("template: ") { template = String(line.dropFirst(10)) }
+                continue
+            }
+            if line.hasPrefix(":::steps") { inSteps = true; continue }
+            if inSteps, line.hasPrefix(":::") { flush(); inSteps = false; continue }
+            guard inSteps else { continue }
+            if line.hasPrefix("- n:") { flush() }
+            for key in keys where line.hasPrefix("  \(key): ") {
+                fields[key] = unquoted(String(line.dropFirst(key.count + 4)))
             }
         }
         return steps
