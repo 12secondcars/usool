@@ -77,6 +77,7 @@ Legend: ✅ done · 🟡 in progress · ⬜ not started · ⚠️ exists but has
 | `SectionHeading` | h2, h3 inside lessons | ✅ lessons | ✅ | ✅ | ✅ | 🟡 | `.accessibilityAddTraits(.isHeader)` and heading level for the rotor G1-37 to G1-40: `UsoolUI/Navigation/SectionHeading.swift`, `SectionHeadingTests.swift`, catalog page. Catalog audit in `make test-ui` (every section, three runs in a row, 10 Dec 2026): no finding. A11y 🟡: the audit passes; the VoiceOver pass and the checklist that §1 asks for are owed (H-37). |
 | `NextLessonButton` | "Next: {title}" / "Check your understanding" / end of path | ✅ lessons, 7.8 | ✅ | ✅ | ✅ | 🟡 | G1-37 to G1-40: `UsoolUI/Navigation/NextLessonButton.swift`, `NextLessonButtonTests.swift`, catalog page. Catalog audit in `make test-ui` (every section, three runs in a row, 10 Dec 2026): no finding. A11y 🟡: the audit passes; the VoiceOver pass and the checklist that §1 asks for are owed (H-37). |
 | `SettingsList` | grouped rows, toggles, pickers | ⬜ **NEW** | ⬜ | ⬜ | ⬜ | ⬜ | No Settings screen in prototype; styled `Form` sections in tokens |
+| `SegmentedFilter` | two or more equal segments; selected (white, green text) / unselected | ✅ 03 (`Path.dc.html:30-38`) | ⬜ | ⬜ | ⬜ | ⬜ | Added 14 Dec 2026 (G2-46): the Path's "All lessons / Essentials first" control. The frame draws a segmented control, not chips (`role="group"`, `aria-pressed`); PRD §6.4 says "filter chips" and the orchestrator ruled for the frame. Not `Picker(.segmented)`: it cannot take the tokens or wrap at AX5. `.isSelected` and "n of m" |
 
 ### 3.3 Learning
 
