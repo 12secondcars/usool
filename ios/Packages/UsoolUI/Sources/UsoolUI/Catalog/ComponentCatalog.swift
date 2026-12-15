@@ -55,6 +55,7 @@ public struct ComponentCatalog: View {
         case reportIssueSheet = "ReportIssueSheet"
         case placePicker = "PlacePicker"
         case notesLockGate = "NotesLockGate"
+        case splashDedication = "SplashDedication"
 
         var id: String { rawValue }
     }
@@ -161,6 +162,7 @@ private struct CatalogPageView: View {
         case .reportIssueSheet: ReportIssueSheetCatalogPage()
         case .placePicker: PlacePickerCatalogPage()
         case .notesLockGate: NotesLockGateCatalogPage()
+        case .splashDedication: SplashDedicationCatalogPage()
         }
     }
 }
