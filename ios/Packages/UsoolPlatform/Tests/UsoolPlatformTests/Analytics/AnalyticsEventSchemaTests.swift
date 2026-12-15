@@ -148,7 +148,8 @@ struct AnalyticsEventSchemaTests {
 
     @Test("The minutes_after_start buckets are the ADR's proposed ones (H-41 (5) is open)")
     func proposedBuckets() {
-        #expect(AnalyticsEvent.MinutesAfterStart.allCases.map(\.rawValue) == ["0-14", "15-29", "30-59", "60-119", "120+"])
+        let buckets = AnalyticsEvent.MinutesAfterStart.allCases.map(\.rawValue)
+        #expect(buckets == ["0-14", "15-29", "30-59", "60-119", "120+"])
         let cases: [(Int, AnalyticsEvent.MinutesAfterStart)] = [
             (-5, .under15), (0, .under15), (14, .under15), (15, .under30), (29, .under30), (30, .under60),
             (59, .under60), (60, .under120), (119, .under120), (120, .later), (900, .later),
@@ -161,8 +162,11 @@ struct AnalyticsEventSchemaTests {
     @Test("A lesson id has the pack's shape and nothing else")
     func lessonRef() {
         for good in ["1.1", "7.7", "3.12", "12.4", "49.0"] { #expect(AnalyticsEvent.LessonRef(good)?.id == good) }
-        for bad in ["", "1", "1.", ".1", "123.1", "1.123", "a.1", "1.b", "1.3 ", " 1.3", "1.3\n", "1,3", "1.3.4",
-                    "I felt low today", "٣.١", "1.3\u{0}"] {
+        let bad = [
+            "", "1", "1.", ".1", "123.1", "1.123", "a.1", "1.b", "1.3 ", " 1.3", "1.3\n", "1,3", "1.3.4",
+            "I felt low today", "٣.١", "1.3\u{0}",
+        ]
+        for bad in bad {
             #expect(AnalyticsEvent.LessonRef(bad) == nil, "\(bad.debugDescription)")
         }
     }

@@ -17,7 +17,8 @@ struct AnalyticsBatchTests {
         let batch = try DecodedBatch(request.body)
         #expect(batch.apiKey == "test-token")
         #expect(batch.topLevelKeys == ["api_key", "historical_migration", "batch"])
-        #expect(AnalyticsConfiguration(projectToken: "t", region: .us)?.batchURL == URL(string: "https://us.i.posthog.com/batch/"))
+        let american = AnalyticsConfiguration(projectToken: "t", region: .unitedStates)
+        #expect(american?.batchURL == URL(string: "https://us.i.posthog.com/batch/"))
     }
 
     @Test("Every event carries the one random anonymous id, and nothing person-shaped")
@@ -33,9 +34,11 @@ struct AnalyticsBatchTests {
 
     @Test("The default id is a random UUID, different for every client")
     func defaultIDIsRandom() throws {
-        let configuration = try #require(AnalyticsConfiguration(projectToken: "test-token", region: .eu))
+        let configuration = try #require(AnalyticsConfiguration(projectToken: "test-token", region: .europe))
         let ids = (0..<2).map { _ -> String in
-            let client = PostHogAnalyticsClient(configuration: configuration, sender: RecordingRequestSender(), appVersion: "1")
+            let client = PostHogAnalyticsClient(
+                configuration: configuration, sender: RecordingRequestSender(), appVersion: "1"
+            )
             client.setConsent(.optedIn)
             return client.currentAnonymousID ?? ""
         }
@@ -112,7 +115,7 @@ struct AnalyticsBatchTests {
     @Test("A request that fails is dropped: nothing is kept, retried or written to disk")
     func failureDrops() async {
         let sender = RecordingRequestSender(failing: true)
-        let configuration = AnalyticsConfiguration(projectToken: "test-token", region: .eu)!
+        let configuration = AnalyticsConfiguration(projectToken: "test-token", region: .europe)!
         let client = PostHogAnalyticsClient(configuration: configuration, sender: sender, appVersion: "1")
         client.setConsent(.optedIn)
         client.track(.appOpened(isFirstOpen: true))

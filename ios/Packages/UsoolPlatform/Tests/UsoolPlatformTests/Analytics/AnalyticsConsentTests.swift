@@ -76,13 +76,13 @@ struct AnalyticsConsentTests {
 
     @Test("No key, no traffic: a blank or missing project token gives no configuration")
     func noKeyNoConfiguration() {
-        #expect(AnalyticsConfiguration(projectToken: nil, region: .eu) == nil)
-        #expect(AnalyticsConfiguration(projectToken: "", region: .eu) == nil)
-        #expect(AnalyticsConfiguration(projectToken: "  \n", region: .us) == nil)
-        #expect(AnalyticsConfiguration(projectToken: "test-token", region: .us) != nil)
+        #expect(AnalyticsConfiguration(projectToken: nil, region: .europe) == nil)
+        #expect(AnalyticsConfiguration(projectToken: "", region: .europe) == nil)
+        #expect(AnalyticsConfiguration(projectToken: "  \n", region: .unitedStates) == nil)
+        #expect(AnalyticsConfiguration(projectToken: "test-token", region: .unitedStates) != nil)
     }
 
-    @Test("No key, no traffic: without a configuration the factory gives a client that never sends, whatever the consent")
+    @Test("No key, no traffic: without a configuration the factory gives a client that never sends")
     func noKeyFactory() async {
         let sender = RecordingRequestSender()
         let client = AnalyticsClients.make(configuration: nil, sender: sender, appVersion: "1.0.0")
@@ -96,8 +96,10 @@ struct AnalyticsConsentTests {
 
     @Test("With a configuration the factory gives the real client")
     func keyFactory() throws {
-        let configuration = try #require(AnalyticsConfiguration(projectToken: "test-token", region: .eu))
-        let client = AnalyticsClients.make(configuration: configuration, sender: RecordingRequestSender(), appVersion: "1.0.0")
+        let configuration = try #require(AnalyticsConfiguration(projectToken: "test-token", region: .europe))
+        let client = AnalyticsClients.make(
+            configuration: configuration, sender: RecordingRequestSender(), appVersion: "1.0.0"
+        )
         #expect(client is PostHogAnalyticsClient)
         #expect(client.consent == .optedOut)
     }

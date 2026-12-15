@@ -29,6 +29,13 @@ func makePlantedEvent() -> CrashEvent {
     event.transaction = Planted.intention
     event.serverName = Planted.hostname
     event.fingerprint = [Planted.note]
+    plantStacks(in: &event)
+    plantContexts(in: &event)
+    plantFreeFields(in: &event)
+    return event
+}
+
+private func plantStacks(in event: inout CrashEvent) {
     event.exceptions = [
         CrashEvent.Exception(
             type: "NSRangeException",
@@ -51,39 +58,54 @@ func makePlantedEvent() -> CrashEvent {
         ]),
     ]
     event.debugImages = [
-        CrashEvent.DebugImage(type: "macho", uuid: "7D0B6C1A-3C1D-3D5F-9C3B-0A1B2C3D4E5F",
-                              imageAddress: "0x0000000102a00000", imageSize: 524_288, codeFile: "/private/var/containers/Bundle/Application/X/Usool.app/Usool"),
+        CrashEvent.DebugImage(
+            type: "macho", uuid: "7D0B6C1A-3C1D-3D5F-9C3B-0A1B2C3D4E5F", imageAddress: "0x0000000102a00000",
+            imageSize: 524_288, codeFile: "/private/var/containers/Bundle/Application/X/Usool.app/Usool"
+        ),
     ]
+}
+
+private func plantContexts(in event: inout CrashEvent) {
     event.contexts = [
-        "os": ["name": .string("iOS"), "version": .string("26.1"), "build": .string("23B85"),
-               "kernel_version": .string("Darwin 25.0.0"), "rooted": .bool(false), "note": .string(Planted.note)],
-        "device": ["model": .string("iPhone17,1"), "model_id": .string("D93AP"), "arch": .string("arm64"),
-                   "simulator": .bool(false), "memory_size": .int(8_000_000_000), "free_memory": .int(1_000_000_000),
-                   "usable_memory": .int(5_000_000_000), "thermal_state": .string("nominal"), "low_power_mode": .bool(false),
-                   "name": .string(Planted.hostname), "locale": .string("en_CA"), "battery_level": .double(81.5),
-                   "timezone": .string("America/Toronto"), "storage_size": .int(256_000_000_000),
-                   "model_note": .string(Planted.coordinates)],
-        "app": ["app_version": .string("1.0.0"), "app_build": .string("42"), "build_type": .string("testflight"),
-                "app_start_time": .string("2026-11-30T00:50:00Z"), "in_foreground": .bool(true),
-                "device_app_hash": .string("e4d909c290d0fb1ca068ffaddf22cbd0"), "app_identifier": .string("org.usool.app"),
-                "view_names": .string(Planted.note)],
+        "os": [
+            "name": .string("iOS"), "version": .string("26.1"), "build": .string("23B85"),
+            "kernel_version": .string("Darwin 25.0.0"), "rooted": .bool(false), "note": .string(Planted.note),
+        ],
+        "device": [
+            "model": .string("iPhone17,1"), "model_id": .string("D93AP"), "arch": .string("arm64"),
+            "simulator": .bool(false), "memory_size": .int(8_000_000_000), "free_memory": .int(1_000_000_000),
+            "usable_memory": .int(5_000_000_000), "thermal_state": .string("nominal"),
+            "low_power_mode": .bool(false), "name": .string(Planted.hostname), "locale": .string("en_CA"),
+            "battery_level": .double(81.5), "timezone": .string("America/Toronto"),
+            "storage_size": .int(256_000_000_000), "model_note": .string(Planted.coordinates),
+        ],
+        "app": [
+            "app_version": .string("1.0.0"), "app_build": .string("42"), "build_type": .string("testflight"),
+            "app_start_time": .string("2026-11-30T00:50:00Z"), "in_foreground": .bool(true),
+            "device_app_hash": .string("e4d909c290d0fb1ca068ffaddf22cbd0"),
+            "app_identifier": .string("org.usool.app"), "view_names": .string(Planted.note),
+        ],
         "culture": ["locale": .string("en-CA"), "timezone": .string("America/Toronto")],
         "custom": ["reflection": .string(Planted.note), "where": .string(Planted.coordinates)],
     ]
+}
+
+private func plantFreeFields(in event: inout CrashEvent) {
     event.tags = ["screen": Planted.note, "lat": Planted.coordinates, "step": Planted.intention, "level": "error"]
     event.extra = ["intention": Planted.intention, "area": Planted.coordinateWords]
     event.breadcrumbs = [
         CrashEvent.Breadcrumb(category: "ui.tap", message: Planted.note, data: ["text": Planted.intention]),
         CrashEvent.Breadcrumb(category: "navigation", message: "Reflect", data: [:]),
     ]
-    event.user = CrashEvent.User(id: "installation-id", email: Planted.email, username: Planted.hostname, ipAddress: "203.0.113.9")
+    event.user = CrashEvent.User(
+        id: "installation-id", email: Planted.email, username: Planted.hostname, ipAddress: "203.0.113.9"
+    )
     event.request = CrashEvent.Request(
         url: "https://api.example.invalid/prayer-times?lat=43.65321&lon=-79.38318", method: "GET",
         queryString: Planted.coordinateWords, cookies: Planted.note, headers: ["X-Note": Planted.note],
         data: Planted.note
     )
     event.modules = ["Usool": "1.0.0", "Planted": Planted.note]
-    return event
 }
 
 @Suite("G2-24 SP-5 the crash scrubber is an allowlist")
@@ -97,7 +119,7 @@ struct CrashScrubberTests {
         }
     }
 
-    @Test("SP-5: each named place is emptied: message, exception value, extra, tags, breadcrumbs, user, request, contexts")
+    @Test("SP-5: each named place is emptied: message, exception value, extra, tags, breadcrumbs, user, request")
     func eachPlace() {
         let scrubbed = CrashScrubber.scrub(makePlantedEvent())
         #expect(scrubbed.message == nil)
@@ -162,7 +184,8 @@ struct CrashScrubberTests {
         #expect(frame.module == "Usool")
         #expect(frame.lineNumber == 41)
         #expect(frame.instructionAddress == "0x0000000102a3c4f0")
-        #expect(frame.variables.isEmpty && frame.contextLine == nil && frame.contextBefore.isEmpty && frame.contextAfter.isEmpty)
+        #expect(frame.variables.isEmpty && frame.contextLine == nil)
+        #expect(frame.contextBefore.isEmpty && frame.contextAfter.isEmpty)
         let thread = try #require(scrubbed.threads.first)
         #expect(thread.id == 1 && thread.isCrashed)
         #expect(thread.name == nil, "a thread name is text we did not write")
@@ -178,9 +201,10 @@ struct CrashScrubberTests {
         var event = CrashEvent()
         event.release = "1.0.0 at 43.65321, -79.38318"
         event.contexts = ["device": ["model": .string("43.65321,-79.38318"), "arch": .string("arm64")]]
-        event.exceptions = [CrashEvent.Exception(type: "Bad 43.65321 -79.38318", value: nil, mechanismType: nil, frames: [
-            CrashEvent.Frame(function: "f(43.65321, -79.38318)", module: "Usool"),
-        ])]
+        let frames = [CrashEvent.Frame(function: "f(43.65321, -79.38318)", module: "Usool")]
+        event.exceptions = [
+            CrashEvent.Exception(type: "Bad 43.65321 -79.38318", value: nil, mechanismType: nil, frames: frames),
+        ]
         let scrubbed = CrashScrubber.scrub(event)
         #expect(scrubbed.release == nil)
         #expect(scrubbed.contexts["device"]?["model"] == nil)
@@ -199,7 +223,9 @@ struct CrashScrubberTests {
             #expect(CrashScrubber.scrub(event).exceptions.first?.type == good)
         }
         var event = CrashEvent()
-        event.exceptions = [CrashEvent.Exception(type: Planted.note, value: nil, mechanismType: Planted.note, frames: [])]
+        event.exceptions = [
+            CrashEvent.Exception(type: Planted.note, value: nil, mechanismType: Planted.note, frames: []),
+        ]
         let scrubbed = try #require(CrashScrubber.scrub(event).exceptions.first)
         #expect(scrubbed.type == "Unknown")
         #expect(scrubbed.mechanismType == nil)

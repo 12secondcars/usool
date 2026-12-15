@@ -53,13 +53,19 @@ struct BiometricsTests {
 
     @Test("No passcode set: the notes lock is not offered")
     func noPasscode() {
-        let (biometrics, _) = live(.init(canEvaluate: false, biometry: .none, errorCode: LAError.passcodeNotSet.rawValue))
+        let preflight = DeviceOwnerPreflight(
+            canEvaluate: false, biometry: .none, errorCode: LAError.passcodeNotSet.rawValue
+        )
+        let (biometrics, _) = live(preflight)
         #expect(biometrics.availability() == .noPasscode)
     }
 
     @Test("Any other reason the policy cannot be evaluated also hides the lock, the conservative reading")
     func otherPreflightFailure() {
-        let (biometrics, _) = live(.init(canEvaluate: false, biometry: .none, errorCode: LAError.notInteractive.rawValue))
+        let preflight = DeviceOwnerPreflight(
+            canEvaluate: false, biometry: .none, errorCode: LAError.notInteractive.rawValue
+        )
+        let (biometrics, _) = live(preflight)
         #expect(biometrics.availability() == .noPasscode)
         let (unknown, _) = live(.init(canEvaluate: false, biometry: .none, errorCode: nil))
         #expect(unknown.availability() == .noPasscode)
@@ -99,7 +105,9 @@ struct BiometricsTests {
             check.evaluation = .failure(LAError(code))
             #expect(await biometrics.authenticate(reason: "r") == .failed, "\(code)")
         }
-        let unavailable: [LAError.Code] = [.passcodeNotSet, .biometryNotAvailable, .biometryNotEnrolled, .notInteractive, .invalidContext]
+        let unavailable: [LAError.Code] = [
+            .passcodeNotSet, .biometryNotAvailable, .biometryNotEnrolled, .notInteractive, .invalidContext,
+        ]
         for code in unavailable {
             let (biometrics, check) = live()
             check.evaluation = .failure(LAError(code))

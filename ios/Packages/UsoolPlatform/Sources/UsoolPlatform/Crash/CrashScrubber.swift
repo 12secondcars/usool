@@ -17,9 +17,10 @@ import Foundation
 /// Even a kept value is checked: one that holds a pair of coordinates is dropped, and an exception type or
 /// mechanism that is not shaped like a name is replaced.
 enum CrashScrubber {
-    /// Context key names are Sentry's documented ones (https://develop.sentry.dev/sdk/data-model/event-payloads/contexts/,
-    /// read 15 Dec 2026), except `thermal_state` and `low_power_mode`, which ADR 026 §3.2 lists for Sentry Cocoa
-    /// and which are checked when the live reporter is built.
+    /// Context key names are Sentry's documented ones
+    /// (https://develop.sentry.dev/sdk/data-model/event-payloads/contexts/, read 15 Dec 2026), except
+    /// `thermal_state` and `low_power_mode`, which ADR 026 §3.2 lists for Sentry Cocoa and which are checked when
+    /// the live reporter is built.
     static let allowedContextKeys: [String: Set<String>] = [
         "os": ["name", "version", "build", "kernel_version"],
         "device": [
@@ -42,7 +43,7 @@ enum CrashScrubber {
             clean.sdk = CrashEvent.SDKInfo(name: name, version: version)
         }
         clean.exceptions = event.exceptions.map(scrub(exception:))
-        clean.threads = event.threads.map { CrashEvent.Thread(id: $0.id, isCrashed: $0.isCrashed, name: nil, frames: $0.frames.map(scrub(frame:))) }
+        clean.threads = event.threads.map(scrub(thread:))
         clean.debugImages = event.debugImages.map(scrub(image:))
         clean.contexts = scrub(contexts: event.contexts)
         clean.message = event.message.flatMap { fixedMessages.contains($0) ? $0 : nil }
@@ -122,6 +123,12 @@ enum CrashScrubber {
         )
     }
 
+    private static func scrub(thread: CrashEvent.Thread) -> CrashEvent.Thread {
+        CrashEvent.Thread(
+            id: thread.id, isCrashed: thread.isCrashed, name: nil, frames: thread.frames.map(scrub(frame:))
+        )
+    }
+
     private static func scrub(frame: CrashEvent.Frame) -> CrashEvent.Frame {
         CrashEvent.Frame(
             function: safe(frame.function),
@@ -143,8 +150,8 @@ enum CrashScrubber {
         )
     }
 
-    private static func scrub(contexts: [String: [String: CrashEvent.ContextValue]]) -> [String: [String: CrashEvent.ContextValue]] {
-        var clean: [String: [String: CrashEvent.ContextValue]] = [:]
+    private static func scrub(contexts: CrashEvent.Contexts) -> CrashEvent.Contexts {
+        var clean = CrashEvent.Contexts()
         for (context, allowedKeys) in allowedContextKeys {
             guard let values = contexts[context] else { continue }
             let kept = values.compactMapValues { value -> CrashEvent.ContextValue? in

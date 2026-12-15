@@ -3,13 +3,14 @@ import Foundation
 /// Where PostHog's project is hosted. Josh picks the region when he creates the project (H-11, H-41 (4)); there is
 /// no default here.
 public enum AnalyticsRegion: Hashable, Sendable {
-    case eu
-    case us
+    case europe
+    case unitedStates
 
-    var host: URL {
+    /// PostHog's ingestion host for the region (https://posthog.com/docs/api/capture, read 15 Dec 2026).
+    var hostName: String {
         switch self {
-        case .eu: URL(string: "https://eu.i.posthog.com")!
-        case .us: URL(string: "https://us.i.posthog.com")!
+        case .europe: "eu.i.posthog.com"
+        case .unitedStates: "us.i.posthog.com"
         }
     }
 }
@@ -20,19 +21,18 @@ public enum AnalyticsRegion: Hashable, Sendable {
 public struct AnalyticsConfiguration: Sendable, CustomStringConvertible {
     let projectToken: String
     let region: AnalyticsRegion
+    /// PostHog's batch route, `POST /batch/` (https://posthog.com/docs/api/capture, read 15 Dec 2026).
+    let batchURL: URL
 
     /// Nil when the token is missing or blank.
     public init?(projectToken: String?, region: AnalyticsRegion) {
-        guard let token = projectToken?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty else {
+        guard let token = projectToken?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty,
+              let url = URL(string: "https://\(region.hostName)/batch/") else {
             return nil
         }
         self.projectToken = token
         self.region = region
-    }
-
-    /// PostHog's batch route, `POST /batch/` (https://posthog.com/docs/api/capture, read 15 Dec 2026).
-    var batchURL: URL {
-        region.host.appendingPathComponent("batch", isDirectory: true)
+        batchURL = url
     }
 
     public var description: String { "AnalyticsConfiguration(region: \(region))" }

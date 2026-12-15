@@ -30,29 +30,22 @@ enum AnalyticsSamples {
         .circleHandoff(target: .masjid),
     ]
 
-    /// Fails to compile if `AnalyticsEvent` gains a case this file does not know about.
+    /// The case's own name. The exhaustive switch in `group(of:)` stops compiling when a case is added without being
+    /// listed there, which is the reminder to add a sample and a row to the SP-4 table.
     static func marker(of event: AnalyticsEvent) -> String {
+        "\(group(of: event))/\(Mirror(reflecting: event).children.first?.label ?? "?")"
+    }
+
+    static func group(of event: AnalyticsEvent) -> Int {
         switch event {
-        case .appOpened: "appOpened"
-        case .openingShown: "openingShown"
-        case .welcomeStepCompleted: "welcomeStepCompleted"
-        case .tourStepViewed: "tourStepViewed"
-        case .tourSkipped: "tourSkipped"
-        case .tourCompleted: "tourCompleted"
-        case .permissionPrompted: "permissionPrompted"
-        case .permissionResult: "permissionResult"
-        case .lessonOpened: "lessonOpened"
-        case .lessonCompleted: "lessonCompleted"
-        case .checkinCompleted: "checkinCompleted"
-        case .guideStepReached: "guideStepReached"
-        case .guideCompleted: "guideCompleted"
-        case .prayNowBridgeShown: "prayNowBridgeShown"
-        case .prayNowAccepted: "prayNowAccepted"
-        case .prayerMarked: "prayerMarked"
-        case .qiblahAligned: "qiblahAligned"
-        case .dhikrCompleted: "dhikrCompleted"
-        case .heartStateSelected: "heartStateSelected"
-        case .circleHandoff: "circleHandoff"
+        case .appOpened, .openingShown, .welcomeStepCompleted, .tourStepViewed, .tourSkipped, .tourCompleted:
+            1
+        case .permissionPrompted, .permissionResult, .lessonOpened, .lessonCompleted, .checkinCompleted:
+            2
+        case .guideStepReached, .guideCompleted, .prayNowBridgeShown, .prayNowAccepted, .prayerMarked:
+            3
+        case .qiblahAligned, .dhikrCompleted, .heartStateSelected, .circleHandoff:
+            4
         }
     }
 }
@@ -79,7 +72,7 @@ struct AnalyticsRig {
     init(token: String = "test-token", appVersion: String = "1.0.0") {
         let sender = RecordingRequestSender()
         let ids = self.ids
-        let configuration = AnalyticsConfiguration(projectToken: token, region: .eu)!
+        let configuration = AnalyticsConfiguration(projectToken: token, region: .europe)!
         self.sender = sender
         client = PostHogAnalyticsClient(
             configuration: configuration,

@@ -10,7 +10,8 @@ public enum AnalyticsConsent: Hashable, Sendable {
 /// there is no string, dictionary or property parameter anywhere.
 @MainActor
 public protocol AnalyticsClient: AnyObject {
-    /// `.optedOut` until `setConsent(.optedIn)`. Stores no consent of its own (`SettingsRepository.analyticsOptIn` does).
+    /// `.optedOut` until `setConsent(.optedIn)`. Stores no consent of its own
+    /// (`SettingsRepository.analyticsOptIn` does).
     var consent: AnalyticsConsent { get }
     /// `.optedIn` allows sending. `.optedOut` deletes the queue and the anonymous id; nothing queued is sent after it.
     func setConsent(_ consent: AnalyticsConsent)

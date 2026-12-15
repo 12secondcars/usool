@@ -72,8 +72,9 @@ public enum AnalyticsEvent: Hashable, Sendable {
 
         public init?(_ id: String) {
             let parts = id.split(separator: ".", omittingEmptySubsequences: false)
+            let isDigit: (UInt8) -> Bool = { (0x30...0x39).contains($0) }
             guard parts.count == 2,
-                  parts.allSatisfy({ (1...2).contains($0.utf8.count) && $0.utf8.allSatisfy { (0x30...0x39).contains($0) } })
+                  parts.allSatisfy({ (1...2).contains($0.utf8.count) && $0.utf8.allSatisfy(isDigit) })
             else { return nil }
             self.id = id
         }

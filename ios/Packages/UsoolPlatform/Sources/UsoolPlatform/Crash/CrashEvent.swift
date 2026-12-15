@@ -15,6 +15,8 @@ struct CrashEvent: Equatable, Sendable {
         }
     }
 
+    typealias Contexts = [String: [String: ContextValue]]
+
     struct SDKInfo: Equatable, Sendable {
         var name: String
         var version: String
@@ -94,7 +96,7 @@ struct CrashEvent: Equatable, Sendable {
     var exceptions: [Exception] = []
     var threads: [Thread] = []
     var debugImages: [DebugImage] = []
-    var contexts: [String: [String: ContextValue]] = [:]
+    var contexts = Contexts()
     var tags: [String: String] = [:]
     var extra: [String: String] = [:]
     var breadcrumbs: [Breadcrumb] = []
