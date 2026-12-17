@@ -224,3 +224,9 @@ All paths are on `agent/swiftui-builder/G2-53` (`5db6987`) unless marked.
 4. B5 to B11 together: the fade on more controls, the compact card stacking, the table over the frame for declared text, `fixedSize`, radius 8 on Home and Tour tags, the snapshot stand-in, and the stage-bar wording. Yes, or which to drop?
 5. The 03 text above as the text that lands with the merge.
 6. B10's placeholder: give the reflection note field the `Text.muted` placeholder colour (recommended), or keep the system grey?
+
+## Addendum, 16 Dec 2026: narrow card sides at accessibility sizes (H-39 aj)
+- Josh's answer in chat, 16 Dec 2026: "Accept the option".
+- Rule: a card may opt into narrow sides, 8 pt (`scale[4]`) instead of `card.pad`, at accessibility text sizes only, when its running text would otherwise break a word mid-word. `Card` owns the option and the value; the quiz verdict card uses it (G2-55, G2-59). Default sizes are unchanged.
+- Why: at AX5 on a 375 pt screen, "recommended." in a check-in explanation is wider than the verdict card's text area at 16 pt sides.
+- 03 text, §4.1, a note under the `card.pad` row: "At accessibility text sizes a card may opt into 8 pt sides (`scale[4]`) when its running text would otherwise break mid-word; the option belongs to `Card` (ADR 025 addendum)." It lands with lane A's merge.
