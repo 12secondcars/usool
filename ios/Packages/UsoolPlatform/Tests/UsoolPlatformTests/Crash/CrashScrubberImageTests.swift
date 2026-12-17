@@ -26,8 +26,9 @@ struct CrashScrubberImageTests {
                 frames: exceptionFrame.map { [CrashEvent.Frame(instructionAddress: $0)] } ?? []
             ),
         ]
-        event.threads = threadFrame.map { [CrashEvent.Thread(id: 1, frames: [CrashEvent.Frame(instructionAddress: $0)])] }
-            ?? []
+        event.threads = threadFrame.map {
+            [CrashEvent.Thread(id: 1, frames: [CrashEvent.Frame(instructionAddress: $0)])]
+        } ?? []
         event.debugImages = images
         return CrashScrubber.scrub(event, build: .test).debugImages
     }

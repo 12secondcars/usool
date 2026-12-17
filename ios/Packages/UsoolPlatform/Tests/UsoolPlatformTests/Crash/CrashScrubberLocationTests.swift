@@ -45,7 +45,8 @@ struct CrashScrubberLocationTests {
         for text in ["9.37.0", "1.0.0", "26.1", "26"] {
             var event = CrashEvent()
             event.contexts = ["app": ["app_version": .string(text)]]
-            #expect(CrashScrubber.scrub(event, build: .test).contexts["app"]?["app_version"] == .string(text), "\(text)")
+            let kept = CrashScrubber.scrub(event, build: .test).contexts["app"]?["app_version"]
+            #expect(kept == .string(text), "\(text)")
         }
         for text in ["26", "26.1", "26.1.1", "29.9", "39.0.1"] {
             var event = CrashEvent()
@@ -63,7 +64,8 @@ struct CrashScrubberLocationTests {
         for (input, expected) in times {
             var event = CrashEvent()
             event.contexts = ["app": ["app_start_time": .string(input)]]
-            #expect(CrashScrubber.scrub(event, build: .test).contexts["app"]?["app_start_time"] == .string(expected), "\(input)")
+            let kept = CrashScrubber.scrub(event, build: .test).contexts["app"]?["app_start_time"]
+            #expect(kept == .string(expected), "\(input)")
         }
         // Sentry 9.37.0 always writes UTC with Z; an offset would reveal the time zone, so it is dropped.
         for offset in [
@@ -155,7 +157,8 @@ struct CrashScrubberLocationTests {
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Config/Base.xcconfig")
-        let values = try String(contentsOf: config, encoding: .utf8).split(separator: "\n").reduce(into: [String: String]()) {
+        let lines = try String(contentsOf: config, encoding: .utf8).split(separator: "\n")
+        let values = lines.reduce(into: [String: String]()) {
             let pair = $1.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
             if pair.count == 2 { $0[pair[0]] = pair[1] }
         }
@@ -165,7 +168,7 @@ struct CrashScrubberLocationTests {
         var event = CrashEvent()
         event.release = "\(bundleID)@\(version)+\(build)"
         #expect(CrashScrubber.scrub(event, build: CrashBuildIdentity(bundleID: bundleID)).release == event.release)
-        #expect(CrashScrubber.scrub(event, build: .test).release == event.release, "the test identity is the xcconfig's")
+        #expect(CrashScrubber.scrub(event, build: .test).release == event.release, "the test id is the xcconfig's")
     }
 
     @Test("A release from another bundle id is dropped; an older version of this bundle id is kept")

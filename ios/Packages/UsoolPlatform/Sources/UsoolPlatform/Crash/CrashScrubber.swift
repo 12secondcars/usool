@@ -92,8 +92,8 @@ enum CrashScrubber {
     /// The one Sentry Cocoa version this app pins (Package.resolved when the SDK is added). Raise it with the pin.
     static let sdkVersion = "9.37.0"
 
-    /// The mechanism types of Sentry Cocoa's crash converter. TODO(verify): read from `SentryCrashReportConverter`
-    /// (and the watchdog and app-hang reporters; no app-hang type is listed yet) when the live reporter is built.
+    /// The mechanism types of Sentry Cocoa's crash converter. To check against `SentryCrashReportConverter` (and
+    /// the watchdog and app-hang reporters; no app-hang type is listed yet) when the live reporter is built.
     /// This list is what a 9.19.1 framework binary holds. A missing one only costs the type; it never leaks.
     static let mechanismTypes: Set<String> = [
         "mach", "signal", "NSException", "cpp_exception", "user", "generic", "watchdog_termination",
@@ -106,6 +106,7 @@ enum CrashScrubber {
     private static let environment = CrashTextShape.oneOf([
         "production", "staging", "development", "testflight", "debug",
     ])
+    private static let sdkVersionShape = CrashTextShape.oneOf([sdkVersion])
     private static let sdkName = CrashTextShape.oneOf(["sentry.cocoa"])
     private static let exceptionType = CrashTextShape.identifier(maxLength: 100, allowDigits: true)
     private static let mechanismType = CrashTextShape.oneOf(mechanismTypes)
@@ -123,7 +124,7 @@ enum CrashScrubber {
         clean.release = keep(event.release, .release(bundleID: build.bundleID))
         clean.dist = keep(event.dist, dist)
         clean.environment = keep(event.environment, environment)
-        if let sdk = event.sdk, let name = keep(sdk.name, sdkName), let version = keep(sdk.version, .oneOf([sdkVersion])) {
+        if let sdk = event.sdk, let name = keep(sdk.name, sdkName), let version = keep(sdk.version, sdkVersionShape) {
             clean.sdk = CrashEvent.SDKInfo(name: name, version: version)
         }
         clean.exceptions = event.exceptions.map(scrub(exception:))
@@ -166,16 +167,20 @@ enum CrashScrubber {
         )
     }
 
-    /// The instruction address and the in-app bit. A frame without a valid one has nothing to symbolicate and is dropped.
+    /// The instruction address and the in-app bit. A frame without a valid address has nothing to symbolicate and
+    /// is dropped.
     private static func scrub(frame: CrashEvent.Frame) -> CrashEvent.Frame? {
         guard let address = keep(frame.instructionAddress, .hexAddress) else { return nil }
         return CrashEvent.Frame(instructionAddress: address, inApp: frame.inApp)
     }
 
-    /// An image is kept only when a kept frame's instruction address lies in `[imageAddress, imageAddress + imageSize)`.
+    /// An image is kept only when a kept frame's instruction address lies in
+    /// `[imageAddress, imageAddress + imageSize)`.
     /// The server needs no other image to symbolicate, and the list of every loaded image would show which system
     /// bundles are loaded (VoiceOver's, for one).
-    private static func scrub(image: CrashEvent.DebugImage, referencedBy addresses: [UInt64]) -> CrashEvent.DebugImage? {
+    private static func scrub(
+        image: CrashEvent.DebugImage, referencedBy addresses: [UInt64]
+    ) -> CrashEvent.DebugImage? {
         guard let type = keep(image.type, imageType),
               let imageAddress = keep(image.imageAddress, .hexAddress),
               let start = numericAddress(imageAddress),
