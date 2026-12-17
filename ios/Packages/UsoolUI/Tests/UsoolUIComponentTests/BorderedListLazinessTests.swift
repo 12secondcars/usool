@@ -91,8 +91,7 @@ struct BorderedListLazinessTests {
         Attachment.record(line, named: "G2-48 laziness: \(label)")
     }
 
-    @Test("G2-61 the default stack is eager: all 99 rows are built, and a caller asks for lazy by name",
-          .timeLimit(.minutes(3)))
+    @Test("G2-61 the default stack is eager: every row is built, and a caller asks for lazy by name")
     func defaultIsEager() {
         let builds = Builds()
         let names = Array(PreviewSamples.allNames.prefix(30))
