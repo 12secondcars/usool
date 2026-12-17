@@ -91,4 +91,12 @@ struct CrashScrubberImageTests {
         #expect(scrubbed(exceptionFrame: "0xfffffffffff00010", images: [high]).count == 1)
         #expect(scrubbed(exceptionFrame: "0x0000000000000010", images: [high]).isEmpty)
     }
+
+    @Test("An address of exactly UInt64.max inside an image ending at the top of the address space is kept")
+    func topOfAddressSpace() {
+        var top = Self.app
+        top.imageAddress = "0xfffffffffff00000"
+        top.imageSize = 0x100000
+        #expect(scrubbed(exceptionFrame: "0xffffffffffffffff", images: [top]).count == 1)
+    }
 }

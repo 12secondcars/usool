@@ -221,13 +221,18 @@ struct CrashScrubberLocationTests {
 
     @Test("The mechanism type is one of the SDK's own constants; any other word is dropped")
     func mechanismTypeIsClosed() {
-        for good in CrashScrubber.mechanismTypes {
+        let closed: Set<String> = ["mach", "signal", "nsexception", "cpp_exception", "watchdog_termination"]
+        #expect(CrashScrubber.mechanismTypes == closed)
+        for good in closed {
             var event = CrashEvent()
             event.exceptions = [CrashEvent.Exception(type: "E", value: nil, mechanismType: good, frames: [])]
             #expect(CrashScrubber.scrub(event, build: .test).exceptions.first?.mechanismType == good, "\(good)")
         }
-        #expect(Set(CrashScrubber.mechanismTypes).isSuperset(of: ["mach", "signal", "NSException", "cpp_exception"]))
-        for bad in ["Mach", "machx", "PlantedWord", "wept", "mach ", "lat", "user_reported_note", ""] {
+        let bads: [String] = [
+            "Mach", "machx", "PlantedWord", "wept", "mach ", "lat", "user_reported_note", "",
+            "NSException", "user", "generic", "AppHang",
+        ]
+        for bad in bads {
             var event = CrashEvent()
             event.exceptions = [CrashEvent.Exception(type: "E", value: nil, mechanismType: bad, frames: [])]
             #expect(CrashScrubber.scrub(event, build: .test).exceptions.first?.mechanismType == nil, "kept \(bad)")

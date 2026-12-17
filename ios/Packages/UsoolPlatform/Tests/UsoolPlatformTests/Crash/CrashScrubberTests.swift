@@ -238,6 +238,20 @@ struct CrashScrubberTests {
         #expect(scrubbed.mechanismType == nil)
     }
 
+    @Test("The SDK's four fixed exception titles are kept; a title with a number appended is dropped")
+    func fixedSDKTitles() {
+        for good in ["C++ Exception", "Mach Exception", "Signal Exception", "Unknown Exception"] {
+            var event = CrashEvent()
+            event.exceptions = [CrashEvent.Exception(type: good, value: nil, mechanismType: nil, frames: [])]
+            #expect(CrashScrubber.scrub(event, build: .test).exceptions.first?.type == good, "\(good)")
+        }
+        var event = CrashEvent()
+        event.exceptions = [
+            CrashEvent.Exception(type: "C++ Exception 43.65321", value: nil, mechanismType: nil, frames: []),
+        ]
+        #expect(CrashScrubber.scrub(event, build: .test).exceptions.first?.type == "Unknown")
+    }
+
     @Test("Scrubbing twice changes nothing more")
     func idempotent() {
         let once = CrashScrubber.scrub(makePlantedEvent(), build: .test)

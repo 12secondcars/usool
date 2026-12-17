@@ -38,6 +38,8 @@ struct CrashEvent: Equatable, Sendable {
         var contextAfter: [String] = []
     }
 
+    /// Sentry requires `mechanism.type` whenever a mechanism is present. If the scrubber drops the type, the live
+    /// reporter leaves the mechanism off rather than inventing a type.
     struct Exception: Equatable, Sendable {
         var type: String
         /// The message text: always dropped.

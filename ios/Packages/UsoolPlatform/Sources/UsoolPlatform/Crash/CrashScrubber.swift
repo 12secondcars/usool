@@ -92,11 +92,16 @@ enum CrashScrubber {
     /// The one Sentry Cocoa version this app pins (Package.resolved when the SDK is added). Raise it with the pin.
     static let sdkVersion = "9.37.0"
 
-    /// The mechanism types of Sentry Cocoa's crash converter. To check against `SentryCrashReportConverter` (and
-    /// the watchdog and app-hang reporters; no app-hang type is listed yet) when the live reporter is built.
-    /// This list is what a 9.19.1 framework binary holds. A missing one only costs the type; it never leaks.
+    /// The mechanism types Sentry Cocoa 9.37.0 can produce with the features ADR 026 §3.2 leaves on. The crash
+    /// writer writes only `mach`, `cpp_exception`, `nsexception` (lower case) and `signal`
+    /// (`SentryCrashReportFields.h:48-51`, `SentryCrashReport.c:1316-1353`), and the converter passes the report's
+    /// type into the mechanism (`SentryCrashReportConverter.m:429`, `:499`, `:731`). `watchdog_termination` comes
+    /// from `SentryWatchdogTerminationConstants.swift:8`. Read at tag 9.37.0 on 16 Dec 2026.
+    /// `NSException` (capitalised), `user` and `generic` are never produced in 9.37.0. `AppHang`, `NSError`,
+    /// `HTTPClientError` and the MetricKit types come only from features ADR 026 §3.2 turns off, so they are not
+    /// listed. A missing type only costs the type; it never leaks.
     static let mechanismTypes: Set<String> = [
-        "mach", "signal", "NSException", "cpp_exception", "user", "generic", "watchdog_termination",
+        "mach", "signal", "nsexception", "cpp_exception", "watchdog_termination",
     ]
 
     private static let eventID = CrashTextShape.lowerHex(length: 32)
@@ -108,7 +113,12 @@ enum CrashScrubber {
     ])
     private static let sdkVersionShape = CrashTextShape.oneOf([sdkVersion])
     private static let sdkName = CrashTextShape.oneOf(["sentry.cocoa"])
-    private static let exceptionType = CrashTextShape.identifier(maxLength: 100, allowDigits: true)
+    /// An identifier, or one of the converter's four fixed titles (`SentryCrashReportConverter.m:441`, `:450`,
+    /// `:458`, `:481`). Anything appended to a title (a number, say) is not accepted.
+    private static let exceptionType = CrashTextShape.anyOf([
+        .identifier(maxLength: 100, allowDigits: true),
+        .oneOf(["C++ Exception", "Mach Exception", "Signal Exception", "Unknown Exception"]),
+    ])
     private static let mechanismType = CrashTextShape.oneOf(mechanismTypes)
     private static let imageType = CrashTextShape.oneOf(["macho"])
     private static let validDates = 1_500_000_000.0...4_102_444_800.0
@@ -186,9 +196,7 @@ enum CrashScrubber {
               let start = numericAddress(imageAddress),
               let size = image.imageSize, imageSizes.contains(size)
         else { return nil }
-        let (end, overflowed) = start.addingReportingOverflow(UInt64(size))
-        let range = start..<(overflowed ? UInt64.max : end)
-        guard addresses.contains(where: range.contains) else { return nil }
+        guard addresses.contains(where: { $0 >= start && $0 - start < UInt64(size) }) else { return nil }
         return CrashEvent.DebugImage(
             type: type,
             uuid: keep(image.uuid, .uuid),
