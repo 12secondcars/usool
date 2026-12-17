@@ -7,6 +7,15 @@ import UsoolDesign
 /// The Opening's reading order, gold run, focus, logo, loading bar and pattern (G2-49). The same suite as
 /// `SplashDedicationTests`, kept in its own file to stay within the lint limits.
 extension SplashDedicationTests {
+    /// Measured, not assumed: the Opening's content on a 375 x 667 iPhone SE is taller than the screen, so it
+    /// scrolls (H-39 (ag), decided 16 Dec 2026: Josh accepts it as is). The test pins the height, so a change to the
+    /// Opening's layout or type that moves it fails here and is looked at, not found later.
+    @Test func theContentHeightOnAnIPhoneSEIsMeasured() {
+        let height = HostedSize.size(of: layout(minHeight: 0), width: SnapshotDevice.iPhoneSE.width).height
+        #expect(height > Self.seHeight, "the content fits in \(height) pt: the Opening no longer scrolls on an SE")
+        #expect(abs(height - 681.33) < 0.5, "the content is \(height) pt tall on an SE")
+    }
+
     @Test func theArabicRunsAreReadInOrderBismillahThenThePhrase() {
         let probe = ViewProbe(real())
         #expect(probe.arabicTexts.count == 2)
@@ -56,6 +65,13 @@ extension SplashDedicationTests {
             probe.modifierDescriptions.filter { $0.contains("AccessibilityFocus") }.count
         }
         #expect(focusModifiers(withBinding) == focusModifiers(without) + 1)
+        // The same, with its intent explicit: the modifier the Opening applies reads `OpeningFocus(binding: Optional(`
+        // when a binding is passed and `OpeningFocus(binding: nil)` when none is.
+        let described = { (probe: ViewProbe) in probe.modifierDescriptions.filter { $0.hasPrefix("OpeningFocus(") } }
+        #expect(described(withBinding).count == 1)
+        #expect(described(withBinding).allSatisfy { $0.contains("OpeningFocus(binding: Optional(") })
+        #expect(described(without).count == 1)
+        #expect(described(without).allSatisfy { $0.contains("OpeningFocus(binding: nil)") })
     }
 
     @Test func theLogoIgnoresInvertColors() {
@@ -144,7 +160,9 @@ extension SplashDedicationTests {
                 $0.key.hasPrefix("SwiftUI.ModifiedContent<") && $0.key.hasSuffix("OpeningFocus>")
             }
             #expect(focused.count == 1, "firstTime \(firstTime)")
-            #expect(focused.keys.allSatisfy { $0.contains("<UsoolUI.VerbatimPillButton") })
+            // The exact type: the focus modifier directly on the begin button, not merely somewhere beneath it.
+            let exact = "SwiftUI.ModifiedContent<UsoolUI.VerbatimPillButton, UsoolUI.OpeningFocus>"
+            #expect(focused.keys.allSatisfy { $0 == exact }, "\(focused.keys)")
             #expect(focused.values.reduce(0, +) == 1)
         }
     }
