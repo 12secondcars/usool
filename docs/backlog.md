@@ -1376,7 +1376,7 @@ The remaining 48 of the 80 docs/11 components (10 built in G0, 22 in G1). Two or
 
 ### Platform services and the component audit
 
-#### G2-22 · Accessibility audit of the full component catalog · ⬜
+#### G2-22 · Accessibility audit of the full component catalog · 🟡 harness on `agent/test-runner/G2-22` (`d1b6263`, 17 Dec 2026): pages read from the catalog, audited per section and per part at default, AX3 and AX5; no full green run yet (machine load 160 to 645). Seen on earlier runs, to confirm on a quiet machine and file to swiftui-builder: `LessonHeader` title clipped at AX3/AX5 (exact titleL line height shorter than the font's line box?), `NextLessonButton` Dynamic Type partially unsupported at AX3/AX5, `PrayerStep` text clipped at AX3, contrast findings in `PrayerStructureTable`, `QuranBlock`, `DataTable`, `SchoolDiffCard`. Rerun after the lanes merge, on a quiet machine
 - **Owner:** test-runner · **Gate:** a11y · **Depends:** G2-01 to G2-21
 - **Skills:** test-driven-development, constraint-driven-development, design:accessibility-review
 - **Read:** 11 UI Kit §1 (A11y column); QA §4.4, §6
