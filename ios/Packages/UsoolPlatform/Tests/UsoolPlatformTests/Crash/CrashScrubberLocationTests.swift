@@ -121,16 +121,21 @@ struct CrashScrubberLocationTests {
         ]
         for (input, expected) in table {
             var event = CrashEvent()
-            event.debugImages = [CrashEvent.DebugImage(type: "macho", codeFile: input)]
+            event.debugImages = [
+                CrashEvent.DebugImage(type: "macho", imageAddress: "0x1000", imageSize: 0x1000, codeFile: input),
+            ]
             event.exceptions = [
                 CrashEvent.Exception(
                     type: "E", value: nil, mechanismType: nil,
-                    frames: [CrashEvent.Frame(function: "f", package: input, filename: input)]
+                    frames: [
+                        CrashEvent.Frame(function: "f", package: input, filename: input),
+                        CrashEvent.Frame(instructionAddress: "0x1800"),
+                    ]
                 ),
             ]
             let scrubbed = CrashScrubber.scrub(event, build: .test)
             #expect(scrubbed.debugImages.first?.codeFile == expected, "\(input)")
-            #expect(scrubbed.exceptions.first?.frames.first == nil, "a frame without an address is dropped")
+            #expect(scrubbed.exceptions.first?.frames == [CrashEvent.Frame(instructionAddress: "0x1800")])
             for directory in ["planted-name", "AAAA-BBBB", "6F1D2C3B", "Containers", "mobile", "Documents"] {
                 #expect(!String(reflecting: scrubbed).contains(directory), "\(input) kept \(directory)")
             }

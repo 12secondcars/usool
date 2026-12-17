@@ -24,7 +24,8 @@ import Foundation
 ///     frame.inApp              a flag
 ///     frame.instructionAddress 0x + 1 to 16 lower-case hex digits (a frame without one is dropped)
 ///     thread.id, isCrashed     integer 0 to 1,000,000; flag
-///     debugImage.type          macho (an image of another type is dropped)
+///     debugImage.type          macho (an image of another type is dropped); an image is kept only when a kept
+///                              frame's address is in [imageAddress, imageAddress + imageSize)
 ///     debugImage.uuid          8-4-4-4-12 hex
 ///     debugImage.imageAddress  hex address
 ///     debugImage.imageSize     integer 1 to 2^36
@@ -111,7 +112,9 @@ enum CrashScrubber {
         }
         clean.exceptions = event.exceptions.map(scrub(exception:))
         clean.threads = event.threads.compactMap(scrub(thread:))
-        clean.debugImages = event.debugImages.compactMap(scrub(image:))
+        let addresses = (clean.exceptions.flatMap(\.frames) + clean.threads.flatMap(\.frames))
+            .compactMap { $0.instructionAddress.flatMap(numericAddress) }
+        clean.debugImages = event.debugImages.compactMap { scrub(image: $0, referencedBy: addresses) }
         clean.contexts = scrub(contexts: event.contexts)
         clean.message = event.message.flatMap { fixedMessages.contains($0) ? $0 : nil }
         clean.tags = event.tags.filter { diagnosticTagIsValid(key: $0.key, value: $0.value) }
@@ -153,15 +156,30 @@ enum CrashScrubber {
         return CrashEvent.Frame(instructionAddress: address, inApp: frame.inApp)
     }
 
-    private static func scrub(image: CrashEvent.DebugImage) -> CrashEvent.DebugImage? {
-        guard let type = keep(image.type, imageType) else { return nil }
+    /// An image is kept only when a kept frame's instruction address lies in `[imageAddress, imageAddress + imageSize)`.
+    /// The server needs no other image to symbolicate, and the list of every loaded image would show which system
+    /// bundles are loaded (VoiceOver's, for one).
+    private static func scrub(image: CrashEvent.DebugImage, referencedBy addresses: [UInt64]) -> CrashEvent.DebugImage? {
+        guard let type = keep(image.type, imageType),
+              let imageAddress = keep(image.imageAddress, .hexAddress),
+              let start = numericAddress(imageAddress),
+              let size = image.imageSize, imageSizes.contains(size)
+        else { return nil }
+        let (end, overflowed) = start.addingReportingOverflow(UInt64(size))
+        let range = start..<(overflowed ? UInt64.max : end)
+        guard addresses.contains(where: range.contains) else { return nil }
         return CrashEvent.DebugImage(
             type: type,
             uuid: keep(image.uuid, .uuid),
-            imageAddress: keep(image.imageAddress, .hexAddress),
-            imageSize: image.imageSize.flatMap { imageSizes.contains($0) ? $0 : nil },
+            imageAddress: imageAddress,
+            imageSize: size,
             codeFile: keep(image.codeFile, .path)
         )
+    }
+
+    /// The number in `0x` + hex digits. The text has already passed the `hexAddress` shape.
+    private static func numericAddress(_ text: String) -> UInt64? {
+        UInt64(text.dropFirst(2), radix: 16)
     }
 
     private static func scrub(contexts: CrashEvent.Contexts) -> CrashEvent.Contexts {
