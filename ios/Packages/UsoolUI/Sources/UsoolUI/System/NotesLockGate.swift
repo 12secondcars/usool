@@ -48,7 +48,7 @@ struct NotesLockGateLayout<Content: View>: View {
     }
 
     var body: some View {
-        Group {
+        ZStack {
             // The wrapped view is only asked for here, in the open states. While the gate is locked or unlocking the
             // closure is never called, so the private view is not built, drawn or put in the accessibility tree.
             if state.showsContent {

@@ -50,4 +50,14 @@ extension NotesLockGateTests {
         #expect(applied == appearAtOnce.transitions)
         #expect(applied != fadeBoth.transitions)
     }
+
+    /// The branch switch needs a container that stays in the tree, so the animation modifier sits above the switch
+    /// itself: a `Group` is transparent and hands the modifier to whichever child is current.
+    @Test func theBranchSwitchSitsInAContainerThatStays() {
+        for state in Gate.State.allCases {
+            let probe = ViewProbe(layout(state, reduceMotion: false))
+            #expect(probe.typeNames.contains { $0.hasPrefix("SwiftUI.ZStack<") }, "\(state) has a ZStack")
+            #expect(!probe.typeNames.contains { $0.hasPrefix("SwiftUI.Group<") }, "\(state) has no Group")
+        }
+    }
 }
