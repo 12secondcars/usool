@@ -233,6 +233,11 @@ All paths are on `agent/swiftui-builder/G2-53` (`5db6987`) unless marked.
 
 ## Addendum, 17 Dec 2026: the Opening dedication keeps the frame's line height (H-39 al)
 - Josh's answer in chat, 17 Dec 2026: "Yes, use the frame's".
-- Rule: the Opening's dedication is the one exception to B7. It draws the frame's declared line height, 1.5 of its size (31.5 pt at default), through a named metric that cites `Splash.dc.html`, not the 03 §3.2 table's 1.25. Every other declared text keeps the table.
+- Rule: the Opening's dedication is the one exception to B7. It draws the frame's own text settings from `Splash.dc.html:36`: a 31.5 pt line pitch at default size (21 px at 1.5), scaled with Dynamic Type, and no letter tightening, through one named Opening dedication style in UsoolDesign that cites the frame. It does not take titleM's 1.25 line or its −0.01em tracking. Every other declared text keeps the table.
 - Why: the Opening is the screen Josh approved at the founder gate (H-14a) and shows on every launch. Under the table its lines sat about 4 pt closer than the frame; the frame's value is the nearest to what he approved.
 - 03 text, §3.2, a note under the table: "Exception: the Opening dedication uses the frame's 1.5 line height (ADR 025 addendum, 17 Dec 2026)." It lands with lane C's merge, with the Splash baselines and `theContentHeightOnAnIPhoneSEIsMeasured` updated.
+
+## Clarification, 17 Dec 2026: text in components the prototype does not draw (orchestrator, applying B1)
+- B1 sorts text by whether its frame declares a line height. Components marked NEW in docs/11 have no frame. For them: multi-line prose (a body, message, explanation or privacy line) takes the table's line height, as framed prose does; one-line labels, buttons, titles and counts keep the font's own line.
+- Why: framed body prose in the app sits at about 21.7 pt per line; without this, the same body style in a NEW component sat at 17.6 pt, so two screens side by side would disagree.
+- No 03 text changes. Lane C (G2-65) applies it; its baselines move once for this.
