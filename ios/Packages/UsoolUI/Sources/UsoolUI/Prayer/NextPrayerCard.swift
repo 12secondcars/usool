@@ -168,7 +168,10 @@ public struct NextPrayerCard: View {
 
     @ViewBuilder private var timesContent: some View {
         header
-        UsoolText(verbatim: description, style: .caption, weight: .regular, color: UsoolColor.Text.onDarkMuted)
+        UsoolText(
+            verbatim: description, style: .caption, weight: .regular, color: UsoolColor.Text.onDarkMuted,
+            lineHeight: .declared
+        )
         ticks
         PrayerCardButton(title: ctaTitle, variant: .secondary, action: onOpen)
     }
@@ -178,7 +181,10 @@ public struct NextPrayerCard: View {
             UsoolText(verbatim: kicker, style: .kicker, color: UsoolColor.Text.onDarkMuted)
             UsoolText(verbatim: text.title, style: .titleM, color: UsoolColor.Text.onDark)
         }
-        UsoolText(verbatim: text.message, style: .caption, weight: .regular, color: UsoolColor.Text.onDarkMuted)
+        UsoolText(
+            verbatim: text.message, style: .caption, weight: .regular, color: UsoolColor.Text.onDarkMuted,
+            lineHeight: .declared
+        )
         PrayerCardButton(title: text.primaryTitle, variant: .onDark, action: onUse)
         PrayerCardLink(title: text.secondaryTitle, action: onCity)
     }

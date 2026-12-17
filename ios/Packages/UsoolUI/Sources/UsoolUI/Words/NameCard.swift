@@ -85,7 +85,7 @@ public struct NameCard: View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
             nameRow
             UsoolText(verbatim: english, style: .bodyXS, weight: .bold, color: UsoolColor.Green.s700)
-            UsoolText(verbatim: meaning, style: .caption, color: UsoolColor.Text.secondary)
+            UsoolText(verbatim: meaning, style: .caption, color: UsoolColor.Text.secondary, lineHeight: .declared)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

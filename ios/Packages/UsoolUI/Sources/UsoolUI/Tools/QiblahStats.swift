@@ -82,7 +82,9 @@ public struct QiblahStats: View {
         )
         cell(
             title: String(localized: "From", bundle: .module), value: placeName, valueStyle: .body,
-            caption: placeNoteText(locale: locale), label: labels[2]
+            caption: placeNoteText(locale: locale), label: labels[2],
+            // The frame declares a line height for the place (Qibla.dc.html:73), and not for the numbers.
+            valueLineHeight: .declared
         )
     }
 
@@ -90,10 +92,14 @@ public struct QiblahStats: View {
 
     /// A cell and its hidden probe, which the layout measures to find the widest word in the cell.
     private func cell(
-        title: String, value: String, valueStyle: UsoolFont.Style, caption: String, label: String
+        title: String, value: String, valueStyle: UsoolFont.Style, caption: String, label: String,
+        valueLineHeight: UsoolText.LineHeight = .natural
     ) -> some View {
         Group {
-            card(title: title, value: value, valueStyle: valueStyle, caption: caption, label: label)
+            card(
+                title: title, value: value, valueStyle: valueStyle, caption: caption, label: label,
+                valueLineHeight: valueLineHeight
+            )
             probe(title: title, value: value, valueStyle: valueStyle, caption: caption)
         }
     }
@@ -118,12 +124,13 @@ public struct QiblahStats: View {
     }
 
     private func card(
-        title: String, value: String, valueStyle: UsoolFont.Style, caption: String, label: String
+        title: String, value: String, valueStyle: UsoolFont.Style, caption: String, label: String,
+        valueLineHeight: UsoolText.LineHeight
     ) -> some View {
         let shape = RoundedRectangle(cornerRadius: UsoolRadius.l, style: .continuous)
         return VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
             UsoolText(verbatim: title, style: .micro, color: UsoolColor.Gold.s700)
-            UsoolText(verbatim: value, style: valueStyle, weight: .extrabold)
+            UsoolText(verbatim: value, style: valueStyle, weight: .extrabold, lineHeight: valueLineHeight)
             UsoolText(verbatim: caption, style: .micro, weight: .regular, color: UsoolColor.Text.muted)
         }
         .padding(Self.cellInset)

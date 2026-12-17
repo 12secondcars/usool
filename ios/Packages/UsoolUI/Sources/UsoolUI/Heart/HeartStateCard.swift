@@ -71,7 +71,7 @@ public struct HeartStateCard: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
                 .accessibilityInputLabels([response])
                 if isExpanded {
-                    UsoolText(verbatim: explanation, style: .bodyS, color: UsoolColor.Text.body)
+                    UsoolText(verbatim: explanation, style: .bodyS, color: UsoolColor.Text.body, lineHeight: .declared)
                     ArabicPanel(
                         parts: ArabicPanel.parts(hasTransliteration: true, isArabicVisible: isArabicVisible),
                         arabic: arabic, transliteration: transliteration, english: english, arabicStyle: .s,

@@ -88,7 +88,9 @@ public struct FastingCard: View {
                 UsoolText(verbatim: title, style: .kicker, color: UsoolColor.Green.s700)
                     .accessibilityAddTraits(.isHeader)
                 allRows
-                UsoolText(verbatim: note, style: .micro, weight: .regular, color: UsoolColor.Text.muted)
+                UsoolText(
+                    verbatim: note, style: .micro, weight: .regular, color: UsoolColor.Text.muted, lineHeight: .declared
+                )
             }
         }
     }

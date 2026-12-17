@@ -52,7 +52,10 @@ public struct PrayerTimeCard: View {
             )
             UnitBlocks(units: units, firstTwoAloud: firstTwoAloud)
                 .accessibilityHidden(true)
-            UsoolText(verbatim: window, style: .micro, weight: .regular, color: UsoolColor.Text.secondary)
+            UsoolText(
+                verbatim: window, style: .micro, weight: .regular, color: UsoolColor.Text.secondary,
+                lineHeight: .declared
+            )
         }
     }
 }

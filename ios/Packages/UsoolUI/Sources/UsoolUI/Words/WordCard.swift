@@ -113,7 +113,7 @@ public struct WordCard: View {
     var rowContent: some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
             titleAndArabic
-            UsoolText(verbatim: definition, style: .caption, color: UsoolColor.Text.secondary)
+            UsoolText(verbatim: definition, style: .caption, color: UsoolColor.Text.secondary, lineHeight: .declared)
         }
     }
 

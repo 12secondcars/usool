@@ -104,3 +104,51 @@ Note for the reviewer: the frames' table header cells (`th`, 12px) inherit `line
 | Catalog/*.swift (`ComponentCatalog`, `CatalogPages`, `BlockCatalogPages`) | catalog harness labels | not shipped in a frame; follow a label | normal |
 
 The remaining counted rows are the catalog and preview sites, which carry no design of their own.
+
+## Lane B (G2-61): Today cards, Prayer, Qiblah, Times, Heart, Words and Names
+
+Sites are in `UsoolUI/Prayer`, `Tools`, `Words`, `Heart`. `RichText` already applies the table's line height (`usoolLineHeight`), so the Vice and Virtue descriptions and remedy are declared without a change. `LaneBLineHeightTests` holds each opted-in site to the table's pitch (a wrapped instance, default size and AX3) with a control that the table's pitch is not the font's own line.
+
+### Opted in to `lineHeight: .declared` (8)
+
+| Site | Draws | Frame checked | Declared? | Line height |
+|---|---|---|---|---|
+| Prayer/NextPrayerCard.swift:171 | description | Home.dc.html:47 `<p>` 13px, line-height 1.5 | declared | declared |
+| Prayer/NextPrayerCard.swift:181 | no-location message | NEW state, no frame; multi-line prose (ADR 025 clarification); nearest is the description above | declared (NEW prose) | declared |
+| Prayer/PrayerTimeCard.swift:55 | prayer window | Times.dc.html:49 `<span>` 12px, line-height 1.45 | declared | declared |
+| Prayer/FastingCard.swift:91 | blessed-days note | Times.dc.html:79 `<span>` 12px, line-height 1.4 | declared | declared |
+| Tools/QiblahStats.swift (place value, `.body`) | place name | Qibla.dc.html:73 `<span>` 15px/800, line-height 1.25 (the bearing and distance values, 17px, declare none) | declared | declared |
+| Words/WordCard.swift:116 | definition | Words.dc.html:45 `<span>` 13px, line-height 1.5 | declared | declared |
+| Words/NameCard.swift:88 | meaning | Names.dc.html:44 `<span>` 13px, line-height 1.45 | declared | declared |
+| Heart/HeartStateCard.swift:74 | explanation | Heart.dc.html:34 `<p>` 14px, line-height 1.55 | declared | declared |
+
+The frames' line-height numbers (1.5, 1.45, 1.4, 1.25, 1.55) differ from the table's for the style the component uses; rule B takes the table's value (ADR 025), so the pitch can differ from the frame's by a fraction of a point.
+
+### Left `lineHeight: .natural`
+
+| Site | Draws | Frame checked | Declared? |
+|---|---|---|---|
+| Prayer/NextPrayerCard.swift:154, 178 | kicker | Home.dc.html:42 `<span>` 12px/700 uppercase | normal |
+| Prayer/NextPrayerCard.swift:179 | no-location title (one-line label) | NEW state; title keeps the font's line | normal (NEW label) |
+| Prayer/NextPrayerCard.swift:205, 235 | button and link titles | Home.dc.html button, no line-height | normal |
+| Prayer/NextPrayerCard.swift (title runs, `TwoStyleTitle`) | "ʿAsr · 2:24 PM" | Home.dc.html:43 `<span>` 30px/800 with an inner 22px span, no line-height | normal |
+| Prayer/PrayerTickList.swift:18, 19, 45, 46 | prayer name and time under a tick | Home.dc.html tick labels 12px, no line-height | normal |
+| Prayer/PrayerTimeHeader.swift:32, 33 (`TwoStyleTitle`) | name and English | Times.dc.html:38 `<span>` 17px/800 with a 13px span | normal |
+| Prayer/PrayerTimeHeader.swift:42 | units line | Times.dc.html:39 `<span>` 12.5px | normal |
+| Prayer/PrayerTimeHeader.swift:63 | time | Times.dc.html:42 `<span>` 15px/800 | normal |
+| Prayer/UnitBlocks.swift:93, 105 | legend | Times.dc.html:56 `<span>` 12px | normal |
+| Prayer/AvoidTimesList.swift:48, 88, 90 | title, label, span | Times.dc.html:86-92 `<span>`s, no line-height | normal |
+| Prayer/FastingCard.swift:88, 112, 116 | title, label, value | Times.dc.html:73-76 `<span>`s | normal |
+| Tools/QiblahStats.swift (tile titles, bearing and distance values, captions) | tiles | Qibla.dc.html:62-72 `<span>`s | normal |
+| Tools/QiblahDial.swift:220, 224, 236 | centre value, centre caption, status pill | Qibla.dc.html dial and pill, no line-height | normal |
+| Tools/QiblahMiniCard.swift:102, 107, 111, 134, 146, 149 | kicker, bearing, direction, distance, action | Times.dc.html:66-72 `<span>`s | normal |
+| Tools/ManualDial.swift:132 | label | NEW component, one-line label | normal (NEW label) |
+| Words/WordSetHeader.swift:54, 59 | set name, count | Words.dc.html set header `<span>`s | normal |
+| Words/WordCard.swift:71, 74 (`TwoStyleTitle`) | transliteration, English | Words.dc.html:42 `<span>` 16px/800 with a 13.5px span | normal |
+| Words/NamesEntryCard.swift:63, 64 | title, caption | Words.dc.html:31 `<span>` 16px/800 and 12.5px | normal |
+| Words/NameCard.swift:50, 61, 87 | number badge, transliteration, English | Names.dc.html:37, 40, 43 `<span>`s | normal |
+| Heart/HeartStateCard.swift:95, 96 | when, response | Heart.dc.html:33 `<span>` 20px/800 and the kicker | normal |
+| Heart/HeartEntryTitle.swift:26 to 32 | vice and virtue name, term | Heart.dc.html:70, 101 `<span>` 16px/800 with a 13px span | normal |
+| Blocks/PhraseBlock.swift (compact panel text) | transliteration (13px bold), meaning (12px) | Heart.dc.html:35-37 `<span>`s, no line-height on them or the panel | normal |
+
+`RichText` (Heart/ViceCard.swift:40, 51; Heart/VirtueCard.swift:35) is declared by construction: Heart.dc.html:72-73 and the virtue rows declare 1.55 and 1.5.
