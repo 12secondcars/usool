@@ -13,11 +13,11 @@ private final class BuildCounter {
 @MainActor
 @Suite("NotesLockGate")
 struct NotesLockGateTests {
-    private typealias Samples = PreviewSamples
-    private typealias Gate = NotesLockGate<WrappedNote>
+    typealias Samples = PreviewSamples
+    typealias Gate = NotesLockGate<WrappedNote>
 
     /// The private view the gate wraps in these tests: plainly synthetic text, never a real note.
-    private struct WrappedNote: View {
+    struct WrappedNote: View {
         let text: String
 
         var body: some View {
@@ -39,7 +39,7 @@ struct NotesLockGateTests {
         )
     }
 
-    private func layout(
+    func layout(
         _ state: NotesLockGate<WrappedNote>.State, reduceMotion: Bool = true,
         note: String = Samples.syntheticPrivateNote
     ) -> some View {
@@ -224,8 +224,12 @@ struct NotesLockGateTests {
     @Test func reduceMotionStopsTheSpinnerAndTheAnimation() {
         #expect(Gate.indicator(reduceMotion: true) == .still)
         #expect(Gate.indicator(reduceMotion: false) == .spinner)
-        #expect(Gate.animation(reduceMotion: true) == nil)
-        #expect(Gate.animation(reduceMotion: false) != nil)
+        for old in Gate.State.allCases {
+            for new in Gate.State.allCases {
+                #expect(Gate.animation(from: old, to: new, reduceMotion: true) == nil, "\(old) to \(new)")
+            }
+        }
+        #expect(Gate.animation(from: .unlocking, to: .unlocked, reduceMotion: false) != nil)
     }
 
     // Size, focus, contrast

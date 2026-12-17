@@ -9,7 +9,7 @@ public enum NotesLockState: CaseIterable, Sendable {
     case unlocking
     /// The check passed: the wrapped view is shown.
     case unlocked
-    /// The device has no passcode, so there is no lock to offer (PRD 6.17): the wrapped view is shown directly.
+    /// The notes lock is off (never turned on, or not offered on this device). Never used while the lock is on.
     case hidden
 
     /// The wrapped view exists on the screen only in these two states.
@@ -31,12 +31,15 @@ struct NotesLockGateLayout<Content: View>: View {
     let reduceMotion: Bool
     let onUnlock: () -> Void
     let content: () -> Content
+    /// The state before the latest change, so the animation can depend on which way the gate moved.
+    @State private var previous: NotesLockState
 
     init(
         state: NotesLockState, lockedTitle: LocalizedStringResource, unlockTitle: LocalizedStringResource,
         reduceMotion: Bool, onUnlock: @escaping () -> Void, @ViewBuilder content: @escaping () -> Content
     ) {
         self.state = state
+        _previous = State(initialValue: state)
         self.lockedTitle = lockedTitle
         self.unlockTitle = unlockTitle
         self.reduceMotion = reduceMotion
@@ -49,12 +52,15 @@ struct NotesLockGateLayout<Content: View>: View {
             // The wrapped view is only asked for here, in the open states. While the gate is locked or unlocking the
             // closure is never called, so the private view is not built, drawn or put in the accessibility tree.
             if state.showsContent {
-                content()
+                content().transition(NotesLockGate<Content>.contentTransition)
             } else {
-                lockedCard
+                lockedCard.transition(NotesLockGate<Content>.lockedTransition)
             }
         }
-        .animation(NotesLockGate<Content>.animation(reduceMotion: reduceMotion), value: state)
+        .animation(
+            NotesLockGate<Content>.animation(from: previous, to: state, reduceMotion: reduceMotion), value: state
+        )
+        .onChange(of: state) { _, new in previous = new }
     }
 
     private var lockedCard: some View {
@@ -94,7 +100,7 @@ struct NotesLockGateLayout<Content: View>: View {
 /// - `locked`: a lock, the word "Locked" and an "Unlock" button, nothing of the wrapped view;
 /// - `unlocking`: the same, with the button disabled and a progress indicator;
 /// - `unlocked`: the wrapped view;
-/// - `hidden`: the wrapped view, with no lock at all (the device has no passcode, PRD 6.17).
+/// - `hidden`: the wrapped view, with no lock at all: the notes lock is off. Never used while the lock is on.
 ///
 /// The wrapped view is passed as a closure the gate calls only in `unlocked` and `hidden`. While locked or
 /// unlocking it is never built, so none of its text can reach the screen, a snapshot or the accessibility tree
@@ -123,10 +129,19 @@ public struct NotesLockGate<Content: View>: View {
         reduceMotion ? .still : .spinner
     }
 
-    /// The animation between states, or nil with Reduce Motion so they change instantly.
-    static func animation(reduceMotion: Bool) -> Animation? {
-        reduceMotion ? nil : .easeOut(duration: UsoolMotion.base)
+    /// The animation for a change of state. Only a change toward showing the content animates (a fade in, or none with
+    /// Reduce Motion). Every other change is immediate, above all the change to locked: the note must be gone in the
+    /// same frame, because the app switcher picture is taken as the app goes to the background.
+    static func animation(from old: State, to new: State, reduceMotion: Bool) -> Animation? {
+        guard !reduceMotion, !old.showsContent, new.showsContent else { return nil }
+        return .easeOut(duration: UsoolMotion.base)
     }
+
+    /// The wrapped view fades in and has no removal transition: it leaves at once.
+    static var contentTransition: AnyTransition { .asymmetric(insertion: .opacity, removal: .identity) }
+
+    /// The locked card appears at once and may fade out as the content comes in.
+    static var lockedTransition: AnyTransition { .asymmetric(insertion: .identity, removal: .opacity) }
 
     private let state: State
     private let lockedTitle: LocalizedStringResource
@@ -187,7 +202,7 @@ private func sampleGate(_ state: NotesLockState) -> some View {
     sampleGate(.unlocked).padding(20).background(UsoolColor.Surface.canvas)
 }
 
-#Preview("Hidden, no passcode") {
+#Preview("Hidden, lock off") {
     sampleGate(.hidden).padding(20).background(UsoolColor.Surface.canvas)
 }
 
