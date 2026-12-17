@@ -32,10 +32,9 @@ struct ReportIssueSheetTests {
         )
     }
 
-    /// The face as the snapshots draw it. The sum of its heights can land a trillionth of a pixel over a pixel
-    /// boundary at AX5 on the wide screen, which leaves an empty row; `PixelSnapped` removes only that noise.
+    /// The face as the snapshots draw it (`SnapshotRenderer` removes the pixel noise from its height).
     private func snapshotFace(text: String = "", sendPressed: Bool = false) -> some View {
-        face(text: text, sendPressed: sendPressed).padding(20).pixelSnapped()
+        face(text: text, sendPressed: sendPressed).padding(20)
     }
 
     // Snapshots (the text field is a stand-in: ImageRenderer cannot draw a TextField)

@@ -70,4 +70,42 @@ extension NotesLockGateTests {
         )
         #expect(!elsewhere.typeNames.contains { $0.hasPrefix(wanted) })
     }
+
+    /// Near misses of the check above, each of which a loose reading would accept: the same animation on a `Group`
+    /// of the switch (transparent, so it animates nothing that stays), and the switch in a `ZStack` that carries some
+    /// other modifier, or the animation of another value.
+    @Test func theContainerCheckRejectsItsNearMisses() {
+        let wanted = "SwiftUI.ModifiedContent<SwiftUI.ZStack<SwiftUI._ConditionalContent<"
+        let animation = ", SwiftUI._AnimationModifier<UsoolUI.NotesLockState>>"
+        let satisfies = { (probe: ViewProbe) in
+            probe.typeNames.contains { $0.hasPrefix(wanted) && $0.hasSuffix(animation) }
+        }
+        let isLocked = true
+        let group = ViewProbe(
+            Group { if isLocked { Text(verbatim: "a") } else { Text(verbatim: "b") } }
+                .animation(nil, value: Gate.State.locked)
+        )
+        #expect(!satisfies(group), "a Group carrying the animation is not the ZStack of the switch")
+        #expect(group.typeNames.contains { $0.hasPrefix("SwiftUI.Group<") }, "and the Group check can see it")
+        let otherModifier = ViewProbe(
+            ZStack { if isLocked { Text(verbatim: "a") } else { Text(verbatim: "b") } }
+                .padding(4)
+                .animation(nil, value: Gate.State.locked)
+        )
+        #expect(!satisfies(otherModifier), "a ZStack that carries another modifier first, then the animation above")
+        let wrongValue = ViewProbe(
+            ZStack { if isLocked { Text(verbatim: "a") } else { Text(verbatim: "b") } }.animation(nil, value: 1)
+        )
+        #expect(!satisfies(wrongValue), "the animation must watch the gate's state")
+        let wrongModifier = ViewProbe(
+            ZStack { if isLocked { Text(verbatim: "a") } else { Text(verbatim: "b") } }.opacity(0.5)
+        )
+        #expect(!satisfies(wrongModifier), "another modifier on the ZStack is not the animation")
+        // Positive control: the exact shape is accepted, so the rejections above are not a check that rejects all.
+        let exact = ViewProbe(
+            ZStack { if isLocked { Text(verbatim: "a") } else { Text(verbatim: "b") } }
+                .animation(nil, value: Gate.State.locked)
+        )
+        #expect(satisfies(exact))
+    }
 }

@@ -30,6 +30,20 @@ struct ViewProbe {
         var hints: [String] = []
         /// An ancestor hides this attachment's view from VoiceOver (`isHidden` is about this attachment itself).
         var isHiddenByAncestor = false
+        /// The bits SwiftUI stores for the traits this attachment sets (the ones that are on, not merely masked).
+        var traitBits: UInt = 0
+
+        /// True when this attachment sets nothing: no label, value, hint, trait, hiding or container behaviour.
+        var isEmpty: Bool {
+            label == nil && values.isEmpty && hints.isEmpty && traitBits == 0 && isHidden != true && behavior == nil
+        }
+
+        /// True when this attachment sets every trait in `traits` (any `AccessibilityTraits`, not only the few
+        /// `traits` names).
+        @MainActor func has(_ traits: AccessibilityTraits) -> Bool {
+            let wanted = ViewProbe.rawBits(traits)
+            return wanted != 0 && traitBits & wanted == wanted
+        }
     }
 
     /// A piece of text and whether VoiceOver can reach it (neither it nor an ancestor hides it).
@@ -87,6 +101,15 @@ struct ViewProbe {
     }
 
     func hasHeader(containing text: String) -> Bool { !attachments(with: "header", containing: text).isEmpty }
+
+    /// Every `.accessibilityLabel` in the view, in tree order.
+    var labels: [String] { attachments.compactMap(\.label) }
+
+    /// The attachments that set something (a label, value, hint, trait, hiding or container behaviour).
+    var nonEmptyAttachments: [Attachment] { attachments.filter { !$0.isEmpty } }
+
+    /// True when some attachment in the view sets every trait in `traits`.
+    func has(_ traits: AccessibilityTraits) -> Bool { attachments.contains { $0.has(traits) } }
 
     func button(titled title: String) -> ProbedButton? { buttons.first { $0.texts.contains(title) } }
 
@@ -186,6 +209,7 @@ struct ViewProbe {
                 applyActions(modifier, named: modifierName)
             }
             if let content { walk(content, context) }
+            if let modifier, let layered = ViewProbe.layeredContent(of: modifier) { walk(layered, context) }
         }
 
         private mutating func applyAccessibility(_ modifier: Any, named name: String, context: inout Context) {
@@ -239,17 +263,17 @@ struct ViewProbe {
         }
     }
 
-    private static var empty: ViewProbe { ViewProbe(empty: ()) }
+    static var empty: ViewProbe { ViewProbe(empty: ()) }
     private init(empty: Void) {}
 }
 
 // Reading SwiftUI's own storage
 extension ViewProbe {
-    private static func body<V: View>(of view: V) -> Any? {
+    static func body<V: View>(of view: V) -> Any? {
         V.Body.self == Never.self ? nil : view.body
     }
 
-    private static func isStateStorage(_ value: Any) -> Bool {
+    static func isStateStorage(_ value: Any) -> Bool {
         let name = String(reflecting: type(of: value))
         return ["SwiftUI.Binding<", "SwiftUI.State<", "SwiftUI.FocusState<", "SwiftUI.Environment<",
                 "SwiftUI.ScaledMetric<", "SwiftUI.AppStorage<", "SwiftUI.StateObject<", "SwiftUI.ObservedObject<",
@@ -289,7 +313,7 @@ extension ViewProbe {
         return ([own] + inner).joined(separator: ">")
     }
 
-    private static func readAttachment(_ modifier: Any) -> Attachment {
+    static func readAttachment(_ modifier: Any) -> Attachment {
         var attachment = Attachment()
         let storage = find("storage", in: modifier)
         let value = storage.flatMap { find("value", in: $0) }
@@ -299,7 +323,8 @@ extension ViewProbe {
                 attachment.label = labelTexts(in: label).first
             }
             if let traits = unwrap(find("traits", in: properties)) {
-                attachment.traits = traitNames(in: traits)
+                attachment.traitBits = effectiveTraitBits(in: traits)
+                attachment.traits = traitNames(forBits: attachment.traitBits)
             }
             if let visibility = unwrap(find("visibility", in: properties)) {
                 let set = find("value", in: visibility).map { rawBits($0) } ?? 0
@@ -315,7 +340,7 @@ extension ViewProbe {
     }
 
     /// `.accessibilityValue` and `.accessibilityHint` live under SwiftUI's own storage types, found by name.
-    private static func collectValuesAndHints(_ node: Any, into attachment: inout Attachment, depth: Int = 0) {
+    static func collectValuesAndHints(_ node: Any, into attachment: inout Attachment, depth: Int = 0) {
         guard depth < 12 else { return }
         let name = String(describing: type(of: node))
         if name == "AccessibilityValueStorage" { attachment.values += labelTexts(in: node); return }
@@ -326,71 +351,5 @@ extension ViewProbe {
         for child in Mirror(reflecting: node).children {
             collectValuesAndHints(child.value, into: &attachment, depth: depth + 1)
         }
-    }
-
-    /// Every value of `type` in the view's tree, custom views entered through their `body` (modifiers and their
-    /// settings included, so a `KeyboardShortcut` or a `StrokeStyle` can be read). `intoBodies` false stops at the
-    /// first custom view's body, so only the view's own modifiers show.
-    static func values<T>(of type: T.Type, in view: Any, intoBodies: Bool = true) -> [T] {
-        var found: [T] = []
-        collect(view, intoBodies: intoBodies, depth: 0, into: &found)
-        return found
-    }
-
-    private static func collect<T>(_ value: Any, intoBodies: Bool, depth: Int, into found: inout [T]) {
-        guard depth < 80 else { return }
-        // A match ends the branch: an `Optional<T>` would otherwise be counted again through its payload.
-        if let match = value as? T { found.append(match); return }
-        let name = String(reflecting: type(of: value))
-        if value is Text || value is Color || value is Image { return }
-        if let view = value as? any View, !name.hasPrefix("SwiftUI."), let body = Self.bodyOfAny(view) {
-            if intoBodies || depth == 0 { collect(body, intoBodies: intoBodies, depth: depth + 1, into: &found) }
-            return
-        }
-        for child in Mirror(reflecting: value).children where !isStateStorage(child.value) {
-            collect(child.value, intoBodies: intoBodies, depth: depth + 1, into: &found)
-        }
-    }
-
-    private static func bodyOfAny(_ view: some View) -> Any? { body(of: view) }
-
-    private static func find(_ label: String, in value: Any) -> Any? {
-        Mirror(reflecting: value).children.first { $0.label == label }?.value
-    }
-
-    private static func labelTexts(in value: Any, depth: Int = 0) -> [String] {
-        guard depth < 6 else { return [] }
-        if let text = value as? Text { return [firstString(in: text) ?? ""] }
-        return Mirror(reflecting: value).children.flatMap { labelTexts(in: $0.value, depth: depth + 1) }
-    }
-
-    private static func rawBits(_ value: Any, depth: Int = 0) -> UInt {
-        guard depth < 6 else { return 0 }
-        for child in Mirror(reflecting: value).children {
-            if child.label == "rawValue", let bits = child.value as? any BinaryInteger {
-                return UInt(truncatingIfNeeded: bits)
-            }
-            let nested = rawBits(child.value, depth: depth + 1)
-            if nested != 0 { return nested }
-        }
-        return 0
-    }
-
-    private static let knownTraits: [(String, AccessibilityTraits)] = [
-        ("header", .isHeader), ("button", .isButton), ("selected", .isSelected), ("staticText", .isStaticText),
-        ("link", .isLink), ("image", .isImage), ("updatesFrequently", .updatesFrequently),
-        ("summaryElement", .isSummaryElement), ("modal", .isModal),
-    ]
-
-    private static func traitNames(in traits: Any) -> Set<String> {
-        let setValue = find("value", in: traits).map { rawBits($0) } ?? 0
-        let mask = find("mask", in: traits).map { rawBits($0) } ?? 0
-        let effective = setValue & mask
-        var names = Set<String>()
-        for (name, trait) in knownTraits {
-            let bits = rawBits(trait)
-            if bits != 0, effective & bits == bits { names.insert(name) }
-        }
-        return names
     }
 }

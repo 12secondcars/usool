@@ -17,6 +17,7 @@ struct PackageImportsTests {
         "UserDefaults", "@AppStorage", "@SceneStorage", "NSUbiquitousKeyValueStore", "FileManager", "URLSession",
         "URLRequest", "Data(contentsOf:", "CLLocationManager", "UNUserNotificationCenter", "LAContext",
         "UIPasteboard", "identifierForVendor", "print(", "debugPrint(", "dump(", "NSLog(", "Logger(", "os_log",
+        "String(contentsOf:", ".write(to:", "NSUserActivity", ".userActivity(",
     ]
 
     static func importedModules(in source: String) -> [String] { SwiftSourceScan.importedModules(in: source) }
@@ -78,6 +79,26 @@ struct PackageImportsTests {
             #expect(Self.deniedAPIs.contains(api), "\(api) is not denied")
             #expect(Self.deniedAPIsUsed(in: "let x = \(api)").contains(api), "\(api) is not found")
         }
+    }
+
+    /// G2-65: reading or writing a file by URL, and handing the system a record of what the person is doing
+    /// (Handoff, Spotlight and Siri suggestions), are as much a way out as the APIs above.
+    @Test func theDenyListNamesFileReadsFileWritesAndUserActivities() {
+        let added = ["String(contentsOf:", ".write(to:", "NSUserActivity", ".userActivity("]
+        for api in added {
+            #expect(Self.deniedAPIs.contains(api), "\(api) is not denied")
+        }
+        #expect(Self.deniedAPIsUsed(in: "let t = try String(contentsOf: url)").contains("String(contentsOf:"))
+        #expect(Self.deniedAPIsUsed(in: "try data.write(to: url)").contains(".write(to:"))
+        #expect(Self.deniedAPIsUsed(in: "let a = NSUserActivity(activityType: \"x\")").contains("NSUserActivity"))
+        #expect(Self.deniedAPIsUsed(in: "Text(\"x\").userActivity(\"y\") { _ in }").contains(".userActivity("))
+        // Near misses are not findings: a longer name, a comment, a string, an unrelated call.
+        #expect(Self.deniedAPIsUsed(in: "let t = NSString(contentsOf: url)").isEmpty)
+        #expect(Self.deniedAPIsUsed(in: "let t = MyString(contentsOf: url)").isEmpty)
+        #expect(Self.deniedAPIsUsed(in: "// data.write(to: url) and NSUserActivity").isEmpty)
+        #expect(Self.deniedAPIsUsed(in: "let s = \"a.write(to: b)\"").isEmpty)
+        #expect(Self.deniedAPIsUsed(in: "let x = output.write(1)").isEmpty)
+        #expect(Self.deniedAPIsUsed(in: "let x = userActivityCount").isEmpty)
     }
 
     @Test func theDenyScanSeesEachForbiddenAPIAndIgnoresComments() {

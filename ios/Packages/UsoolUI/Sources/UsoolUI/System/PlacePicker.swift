@@ -76,6 +76,9 @@ struct PlacePickerField: View {
     let label: String
     @Binding var text: String
     let isEnabled: Bool
+    /// Called when a tap on the box has asked the field for focus. A `FocusState` can only be read inside a window, so
+    /// this is how a test sees that the tap really requested it; the app passes nothing.
+    var focusRequested: () -> Void = {}
     @FocusState private var isFocused: Bool
 
     var body: some View {
@@ -90,7 +93,11 @@ struct PlacePickerField: View {
         // The text field alone answers a tap on its own line; the box is taller than that, so a tap anywhere in it
         // focuses the field (the whole 44 pt is the target).
         .contentShape(Rectangle())
-        .onTapGesture { if isEnabled { isFocused = true } }
+        .onTapGesture {
+            guard isEnabled else { return }
+            isFocused = true
+            focusRequested()
+        }
     }
 }
 

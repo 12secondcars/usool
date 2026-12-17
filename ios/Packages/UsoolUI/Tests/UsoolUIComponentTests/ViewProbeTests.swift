@@ -150,6 +150,8 @@ struct ViewProbeTests {
             .overlay(Text(verbatim: "Beside"))
         )
         #expect(probe.textLeaves.allSatisfy { !$0.isHiddenFromVoiceOver })
+        // The overlay is walked too (it was not before G2-65, so this line asserted nothing about "Beside").
+        #expect(probe.textLeaves.contains { $0.string == "Beside" && !$0.isHiddenFromVoiceOver })
         let hiding = ViewProbe(
             VStack {
                 Text(verbatim: "Gone")
