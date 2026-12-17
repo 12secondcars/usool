@@ -66,7 +66,7 @@ struct CrashScrubberShapeTests {
     @Test("A clock time with fractional seconds is dropped in every field")
     func clockTimesAreDropped() {
         for text in Self.clockTimes {
-            let scrubbed = CrashScrubber.scrub(scrubbing(everyStringField: text))
+            let scrubbed = CrashScrubber.scrub(scrubbing(everyStringField: text), build: .test)
             let dump = String(reflecting: scrubbed)
             #expect(!dump.contains(text), "\(text) survived")
             #expect(scrubbed.contexts.isEmpty, "\(text) kept a context value")
@@ -84,7 +84,7 @@ struct CrashScrubberShapeTests {
     func foreignDecimalsAreDropped() {
         for text in Self.foreignDecimals {
             #expect(CrashScrubber.holdsCoordinates(text), "backstop missed \(text)")
-            let scrubbed = CrashScrubber.scrub(scrubbing(everyStringField: text))
+            let scrubbed = CrashScrubber.scrub(scrubbing(everyStringField: text), build: .test)
             #expect(!String(reflecting: scrubbed).contains(text), "\(text) survived")
         }
     }
@@ -94,7 +94,7 @@ struct CrashScrubberShapeTests {
         func scrubbedTime(_ text: String) -> CrashEvent.ContextValue? {
             var event = CrashEvent()
             event.contexts = ["app": ["app_start_time": .string(text)]]
-            return CrashScrubber.scrub(event).contexts["app"]?["app_start_time"]
+            return CrashScrubber.scrub(event, build: .test).contexts["app"]?["app_start_time"]
         }
         #expect(scrubbedTime("2026-11-30T00:50:00.123Z") == .string("2026-11-30T00:50:00Z"))
         #expect(scrubbedTime("2026-11-30T00:50:00Z") == .string("2026-11-30T00:50:00Z"))
@@ -116,17 +116,17 @@ struct CrashScrubberShapeTests {
                 "usable_memory": .double(5_000_000_000), "simulator": .double(1),
             ],
         ]
-        let device = try #require(CrashScrubber.scrub(event).contexts["device"])
+        let device = try #require(CrashScrubber.scrub(event, build: .test).contexts["device"])
         #expect(device["free_memory"] == nil)
         #expect(device["memory_size"] == nil)
         #expect(device["usable_memory"] == .int(5_000_000_000))
         #expect(device["simulator"] == nil, "a number where a flag belongs")
         var outOfRange = CrashEvent()
         outOfRange.contexts = ["device": ["free_memory": .int(-1), "memory_size": .int(Int.max)]]
-        #expect(CrashScrubber.scrub(outOfRange).contexts["device"] == nil)
+        #expect(CrashScrubber.scrub(outOfRange, build: .test).contexts["device"] == nil)
         var wrongKind = CrashEvent()
         wrongKind.contexts = ["device": ["free_memory": .string("1000"), "arch": .int(7)]]
-        #expect(CrashScrubber.scrub(wrongKind).contexts["device"] == nil)
+        #expect(CrashScrubber.scrub(wrongKind, build: .test).contexts["device"] == nil)
     }
 
     @Test("Symbol strings are not sent: the server symbolicates from the debug image and the address")
@@ -145,7 +145,7 @@ struct CrashScrubberShapeTests {
                 ]
             ),
         ]
-        let frames = try #require(CrashScrubber.scrub(event).exceptions.first?.frames)
+        let frames = try #require(CrashScrubber.scrub(event, build: .test).exceptions.first?.frames)
         #expect(frames == [CrashEvent.Frame(instructionAddress: "0x102a3c4f0")])
     }
 
@@ -161,8 +161,11 @@ struct CrashScrubberShapeTests {
             ShapeCase(.hexAddress, ["0x0", "0x0000000102a3c4f0"], notAddress),
             ShapeCase(.version, ["1", "1.0", "9.37.0", "12.34.56.78"], notVersion),
             ShapeCase(
-                .release, ["org.usool.app@1.0.0+42", "org.usool.app@1.0.0"],
-                ["org.usool.app@1.0.0+", "other.app@1.0.0", "org.usool.app@x"]
+                .release(bundleID: "app.usool.ios"), ["app.usool.ios@1.0.0+42", "app.usool.ios@1.0.0"],
+                [
+                    "app.usool.ios@1.0.0+", "org.usool.app@1.0.0", "app.usool.ios@x", "app.usool.ios@1.0.0+12345678901",
+                    "app.usool.ios@1.0.0+42 x", "app.usool.ios", "xapp.usool.ios@1.0.0", "app.usool.ios@1.0.0\n43.65",
+                ]
             ),
             ShapeCase(.osBuild, ["23B85", "23A5287g"], ["23b85", "B85", "23B", "23B85 x"]),
             ShapeCase(.deviceModel, ["iPhone17,1", "iPad13,16"], ["iPhone17", "iPhone,1", "Planted1,1", "iPhone17,1 "]),
@@ -211,6 +214,6 @@ struct CrashScrubberShapeTests {
                 "in_foreground": .bool(true),
             ],
         ]
-        #expect(CrashScrubber.scrub(event).contexts == event.contexts)
+        #expect(CrashScrubber.scrub(event, build: .test).contexts == event.contexts)
     }
 }

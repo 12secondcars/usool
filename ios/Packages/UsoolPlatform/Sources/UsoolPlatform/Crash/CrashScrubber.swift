@@ -12,7 +12,7 @@ import Foundation
 ///     timestamp                a date from 2017 to 2100, cut to whole seconds
 ///     level                    fatal | error | warning | info | debug
 ///     platform                 cocoa
-///     release                  org.usool.app@<version>[+<digits, up to 10>]
+///     release                  <this build's bundle id>@<version>[+<digits, up to 10>]
 ///     dist                     digits, up to 10
 ///     environment              production | staging | development | testflight | debug
 ///     sdk.name / sdk.version   sentry.cocoa / version
@@ -38,6 +38,12 @@ import Foundation
 /// the device `name`, `os.kernel_version` (`os.build` says the same), message and exception text, frame variables
 /// and source lines, thread names, `extra`, free `tags`, breadcrumbs, `request`, `modules`, `transaction`,
 /// `server_name`, `fingerprint` and every other context.
+/// The build this process is: its own bundle id, which starts every release string Sentry makes
+/// (`<app_identifier>@<app_version>+<app_build>`). The live reporter passes `Bundle.main.bundleIdentifier`.
+struct CrashBuildIdentity: Equatable, Sendable {
+    var bundleID: String
+}
+
 enum CrashScrubber {
     // MARK: Shapes
 
@@ -89,13 +95,13 @@ enum CrashScrubber {
 
     // MARK: Scrub
 
-    static func scrub(_ event: CrashEvent) -> CrashEvent {
+    static func scrub(_ event: CrashEvent, build: CrashBuildIdentity) -> CrashEvent {
         var clean = CrashEvent()
         clean.eventID = keep(event.eventID, eventID)
         clean.timestamp = event.timestamp.flatMap(wholeSeconds)
         clean.level = keep(event.level, level)
         clean.platform = keep(event.platform, platform)
-        clean.release = keep(event.release, .release)
+        clean.release = keep(event.release, .release(bundleID: build.bundleID))
         clean.dist = keep(event.dist, dist)
         clean.environment = keep(event.environment, environment)
         if let sdk = event.sdk, let name = keep(sdk.name, sdkName), let version = keep(sdk.version, .version) {

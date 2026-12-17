@@ -19,8 +19,10 @@ indirect enum CrashTextShape: Sendable {
     case identifier(maxLength: Int, allowDigits: Bool)
     /// 1 to 4 groups of 1 to 3 digits (`26.1`, `9.37.0`).
     case version
-    /// `org.usool.app@` + a version + optionally `+` and a build of 1 to 10 digits.
-    case release
+    /// The build's own bundle id (from `CrashBuildIdentity`), `@`, a version, and optionally `+` and a build of 1 to
+    /// 10 digits: what Sentry writes, `<app_identifier>@<app_version>+<app_build>`. The version need not be this
+    /// build's: a crash report keeps the version of the app that crashed, which may be just before an update.
+    case release(bundleID: String)
     /// An OS build: `23B85`, `23A5287g`.
     case osBuild
     /// A hardware model: `iPhone17,1`.
@@ -44,8 +46,9 @@ indirect enum CrashTextShape: Sendable {
         case .identifier(let maxLength, let allowDigits): return Self.identifier(text, maxLength, allowDigits)
         case .isoTime: return Self.wholeSeconds(text)
         case .path: return CrashPath.scrubbed(text)
+        case .release(let bundleID): return Self.release(text, bundleID: bundleID)
         case .anyOf(let shapes): return shapes.lazy.compactMap { $0.accept(text) }.first
-        case .uuid, .hexAddress, .version, .release, .osBuild, .deviceModel, .boardID:
+        case .uuid, .hexAddress, .version, .osBuild, .deviceModel, .boardID:
             return matchesPattern(text) ? text : nil
         }
     }
@@ -56,7 +59,6 @@ indirect enum CrashTextShape: Sendable {
         case .uuid: text.wholeMatch(of: /[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}/) != nil
         case .hexAddress: text.wholeMatch(of: /0x[0-9a-f]{1,16}/) != nil
         case .version: text.wholeMatch(of: /[0-9]{1,3}(\.[0-9]{1,3}){0,3}/) != nil
-        case .release: text.wholeMatch(of: /org\.usool\.app@[0-9]{1,3}(\.[0-9]{1,3}){0,3}(\+[0-9]{1,10})?/) != nil
         case .osBuild: text.wholeMatch(of: /[0-9]{1,3}[A-Z][0-9]{1,5}[a-z]?/) != nil
         case .deviceModel: text.wholeMatch(of: /(iPhone|iPad|iPod)[0-9]{1,2},[0-9]{1,2}/) != nil
         case .boardID: text.wholeMatch(of: /[A-Z]{1,4}[0-9]{1,3}[A-Z]{1,3}/) != nil
@@ -83,6 +85,13 @@ indirect enum CrashTextShape: Sendable {
             }
         }
         return text
+    }
+
+    private static func release(_ text: String, bundleID: String) -> String? {
+        let prefix = bundleID + "@"
+        guard !bundleID.isEmpty, text.hasPrefix(prefix) else { return nil }
+        let tail = String(text.dropFirst(prefix.count))
+        return tail.wholeMatch(of: /[0-9]{1,3}(\.[0-9]{1,3}){0,3}(\+[0-9]{1,10})?/) != nil ? text : nil
     }
 
     private static func isLetter(_ byte: UInt8) -> Bool {

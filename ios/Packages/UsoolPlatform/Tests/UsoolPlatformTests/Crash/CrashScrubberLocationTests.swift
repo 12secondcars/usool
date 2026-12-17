@@ -12,7 +12,7 @@ struct CrashScrubberLocationTests {
                 type: "43.65321:-79.38318", value: nil, mechanismType: "lat43.65321-lon-79.38318", frames: []
             ),
         ]
-        let scrubbed = try #require(CrashScrubber.scrub(event).exceptions.first)
+        let scrubbed = try #require(CrashScrubber.scrub(event, build: .test).exceptions.first)
         #expect(scrubbed.type == "Unknown")
         #expect(scrubbed.mechanismType == nil)
     }
@@ -34,7 +34,7 @@ struct CrashScrubberLocationTests {
             var event = CrashEvent()
             event.contexts = ["os": ["version": .string(text), "name": .string("iOS")]]
             event.release = text
-            let scrubbed = CrashScrubber.scrub(event)
+            let scrubbed = CrashScrubber.scrub(event, build: .test)
             #expect(scrubbed.contexts["os"]?["version"] == nil, "kept: \(text)")
             #expect(scrubbed.release == nil, "kept: \(text)")
         }
@@ -46,7 +46,7 @@ struct CrashScrubberLocationTests {
             var event = CrashEvent()
             event.contexts = ["os": ["version": .string(text)], "app": ["app_version": .string(text)]]
             event.sdk = CrashEvent.SDKInfo(name: "sentry.cocoa", version: text)
-            let scrubbed = CrashScrubber.scrub(event)
+            let scrubbed = CrashScrubber.scrub(event, build: .test)
             #expect(scrubbed.contexts["os"]?["version"] == .string(text), "dropped: \(text)")
             #expect(scrubbed.contexts["app"]?["app_version"] == .string(text), "dropped: \(text)")
             #expect(scrubbed.sdk?.version == text, "dropped: \(text)")
@@ -61,7 +61,7 @@ struct CrashScrubberLocationTests {
         for (input, expected) in times {
             var event = CrashEvent()
             event.contexts = ["app": ["app_start_time": .string(input)]]
-            #expect(CrashScrubber.scrub(event).contexts["app"]?["app_start_time"] == .string(expected), "\(input)")
+            #expect(CrashScrubber.scrub(event, build: .test).contexts["app"]?["app_start_time"] == .string(expected), "\(input)")
         }
     }
 
@@ -71,16 +71,16 @@ struct CrashScrubberLocationTests {
         event.release = Planted.note
         event.dist = "42 \(Planted.note)"
         event.environment = "prod uction"
-        let scrubbed = CrashScrubber.scrub(event)
+        let scrubbed = CrashScrubber.scrub(event, build: .test)
         #expect(scrubbed.release == nil)
         #expect(scrubbed.dist == nil)
         #expect(scrubbed.environment == nil)
         var good = CrashEvent()
-        good.release = "org.usool.app@1.0.0+42"
+        good.release = "app.usool.ios@1.0.0+42"
         good.dist = "42"
         good.environment = "production"
-        #expect(CrashScrubber.scrub(good).release == "org.usool.app@1.0.0+42")
-        #expect(CrashScrubber.scrub(good).environment == "production")
+        #expect(CrashScrubber.scrub(good, build: .test).release == "app.usool.ios@1.0.0+42")
+        #expect(CrashScrubber.scrub(good, build: .test).environment == "production")
     }
 
     @Test("Install paths are cut to start at the .app bundle; system paths stay; others lose their directories")
@@ -121,12 +121,43 @@ struct CrashScrubberLocationTests {
                     frames: [CrashEvent.Frame(function: "f", package: input, filename: input)]
                 ),
             ]
-            let scrubbed = CrashScrubber.scrub(event)
+            let scrubbed = CrashScrubber.scrub(event, build: .test)
             #expect(scrubbed.debugImages.first?.codeFile == expected, "\(input)")
             #expect(scrubbed.exceptions.first?.frames.first == nil, "a frame without an address is dropped")
             for directory in ["planted-name", "AAAA-BBBB", "6F1D2C3B", "Containers", "mobile", "Documents"] {
                 #expect(!String(reflecting: scrubbed).contains(directory), "\(input) kept \(directory)")
             }
         }
+    }
+
+    @Test("The release Sentry writes from this build's own xcconfig values is kept")
+    func releaseFromTheXcconfig() throws {
+        let config = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Config/Base.xcconfig")
+        let values = try String(contentsOf: config, encoding: .utf8).split(separator: "\n").reduce(into: [String: String]()) {
+            let pair = $1.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+            if pair.count == 2 { $0[pair[0]] = pair[1] }
+        }
+        let bundleID = try #require(values["USOOL_BUNDLE_ID"])
+        let version = try #require(values["MARKETING_VERSION"])
+        let build = try #require(values["CURRENT_PROJECT_VERSION"])
+        var event = CrashEvent()
+        event.release = "\(bundleID)@\(version)+\(build)"
+        #expect(CrashScrubber.scrub(event, build: CrashBuildIdentity(bundleID: bundleID)).release == event.release)
+        #expect(CrashScrubber.scrub(event, build: .test).release == event.release, "the test identity is the xcconfig's")
+    }
+
+    @Test("A release from another bundle id is dropped; an older version of this bundle id is kept")
+    func releaseOfAnotherApp() {
+        for release in ["org.usool.app@1.0.0+42", "com.example.other@0.1.0+1", "app.usool.ios.extra@0.1.0+1"] {
+            var event = CrashEvent()
+            event.release = release
+            #expect(CrashScrubber.scrub(event, build: .test).release == nil, "kept \(release)")
+        }
+        var older = CrashEvent()
+        older.release = "app.usool.ios@0.0.9+3"
+        #expect(CrashScrubber.scrub(older, build: .test).release == "app.usool.ios@0.0.9+3")
     }
 }

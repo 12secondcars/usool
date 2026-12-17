@@ -21,7 +21,7 @@ func makePlantedEvent() -> CrashEvent {
     event.timestamp = Date(timeIntervalSince1970: 1_796_000_000)
     event.level = "fatal"
     event.platform = "cocoa"
-    event.release = "org.usool.app@1.0.0+42"
+    event.release = "app.usool.ios@1.0.0+42"
     event.dist = "42"
     event.environment = "production"
     event.sdk = CrashEvent.SDKInfo(name: "sentry.cocoa", version: "9.37.0")
@@ -112,7 +112,7 @@ private func plantFreeFields(in event: inout CrashEvent) {
 struct CrashScrubberTests {
     @Test("SP-5: planted note text and coordinates do not survive anywhere in the event")
     func plantedTextIsGone() {
-        let scrubbed = CrashScrubber.scrub(makePlantedEvent())
+        let scrubbed = CrashScrubber.scrub(makePlantedEvent(), build: .test)
         let dump = String(reflecting: scrubbed)
         for marker in Planted.markers {
             #expect(!dump.contains(marker), "\(marker) survived the scrubber")
@@ -121,7 +121,7 @@ struct CrashScrubberTests {
 
     @Test("SP-5: each named place is emptied: message, exception value, extra, tags, breadcrumbs, user, request")
     func eachPlace() {
-        let scrubbed = CrashScrubber.scrub(makePlantedEvent())
+        let scrubbed = CrashScrubber.scrub(makePlantedEvent(), build: .test)
         #expect(scrubbed.message == nil)
         #expect(scrubbed.exceptions.allSatisfy { $0.value == nil })
         #expect(scrubbed.extra.isEmpty)
@@ -139,7 +139,7 @@ struct CrashScrubberTests {
 
     @Test("SP-5: user is dropped, and the device app hash with it")
     func userAndDeviceAppHash() {
-        let scrubbed = CrashScrubber.scrub(makePlantedEvent())
+        let scrubbed = CrashScrubber.scrub(makePlantedEvent(), build: .test)
         #expect(scrubbed.user == nil)
         #expect(scrubbed.contexts["app"]?["device_app_hash"] == nil)
         #expect(!String(reflecting: scrubbed).contains("e4d909c290d0fb1ca068ffaddf22cbd0"))
@@ -147,7 +147,7 @@ struct CrashScrubberTests {
 
     @Test("The device name (a hostname that can hold a person's name) and every other unlisted device key go")
     func deviceAllowlist() throws {
-        let device = try #require(CrashScrubber.scrub(makePlantedEvent()).contexts["device"])
+        let device = try #require(CrashScrubber.scrub(makePlantedEvent(), build: .test).contexts["device"])
         #expect(Set(device.keys) == [
             "model", "model_id", "arch", "simulator", "memory_size", "free_memory", "usable_memory",
             "thermal_state", "low_power_mode",
@@ -156,7 +156,7 @@ struct CrashScrubberTests {
 
     @Test("Only the listed os and app keys are kept")
     func osAndApp() throws {
-        let scrubbed = CrashScrubber.scrub(makePlantedEvent())
+        let scrubbed = CrashScrubber.scrub(makePlantedEvent(), build: .test)
         #expect(Set(try #require(scrubbed.contexts["os"]).keys) == ["name", "version", "build"])
         #expect(Set(try #require(scrubbed.contexts["app"]).keys) == [
             "app_version", "app_build", "build_type", "app_start_time", "in_foreground",
@@ -167,7 +167,7 @@ struct CrashScrubberTests {
     @Test("What a developer needs survives: ids, release, exception type, mechanism, stack, threads, images, contexts")
     func goodFieldsStay() throws {
         let original = makePlantedEvent()
-        let scrubbed = CrashScrubber.scrub(original)
+        let scrubbed = CrashScrubber.scrub(original, build: .test)
         #expect(scrubbed.eventID == original.eventID)
         #expect(scrubbed.timestamp == original.timestamp)
         #expect(scrubbed.level == "fatal")
@@ -206,7 +206,7 @@ struct CrashScrubberTests {
         event.exceptions = [
             CrashEvent.Exception(type: "Bad 43.65321 -79.38318", value: nil, mechanismType: nil, frames: frames),
         ]
-        let scrubbed = CrashScrubber.scrub(event)
+        let scrubbed = CrashScrubber.scrub(event, build: .test)
         #expect(scrubbed.release == nil)
         #expect(scrubbed.contexts["device"]?["model"] == nil)
         #expect(scrubbed.contexts["device"]?["arch"] == .string("arm64"))
@@ -221,21 +221,21 @@ struct CrashScrubberTests {
         for good in ["NSRangeException", "Swift.DecodingError", "EXC_BAD_ACCESS", "Usool.StoreError"] {
             var event = CrashEvent()
             event.exceptions = [CrashEvent.Exception(type: good, value: nil, mechanismType: nil, frames: [])]
-            #expect(CrashScrubber.scrub(event).exceptions.first?.type == good)
+            #expect(CrashScrubber.scrub(event, build: .test).exceptions.first?.type == good)
         }
         var event = CrashEvent()
         event.exceptions = [
             CrashEvent.Exception(type: Planted.note, value: nil, mechanismType: Planted.note, frames: []),
         ]
-        let scrubbed = try #require(CrashScrubber.scrub(event).exceptions.first)
+        let scrubbed = try #require(CrashScrubber.scrub(event, build: .test).exceptions.first)
         #expect(scrubbed.type == "Unknown")
         #expect(scrubbed.mechanismType == nil)
     }
 
     @Test("Scrubbing twice changes nothing more")
     func idempotent() {
-        let once = CrashScrubber.scrub(makePlantedEvent())
-        #expect(CrashScrubber.scrub(once) == once)
+        let once = CrashScrubber.scrub(makePlantedEvent(), build: .test)
+        #expect(CrashScrubber.scrub(once, build: .test) == once)
     }
 
     @Test("A diagnostic's fixed message and tags are kept; the same tag with other text is not")
@@ -248,14 +248,14 @@ struct CrashScrubberTests {
             var event = CrashEvent()
             event.message = diagnostic.message
             event.tags = diagnostic.tags
-            let scrubbed = CrashScrubber.scrub(event)
+            let scrubbed = CrashScrubber.scrub(event, build: .test)
             #expect(scrubbed.message == diagnostic.message, "\(diagnostic)")
             #expect(scrubbed.tags == diagnostic.tags, "\(diagnostic)")
         }
         var forged = CrashEvent()
         forged.message = "store_opened_read_only \(Planted.note)"
         forged.tags = ["step": Planted.note, "domain": "cocoa", "code": Planted.coordinates, "count": "3 notes"]
-        let scrubbed = CrashScrubber.scrub(forged)
+        let scrubbed = CrashScrubber.scrub(forged, build: .test)
         #expect(scrubbed.message == nil)
         #expect(scrubbed.tags == ["domain": "cocoa"])
     }
@@ -271,4 +271,9 @@ struct CrashScrubberTests {
         #expect(Diagnostic.StoreOpenStep.allCases.count == 6)
         #expect(Diagnostic.ErrorDomain.allCases.map(\.rawValue) == ["cocoa", "posix", "other"])
     }
+}
+
+extension CrashBuildIdentity {
+    /// The bundle id in `ios/Config/Base.xcconfig` (a placeholder until H-05).
+    static let test = CrashBuildIdentity(bundleID: "app.usool.ios")
 }
