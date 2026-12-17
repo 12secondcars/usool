@@ -32,6 +32,8 @@ enum PlacePickerMetrics {
     static let subtitleColor = UsoolColor.Text.muted
     static let fieldFill = UsoolColor.Surface.card
     static let fieldText = UsoolColor.Text.primary
+    /// The prompt in the empty field: `Text.muted` (about 6.5:1 on the field), not the system grey (about 1.7:1).
+    static let placeholder = UsoolColor.Text.muted
     static let fieldBorder = UsoolColor.Border.default
     static let progressTint = UsoolColor.Green.s700
 }
@@ -78,13 +80,17 @@ struct PlacePickerField: View {
 
     var body: some View {
         PlacePickerFieldChrome(isFocused: isFocused) {
-            TextField(label, text: $text)
+            TextField(label, text: $text, prompt: Text(verbatim: label).foregroundStyle(PlacePickerMetrics.placeholder))
                 .focused($isFocused)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .disabled(!isEnabled)
         }
+        // The text field alone answers a tap on its own line; the box is taller than that, so a tap anywhere in it
+        // focuses the field (the whole 44 pt is the target).
+        .contentShape(Rectangle())
+        .onTapGesture { if isEnabled { isFocused = true } }
     }
 }
 

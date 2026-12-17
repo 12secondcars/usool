@@ -123,6 +123,16 @@ struct NearYouListTests {
         #expect(abs(doubled.minY - 6) < 0.01 && abs(doubled.maxX - 40) < 0.01)
     }
 
+    @Test func theMasjidStrokeHasButtCapsAndRoundJoinsAsTheFrameDraws() {
+        let style = NearYouMetrics.glyphStyle(size: 24)
+        #expect(style.lineCap == .butt && style.lineJoin == .round)
+        #expect(abs(style.lineWidth - 1.8) < 0.001)
+        // The row really draws with it (the view is read, not the metric beside it).
+        let drawn = ViewProbe.values(of: StrokeStyle.self, in: NearYouRowContent(row: jumuah))
+        #expect(!drawn.isEmpty, "no stroke style found in the row")
+        #expect(drawn.allSatisfy { $0.lineCap == .butt && $0.lineJoin == .round })
+    }
+
     // The two joins go through the String Catalog and keep the order the content spec gives (7.8)
 
     @Test func theDetailLineAndTheSpokenLineJoinTheirPartsInTheSpecOrder() {

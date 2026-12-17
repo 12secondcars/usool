@@ -14,6 +14,10 @@ enum NearYouMetrics {
     static var glyphLimit: CGFloat { 28 }
     /// The frame's stroke width on the 24-unit grid (`stroke-width="1.8"`).
     static var glyphStroke: CGFloat { 1.8 }
+    /// The frame's stroke: `stroke-linejoin="round"` and no `stroke-linecap`, so the ends are butt (the SVG default).
+    static func glyphStyle(size: CGFloat) -> StrokeStyle {
+        StrokeStyle(lineWidth: glyphStroke * size / 24, lineCap: .butt, lineJoin: .round)
+    }
     static var minimumRowHeight: CGFloat { tileSize + 2 * rowVerticalPadding }
     static let titleColor = UsoolColor.Text.primary
     static let detailColor = UsoolColor.Text.muted
@@ -76,12 +80,7 @@ struct NearYouRowContent: View {
         switch row.kind {
         case .fridayPrayer:
             MasjidGlyph()
-                .stroke(
-                    row.kind.iconColor,
-                    style: StrokeStyle(
-                        lineWidth: NearYouMetrics.glyphStroke * size / 24, lineCap: .round, lineJoin: .round
-                    )
-                )
+                .stroke(row.kind.iconColor, style: NearYouMetrics.glyphStyle(size: size))
                 .frame(width: size, height: size)
         case .newMuslimCircle:
             Image(systemName: "person.2")

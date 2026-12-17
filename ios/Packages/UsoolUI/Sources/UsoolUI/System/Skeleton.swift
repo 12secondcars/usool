@@ -79,13 +79,8 @@ public struct Skeleton: View {
 
 #Preview("Real layout, loading") {
     Card {
-        UsoolText(verbatim: PreviewSamples.circleNearYouJumuah, style: .bodyS, weight: .bold)
-        UsoolText(
-            verbatim: NearYouList.detailText(
-                name: PreviewSamples.syntheticPartnerName, time: PreviewSamples.syntheticJumuahTime()
-            ),
-            style: .captionS, color: UsoolColor.Text.muted
-        )
+        UsoolText(verbatim: PreviewSamples.syntheticCityTitle, style: .bodyS, weight: .bold)
+        UsoolText(verbatim: PreviewSamples.syntheticCitySubtitle, style: .captionS, color: UsoolColor.Text.muted)
     }
     .skeleton(true)
     .padding(20)

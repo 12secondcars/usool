@@ -119,12 +119,43 @@ struct PlacePickerTests {
             let line = HostedSize.size(
                 of: Text(verbatim: "X").font(UsoolFont.font(.bodyS)).fixedSize(), width: 402, textSize: size
             ).height
-            let box = HostedSize.size(
-                of: PlacePickerFieldChrome(isFocused: false) { EmptyView() }, width: 402, textSize: size
+            // The text field itself, not an empty box: it is what a person taps. Measured in a window when the test
+            // host has one, as the stand-in test does.
+            let real = PlacePickerField(label: Samples.placeFieldLabel, text: .constant(""), isEnabled: true)
+            let box = (
+                HostedSize.sizeInWindow(of: real, width: 402, textSize: size)
+                    ?? HostedSize.size(of: real, width: 402, textSize: size)
             ).height
             let expected = max(PlacePickerMetrics.fieldMinimumHeight, line + 2 * PlacePickerMetrics.fieldPadding)
             #expect(abs(box - expected) <= 1, "\(size): box \(box) pt, a line is \(line) pt, expected \(expected) pt")
         }
+    }
+
+    // The whole 44 pt box focuses the field, and the placeholder is a token colour
+
+    @Test func tappingAnywhereInTheBoxFocusesTheField() {
+        let probe = ViewProbe(PlacePickerField(label: Samples.placeFieldLabel, text: .constant(""), isEnabled: true))
+        #expect(probe.typeNames.contains { $0.contains("TapGesture") }, "no tap gesture on the box")
+        #expect(probe.typeNames.contains { $0.contains("_ContentShapeModifier") }, "the box has no content shape")
+        // Positive control: the same box without the field's own gesture has neither.
+        let plain = ViewProbe(PlacePickerFieldChrome(isFocused: false) { Text(verbatim: "x") })
+        #expect(!plain.typeNames.contains { $0.contains("TapGesture") })
+    }
+
+    @Test func thePlaceholderIsTheMutedTokenNotTheSystemGrey() {
+        let field = PlacePickerField(label: Samples.placeFieldLabel, text: .constant(""), isEnabled: true)
+        #expect(Self.reflects(field.body, containing: PlacePickerMetrics.placeholder), "the prompt has no token colour")
+        // Positive and negative controls for the search.
+        let coloured = Text(verbatim: "x").foregroundStyle(PlacePickerMetrics.placeholder)
+        #expect(Self.reflects(coloured, containing: PlacePickerMetrics.placeholder))
+        #expect(!Self.reflects(Text(verbatim: "x"), containing: PlacePickerMetrics.placeholder))
+        #expect(Contrast.ratio(PlacePickerMetrics.placeholder, PlacePickerMetrics.fieldFill) >= 4.5)
+    }
+
+    private static func reflects(_ value: Any, containing color: Color, depth: Int = 0) -> Bool {
+        guard depth < 24 else { return false }
+        if let found = value as? Color, found == color { return true }
+        return Mirror(reflecting: value).children.contains { reflects($0.value, containing: color, depth: depth + 1) }
     }
 
     @Test func theFocusRingChangesNothingAboutTheBoxItIsDrawnOutside() {
@@ -135,18 +166,27 @@ struct PlacePickerTests {
 
     // No word breaks in the middle
 
-    @Test func theLongestCopyFitsWithoutBreakingAWordAtAX5OnTheNarrowWidth() {
-        let pagePadding: CGFloat = 20
-        let width = SnapshotDevice.iPhoneSE.width - 2 * pagePadding
-        for text in [Samples.placeNoResults, Samples.placeFieldLabel] {
-            let widest = WordFit.widestWord(in: text, style: .bodyS, weight: .bold, textSize: .ax5)
-            #expect(widest.width <= width, "\(widest.word) is \(widest.width) pt in \(width) pt")
+    @Test func noWordBreaksInTheMiddleAtAX5OnTheNarrowWidth() {
+        func copy(
+            field: String? = nil, noResults: String? = nil, error: String? = nil, retry: String? = nil
+        ) -> PlacePicker.Copy {
+            PlacePicker.Copy(
+                fieldLabel: Samples.resource(field ?? Samples.placeFieldLabel),
+                noResults: Samples.resource(noResults ?? "x"), errorMessage: Samples.resource(error ?? "x"),
+                retryTitle: Samples.resource(retry ?? "x")
+            )
         }
-        let error = width - 2 * ErrorInlineMetrics.padding
-        let message = WordFit.widestWord(in: Samples.placeError, style: .bodyS, textSize: .ax5)
-        #expect(message.width <= error, "\(message.word) is \(message.width) pt in \(error) pt")
-        let retry = WordFit.widestWord(in: Samples.placeRetry, style: .bodyS, weight: .bold, textSize: .ax5)
-        #expect(retry.width <= error - 2 * StateActionMetrics.horizontalPadding)
+        func view(_ copy: PlacePicker.Copy, _ state: PlacePicker.State) -> some View {
+            PlacePickerFace(query: "Cit", state: state, copy: copy, pressedRow: nil, isEnabled: true).padding(20)
+        }
+        let field = WordFit.wordsThatBreak(in: Samples.placeFieldLabel) { view(copy(field: $0), .idle) }
+        #expect(field.isEmpty, "field label \(field)")
+        let none = WordFit.wordsThatBreak(in: Samples.placeNoResults) { view(copy(noResults: $0), .noResults) }
+        #expect(none.isEmpty, "no results \(none)")
+        let message = WordFit.wordsThatBreak(in: Samples.placeError) { view(copy(error: $0), .failed) }
+        #expect(message.isEmpty, "error \(message)")
+        let retry = WordFit.wordsThatBreak(in: Samples.placeRetry) { view(copy(retry: $0), .failed) }
+        #expect(retry.isEmpty, "retry \(retry)")
     }
 
     // What the view reports: the chosen suggestion, and nothing else
@@ -238,9 +278,17 @@ struct PlacePickerTests {
     }
 
     @Test func pressedDimsTo082AndOnlyWhileEnabled() {
-        #expect(PlaceRowStyle.opacity(isPressed: true, isEnabled: true) == 0.82)
-        #expect(PlaceRowStyle.opacity(isPressed: true, isEnabled: false) == 1)
-        #expect(PlaceRowStyle.opacity(isPressed: false, isEnabled: true) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: true, isEnabled: true) == 0.82)
+        #expect(UsoolPressFade.opacity(isPressed: true, isEnabled: false) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: false, isEnabled: true) == 1)
+    }
+
+    @Test func theRowFadesThroughTheKitsOnePressedModifier() {
+        let row = ViewProbe(PlaceRowChrome(isPressed: true, isEnabled: true) { Text(verbatim: "x") })
+        #expect(row.typeNames.contains { $0.hasPrefix("UsoolUI.UsoolPressable<") })
+        // Positive control: a view that fades on its own does not carry the shared modifier.
+        let own = ViewProbe(Text(verbatim: "x").opacity(0.82))
+        #expect(!own.typeNames.contains { $0.hasPrefix("UsoolUI.UsoolPressable<") })
     }
 
     @Test func aDisabledRowLooksDifferentFromAnEnabledOne() {
