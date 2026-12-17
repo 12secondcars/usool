@@ -55,13 +55,20 @@ struct CrashScrubberLocationTests {
             ("2026-11-30T00:50:00Z", "2026-11-30T00:50:00Z"),
             ("2026-11-30T00:50:00.123Z", "2026-11-30T00:50:00Z"),
             ("2026-11-30T00:50:00.000000Z", "2026-11-30T00:50:00Z"),
-            ("2026-11-29T19:50:00.5-05:00", "2026-11-29T19:50:00-05:00"),
-            ("2026-11-29T19:50:00+0530", "2026-11-29T19:50:00+0530"),
         ]
         for (input, expected) in times {
             var event = CrashEvent()
             event.contexts = ["app": ["app_start_time": .string(input)]]
             #expect(CrashScrubber.scrub(event, build: .test).contexts["app"]?["app_start_time"] == .string(expected), "\(input)")
+        }
+        // Sentry 9.37.0 always writes UTC with Z; an offset would reveal the time zone, so it is dropped.
+        for offset in [
+            "2026-11-29T19:50:00.5-05:00", "2026-11-29T19:50:00+0530", "2026-11-29T19:50:00+05:30",
+            "2026-11-29T19:50:00-0500", "2026-11-29T19:50:00+00:00",
+        ] {
+            var event = CrashEvent()
+            event.contexts = ["app": ["app_start_time": .string(offset)]]
+            #expect(CrashScrubber.scrub(event, build: .test).contexts["app"]?["app_start_time"] == nil, "\(offset)")
         }
     }
 

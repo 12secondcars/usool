@@ -32,7 +32,7 @@ import Foundation
 ///                              last component (letters, digits, `_ . + -`)
 ///     contexts                 `contextShapes`: os (name, version, build), device (model, model_id, arch,
 ///                              simulator, memory_size, free_memory, usable_memory, thermal_state, low_power_mode),
-///                              app (app_version, app_build, build_type, app_start_time, in_foreground)
+///                              app (app_version, app_build, build_type, app_start_time (UTC, `Z` only), in_foreground)
 ///
 /// Not kept at all: frame function, module, package, file name and line (Sentry symbolicates on the server from the
 /// debug image's UUID, the image address and size, and the instruction address, once the dSYM is uploaded; a

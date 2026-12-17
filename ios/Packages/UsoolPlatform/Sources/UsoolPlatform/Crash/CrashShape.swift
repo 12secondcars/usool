@@ -29,7 +29,8 @@ indirect enum CrashTextShape: Sendable {
     case deviceModel
     /// A board id: `D93AP`.
     case boardID
-    /// A whole ISO 8601 time; the fraction of a second is cut off.
+    /// A whole ISO 8601 time in UTC, with `Z` (Sentry 9.37.0 always writes that); the fraction of a second is cut
+    /// off. An offset such as `-05:00` would reveal the time zone, so it is not accepted.
     case isoTime
     /// An image path: see `CrashPath`.
     case path
@@ -98,16 +99,16 @@ indirect enum CrashTextShape: Sendable {
         (0x41...0x5A).contains(byte) || (0x61...0x7A).contains(byte)
     }
 
-    /// `2026-11-30T00:50:00.123Z` becomes `2026-11-30T00:50:00Z`. The date and time ranges are real ones.
+    /// `2026-11-30T00:50:00.123Z` becomes `2026-11-30T00:50:00Z`. The date and time ranges are real ones. `Z` only.
     private static func wholeSeconds(_ text: String) -> String? {
         let pattern = #/
             (20[0-9]{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])
              T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9])
             (?:\.[0-9]{1,6})?
-            (Z|[+-](?:0[0-9]|1[0-4]):?[0-5][0-9])
+            Z
         /#
         guard let match = text.wholeMatch(of: pattern) else { return nil }
-        return String(match.output.1) + String(match.output.2)
+        return String(match.output.1) + "Z"
     }
 }
 
