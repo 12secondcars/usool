@@ -148,17 +148,22 @@ public struct ZakatCalculator: View {
         }
     }
 
+    /// The snapshot stand-in for the field's text. Same font and colour as the real `TextField` (one shared modifier),
+    /// and no tracking, because the frame's input has none (`Zakat.dc.html:58`).
+    static func standIn(_ text: String) -> some View {
+        Text(verbatim: text).fieldTextStyle()
+    }
+
     private func field(isInvalid: Bool) -> some View {
         Group {
             if drawsStaticField {
-                UsoolText(verbatim: text, style: .titleS, weight: .bold)
+                Self.standIn(text)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 TextField(text: $text, axis: .vertical) { Text(verbatim: texts.title) }
                     .lineLimit(1...4)
                     .keyboardType(Self.keyboard)
-                    .font(UsoolFont.font(.titleS, weight: .bold))
-                    .foregroundStyle(UsoolColor.Text.primary)
+                    .fieldTextStyle()
                     .focused($isFocused)
                     .onChange(of: text) { _, new in
                         let cleaned = ZakatInput.sanitised(new, locale: locale)
@@ -296,3 +301,11 @@ private let previewTexts = ZakatCalculator.Texts(title: PreviewSamples.zakatTitl
     .dynamicTypeSize(.accessibility5)
 }
 #endif
+
+private extension View {
+    /// The amount field's text: `titleS` bold, primary ink, no tracking. Used by the real `TextField` and by its
+    /// snapshot stand-in so the two cannot drift apart.
+    func fieldTextStyle() -> some View {
+        font(UsoolFont.font(.titleS, weight: .bold)).foregroundStyle(UsoolColor.Text.primary)
+    }
+}
