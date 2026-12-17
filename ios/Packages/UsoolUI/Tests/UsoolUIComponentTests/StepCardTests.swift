@@ -116,8 +116,8 @@ struct StepCardTests {
             for size in [SnapshotTextSize.ax3, .ax5] {
                 for device in [SnapshotDevice.iPhoneSE, .iPhone17] {
                     let tag = TagMeasurement.of(level, size: size, device: device)
-                    // "Recommended" at AX5 on 375 pt is the thin one: 1.3 pt to spare (not-fixed.md). A tag that
-                    // wider by that much would wrap inside its own shape.
+                    // "Recommended" at AX5 on 375 pt is the thin one: 1.3 pt to spare (not-fixed.md). A tag that much
+                    // wider would wrap inside its own shape.
                     #expect(tag.fits, "\(tag.description)")
                     #expect(tag.margin >= 1, "\(tag.description)")
                 }

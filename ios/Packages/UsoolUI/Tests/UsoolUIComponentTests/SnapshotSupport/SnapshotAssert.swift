@@ -30,7 +30,9 @@ func assertSnapshot(
                 continue
             }
             // The background must cover the whole image: no uncovered band at an edge (see `FrameCoverage`).
-            if let coverage = FrameCoverage.measure(view(), device: device, textSize: size), !coverage.isCovered {
+            if let coverage = FrameCoverage.measure(
+                view(), device: device, textSize: size, sourceLocation: sourceLocation
+            ), !coverage.isCovered {
                 Issue.record(
                     "\(fileName): the background does not cover the rendered image, \(coverage.description)",
                     sourceLocation: sourceLocation
