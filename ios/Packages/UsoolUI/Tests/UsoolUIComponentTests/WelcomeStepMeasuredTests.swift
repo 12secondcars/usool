@@ -59,6 +59,16 @@ extension WelcomeStepTests {
         )
         let room = available - 2 * UsoolSpace.scale[7]
         #expect(callout.width <= room, "intention word \(callout.word) is \(callout.width) of \(room)")
+        // The intention placeholder is drawn inside the text box: its padding and 1 pt border on each side.
+        let border: CGFloat = 1
+        let placeholder = OnboardingMeasure.widest(
+            of: [Samples.welcomeIntentionPlaceholder], style: .bodyS, weight: nil, textSize: .ax5
+        )
+        let fieldRoom = available - 2 * (TextAreaMetrics.padding + border)
+        #expect(
+            placeholder.width <= fieldRoom,
+            "intention placeholder word \(placeholder.word) is \(placeholder.width) of \(fieldRoom)"
+        )
         // Positive control: the measure sees a real difference between a narrow room and a wide one.
         let title = OnboardingMeasure.widest(
             of: [Samples.welcomeTitle], style: WelcomeStep<EmptyView>.titleStyle, weight: nil, textSize: .ax5
