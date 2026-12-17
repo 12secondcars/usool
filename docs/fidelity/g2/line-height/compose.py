@@ -230,9 +230,8 @@ IMAGES = [
         footer=(
             "The static face shares the real field's font, padding, line limits and minimum height "
             "(ReflectNoteMetrics), and "
-            "ReflectCardTests compares its height with the real field's. The real field's placeholder colour is the "
-            "system's; "
-            "the face uses Text.muted."
+            "ReflectCardTests compares its height with the real field's. Both draw the placeholder in "
+            "Text.muted (ReflectNoteMetrics.placeholder)."
         ),
     ),
 ]
