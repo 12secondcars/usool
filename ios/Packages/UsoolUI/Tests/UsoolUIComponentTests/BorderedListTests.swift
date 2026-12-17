@@ -73,6 +73,9 @@ struct BorderedListTests {
         #expect(pixels.has(UsoolColor.Surface.card, left: Self.origin + 30, top: Self.origin + 20))
         // The corner is rounded: the picture's own corner of the list is the canvas, the middle of the edge is not.
         #expect(pixels.has(UsoolColor.Surface.canvas, left: Self.origin + 0.5, top: Self.origin + 0.5))
+        let middle = (CGFloat(pixels.height) / Self.scale) / 2
+        #expect(pixels.has(UsoolColor.Border.default, left: Self.origin + 0.5, top: middle), "the middle of the edge")
+        #expect(!pixels.has(UsoolColor.Surface.canvas, left: Self.origin + 0.5, top: middle))
         #expect(BorderedList<EmptyView>.cornerRadius == UsoolRadius.xl)
     }
 
@@ -124,9 +127,23 @@ struct BorderedListTests {
 
     @Test("a row is 12 pt taller than its content above and below, and has no side padding")
     func rowPadding() {
-        #expect(WordCard.verticalPadding == UsoolSpace.scale[6])
-        #expect(NameCard.verticalPadding == UsoolSpace.scale[6])
-        #expect(WordCard.verticalPadding == 12)
+        // The padding is read from what the rows attach (not restated): 12 pt above and below, none at the sides.
+        struct Padding {
+            let edges: Edge.Set
+            let length: CGFloat
+        }
+        func paddings(_ view: some View) -> [Padding] {
+            ViewReflection.values(of: _PaddingLayout.self, in: view).compactMap { layout in
+                layout.insets.map { Padding(edges: layout.edges, length: $0.top) }
+            }
+        }
+        for found in [paddings(word(Samples.firstWord)), paddings(name(Samples.firstName))] {
+            #expect(found.contains { $0.edges == .vertical && $0.length == 12 }, "\(found)")
+        }
+        // Positive control: the reader sees a padding of another size, and does not see 12 where there is 7.
+        let seven = paddings(Text(verbatim: "x").padding(.vertical, 7))
+        #expect(seven.contains { $0.edges == .vertical && $0.length == 7 })
+        #expect(!seven.contains { $0.length == 12 })
         // The row is as wide as it is offered: the list's inset is the only padding at the sides.
         let size = LayoutMeasure.size(of: word(Samples.firstWord), width: 300)
         #expect(abs(size.width - 300) < 0.5)

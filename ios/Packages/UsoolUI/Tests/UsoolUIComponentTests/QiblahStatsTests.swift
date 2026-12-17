@@ -74,6 +74,20 @@ struct QiblahStatsTests {
         #expect(!distance.contains("10,496"))
     }
 
+    private func hasBreakableSpace(_ text: String) -> Bool { text.unicodeScalars.contains("\u{0020}") }
+
+    @Test("G2-48 the distance never contains an ordinary space, in en_CA and fr_CA: the number and unit stay together")
+    func distanceHasNoBreakableSpace() {
+        for identifier in ["en_CA", "fr_CA"] {
+            let distance = stats().distanceText(locale: Locale(identifier: identifier))
+            #expect(!hasBreakableSpace(distance), "\(identifier): \(distance.unicodeScalars.map(\.value))")
+            #expect(distance.unicodeScalars.contains { $0 == "\u{00A0}" || $0 == "\u{202F}" }, "\(identifier)")
+        }
+        // Real controls: a string with U+0020 fails the check and one with U+00A0 passes it.
+        #expect(hasBreakableSpace("10,496 km"))
+        #expect(!hasBreakableSpace("10,496\u{00A0}km"))
+    }
+
     @Test("G2-11 kilometres stay kilometres in a region that uses miles")
     func kilometresStay() {
         #expect(stats().distanceText(locale: Locale(identifier: "en_US")).hasSuffix("km"))

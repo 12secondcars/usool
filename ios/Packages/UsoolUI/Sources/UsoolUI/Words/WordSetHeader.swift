@@ -36,7 +36,9 @@ public struct WordSetHeader: View {
     /// What the eye reads on the name's baseline: the dimension, a middle dot, the count.
     func detailText(locale: Locale) -> String {
         let words = countText(locale: locale)
-        return UsoolCatalog.string("WordSetHeader.detail", defaultValue: "\(dimension) · \(words)", locale: locale)
+        return UsoolCatalog.string(
+            "WordSetHeader.detail", defaultValue: "\(dimension)\u{00A0}· \(words)", locale: locale
+        )
     }
 
     /// What VoiceOver reads for it: the dimension, a comma, the count.

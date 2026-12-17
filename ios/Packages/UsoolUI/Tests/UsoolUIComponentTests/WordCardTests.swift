@@ -147,7 +147,7 @@ struct WordCardTests {
 
     @Test("G2-13 the Arabic sits at the trailing end beside the title, and under it from the accessibility sizes")
     func arabicPlacement() throws {
-        // The shortest title, so it never wraps and the English is one short run: "Allah", "God", then the Arabic.
+        // The shortest title, so it never wraps and the English is one short run, then the Arabic.
         let word = Samples.secondWord
         struct Picture { let title: CGRect; let below: CGRect?; let right: CGFloat }
         func picture(_ size: DynamicTypeSize) throws -> Picture {

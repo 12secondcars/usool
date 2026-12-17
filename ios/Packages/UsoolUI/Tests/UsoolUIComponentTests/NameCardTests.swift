@@ -80,7 +80,8 @@ struct NameCardTests {
         let strings = ViewReflection.texts(in: card(Samples.firstName)).map(\.string)
             .filter { !$0.isEmpty && $0 != "Amiri-Regular" }
         #expect(strings == [
-            "1", Samples.firstName.transliteration, Samples.firstName.english, Samples.firstName.meaning,
+            String(Samples.firstName.number), Samples.firstName.transliteration, Samples.firstName.english,
+            Samples.firstName.meaning,
         ])
     }
 

@@ -1,11 +1,12 @@
 import SwiftUI
 import UsoolDesign
 
-/// The name of a vice or a virtue, and the Arabic term for it in Latin letters when the content has one ("Resentful
-/// envy · hasad"): the name in the row's title style, the term smaller and muted after a dot, on one wrapping line.
+/// The name of a vice or a virtue, and the Arabic term for it in Latin letters when the content has one (the name,
+/// a dot, the term): the name in the row's title style, the term smaller and muted after the dot, on one wrapping
+/// line.
 ///
-/// VoiceOver: one element, a heading (so the rotor can jump from entry to entry), "Resentful envy, hasad": the term is
-/// read after the name with a pause, not as "dot".
+/// VoiceOver: one element, a heading (so the rotor can jump from entry to entry), the name then the term with a
+/// comma between them: the term is read after the name with a pause, not as "dot".
 struct HeartEntryTitle: View {
     let name: String
     let gloss: String?
