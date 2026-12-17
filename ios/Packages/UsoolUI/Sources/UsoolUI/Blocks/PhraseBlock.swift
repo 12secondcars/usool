@@ -10,7 +10,8 @@ import UsoolDesign
 /// `layout` has two variants of the same parts. `.stacked` is the lesson card's: the lines one under the other on the
 /// canvas. `.compact` is the Heart screen's (`Heart.dc.html` lines 35 to 37): a green tint panel with the Arabic at
 /// the leading side and, beside it, a column of the transliteration (bold, upright) over the meaning. From the
-/// accessibility text sizes the compact row becomes one column, in the same order, because the text needs the width.
+/// accessibility text sizes, and at any size where the column beside the Arabic would be narrower than its widest
+/// word, the compact row becomes one column, in the same order, because the text needs the width.
 struct ArabicPanel: View {
     enum Part: Equatable {
         case arabic, revealLink, transliteration, english
@@ -26,8 +27,11 @@ struct ArabicPanel: View {
     static var compactPadding: (vertical: CGFloat, horizontal: CGFloat) { (UsoolSpace.scale[5], UsoolSpace.scale[7]) }
     static var compactGap: CGFloat { UsoolSpace.scale[6] }
     static var compactTextGap: CGFloat { UsoolSpace.scale[1] }
+    /// The gap between the Arabic and the text when the compact row has stacked into one column.
+    static var stackedGap: CGFloat { UsoolSpace.scale[4] }
 
-    /// The compact row stacks from the accessibility sizes (03 section 8).
+    /// The compact row stacks from the accessibility sizes (03 section 8), and sooner where the text would not fit
+    /// (`CompactPhraseLayout`).
     static func stacksCompact(for size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
 
     let parts: [Part]
@@ -78,10 +82,14 @@ struct ArabicPanel: View {
         .background(RoundedRectangle(cornerRadius: UsoolRadius.m, style: .continuous).fill(UsoolColor.Surface.canvas))
     }
 
-    /// The Arabic, or the link that reveals it, which opens the row (and the column when it stacks).
-    @ViewBuilder private var arabicSlot: some View {
-        if parts.contains(.arabic) { view(of: .arabic) }
-        if parts.contains(.revealLink) { view(of: .revealLink) }
+    /// The Arabic, or the link that reveals it, which opens the row (and the column when it stacks). One view in the
+    /// layout whichever of the two it is, and read first (`arabicSortPriority`).
+    private var arabicSlot: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if parts.contains(.arabic) { view(of: .arabic) }
+            if parts.contains(.revealLink) { view(of: .revealLink) }
+        }
+        .accessibilitySortPriority(Self.arabicSortPriority)
     }
 
     /// The transliteration over the meaning, 1 pt apart in the frame.
@@ -93,19 +101,44 @@ struct ArabicPanel: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private var compactContent: some View {
-        if Self.stacksCompact(for: dynamicTypeSize) {
-            VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {
-                arabicSlot
-                textColumn
+    /// The Arabic reads before the text column wherever the column is the taller of the two (VoiceOver reads a row
+    /// top to bottom, and a taller column would otherwise come first). Higher reads first, within the panel only.
+    static var arabicSortPriority: Double { 1 }
+
+    /// Every word of the text column on a line of its own, in the style it is drawn in, hidden: the layout reads its
+    /// width (the widest word) as the narrowest the column can be without breaking a word. Text offered no width
+    /// does not report its longest word, it breaks inside words, so the words are measured as they are.
+    private var widestWordProbe: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if parts.contains(.transliteration) {
+                ForEach(Array(Self.words(in: transliteration ?? "").enumerated()), id: \.offset) { _, word in
+                    UsoolText(verbatim: word, style: .caption, weight: .bold).fixedSize(horizontal: true, vertical: false)
+                }
             }
-        } else {
-            HStack(alignment: .center, spacing: Self.compactGap) {
-                // The Arabic keeps its own width on one line; the text wraps in what is left.
-                arabicSlot.fixedSize(horizontal: true, vertical: false)
-                textColumn
+            if parts.contains(.english) {
+                ForEach(Array(Self.words(in: english).enumerated()), id: \.offset) { _, word in
+                    UsoolText(verbatim: word, style: .micro, weight: .regular).fixedSize(horizontal: true, vertical: false)
+                }
             }
         }
+        .hidden()
+        .accessibilityHidden(true)
+    }
+
+    /// The words of a line, split where a line may break.
+    static func words(in text: String) -> [String] {
+        text.split(whereSeparator: \.isWhitespace).map(String.init)
+    }
+
+    private var compactContent: some View {
+        CompactPhraseLayout(
+            forcesStack: Self.stacksCompact(for: dynamicTypeSize), gap: Self.compactGap, stackedGap: Self.stackedGap
+        ) {
+            arabicSlot
+            textColumn
+            widestWordProbe
+        }
+        .accessibilityElement(children: .contain)
     }
 
     private var compactBody: some View {
@@ -124,6 +157,95 @@ struct ArabicPanel: View {
         case .stacked: stackedBody
         case .compact: compactBody
         }
+    }
+}
+
+/// The compact panel's row: the Arabic at the leading side on one line and, beside it, the text column; or, when the
+/// column would not have room for its widest word, the two one under the other (the Arabic, then the text), each
+/// given the whole width.
+///
+/// The Arabic keeps its own width on one line, so how much room the text gets is what is left. A word wider than that
+/// would break in the middle ("quwwata" into "quwwat" and "a"), so the row stacks first: the rule is that the column
+/// is never narrower than the widest word it holds, which the layout reads from a third, hidden subview that sets each
+/// word on a line of its own. `forcesStack` is the accessibility sizes' rule, where the text always needs the width.
+///
+/// It takes exactly three subviews: the Arabic (or the reveal link), the text column, and the hidden words.
+struct CompactPhraseLayout: Layout {
+    let forcesStack: Bool
+    let gap: CGFloat
+    let stackedGap: CGFloat
+
+    /// Whether the row stacks: forced, or the Arabic and the gap leave the column less than its narrowest width.
+    static func stacks(forced: Bool, room: CGFloat?, arabic: CGFloat, gap: CGFloat, minimumColumn: CGFloat) -> Bool {
+        if forced { return true }
+        guard let room else { return false }
+        return arabic + gap + minimumColumn > room
+    }
+
+    private struct Measures {
+        let arabic: CGSize
+        let minimumColumn: CGFloat
+    }
+
+    private func measures(_ subviews: Subviews) -> Measures {
+        Measures(
+            arabic: subviews[0].sizeThatFits(.unspecified), minimumColumn: subviews[2].sizeThatFits(.unspecified).width
+        )
+    }
+
+    private func room(_ proposal: ProposedViewSize) -> CGFloat? {
+        proposal.width.flatMap { $0.isFinite ? $0 : nil }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard subviews.count == 3 else { return .zero }
+        let measured = measures(subviews)
+        let room = room(proposal)
+        let offer = ProposedViewSize(width: room, height: nil)
+        if Self.stacks(
+            forced: forcesStack, room: room, arabic: measured.arabic.width, gap: gap,
+            minimumColumn: measured.minimumColumn
+        ) {
+            let arabic = subviews[0].sizeThatFits(offer)
+            let text = subviews[1].sizeThatFits(offer)
+            return CGSize(
+                width: room ?? max(arabic.width, text.width), height: arabic.height + stackedGap + text.height
+            )
+        }
+        let column = subviews[1].sizeThatFits(
+            ProposedViewSize(width: room.map { $0 - measured.arabic.width - gap }, height: nil)
+        )
+        return CGSize(
+            width: room ?? measured.arabic.width + gap + column.width, height: max(measured.arabic.height, column.height)
+        )
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 3 else { return }
+        let measured = measures(subviews)
+        subviews[2].place(at: bounds.origin, anchor: .topLeading, proposal: .zero)
+        if Self.stacks(
+            forced: forcesStack, room: bounds.width, arabic: measured.arabic.width, gap: gap,
+            minimumColumn: measured.minimumColumn
+        ) {
+            let offer = ProposedViewSize(width: bounds.width, height: nil)
+            let arabic = subviews[0].sizeThatFits(offer)
+            subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading, proposal: offer)
+            subviews[1].place(
+                at: CGPoint(x: bounds.minX, y: bounds.minY + arabic.height + stackedGap), anchor: .topLeading,
+                proposal: offer
+            )
+            return
+        }
+        let columnWidth = bounds.width - measured.arabic.width - gap
+        subviews[0].place(
+            at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
+            proposal: ProposedViewSize(width: measured.arabic.width, height: nil)
+        )
+        subviews[1].place(
+            at: CGPoint(x: bounds.minX + measured.arabic.width + gap, y: bounds.midY), anchor: .leading,
+            proposal: ProposedViewSize(width: columnWidth, height: nil)
+        )
     }
 }
 

@@ -20,11 +20,13 @@ enum ViewReflection {
         var traitBits: UInt64 = 0
         /// This view hides itself from VoiceOver.
         var hidesSelf = false
+        /// The `.accessibilitySortPriority` this attaches (higher is read first), nil when it sets none.
+        var sortPriority: Double?
         /// An ancestor hides this view from VoiceOver.
         var hiddenByAncestor = false
 
         var isEmpty: Bool {
-            labels.isEmpty && values.isEmpty && hints.isEmpty && traitBits == 0 && !hidesSelf
+            labels.isEmpty && values.isEmpty && hints.isEmpty && traitBits == 0 && !hidesSelf && sortPriority == nil
         }
 
         @MainActor func has(_ traits: AccessibilityTraits) -> Bool {
@@ -150,6 +152,11 @@ enum ViewReflection {
             attachment.hints += texts(under: node)
             return
         }
+        // `.accessibilitySortPriority` is a custom property whose entry holds an optional Double.
+        if name == "AccessibilityPropertiesEntry<Optional<Double>>" {
+            attachment.sortPriority = doubles(under: node).first
+            return
+        }
         // SwiftUI stores a (value, mask) pair; the first is what is set.
         if name == "AccessibilityNullableOptionSet<AccessibilityTraitSet>" {
             if let set = Mirror(reflecting: node).children.first?.value,
@@ -166,6 +173,11 @@ enum ViewReflection {
             return
         }
         for child in Mirror(reflecting: node).children { collect(child.value, into: &attachment) }
+    }
+
+    private static func doubles(under node: Any) -> [Double] {
+        if let value = node as? Double { return [value] }
+        return Mirror(reflecting: node).children.flatMap { doubles(under: $0.value) }
     }
 
     private static func texts(under node: Any) -> [String] {

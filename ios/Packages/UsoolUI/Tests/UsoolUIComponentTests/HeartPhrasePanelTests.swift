@@ -125,7 +125,9 @@ struct HeartPhrasePanelTests {
 
     private func readingOrder(_ view: some View) -> [String] {
         var order: [String] = []
-        ViewReflection.walk(view, hidden: false) { node, _ in
+        ViewReflection.walk(view, hidden: false) { node, hidden in
+            // Words VoiceOver cannot reach (the layout's hidden width probe) are not part of the reading order.
+            guard !hidden else { return }
             if node is ArabicText { order.append("arabic") }
             if let text = node as? UsoolText { order.append(ViewReflection.texts(in: text).first?.string ?? "?") }
             if node is InlineLinkButton { order.append("reveal") }
@@ -179,5 +181,111 @@ struct HeartPhrasePanelTests {
         #expect(!translit.italic)
         let meaning = try #require(found.first { $0.string == state.english })
         #expect(meaning.style == .micro && meaning.style.size == 12 && meaning.weight == .regular)
+    }
+
+    // MARK: The text column is never narrower than its widest word (G2-61)
+
+    /// What the compact panel is drawn from, measured one piece at a time, which is how the expected height below is
+    /// worked out without asking the panel.
+    private struct Pieces {
+        let arabicWidth: CGFloat
+        let arabicHeight: CGFloat
+        let widestWord: (word: String, width: CGFloat)
+    }
+
+    private func pieces(of state: PreviewHeartState, textSize: DynamicTypeSize) -> Pieces {
+        let arabic = LayoutMeasure.size(
+            of: ArabicText(state.arabic, style: .s).fixedSize(horizontal: true, vertical: false),
+            width: nil, textSize: textSize
+        )
+        func words(_ text: String, _ weight: UsoolFonts.SansWeight, _ style: UsoolFont.Style) -> [(String, CGFloat)] {
+            text.split(whereSeparator: \.isWhitespace).map(String.init).map { word in
+                (word, LayoutMeasure.size(
+                    of: UsoolText(verbatim: word, style: style, weight: weight), width: nil, textSize: textSize
+                ).width)
+            }
+        }
+        let widest = (words(state.transliteration, .bold, .caption) + words(state.english, .regular, .micro))
+            .max { $0.1 < $1.1 } ?? ("", 0)
+        return Pieces(arabicWidth: arabic.width, arabicHeight: arabic.height, widestWord: (widest.0, widest.1))
+    }
+
+    /// The height of the panel worked out from its pieces: a row when the column beside the Arabic is at least as wide
+    /// as its widest word, one column when it is not.
+    private func expectedHeight(
+        of state: PreviewHeartState, panelWidth: CGFloat, textSize: DynamicTypeSize
+    ) -> (height: CGFloat, stacked: Bool, column: CGFloat) {
+        let parts = pieces(of: state, textSize: textSize)
+        let inner = panelWidth - 2 * ArabicPanel.compactPadding.horizontal
+        let room = inner - parts.arabicWidth - ArabicPanel.compactGap
+        let stacked = room < parts.widestWord.width
+        func column(_ width: CGFloat) -> CGFloat {
+            LayoutMeasure.size(
+                of: VStack(alignment: .leading, spacing: ArabicPanel.compactTextGap) {
+                    UsoolText(verbatim: state.transliteration, style: .caption, weight: .bold)
+                    UsoolText(verbatim: state.english, style: .micro, weight: .regular)
+                }, width: width, textSize: textSize
+            ).height
+        }
+        let content: CGFloat
+        if stacked {
+            let arabic = LayoutMeasure.size(of: ArabicText(state.arabic, style: .s), width: inner, textSize: textSize)
+            content = arabic.height + ArabicPanel.stackedGap + column(inner)
+        } else {
+            content = max(parts.arabicHeight, column(room))
+        }
+        return (content + 2 * ArabicPanel.compactPadding.vertical, stacked, room)
+    }
+
+    @Test("G2-61 the longest Arabic at xLarge, xxLarge, xxxLarge on 375 pt: a row only where the column fits its words")
+    func columnFitsItsWidestWord() throws {
+        let state = Samples.longestArabicState
+        // The card on a 375 pt phone, 20 pt from each side, with the standard card's padding.
+        let padding = CardMetrics.padding(.standard, compact: false)
+        let panelWidth = 375 - 2 * 20 - padding.leading - padding.trailing
+        var stackedSizes: [DynamicTypeSize] = []
+        for size in [DynamicTypeSize.xLarge, .xxLarge, .xxxLarge] {
+            let expected = expectedHeight(of: state, panelWidth: panelWidth, textSize: size)
+            let measured = LayoutMeasure.size(of: panel(state), width: panelWidth, textSize: size)
+            let shape = expected.stacked ? "a column" : "a row"
+            #expect(
+                abs(measured.height - expected.height) < 1,
+                "\(size): the panel is \(measured.height) pt tall, \(shape) is \(expected.height)"
+            )
+            let ink = try inks(try render(panel(state).frame(width: panelWidth), size: size))
+            if expected.stacked {
+                stackedSizes.append(size)
+                #expect(ink.text.minY >= ink.arabic.maxY - 1, "\(size): the text goes under the Arabic")
+            } else {
+                #expect(ink.text.minY < ink.arabic.maxY, "\(size): the text is beside the Arabic")
+                let widest = pieces(of: state, textSize: size).widestWord
+                #expect(expected.column >= widest.width, "\(size): \(widest.word) needs \(widest.width) pt")
+            }
+        }
+        // Positive control: on this phone the row really is too narrow at some of these sizes, so the check has
+        // something to catch (without the fix the panel stays a row there and its text breaks inside a word).
+        #expect(stackedSizes.contains(.xxLarge) && stackedSizes.contains(.xxxLarge), "\(stackedSizes)")
+    }
+
+    @Test("G2-61 the Arabic is given a higher sort priority than anything else in the panel, so it is read first")
+    func arabicIsReadFirst() {
+        for visible in [true, false] {
+            let priorities = ViewReflection.attachments(in: panel(Samples.longestArabicState, visible: visible))
+                .compactMap(\.sortPriority)
+            #expect(priorities == [ArabicPanel.arabicSortPriority], "visible \(visible): \(priorities)")
+        }
+        #expect(ArabicPanel.arabicSortPriority > 0)
+        // The stacked panel reads in order already and sets none.
+        #expect(ViewReflection.attachments(in: panel(compact: false)).compactMap(\.sortPriority).isEmpty)
+    }
+
+    @Test("G2-61 a short Arabic at the same sizes stays a row, so the rule does not stack everything")
+    func shortArabicStaysARow() throws {
+        let padding = CardMetrics.padding(.standard, compact: false)
+        let panelWidth = 375 - 2 * 20 - padding.leading - padding.trailing
+        let expected = expectedHeight(of: Samples.firstState, panelWidth: panelWidth, textSize: .xxxLarge)
+        #expect(!expected.stacked)
+        let ink = try inks(try render(panel(Samples.firstState).frame(width: panelWidth), size: .xxxLarge))
+        #expect(ink.text.minY < ink.arabic.maxY)
     }
 }

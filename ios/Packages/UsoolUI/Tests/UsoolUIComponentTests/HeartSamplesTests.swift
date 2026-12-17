@@ -133,21 +133,40 @@ struct HeartSamplesTests {
         }
     }
 
-    @Test("G2-43 the longest-Arabic sample is the state with the most Arabic scalars, and no other state has more")
+    /// True when `chosen` is the state a "longest, the first wins a tie" pick lands on: every state before it has
+    /// strictly fewer scalars, every state after it has as many or fewer.
+    private static func isFirstLongest(_ counts: [Int], chosen: Int) -> Bool {
+        counts.indices.allSatisfy { index in
+            if index < chosen { counts[index] < counts[chosen] }
+            else if index > chosen { counts[index] <= counts[chosen] }
+            else { true }
+        }
+    }
+
+    @Test("G2-43 the longest-Arabic sample is the state with the most Arabic scalars, and the first of any tie")
     func longestArabicStateIsTheLongest() throws {
         let states = try Self.states()
         let counts = states.map { $0["ar"]?.count ?? 0 }
         let sample = PreviewSamples.longestArabicState
-        #expect(Self.scalars(sample.arabic).count == counts.max())
-        #expect(counts.filter { $0 == counts.max() }.count >= 1)
+        // The sample is the first state whose Arabic it has, and every other state has fewer scalars, a tie going
+        // to the first.
+        let chosen = try #require(states.firstIndex { same(sample.arabic, $0["ar"]) })
+        #expect(Self.scalars(sample.arabic).count == counts[chosen])
+        #expect(Self.isFirstLongest(counts, chosen: chosen), "counts \(counts), sample is state \(chosen)")
         // Whole entry: the other five fields are the same state's, not another's.
-        let source = try #require(states.first { same(sample.arabic, $0["ar"]) })
+        let source = states[chosen]
         #expect(same(sample.when, source["when"]) && same(sample.response, source["title"]))
         #expect(same(sample.explanation, source["text"]) && same(sample.transliteration, source["translit"]))
         #expect(same(sample.english, source["en"]))
-        // Positive control: the second state's Arabic is shorter or equal, and the comparison sees a difference.
-        #expect(Self.scalars(PreviewSamples.firstState.arabic).count != 0)
-        #expect(!same(PreviewSamples.firstState.arabic + "\u{200B}", source["ar"]))
+    }
+
+    @Test("G2-43 controls: the longest-state check fails for a shorter state and for the later state of a tie")
+    func longestStateCheckCanFail() {
+        #expect(Self.isFirstLongest([3, 6, 5], chosen: 1))
+        #expect(!Self.isFirstLongest([3, 6, 5], chosen: 2), "a shorter state is not the longest")
+        #expect(!Self.isFirstLongest([3, 6, 5], chosen: 0))
+        #expect(Self.isFirstLongest([3, 6, 6], chosen: 1), "the first of a tie is the longest")
+        #expect(!Self.isFirstLongest([3, 6, 6], chosen: 2), "the later state of a tie is not the pick")
     }
 
     @Test("G2-14 the content gives a state no source line, so the samples have none")
@@ -197,10 +216,12 @@ struct HeartSamplesTests {
 
     /// Every block in which an Arabic letter, mark or ligature can be written: the Arabic block (U+0600 to U+06FF, with
     /// the ligature U+FDFA after the name of the Prophet inside the presentation forms), the supplement (U+0750 to
-    /// U+077F), the extended-A block (U+08A0 to U+08FF) and the presentation forms A and B (U+FB50 to U+FDFF and
-    /// U+FE70 to U+FEFF).
+    /// U+077F), extended-B and extended-A, which are next to each other (U+0870 to U+089F and U+08A0 to U+08FF, listed
+    /// as one range), the presentation forms A and B (U+FB50 to U+FDFF and U+FE70 to U+FEFF), Rumi numeral symbols
+    /// (U+10E60 to U+10E7F), extended-C (U+10EC0 to U+10EFF) and the mathematical Arabic letters (U+1EE00 to U+1EEFF).
     private static let arabicRanges: [ClosedRange<UInt32>] = [
-        0x0600...0x06FF, 0x0750...0x077F, 0x08A0...0x08FF, 0xFB50...0xFDFF, 0xFE70...0xFEFF,
+        0x0600...0x06FF, 0x0750...0x077F, 0x0870...0x08FF, 0xFB50...0xFDFF, 0xFE70...0xFEFF,
+        0x10E60...0x10E7F, 0x10EC0...0x10EFF, 0x1EE00...0x1EEFF,
     ]
 
     private static func isArabic(_ scalar: Unicode.Scalar) -> Bool {
@@ -213,7 +234,9 @@ struct HeartSamplesTests {
             #expect(Self.isArabic(Unicode.Scalar(range.lowerBound)!), "start of \(range)")
             #expect(Self.isArabic(Unicode.Scalar(range.upperBound)!), "end of \(range)")
             #expect(!Self.isArabic(Unicode.Scalar(range.lowerBound - 1)!), "just before \(range)")
+            #expect(!Self.isArabic(Unicode.Scalar(range.upperBound + 1)!), "just after \(range)")
         }
+        #expect(Self.arabicRanges.count == 8)
         #expect(Self.isArabic("\u{FDFA}"))
         #expect(Self.isArabic("\u{FB50}") && Self.isArabic("\u{FE70}") && Self.isArabic("\u{0750}"))
         #expect(Self.isArabic("\u{08A0}") && Self.isArabic("\u{FEFF}") && Self.isArabic("\u{FDFF}"))

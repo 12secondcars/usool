@@ -11,12 +11,15 @@ enum SnapshotDevice: String, CaseIterable {
 
 enum SnapshotTextSize: String, CaseIterable {
     case standard = "_default"
+    /// The largest of the standard sizes, where a duʿaʾ row beside its Arabic is at its tightest (G2-61).
+    case xxxLarge = "_xxxl"
     case ax3 = "_ax3"
     case ax5 = "_ax5"
 
     var dynamicType: DynamicTypeSize {
         switch self {
         case .standard: .large
+        case .xxxLarge: .xxxLarge
         case .ax3: .accessibility3
         case .ax5: .accessibility5
         }

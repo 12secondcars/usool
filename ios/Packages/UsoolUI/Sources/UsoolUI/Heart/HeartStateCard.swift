@@ -96,6 +96,9 @@ struct HeartStateHeaderContent: View {
             UsoolText(verbatim: response, style: .titleS)
         }
         .frame(maxWidth: .infinity, minHeight: Self.minimumHeight, alignment: .leading)
+        // A frame with only a minimum height can be given more than it needs by a stack that is short of room for its
+        // siblings, and then it is not the height its text needs; this keeps the header at the height it asks for.
+        .fixedSize(horizontal: false, vertical: true)
         .contentShape(Rectangle())
     }
 }
