@@ -191,7 +191,7 @@ If Josh chooses option (ii) in B4, §4.1 and §4.3 also gain the two new tokens.
   - Glyphs sit about 2 pt high (B1).
   - The imam tag differs from its frame (B4), and the Home and Tour tag radius differs too (B9).
 - **Owed before the merge.**
-  - `make test-ui` on the branch head. `not-fixed.md` says it has not passed there.
+  - `make test-ui` on the branch head. **Result (G2-56, 16 Dec 2026):** it fails in `CatalogAuditTests`, and it fails the same way on the phase head `9079998` before this branch: eight catalog pages are missing from the audit's list, and the `UsoolText` page has sections off screen and times out. One finding appears only on the branch run (Dynamic Type "partially unsupported" on the caption sample), possibly hidden at the base by the time-out. The orchestrator merged with every other check green (418 component tests, all 37 UsoolFeatures tests including the performance test, `make lint`) and gave the audit to `test-runner` as G2-22 on the merged head, where that finding is triaged first.
   - UsoolUI `make snapshots` (417 tests) and `make lint` passed at `5db6987` (code-reviewer, 15 Dec 2026). Owed: one UsoolFeatures run with every test green. `LessonOpenPerformanceTests.opensUnderBudget` failed once at a machine load of about 350 (0.578 s against 0.3 s) and passed alone (0.233 s).
   - `compose.py` (evidence tooling only, never in the app or CI) uses Pillow. This ADR is its dependency line: Pillow, pinned in the folder's README to the version that built the images, run through `uv run --with pillow==<version>`. The file passes the `tools/` ruff and mypy settings before the merge.
   - docs/11 rows for `Tag`, `UsoolButton`, `NextLessonButton` and `StepCard` saying what they now draw.
