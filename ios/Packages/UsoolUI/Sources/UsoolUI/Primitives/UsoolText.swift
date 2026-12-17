@@ -30,11 +30,6 @@ public struct UsoolText: View {
     private let italic: Bool
     private let alignment: TextAlignment
     private let lineHeight: LineHeight
-    private let baseTracking: CGFloat
-    /// `ScaledMetric` rounds what it returns to the device pixel (1/3 pt), which would turn -0.22 pt into -0.33 pt.
-    /// So it scales a large reference, and the tracking is multiplied by the exact ratio.
-    @ScaledMetric private var trackingReference: CGFloat
-    private static let trackingReferenceValue: CGFloat = 1000
 
     private init(
         content: Text, style: UsoolFont.Style, weight: UsoolFonts.SansWeight?,
@@ -47,8 +42,6 @@ public struct UsoolText: View {
         self.color = color
         self.italic = italic
         self.alignment = alignment
-        baseTracking = UsoolFont.tracking(style)
-        _trackingReference = ScaledMetric(wrappedValue: Self.trackingReferenceValue, relativeTo: style.relativeTo)
     }
 
     /// Copy that comes from a String Catalog key.
@@ -83,16 +76,10 @@ public struct UsoolText: View {
         )
     }
 
-    private var tracking: CGFloat {
-        baseTracking == 0
-            ? UsoolFont.ligatureFreeTracking
-            : baseTracking * trackingReference / Self.trackingReferenceValue
-    }
-
     @ViewBuilder private var sized: some View {
         let base = content
             .font(UsoolFont.font(style, weight: weight, italic: italic))
-            .tracking(tracking)
+            .usoolTracking(style)
         switch lineHeight {
         case .natural: base
         case .declared: base.usoolLineHeight(style)
