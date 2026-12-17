@@ -20,8 +20,15 @@ struct ConfirmSheetTests {
         )
     }
 
-    private func shortcuts(_ probe: ViewProbe) -> [String] {
-        probe.modifierDescriptions.filter { $0.contains("KeyboardShortcut") }
+    /// The keyboard shortcuts the view carries, as values (not just that some modifier has the word in its name).
+    private func shortcuts(_ view: some View) -> [KeyboardShortcut] {
+        ViewProbe.values(of: KeyboardShortcut.self, in: view)
+    }
+
+    /// Return with no modifiers, which is what `.defaultAction` is (its localisation setting is not part of that).
+    private func isDefaultAction(_ shortcut: KeyboardShortcut) -> Bool {
+        shortcut.key == KeyboardShortcut.defaultAction.key
+            && shortcut.modifiers == KeyboardShortcut.defaultAction.modifiers
     }
 
     // What the real dialog is built from
@@ -35,12 +42,15 @@ struct ConfirmSheetTests {
     }
 
     @Test func cancelIsTheDefaultActionAndTheDestructiveButtonIsNot() {
-        let cancel = ViewProbe(sheet().cancelButton())
-        #expect(!shortcuts(cancel).isEmpty, "\(cancel.modifierDescriptions)")
-        // Positive control: the same probe reports no shortcut on the destructive button, which has none.
-        #expect(shortcuts(ViewProbe(sheet().destructiveButton())).isEmpty)
+        // The default action, and not some other shortcut: Return with no modifiers.
+        #expect(Set(shortcuts(sheet().cancelButton()).map(isDefaultAction)) == [true])
+        // Positive control: the same reader reports no shortcut on the destructive button, which has none.
+        #expect(shortcuts(sheet().destructiveButton()).isEmpty)
         // And the two together carry exactly what the cancel button carries, so the shortcut sits on no other button.
-        #expect(shortcuts(ViewProbe(sheet().actions())).count == shortcuts(cancel).count)
+        #expect(Set(shortcuts(sheet().actions()).map(isDefaultAction)) == [true])
+        // The reader tells the default action from another shortcut.
+        let other = Button {} label: { Text(verbatim: "x") }.keyboardShortcut("d", modifiers: .command)
+        #expect(Set(shortcuts(other).map(isDefaultAction)) == [false])
     }
 
     @Test func theViewModifierPutsTheSheetOnAConfirmationDialog() {

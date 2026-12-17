@@ -25,6 +25,17 @@ struct ViewProbe {
         /// Names of the view types found beneath this attachment (for example a `ProgressView`).
         var containedTypes: Set<String> = []
         var isDisabled = false
+        /// What `.accessibilityValue` sets (the first text of each), and `.accessibilityHint`.
+        var values: [String] = []
+        var hints: [String] = []
+        /// An ancestor hides this attachment's view from VoiceOver (`isHidden` is about this attachment itself).
+        var isHiddenByAncestor = false
+    }
+
+    /// A piece of text and whether VoiceOver can reach it (neither it nor an ancestor hides it).
+    struct TextLeaf: Equatable {
+        let string: String
+        let isHiddenFromVoiceOver: Bool
     }
 
     struct ProbedButton {
@@ -36,6 +47,11 @@ struct ViewProbe {
     private(set) var attachments: [Attachment] = []
     private(set) var buttons: [ProbedButton] = []
     private(set) var texts: [String] = []
+    /// The same texts, in order, with whether VoiceOver can reach each.
+    private(set) var textLeaves: [TextLeaf] = []
+    /// How many `.disabled(...)` modifiers the view attaches, whatever their value (a view that must stay tappable
+    /// attaches none).
+    private(set) var disabledModifierCount = 0
     private(set) var appearActions: [@MainActor () -> Void] = []
     private(set) var transitions: [String] = []
     /// The actions of `.onChange(of:)` on a `String`, called as `(old, new)`.
@@ -84,6 +100,7 @@ struct ViewProbe {
     private struct Context {
         var attachmentIndices: [Int] = []
         var isDisabled = false
+        var isHidden = false
         var depth = 0
     }
 
@@ -130,6 +147,7 @@ struct ViewProbe {
             if let text = value as? Text {
                 let string = ViewProbe.firstString(in: text) ?? ""
                 result.texts.append(string)
+                result.textLeaves.append(TextLeaf(string: string, isHiddenFromVoiceOver: context.isHidden))
                 for index in context.attachmentIndices { result.attachments[index].texts.append(string) }
                 return true
             }
@@ -174,8 +192,10 @@ struct ViewProbe {
             if name == "SwiftUI.AccessibilityAttachmentModifier" {
                 var attachment = ViewProbe.readAttachment(modifier)
                 attachment.isDisabled = context.isDisabled
+                attachment.isHiddenByAncestor = context.isHidden
                 result.attachments.append(attachment)
                 context.attachmentIndices.append(result.attachments.count - 1)
+                if attachment.isHidden == true { context.isHidden = true }
             } else if name == "SwiftUI.AccessibilityContainerModifier" {
                 var attachment = Attachment()
                 attachment.behavior = ViewProbe.typeTrail(of: modifier)
@@ -194,6 +214,7 @@ struct ViewProbe {
                     keyPath == \EnvironmentValues.isEnabled,
                     let transform = transform as? (inout Bool) -> Void
                 else { return }
+                result.disabledModifierCount += 1
                 var enabled = true
                 transform(&enabled)
                 if !enabled { context.isDisabled = true }
@@ -289,8 +310,49 @@ extension ViewProbe {
         if let behavior = unwrap(find("behavior", in: modifier)) {
             attachment.behavior = String(describing: behavior)
         }
+        collectValuesAndHints(modifier, into: &attachment)
         return attachment
     }
+
+    /// `.accessibilityValue` and `.accessibilityHint` live under SwiftUI's own storage types, found by name.
+    private static func collectValuesAndHints(_ node: Any, into attachment: inout Attachment, depth: Int = 0) {
+        guard depth < 12 else { return }
+        let name = String(describing: type(of: node))
+        if name == "AccessibilityValueStorage" { attachment.values += labelTexts(in: node); return }
+        if name.hasPrefix("AccessibilityPropertiesEntry<Array<Text>>") {
+            attachment.hints += labelTexts(in: node)
+            return
+        }
+        for child in Mirror(reflecting: node).children {
+            collectValuesAndHints(child.value, into: &attachment, depth: depth + 1)
+        }
+    }
+
+    /// Every value of `type` in the view's tree, custom views entered through their `body` (modifiers and their
+    /// settings included, so a `KeyboardShortcut` or a `StrokeStyle` can be read). `intoBodies` false stops at the
+    /// first custom view's body, so only the view's own modifiers show.
+    static func values<T>(of type: T.Type, in view: Any, intoBodies: Bool = true) -> [T] {
+        var found: [T] = []
+        collect(view, intoBodies: intoBodies, depth: 0, into: &found)
+        return found
+    }
+
+    private static func collect<T>(_ value: Any, intoBodies: Bool, depth: Int, into found: inout [T]) {
+        guard depth < 80 else { return }
+        // A match ends the branch: an `Optional<T>` would otherwise be counted again through its payload.
+        if let match = value as? T { found.append(match); return }
+        let name = String(reflecting: type(of: value))
+        if value is Text || value is Color || value is Image { return }
+        if let view = value as? any View, !name.hasPrefix("SwiftUI."), let body = Self.bodyOfAny(view) {
+            if intoBodies || depth == 0 { collect(body, intoBodies: intoBodies, depth: depth + 1, into: &found) }
+            return
+        }
+        for child in Mirror(reflecting: value).children where !isStateStorage(child.value) {
+            collect(child.value, intoBodies: intoBodies, depth: depth + 1, into: &found)
+        }
+    }
+
+    private static func bodyOfAny(_ view: some View) -> Any? { body(of: view) }
 
     private static func find(_ label: String, in value: Any) -> Any? {
         Mirror(reflecting: value).children.first { $0.label == label }?.value

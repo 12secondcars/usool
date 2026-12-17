@@ -124,6 +124,56 @@ struct ViewProbeTests {
         #expect(ViewProbe(Text(verbatim: "x")).appliedRedactions.isEmpty)
     }
 
+    // What `ViewReflection` read, absorbed so the kit keeps one reader (G2-44)
+
+    @Test func readsAnAccessibilityValueAndHint() {
+        let probe = ViewProbe(
+            Text(verbatim: "Counter")
+                .accessibilityValue(Text(verbatim: "3 of 5"))
+                .accessibilityHint(Text(verbatim: "Double tap"))
+        )
+        #expect(probe.attachments.contains { $0.values == ["3 of 5"] })
+        #expect(probe.attachments.contains { $0.hints == ["Double tap"] })
+        // Positive control for the negative: nothing is reported when nothing is applied.
+        let bare = ViewProbe(Text(verbatim: "Counter").accessibilityLabel(Text(verbatim: "Counter")))
+        #expect(bare.attachments.allSatisfy { $0.values.isEmpty && $0.hints.isEmpty })
+    }
+
+    @Test func tellsWhetherAnAncestorHidesAnAttachmentAndWhetherATextIsReachable() {
+        let probe = ViewProbe(
+            VStack {
+                Text(verbatim: "Hidden").accessibilityLabel(Text(verbatim: "inner"))
+                Text(verbatim: "Reachable")
+            }
+            .accessibilityHidden(false)
+            .accessibilityElement(children: .contain)
+            .overlay(Text(verbatim: "Beside"))
+        )
+        #expect(probe.textLeaves.allSatisfy { !$0.isHiddenFromVoiceOver })
+        let hiding = ViewProbe(
+            VStack {
+                Text(verbatim: "Gone")
+                Image(systemName: "star").accessibilityLabel(Text(verbatim: "inner"))
+            }
+            .accessibilityHidden(true)
+        )
+        #expect(hiding.textLeaves.contains { $0.string == "Gone" && $0.isHiddenFromVoiceOver })
+        #expect(hiding.attachments.contains { $0.label == "inner" && $0.isHiddenByAncestor })
+        // The hiding attachment itself is not hidden by an ancestor.
+        #expect(hiding.attachments.contains { $0.isHidden == true && !$0.isHiddenByAncestor })
+    }
+
+    @Test func countsDisabledModifiersAndReadsValuesOfAType() {
+        #expect(ViewProbe(Text(verbatim: "x").disabled(true)).disabledModifierCount == 1)
+        #expect(ViewProbe(Text(verbatim: "x")).disabledModifierCount == 0)
+        let shortcut = Button {} label: { Text(verbatim: "x") }.keyboardShortcut(.defaultAction)
+        #expect(!ViewProbe.values(of: KeyboardShortcut.self, in: shortcut).isEmpty)
+        let plain = Button {} label: { Text(verbatim: "x") }
+        #expect(ViewProbe.values(of: KeyboardShortcut.self, in: plain).isEmpty)
+        let stroked = Circle().stroke(Color.red, style: StrokeStyle(lineWidth: 2, lineCap: .butt))
+        #expect(ViewProbe.values(of: StrokeStyle.self, in: stroked).first?.lineCap == .butt)
+    }
+
     @Test func readsTextsLocalisedAndVerbatim() {
         let probe = ViewProbe(VStack { Text(verbatim: "Plain words"); Text("Key words") })
         #expect(probe.texts.contains("Plain words"))
