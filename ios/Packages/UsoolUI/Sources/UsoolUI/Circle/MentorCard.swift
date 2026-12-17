@@ -24,7 +24,9 @@ struct MentorCardLayout<ActionView: View>: View {
                 UsoolText(verbatim: title, style: .headline, color: MentorCardMetrics.titleColor)
                     .accessibilityAddTraits(MentorCard.titleTraits)
                 // The frame's in-card secondary text is 12.5 px (`Circle.dc.html`): `captionS`.
-                UsoolText(verbatim: message, style: .captionS, color: MentorCardMetrics.messageColor)
+                UsoolText(
+                    verbatim: message, style: .captionS, color: MentorCardMetrics.messageColor, lineHeight: .declared
+                )
             }
             action
         }

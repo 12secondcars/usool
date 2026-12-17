@@ -35,7 +35,7 @@ struct ToastLayout<ActionView: View>: View {
     }
 
     private var text: some View {
-        UsoolText(verbatim: message, style: .bodyS, color: ToastMetrics.textColor)
+        UsoolText(verbatim: message, style: .bodyS, color: ToastMetrics.textColor, lineHeight: .declared)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 

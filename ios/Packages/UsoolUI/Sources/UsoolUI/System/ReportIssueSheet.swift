@@ -32,12 +32,13 @@ struct ReportIssueLayout<Field: View, Actions: View>: View {
                 )
             }
             UsoolText(
-                verbatim: String(localized: copy.message), style: .bodyS, color: ReportIssueSheetMetrics.messageColor
+                verbatim: String(localized: copy.message), style: .bodyS, color: ReportIssueSheetMetrics.messageColor,
+                lineHeight: .declared
             )
             field
             UsoolText(
                 verbatim: String(localized: copy.privacyNote), style: .captionS,
-                color: ReportIssueSheetMetrics.noteColor
+                color: ReportIssueSheetMetrics.noteColor, lineHeight: .declared
             )
             VStack(spacing: ReportIssueSheetMetrics.actionSpacing) {
                 actions

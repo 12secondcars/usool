@@ -39,7 +39,10 @@ struct EmptyStateLayout<ActionsView: View>: View {
                 .accessibilityHidden(EmptyState.iconIsDecorative)
             UsoolText(verbatim: title, style: .headline, color: EmptyStateMetrics.titleColor, alignment: .center)
                 .accessibilityAddTraits(EmptyState.titleTraits)
-            UsoolText(verbatim: message, style: .bodyS, color: EmptyStateMetrics.messageColor, alignment: .center)
+            UsoolText(
+                verbatim: message, style: .bodyS, color: EmptyStateMetrics.messageColor, alignment: .center,
+                lineHeight: .declared
+            )
             actions
                 .padding(.top, EmptyStateMetrics.actionSpacing)
         }

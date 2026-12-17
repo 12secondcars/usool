@@ -40,7 +40,7 @@ struct ErrorInlineLayout<RetryView: View>: View {
             if let title {
                 UsoolText(verbatim: title, style: .bodyS, weight: .bold, color: ErrorInlineMetrics.textColor)
             }
-            UsoolText(verbatim: message, style: .bodyS, color: ErrorInlineMetrics.textColor)
+            UsoolText(verbatim: message, style: .bodyS, color: ErrorInlineMetrics.textColor, lineHeight: .declared)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
