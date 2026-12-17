@@ -15,11 +15,11 @@ import Foundation
 ///     release                  <this build's bundle id>@<version>[+<digits, up to 10>]
 ///     dist                     digits, up to 10
 ///     environment              production | staging | development | testflight | debug
-///     sdk.name / sdk.version   sentry.cocoa / version
+///     sdk.name / sdk.version   sentry.cocoa / `sdkVersion` (the pinned one, 9.37.0)
 ///     message                  one of the two fixed diagnostic messages
 ///     tags                     the diagnostic's own keys, each with its closed values or an integer
 ///     exception.type           identifier, up to 100 (digit runs up to 4); else "Unknown"
-///     exception.mechanismType  identifier without digits, up to 40
+///     exception.mechanismType  one of `mechanismTypes` (the SDK's own constants)
 ///     mechanism.handled/synthetic  a flag each (one bit, no text)
 ///     frame.inApp              a flag
 ///     frame.instructionAddress 0x + 1 to 16 lower-case hex digits (a frame without one is dropped)
@@ -66,7 +66,7 @@ enum CrashScrubber {
     static let contextShapes: [String: [String: CrashContextShape]] = [
         "os": [
             "name": .text(.oneOf(["iOS", "iPadOS"])),
-            "version": .text(.version),
+            "version": .text(.osVersion),
             "build": .text(.osBuild),
         ],
         "device": [
@@ -89,6 +89,16 @@ enum CrashScrubber {
         ],
     ]
 
+    /// The one Sentry Cocoa version this app pins (Package.resolved when the SDK is added). Raise it with the pin.
+    static let sdkVersion = "9.37.0"
+
+    /// The mechanism types of Sentry Cocoa's crash converter. TODO(verify): read from `SentryCrashReportConverter`
+    /// (and the watchdog and app-hang reporters; no app-hang type is listed yet) when the live reporter is built.
+    /// This list is what a 9.19.1 framework binary holds. A missing one only costs the type; it never leaks.
+    static let mechanismTypes: Set<String> = [
+        "mach", "signal", "NSException", "cpp_exception", "user", "generic", "watchdog_termination",
+    ]
+
     private static let eventID = CrashTextShape.lowerHex(length: 32)
     private static let level = CrashTextShape.oneOf(["fatal", "error", "warning", "info", "debug"])
     private static let platform = CrashTextShape.oneOf(["cocoa"])
@@ -98,7 +108,7 @@ enum CrashScrubber {
     ])
     private static let sdkName = CrashTextShape.oneOf(["sentry.cocoa"])
     private static let exceptionType = CrashTextShape.identifier(maxLength: 100, allowDigits: true)
-    private static let mechanismType = CrashTextShape.identifier(maxLength: 40, allowDigits: false)
+    private static let mechanismType = CrashTextShape.oneOf(mechanismTypes)
     private static let imageType = CrashTextShape.oneOf(["macho"])
     private static let validDates = 1_500_000_000.0...4_102_444_800.0
 
@@ -113,7 +123,7 @@ enum CrashScrubber {
         clean.release = keep(event.release, .release(bundleID: build.bundleID))
         clean.dist = keep(event.dist, dist)
         clean.environment = keep(event.environment, environment)
-        if let sdk = event.sdk, let name = keep(sdk.name, sdkName), let version = keep(sdk.version, .version) {
+        if let sdk = event.sdk, let name = keep(sdk.name, sdkName), let version = keep(sdk.version, .oneOf([sdkVersion])) {
             clean.sdk = CrashEvent.SDKInfo(name: name, version: version)
         }
         clean.exceptions = event.exceptions.map(scrub(exception:))

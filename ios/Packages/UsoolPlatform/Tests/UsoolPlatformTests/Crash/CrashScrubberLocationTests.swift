@@ -44,13 +44,17 @@ struct CrashScrubberLocationTests {
     func legitimateNumbersStay() {
         for text in ["9.37.0", "1.0.0", "26.1", "26"] {
             var event = CrashEvent()
-            event.contexts = ["os": ["version": .string(text)], "app": ["app_version": .string(text)]]
-            event.sdk = CrashEvent.SDKInfo(name: "sentry.cocoa", version: text)
-            let scrubbed = CrashScrubber.scrub(event, build: .test)
-            #expect(scrubbed.contexts["os"]?["version"] == .string(text), "dropped: \(text)")
-            #expect(scrubbed.contexts["app"]?["app_version"] == .string(text), "dropped: \(text)")
-            #expect(scrubbed.sdk?.version == text, "dropped: \(text)")
+            event.contexts = ["app": ["app_version": .string(text)]]
+            #expect(CrashScrubber.scrub(event, build: .test).contexts["app"]?["app_version"] == .string(text), "\(text)")
         }
+        for text in ["26", "26.1", "26.1.1", "29.9", "39.0.1"] {
+            var event = CrashEvent()
+            event.contexts = ["os": ["version": .string(text)]]
+            #expect(CrashScrubber.scrub(event, build: .test).contexts["os"]?["version"] == .string(text), "\(text)")
+        }
+        var sdk = CrashEvent()
+        sdk.sdk = CrashEvent.SDKInfo(name: "sentry.cocoa", version: CrashScrubber.sdkVersion)
+        #expect(CrashScrubber.scrub(sdk, build: .test).sdk?.version == "9.37.0")
         let times = [
             ("2026-11-30T00:50:00Z", "2026-11-30T00:50:00Z"),
             ("2026-11-30T00:50:00.123Z", "2026-11-30T00:50:00Z"),
@@ -171,5 +175,56 @@ struct CrashScrubberLocationTests {
         var older = CrashEvent()
         older.release = "app.usool.ios@0.0.9+3"
         #expect(CrashScrubber.scrub(older, build: .test).release == "app.usool.ios@0.0.9+3")
+    }
+
+    @Test("os.version is iOS 26 or later with at most two more parts; anything else is dropped")
+    func osVersionShape() {
+        for bad in [
+            "25.6", "9.37.0", "1.0.0", "40", "26.100", "26.1.1.1", "26.", "026", "43.653", "43.65.79.38", "26.1 ",
+            "26-1", "\u{662}\u{666}.\u{661}",
+        ] {
+            var event = CrashEvent()
+            event.contexts = ["os": ["version": .string(bad)]]
+            #expect(CrashScrubber.scrub(event, build: .test).contexts["os"]?["version"] == nil, "kept \(bad)")
+        }
+    }
+
+    @Test("os.build is 23 to 29, a letter, up to five digits and an optional lower-case letter")
+    func osBuildShape() {
+        for good in ["23B85", "23A5287g", "24A335", "29Z99999z"] {
+            var event = CrashEvent()
+            event.contexts = ["os": ["build": .string(good)]]
+            #expect(CrashScrubber.scrub(event, build: .test).contexts["os"]?["build"] == .string(good), "\(good)")
+        }
+        for bad in ["22B85", "30A1", "2B85", "23B", "23B123456", "23b85", "23B85 x", "23B85\n"] {
+            var event = CrashEvent()
+            event.contexts = ["os": ["build": .string(bad)]]
+            #expect(CrashScrubber.scrub(event, build: .test).contexts["os"]?["build"] == nil, "kept \(bad)")
+        }
+    }
+
+    @Test("The SDK version is the pinned one and no other")
+    func sdkVersionIsPinned() {
+        #expect(CrashScrubber.sdkVersion == "9.37.0")
+        for other in ["9.37.1", "9.36.0", "10.0.0", "26.1", "9.37", "9.37.0.0", "1.0.0"] {
+            var event = CrashEvent()
+            event.sdk = CrashEvent.SDKInfo(name: "sentry.cocoa", version: other)
+            #expect(CrashScrubber.scrub(event, build: .test).sdk == nil, "kept \(other)")
+        }
+    }
+
+    @Test("The mechanism type is one of the SDK's own constants; any other word is dropped")
+    func mechanismTypeIsClosed() {
+        for good in CrashScrubber.mechanismTypes {
+            var event = CrashEvent()
+            event.exceptions = [CrashEvent.Exception(type: "E", value: nil, mechanismType: good, frames: [])]
+            #expect(CrashScrubber.scrub(event, build: .test).exceptions.first?.mechanismType == good, "\(good)")
+        }
+        #expect(Set(CrashScrubber.mechanismTypes).isSuperset(of: ["mach", "signal", "NSException", "cpp_exception"]))
+        for bad in ["Mach", "machx", "PlantedWord", "wept", "mach ", "lat", "user_reported_note", ""] {
+            var event = CrashEvent()
+            event.exceptions = [CrashEvent.Exception(type: "E", value: nil, mechanismType: bad, frames: [])]
+            #expect(CrashScrubber.scrub(event, build: .test).exceptions.first?.mechanismType == nil, "kept \(bad)")
+        }
     }
 }
