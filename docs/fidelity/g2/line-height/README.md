@@ -11,8 +11,18 @@
 To rebuild the three images, from the repository root:
 
 ```
-cd tools && uv run --quiet --with pillow python ../docs/fidelity/g2/line-height/compose.py
+cd tools && uv run --quiet --with pillow==13.0.0 python ../docs/fidelity/g2/line-height/compose.py
 ```
 
-It needs `uv` and network or a cached `pillow`, and the revisions it names (`1fccdb4`, `639df52`, `4d3d67d`) in the
+It needs `uv` and network or a cached `pillow==13.0.0` (the version the images were built with; the three PNGs
+rebuild byte-identical with it), and the revisions it names (`1fccdb4`, `639df52`, `4d3d67d`) in the
 local git history. It writes only the three PNGs above.
+
+It passes the `tools/` ruff and mypy settings. From `tools/`:
+
+```
+uv run ruff check ../docs/fidelity/g2/line-height/compose.py
+uv run --with pillow==13.0.0 python -m mypy --strict ../docs/fidelity/g2/line-height/compose.py
+```
+
+(Pillow is not a dependency of `tools/`, so mypy needs it added with `--with`.)

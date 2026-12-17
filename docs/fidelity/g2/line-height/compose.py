@@ -81,13 +81,13 @@ def compose(spec: Spec) -> Image.Image:
     caption_font = ImageFont.truetype(FONT, 14)
     title_font = ImageFont.truetype(FONT_BOLD, 17)
     footer_font = ImageFont.truetype(FONT, 13)
-    laid_rows = []
-    for row in spec.rows:
-        panels = []
-        for panel in row:
+    laid_rows: list[list[tuple[Panel, Image.Image]]] = []
+    for spec_row in spec.rows:
+        panels: list[tuple[Panel, Image.Image]] = []
+        for panel in spec_row:
             image = panel.load()
             size = (round(image.width * spec.scale), round(image.height * spec.scale))
-            panels.append((panel, image.resize(size, Image.LANCZOS)))
+            panels.append((panel, image.resize(size, Image.Resampling.LANCZOS)))
         laid_rows.append(panels)
     width = max(
         2 * margin + sum(p[1].width for p in row) + gap * (len(row) - 1) for row in laid_rows
@@ -96,12 +96,12 @@ def compose(spec: Spec) -> Image.Image:
     draw = ImageDraw.Draw(probe)
     footer_lines = wrap(spec.footer, footer_font, width - 2 * margin)
     y = margin + 24
-    placements = []
+    placements: list[tuple[int, int, list[str], Image.Image]] = []
     for row in laid_rows:
         captions = [wrap(p.caption, caption_font, scaled.width) for p, scaled in row]
         caption_height = max(len(c) for c in captions) * 18 + 8
         x = margin
-        for (panel, scaled), lines in zip(row, captions):
+        for (_, scaled), lines in zip(row, captions, strict=True):
             placements.append((x, y, lines, scaled))
             x += scaled.width + gap
         y += caption_height + max(scaled.height for _, scaled in row) + gap
@@ -128,22 +128,45 @@ STEP = "StepCardTests"
 IMAGES = [
     Spec(
         name="StepCardTests.png",
-        title="StepCardTests: G2-37 branch (639df52) and after (G2-42, unchanged by G2-47 and G2-53). All six at one scale",
+        title=(
+            "StepCardTests: G2-37 branch (639df52) and after (G2-42, unchanged by G2-47 and G2-53). All six at one "
+            "scale"
+        ),
         scale=0.3,
         rows=[
             [
-                Panel("Before (639df52) stepcard_variants_default.png", "639df52", snap(STEP, "stepcard_variants_default")),
-                Panel("After: identical, pixel for pixel. Default size is unchanged by G2-42", NOW, snap(STEP, "stepcard_variants_default")),
-                Panel("Before (639df52) stepcard_variants_ax3.png: badge, title and tag in one row", "639df52", snap(STEP, "stepcard_variants_ax3")),
-                Panel("After: step card stacking. Badge, then title and count, then the tag", NOW, snap(STEP, "stepcard_variants_ax3")),
-                Panel("Before (639df52) stepcard_long_ax5_se.png: words break mid-word (ste/p, wit/h, lon/ger)", "639df52", snap(STEP, "stepcard_long_ax5_se")),
-                Panel("After: stacked; every word whole, and the card is shorter", NOW, snap(STEP, "stepcard_long_ax5_se")),
+                Panel(
+                    "Before (639df52) stepcard_variants_default.png",
+                    "639df52", snap(STEP, "stepcard_variants_default"),
+                ),
+                Panel(
+                    "After: identical, pixel for pixel. Default size is unchanged by G2-42",
+                    NOW, snap(STEP, "stepcard_variants_default"),
+                ),
+                Panel(
+                    "Before (639df52) stepcard_variants_ax3.png: badge, title and tag in one row",
+                    "639df52", snap(STEP, "stepcard_variants_ax3"),
+                ),
+                Panel(
+                    "After: step card stacking. Badge, then title and count, then the tag",
+                    NOW, snap(STEP, "stepcard_variants_ax3"),
+                ),
+                Panel(
+                    "Before (639df52) stepcard_long_ax5_se.png: words break mid-word (ste/p, wit/h, lon/ger)",
+                    "639df52", snap(STEP, "stepcard_long_ax5_se"),
+                ),
+                Panel(
+                    "After: stacked; every word whole, and the card is shorter",
+                    NOW, snap(STEP, "stepcard_long_ax5_se"),
+                ),
             ]
         ],
         footer=(
-            "Against 1fccdb4 the default image also differs by line height and tag padding (G2-26b and the G0 fixes, see the "
+            "Against 1fccdb4 the default image also differs by line height and tag padding (G2-26b and the G0 fixes, "
+            "see the "
             "G2-37 evidence); G2-42 adds only the stacking at accessibility sizes. The widest real step title word, "
-            "\"congregation\" (lesson 6.2, compact card), fits at AX5 on 375 pt with 3.0 pt to spare (not-fixed.md); no real "
+            "\"congregation\" (lesson 6.2, compact card), fits at AX5 on 375 pt with 3.0 pt to spare (not-fixed.md); "
+            "no real "
             "word is wider than the card. StepCardTests measures every word of every title the cards draw."
         ),
     ),
@@ -153,14 +176,23 @@ IMAGES = [
         scale=0.45,
         rows=[
             [
-                Panel("Before (1fccdb4) imam_hanafi_default.png", "1fccdb4", snap("ImamCardTests", "imam_hanafi_default")),
-                Panel("After: line height, tag padding and the imam tag size", NOW, snap("ImamCardTests", "imam_hanafi_default")),
+                Panel(
+                    "Before (1fccdb4) imam_hanafi_default.png",
+                    "1fccdb4", snap("ImamCardTests", "imam_hanafi_default"),
+                ),
+                Panel(
+                    "After: line height, tag padding and the imam tag size",
+                    NOW, snap("ImamCardTests", "imam_hanafi_default"),
+                ),
             ]
         ],
         footer=(
-            "The imam tag's side padding is 10 before and after (the tag padding change, sides 10 to 8, and the imam size, "
-            "sides back to 10, cancel), so its width is unchanged. Only its height (23.33 pt against 25.00 pt in the frame, "
-            "Schools.dc.html:45) and its radius (8 against 9) differ from the frame; those stay open (Josh decides the tokens)."
+            "The imam tag's side padding is 10 before and after (the tag padding change, sides 10 to 8, and the imam "
+            "size, "
+            "sides back to 10, cancel), so its width is unchanged. Only its height (23.33 pt against 25.00 pt in the "
+            "frame, "
+            "Schools.dc.html:45) and its radius (8 against 9) differ from the frame; those stay open (Josh decides the "
+            "tokens)."
         ),
     ),
     Spec(
@@ -169,18 +201,37 @@ IMAGES = [
         scale=0.45,
         rows=[
             [
-                Panel("Before (1fccdb4) reflectcard_locked_ax3.png", "1fccdb4", snap("ReflectCardTests", "reflectcard_locked_ax3")),
-                Panel("After: reflectcard_locked_ax3.png. Causes visible: line height, button shape and padding at accessibility sizes", NOW, snap("ReflectCardTests", "reflectcard_locked_ax3")),
+                Panel(
+                    "Before (1fccdb4) reflectcard_locked_ax3.png",
+                    "1fccdb4", snap("ReflectCardTests", "reflectcard_locked_ax3"),
+                ),
+                Panel(
+                    "After: reflectcard_locked_ax3.png. Causes visible: line height, button shape and padding at "
+                    "accessibility sizes",
+                    NOW, snap("ReflectCardTests", "reflectcard_locked_ax3"),
+                ),
             ],
             [
-                Panel("Before (4d3d67d) reflectcard_filled_default.png: ImageRenderer cannot draw the hosted TextField, so the field is its yellow 'unavailable' block (the empty baseline was byte-identical)", "4d3d67d", snap("ReflectCardTests", "reflectcard_filled_default")),
-                Panel("After (G2-53) reflectcard_empty_default.png: the field's static face shows the placeholder", NOW, snap("ReflectCardTests", "reflectcard_empty_default")),
-                Panel("After (G2-53) reflectcard_filled_default.png: the same face shows the note", NOW, snap("ReflectCardTests", "reflectcard_filled_default")),
+                Panel(
+                    "Before (4d3d67d) reflectcard_filled_default.png: ImageRenderer cannot draw the hosted TextField, "
+                    "so the field is its yellow 'unavailable' block (the empty baseline was byte-identical)",
+                    "4d3d67d", snap("ReflectCardTests", "reflectcard_filled_default"),
+                ),
+                Panel(
+                    "After (G2-53) reflectcard_empty_default.png: the field's static face shows the placeholder",
+                    NOW, snap("ReflectCardTests", "reflectcard_empty_default"),
+                ),
+                Panel(
+                    "After (G2-53) reflectcard_filled_default.png: the same face shows the note",
+                    NOW, snap("ReflectCardTests", "reflectcard_filled_default"),
+                ),
             ],
         ],
         footer=(
-            "The static face shares the real field's font, padding, line limits and minimum height (ReflectNoteMetrics), and "
-            "ReflectCardTests compares its height with the real field's. The real field's placeholder colour is the system's; "
+            "The static face shares the real field's font, padding, line limits and minimum height "
+            "(ReflectNoteMetrics), and "
+            "ReflectCardTests compares its height with the real field's. The real field's placeholder colour is the "
+            "system's; "
             "the face uses Text.muted."
         ),
     ),
