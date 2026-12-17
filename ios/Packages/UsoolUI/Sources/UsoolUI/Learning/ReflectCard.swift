@@ -57,7 +57,10 @@ public struct ReflectCard: View {
                     ReflectNoteStaticField(text: text.wrappedValue)
                 } else {
                     TextField(
-                        text: text, axis: .vertical,
+                        text: text,
+                        prompt: Text("Write a note for yourself", bundle: .module)
+                            .foregroundStyle(ReflectNoteMetrics.placeholder),
+                        axis: .vertical,
                         label: { Text("Write a note for yourself", bundle: .module) }
                     )
                     .font(ReflectNoteMetrics.font)
@@ -100,6 +103,8 @@ enum ReflectNoteMetrics {
     static var minimumHeight: CGFloat { 44 }
     static var padding: CGFloat { UsoolSpace.scale[6] }
     static var font: Font { UsoolFont.font(.bodyS) }
+    /// The placeholder colour of both: the system's grey is about 1.7:1 on the box, `Text.muted` about 6.5:1.
+    static var placeholder: Color { UsoolColor.Text.muted }
 }
 
 extension View {
@@ -112,8 +117,8 @@ extension View {
 
 extension EnvironmentValues {
     /// Draws the note field as plain text. A `TextField` is hosted by UIKit, which `ImageRenderer` cannot draw (it
-    /// paints a yellow "unavailable" block, the same for every text), so snapshots turn this on, as `TextAreaFace`
-    /// does for `TextArea`. Off in the app.
+    /// paints a yellow "unavailable" block, the same for every text), so snapshots turn this on, for the same reason
+    /// as `TextAreaFace` does for `TextArea`. Off in the app.
     @Entry var reflectNoteIsDrawnStatically = false
 }
 
@@ -129,7 +134,7 @@ private struct ReflectNoteStaticField: View {
                 .font(ReflectNoteMetrics.font).hidden()
             Group {
                 if text.isEmpty {
-                    Text("Write a note for yourself", bundle: .module).foregroundStyle(UsoolColor.Text.muted)
+                    Text("Write a note for yourself", bundle: .module).foregroundStyle(ReflectNoteMetrics.placeholder)
                 } else {
                     Text(verbatim: text).foregroundStyle(UsoolColor.Text.body)
                 }

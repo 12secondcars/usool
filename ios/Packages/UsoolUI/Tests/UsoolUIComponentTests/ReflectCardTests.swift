@@ -72,6 +72,14 @@ struct ReflectCardTests {
         }
     }
 
+    // The placeholder of the real field and of the stand-in are the same colour, Text.muted, and it is readable on the
+    // box. The prompt style of a hosted TextField cannot be read from the view tree, so the real field takes its
+    // prompt from `ReflectNoteMetrics.placeholder`, the constant the stand-in draws with, and this test pins that.
+    @Test func thePlaceholderIsTextMutedAndReadableOnTheBox() {
+        #expect(ReflectNoteMetrics.placeholder == UsoolColor.Text.muted)
+        #expect(Contrast.ratio(ReflectNoteMetrics.placeholder, UsoolColor.Surface.card) >= 4.5)
+    }
+
     @Test func lockedAtDefaultAndAX3() {
         let view = ReflectCard(prompt: prompt, note: .constant("Secret note text"), isLocked: true, onUnlock: {})
         assertSnapshot(of: view.padding(20), name: "reflectcard_locked")
