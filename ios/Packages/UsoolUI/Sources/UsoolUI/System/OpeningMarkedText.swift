@@ -23,22 +23,12 @@ struct OpeningMarkedText: View {
     let face: OpeningFace
     let color: Color
     let alignment: TextAlignment
-    @ScaledMetric private var tracking: CGFloat
 
     init(_ source: String, face: OpeningFace, color: Color, alignment: TextAlignment) {
         self.source = source
         self.face = face
         self.color = color
         self.alignment = alignment
-        switch face {
-        case .dedication:
-            _tracking = ScaledMetric(
-                wrappedValue: UsoolFont.OpeningDedication.trackingEm * UsoolFont.OpeningDedication.size,
-                relativeTo: UsoolFont.OpeningDedication.relativeTo
-            )
-        case let .label(style, _, _):
-            _tracking = ScaledMetric(wrappedValue: UsoolFont.tracking(style), relativeTo: style.relativeTo)
-        }
     }
 
     var attributed: AttributedString {
@@ -59,12 +49,16 @@ struct OpeningMarkedText: View {
             .accessibilityLabel(Text(verbatim: InlineMarkup.plain(source)))
     }
 
-    /// The dedication carries its own line pitch; the link declares none and keeps the font's own line.
+    /// The dedication carries its own line pitch and no letter tightening, only the ligature-free hairline
+    /// (`UsoolFont.OpeningDedication`); the link declares no line height and tracks like `UsoolText` (`usoolTracking`).
     @ViewBuilder private var text: some View {
-        let base = Text(attributed).tracking(max(tracking, UsoolFont.ligatureFreeTracking))
         switch face {
-        case .dedication: base.usoolOpeningDedicationLineHeight()
-        case .label: base
+        case .dedication:
+            Text(attributed)
+                .tracking(UsoolFont.ligatureFreeTracking)
+                .usoolOpeningDedicationLineHeight()
+        case let .label(style, _, _):
+            Text(attributed).usoolTracking(style)
         }
     }
 }

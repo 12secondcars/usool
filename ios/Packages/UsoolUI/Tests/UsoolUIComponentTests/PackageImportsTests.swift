@@ -92,11 +92,12 @@ struct PackageImportsTests {
         #expect(Self.deniedAPIsUsed(in: "try data.write(to: url)").contains(".write(to:"))
         #expect(Self.deniedAPIsUsed(in: "let a = NSUserActivity(activityType: \"x\")").contains("NSUserActivity"))
         #expect(Self.deniedAPIsUsed(in: "Text(\"x\").userActivity(\"y\") { _ in }").contains(".userActivity("))
-        // Near misses are not findings: a longer name, a comment, a string, an unrelated call.
+        // Near misses are not findings: a longer name, a comment, an unrelated call.
         #expect(Self.deniedAPIsUsed(in: "let t = NSString(contentsOf: url)").isEmpty)
         #expect(Self.deniedAPIsUsed(in: "let t = MyString(contentsOf: url)").isEmpty)
         #expect(Self.deniedAPIsUsed(in: "// data.write(to: url) and NSUserActivity").isEmpty)
-        #expect(Self.deniedAPIsUsed(in: "let s = \"a.write(to: b)\"").isEmpty)
+        // Strings are scanned like code, as for every other name (a denied name hidden in a string still counts).
+        #expect(Self.deniedAPIsUsed(in: "let s = \"a.write(to: b)\"").contains(".write(to:"))
         #expect(Self.deniedAPIsUsed(in: "let x = output.write(1)").isEmpty)
         #expect(Self.deniedAPIsUsed(in: "let x = userActivityCount").isEmpty)
     }

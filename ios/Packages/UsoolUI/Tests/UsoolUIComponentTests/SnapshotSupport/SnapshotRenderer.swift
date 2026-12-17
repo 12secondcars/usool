@@ -15,7 +15,7 @@ enum SnapshotRenderer {
         UsoolFonts.register()
         // `PixelSnapped` first, so the picture is as tall as the view's background and nothing else: layout can add
         // up whole-pixel heights to a trillionth of a pixel over the boundary, which leaves an empty row (G2-44).
-        let framed = PixelSnapped { view }
+        let framed = view.pixelSnapped()
             .frame(width: device.width)
             .background(background)
             .environment(\.dynamicTypeSize, textSize.dynamicType)
