@@ -6,8 +6,8 @@ import UsoolDesign
 ///
 /// It is a row, not a card: the prototype lists the words as rows of one bordered container with a hairline between
 /// them, so this draws the row only, with its own 12 pt above and below, no border, radius or fill, and
-/// `BorderedList` draws the container and the hairlines, and builds the rows lazily (a `LazyVStack` inside its chrome),
-/// so the screen passes the rows to it and puts it in its scroll view; it needs no lazy stack of its own.
+/// `BorderedList` draws the container and the hairlines. The Words screen's list is eager (the default stack), so the
+/// screen passes the rows to it and puts it in its scroll view; the row needs no lazy stack of its own.
 ///
 /// `isHighlighted` is the state a lesson's word link lands on: the row is tinted green across the list and has a 2 pt
 /// border inside it (the list draws the border, so it follows the list's rounded corners where the row is first or
@@ -101,25 +101,30 @@ public struct WordCard: View {
         Rectangle().fill(UsoolColor.Surface.greenTint).padding(.horizontal, -listInset)
     }
 
-    /// The 2 pt border of a highlighted row that is not in a list. In a list the row reports its bounds instead and the
-    /// list draws the border, so it follows the list's rounded corners.
+    /// The 2 pt border of a highlighted row that is not in a list. In a list the row says it is highlighted (a
+    /// container value) and the list draws the border, so it follows the list's rounded corners.
     private var highlightBorder: some View {
         Rectangle()
             .strokeBorder(UsoolColor.Green.s700, lineWidth: Self.highlightedBorderWidth)
             .padding(.horizontal, -listInset)
     }
 
-    public var body: some View {
+    /// The title, the Arabic and the definition, without the row's own padding.
+    var rowContent: some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
             titleAndArabic
             UsoolText(verbatim: definition, style: .caption, color: UsoolColor.Text.secondary)
         }
-        .padding(.vertical, Self.verticalPadding)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { if isHighlighted { highlight } }
-        .overlay { if isHighlighted, !isInList { highlightBorder } }
-        .anchorPreference(key: BorderedListHighlightKey.self, value: .bounds) { isHighlighted && isInList ? [$0] : [] }
-        .accessibilityElement(children: .combine)
+    }
+
+    public var body: some View {
+        rowContent
+            .padding(.vertical, Self.verticalPadding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { if isHighlighted { highlight } }
+            .overlay { if isHighlighted, !isInList { highlightBorder } }
+            .containerValue(\.borderedListHighlighted, isHighlighted)
+            .accessibilityElement(children: .combine)
     }
 }
 

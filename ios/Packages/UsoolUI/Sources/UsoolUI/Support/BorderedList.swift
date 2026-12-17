@@ -9,6 +9,18 @@ public enum BorderedListInset {
     public static var heart: CGFloat { UsoolSpace.scale[8] }
 }
 
+/// How a `BorderedList` lays its rows out. The caller chooses; the list never decides from the number of rows.
+public enum BorderedListStack: Sendable {
+    /// A `VStack`: every row is built and laid out at once, and the list has its exact height. The default, for the
+    /// Heart and Words lists, which are short.
+    case eager
+    /// A `LazyVStack`: in a scroll view only the rows near the screen are built. For a long list (the 99 Names).
+    /// Apple's advice is to start with a standard stack and to go lazy only when profiling shows a gain, because a
+    /// lazy stack trades some layout correctness for it: outside a scroll view it reports an estimated height, and
+    /// the height of a list it has not fully laid out is an estimate too.
+    case lazy
+}
+
 private struct BorderedListInsetKey: EnvironmentKey {
     static let defaultValue: CGFloat = 0
 }
@@ -17,11 +29,10 @@ private struct InsideBorderedListKey: EnvironmentKey {
     static let defaultValue = false
 }
 
-/// The bounds of the rows that mark themselves highlighted, in the order they appear. A highlighted row reports its
-/// bounds up to the `BorderedList` it sits in, and the list draws the row's 2 pt border (see `BorderedList`).
-struct BorderedListHighlightKey: PreferenceKey {
-    static let defaultValue: [Anchor<CGRect>] = []
-    static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) { value += nextValue() }
+extension ContainerValues {
+    /// Whether a row of a `BorderedList` marks itself highlighted (the word a lesson's link landed on). The list reads
+    /// it from the row it is drawing, so it works on either stack without knowing how tall the list is.
+    @Entry var borderedListHighlighted: Bool = false
 }
 
 extension EnvironmentValues {
@@ -47,48 +58,51 @@ extension EnvironmentValues {
 /// It draws only what it is given: any number of rows, whatever they are, and it holds no text of its own. The rows
 /// carry their own vertical padding (12 pt), so the container adds none.
 ///
-/// The rows are built lazily when there are many: the container resolves them with `Group(subviews:)` and, above
-/// `lazyThreshold` rows, lays them out in a `LazyVStack` inside its chrome, each row with the rule under it (none
-/// under the last), so in a scroll view only the rows near the screen have their body evaluated (the 99 Names,
-/// `BorderedListLazinessTests`: 7 of 99 rows built at the default size, 2 at AX5). Up to the threshold (the Heart and
-/// Words lists, 7 to 16 rows) it uses a plain `VStack`: a `LazyVStack` outside a scroll view reports an estimated
-/// height (measured: 25 pt too tall for three rows, and rows rounded up in a rendered picture), which the exact
-/// layout of a short list, its snapshots and its measuring tests must not have. Pass the rows as the content, for
-/// example a `ForEach`; do not pass a lazy stack of your own, which would count as one row and get no rules. The
-/// screen keeps its scroll view and its scroll ids.
+/// Laziness is the caller's choice (`stack`). The default is `.eager`, a plain `VStack`: every row is built, the list
+/// has its exact height, and its snapshots and measuring tests are exact. A screen with a long list asks for `.lazy`
+/// (the G3 Names screen, 99 rows), which lays the rows out in a `LazyVStack` so that in a scroll view only the rows
+/// near the screen have their body evaluated (`BorderedListLazinessTests`: 7 of 99 rows built at the default size, 2
+/// at AX5). The Heart and Words screens stay eager. Apple's guidance is to start with a standard stack and go lazy
+/// only where profiling shows a gain, and Apple notes that lazy stacks trade some layout correctness (a lazy stack
+/// outside a scroll view reports an estimated height: measured, 25 pt too tall for three rows). Pass the rows as the
+/// content, for example a `ForEach`; do not pass a lazy stack of your own, which would count as one row and get no
+/// rules. The screen keeps its scroll view and its scroll ids.
 ///
 /// The container clips what is inside it to its rounded shape and draws its border beneath the rows. A row that tints
 /// itself (a highlighted word) fills the first or last row's corner correctly under that clip, but its 2 pt border
 /// cannot be drawn by the row: a rectangle's corner is cut by the list's curve and the border would stop where the
-/// curve starts. So the row reports its bounds (`BorderedListHighlightKey`) and the list draws the border on top of
-/// the rows, as a shape across the list's width whose outer corners are the list's own where the row touches the top
-/// or the bottom of the list, and square elsewhere.
+/// curve starts. So the row says it is highlighted (the container value `borderedListHighlighted`), and the list draws
+/// the border over that row, across the list's width, with the list's own corner radius on the corners the row
+/// shares with the list: the top two for the first row, the bottom two for the last, none for a row between. The list
+/// knows which row is first and last from the identity of the subviews it is given, so it needs neither the list's
+/// total height nor a preference, and it is the same on both stacks.
 ///
 /// Why not hand each row its position through the environment: an environment value set on a subview of
-/// `Group(subviews:)` does not reach the row's own body (checked: every row read the default), so the list works from
-/// geometry instead.
+/// `Group(subviews:)` does not reach the row's own body (checked: every row read the default). A container value
+/// is the channel that does go the other way, from the row to the list.
 ///
-/// - Parameter inset: the space at the left and right of the rows, `BorderedListInset` for the screen it is for.
+/// - Parameters:
+///   - inset: the space at the left and right of the rows, `BorderedListInset` for the screen it is for.
+///   - stack: `.eager` (the default) or `.lazy`.
 public struct BorderedList<Content: View>: View {
     static var cornerRadius: CGFloat { CardVariant.standard.cornerRadius }
-    /// More rows than this are built lazily; this many or fewer are laid out eagerly and exactly.
-    static var lazyThreshold: Int { 24 }
 
     private let inset: CGFloat
+    private let stack: BorderedListStack
     private let content: Content
 
-    public init(inset: CGFloat, @ViewBuilder content: () -> Content) {
+    public init(inset: CGFloat, stack: BorderedListStack = .eager, @ViewBuilder content: () -> Content) {
         self.inset = inset
+        self.stack = stack
         self.content = content()
     }
 
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
         Group(subviews: content) { rows in
-            if rows.count > Self.lazyThreshold {
-                LazyVStack(alignment: .leading, spacing: 0) { items(rows) }
-            } else {
-                VStack(alignment: .leading, spacing: 0) { items(rows) }
+            switch stack {
+            case .eager: VStack(alignment: .leading, spacing: 0) { items(rows) }
+            case .lazy: LazyVStack(alignment: .leading, spacing: 0) { items(rows) }
             }
         }
         .environment(\.borderedListInset, inset)
@@ -101,23 +115,23 @@ public struct BorderedList<Content: View>: View {
                 shape.strokeBorder(border, lineWidth: CardVariant.standard.borderWidth)
             }
         }
-        .overlayPreferenceValue(BorderedListHighlightKey.self) { anchors in
-            GeometryReader { proxy in
-                ForEach(anchors.indices, id: \.self) { index in
-                    Self.highlightBorder(of: proxy[anchors[index]], in: proxy.size)
-                }
-            }
-        }
         .clipShape(shape)
         .accessibilityElement(children: .contain)
     }
 
-    /// Each row with the rule under it (none under the last), as one item so a lazy stack builds them together.
+    /// Each row with the rule under it (none under the last) and, on a highlighted row, its border, as one item so a
+    /// lazy stack builds them together. Rows are identified by the subview they are, not by their position.
     private func items(_ rows: SubviewsCollection) -> some View {
-        ForEach(rows.indices, id: \.self) { index in
+        ForEach(rows) { row in
             VStack(alignment: .leading, spacing: 0) {
-                rows[index]
-                if index < rows.count - 1 {
+                row.overlay {
+                    if row.containerValues.borderedListHighlighted {
+                        Self.highlightBorder(
+                            isFirst: row.id == rows.first?.id, isLast: row.id == rows.last?.id, inset: inset
+                        )
+                    }
+                }
+                if row.id != rows.last?.id {
                     UsoolDivider()
                 }
             }
@@ -126,23 +140,18 @@ public struct BorderedList<Content: View>: View {
 
     /// The border of a highlighted row: the full width of the list, the row's height, with the list's radius on the
     /// corners the row shares with the list.
-    static func highlightBorderShape(
-        rowTop: CGFloat, rowBottom: CGFloat, listHeight: CGFloat
-    ) -> UnevenRoundedRectangle {
-        let touchesTop = rowTop < 0.5
-        let touchesBottom = rowBottom > listHeight - 0.5
-        return UnevenRoundedRectangle(
-            topLeadingRadius: touchesTop ? cornerRadius : 0, bottomLeadingRadius: touchesBottom ? cornerRadius : 0,
-            bottomTrailingRadius: touchesBottom ? cornerRadius : 0, topTrailingRadius: touchesTop ? cornerRadius : 0,
+    static func highlightBorderShape(isFirst: Bool, isLast: Bool) -> UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            topLeadingRadius: isFirst ? cornerRadius : 0, bottomLeadingRadius: isLast ? cornerRadius : 0,
+            bottomTrailingRadius: isLast ? cornerRadius : 0, topTrailingRadius: isFirst ? cornerRadius : 0,
             style: .continuous
         )
     }
 
-    private static func highlightBorder(of row: CGRect, in size: CGSize) -> some View {
-        highlightBorderShape(rowTop: row.minY, rowBottom: row.maxY, listHeight: size.height)
+    private static func highlightBorder(isFirst: Bool, isLast: Bool, inset: CGFloat) -> some View {
+        highlightBorderShape(isFirst: isFirst, isLast: isLast)
             .strokeBorder(UsoolColor.Green.s700, lineWidth: BorderedListHighlight.borderWidth)
-            .frame(width: size.width, height: row.height)
-            .position(x: size.width / 2, y: row.midY)
+            .padding(.horizontal, -inset)
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

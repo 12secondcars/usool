@@ -127,23 +127,23 @@ struct BorderedListTests {
 
     @Test("a row is 12 pt taller than its content above and below, and has no side padding")
     func rowPadding() {
-        // The padding is read from what the rows attach (not restated): 12 pt above and below, none at the sides.
-        struct Padding {
-            let edges: Edge.Set
-            let length: CGFloat
+        // The padding is measured, not restated: the row's height minus the height of the content it pads.
+        func padding(of row: some View, content: some View, width: CGFloat) -> CGFloat {
+            let full = LayoutMeasure.size(of: row, width: width)
+            let inner = LayoutMeasure.size(of: content, width: width)
+            #expect(abs(full.width - inner.width) < 0.5, "no side padding: \(full.width) against \(inner.width)")
+            return full.height - inner.height
         }
-        func paddings(_ view: some View) -> [Padding] {
-            ViewReflection.values(of: _PaddingLayout.self, in: view).compactMap { layout in
-                layout.insets.map { Padding(edges: layout.edges, length: $0.top) }
-            }
+        for width in [300.0, 362.0] {
+            let wordRow = word(Samples.firstWord)
+            #expect(abs(padding(of: wordRow, content: wordRow.rowContent, width: width) - 24) < 0.01, "word at \(width)")
+            let nameRow = name(Samples.firstName)
+            #expect(abs(padding(of: nameRow, content: nameRow.rowContent, width: width) - 24) < 0.01, "Name at \(width)")
         }
-        for found in [paddings(word(Samples.firstWord)), paddings(name(Samples.firstName))] {
-            #expect(found.contains { $0.edges == .vertical && $0.length == 12 }, "\(found)")
-        }
-        // Positive control: the reader sees a padding of another size, and does not see 12 where there is 7.
-        let seven = paddings(Text(verbatim: "x").padding(.vertical, 7))
-        #expect(seven.contains { $0.edges == .vertical && $0.length == 7 })
-        #expect(!seven.contains { $0.length == 12 })
+        // Positive control: the same measure reads 14 for a 7 pt padding and 0 for none.
+        let bare = Text(verbatim: "x").frame(maxWidth: .infinity, alignment: .leading)
+        #expect(abs(padding(of: bare.padding(.vertical, 7), content: bare, width: 300) - 14) < 0.01)
+        #expect(abs(padding(of: bare, content: bare, width: 300)) < 0.01)
         // The row is as wide as it is offered: the list's inset is the only padding at the sides.
         let size = LayoutMeasure.size(of: word(Samples.firstWord), width: 300)
         #expect(abs(size.width - 300) < 0.5)

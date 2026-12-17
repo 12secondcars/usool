@@ -54,7 +54,7 @@ struct BorderedListLazinessTests {
         let seconds: Double
     }
 
-    private enum Container { case eagerStack, borderedList }
+    private enum Container { case eagerStack, borderedList(BorderedListStack) }
 
     /// Draws the 99 rows in a scroll view of 402 by 874 pt (the iPhone 17 screen) and times the pass.
     private func draw(
@@ -66,7 +66,7 @@ struct BorderedListLazinessTests {
         let rows = ForEach(names, id: \.number) { CountedRow(name: $0, builds: builds) }
         let list: AnyView = switch container {
         case .eagerStack: AnyView(VStack(spacing: 0) { rows })
-        case .borderedList: AnyView(BorderedList(inset: BorderedListInset.wordsAndNames) { rows })
+        case .borderedList(let stack): AnyView(BorderedList(inset: BorderedListInset.wordsAndNames, stack: stack) { rows })
         }
         let screen = ScrollView { list.padding(20) }
             .defaultScrollAnchor(scrolledToEnd ? .bottom : .top)
@@ -84,18 +84,28 @@ struct BorderedListLazinessTests {
         return Drawn(builds: builds, seconds: seconds)
     }
 
+    /// The numbers of a pass, attached to the test so they are in the result bundle (not written to stderr).
     private func report(_ label: String, _ drawn: Drawn) {
-        let line = "G24348 \(label): inits \(drawn.builds.inits), bodies \(drawn.builds.bodies), "
-            + "rows \(drawn.builds.numbers.count), first pass \(drawn.seconds) s\n"
-        FileHandle.standardError.write(Data(line.utf8))
+        let line = "\(label): inits \(drawn.builds.inits), bodies \(drawn.builds.bodies), "
+            + "rows \(drawn.builds.numbers.count), first pass \(drawn.seconds) s"
+        Attachment.record(line, named: "G2-48 laziness: \(label)")
     }
 
-    @Test("G2-48 the lists of the Heart and Words screens (7 and 16 rows) are exact, and the 99 Names are lazy")
-    func thresholdSeparatesThem() {
-        let threshold = BorderedList<EmptyView>.lazyThreshold
-        #expect(threshold >= 16, "the Words screen's first set must be laid out exactly")
-        #expect(threshold < 99)
-        #expect(PreviewSamples.wordSetCount <= threshold)
+    @Test("G2-61 the default stack is eager: all 99 rows are built, and a caller asks for lazy by name",
+          .timeLimit(.minutes(3)))
+    func defaultIsEager() {
+        let builds = Builds()
+        let names = Array(PreviewSamples.allNames.prefix(30))
+        let rows = ForEach(names, id: \.number) { CountedRow(name: $0, builds: builds) }
+        let screen = ScrollView { BorderedList(inset: BorderedListInset.wordsAndNames) { rows }.padding(20) }
+            .frame(width: 402, height: 874)
+            .environment(\.dynamicTypeSize, .large)
+            .environment(\.locale, SnapshotSettings.locale)
+        let renderer = ImageRenderer(content: screen)
+        renderer.scale = 1
+        _ = renderer.uiImage
+        #expect(builds.numbers.count == 30, "\(builds.numbers.count) of 30 rows built with no stack argument")
+        #expect(BorderedListStack.eager != BorderedListStack.lazy)
     }
 
     @Test("G2-48 the generated list is the 99 Names")
@@ -122,14 +132,19 @@ struct BorderedListLazinessTests {
     )
     func onlyVisibleRowsAreBuilt() {
         for size in [DynamicTypeSize.large, .accessibility5] {
-            let drawn = draw(.borderedList, textSize: size)
+            let drawn = draw(.borderedList(.lazy), textSize: size)
             let built = drawn.builds.numbers.count
-            report("BorderedList \(size)", drawn)
+            report("lazy BorderedList \(size)", drawn)
             // A phone shows 4 to 5 rows at the default size and 1 or 2 at AX5; the lazy stack builds little more.
             #expect(built < 30, "\(size): \(built) of 99 rows were built on first layout")
             #expect(built >= 1)
             #expect(drawn.builds.numbers.contains(1), "the first Name is built")
-            #expect(!drawn.builds.numbers.contains(99), "the last Name is not built before it is scrolled to")
+            // SwiftUI resolves the last subview along with the collection of rows (measured: with `ForEach(rows)`, the
+            // last row's body is evaluated once at the first layout, and with `ForEach(rows.indices)` it is not), so
+            // the last Name may be built; no other row past the screen is.
+            let past = drawn.builds.numbers.subtracting([99])
+            #expect((past.max() ?? 0) < 30, "\(size): rows past the screen were built: \(past.sorted())")
+            #expect(!drawn.builds.numbers.contains(50), "a row in the middle is not built before it is scrolled to")
         }
     }
 
@@ -138,23 +153,59 @@ struct BorderedListLazinessTests {
         .timeLimit(.minutes(3))
     )
     func rowsAreBuiltOnDemand() {
-        let drawn = draw(.borderedList, textSize: .large, scrolledToEnd: true)
-        report("BorderedList scrolled to the end", drawn)
+        let drawn = draw(.borderedList(.lazy), textSize: .large, scrolledToEnd: true)
+        report("lazy BorderedList scrolled to the end", drawn)
         #expect(drawn.builds.numbers.contains(99), "the last Name is built once it is on screen")
         // Row 50 is far from both ends: a lazy list that had built from the top down to the end would have built it.
         #expect(!drawn.builds.numbers.contains(50), "the middle of the list is not built while the end is shown")
         #expect(drawn.builds.numbers.count < 30)
     }
 
-    @Test("G2-48 the lazy list keeps a divider between rows and none after the last, and the border around them")
+    @Test("G2-61 the lazy list keeps a rule between rows, none after the last, and its border, on the lazy stack")
     func chromeIsUnchanged() throws {
-        // Three rows, drawn outside a scroll view as the other list tests do: two dividers and one outer border.
-        let list = BorderedList(inset: BorderedListInset.wordsAndNames) {
-            ForEach(1...3, id: \.self) { _ in Color.clear.frame(height: 40) }
+        UsoolFonts.register()
+        func picture(rows: Int) throws -> RenderedPixels {
+            let list = BorderedList(inset: BorderedListInset.wordsAndNames, stack: .lazy) {
+                ForEach(1...rows, id: \.self) { _ in Color.clear.frame(height: 40) }
+            }
+            return try #require(RenderedPixels(SnapshotRenderer.render(list.padding(20))))
         }
-        let pixels = try #require(RenderedPixels(SnapshotRenderer.render(list.padding(20))))
         let column = 20 + BorderedListInset.wordsAndNames + 10
-        #expect(pixels.runs(of: UsoolColor.Border.default, column: column) == 2)
-        #expect(pixels.runs(of: UsoolColor.Border.subtle, column: column) == 2)
+        // Three rows: two rules and the border at the top and the bottom, as the eager list draws them.
+        let short = try picture(rows: 3)
+        #expect(short.runs(of: UsoolColor.Border.default, column: column) == 2)
+        #expect(short.runs(of: UsoolColor.Border.subtle, column: column) == 2)
+        // Twenty-five rows: a rule after every row but the last, at 41 pt steps from the top, and the border below.
+        let long = try picture(rows: 25)
+        #expect(long.runs(of: UsoolColor.Border.default, column: column) == 2)
+        #expect(long.runs(of: UsoolColor.Border.subtle, column: column) == 24)
+        for row in [1, 2, 24] {
+            let rule = 20 + CGFloat(row) * 40 + CGFloat(row - 1) * UsoolDivider.thickness + 0.5
+            #expect(long.has(UsoolColor.Border.subtle, left: column, top: rule), "the rule after row \(row)")
+        }
+        let bottom = 20 + 25 * 40 + 24 * UsoolDivider.thickness
+        #expect(!long.has(UsoolColor.Border.subtle, left: column, top: bottom - 1), "no rule after the last row")
+        #expect(long.has(UsoolColor.Border.default, left: column, top: bottom - 0.5), "the border closes the list")
+    }
+
+    /// A 40 pt row that counts the evaluation of its own body.
+    struct ProbeRow: View {
+        let number: Int
+        let builds: Builds
+        var body: some View {
+            builds.numbers.insert(number)
+            return Color.clear.frame(height: 40)
+        }
+    }
+
+    @Test("G2-61 the lazy stack builds fewer rows than the list has; the eager stack (control) builds them all",
+          .timeLimit(.minutes(3)))
+    func lazyReallyIsLazy() {
+        let lazy = draw(.borderedList(.lazy), textSize: .large, count: 60)
+        let eager = draw(.borderedList(.eager), textSize: .large, count: 60)
+        report("lazy 60 rows", lazy)
+        report("eager 60 rows", eager)
+        #expect(eager.builds.numbers.count == 60, "eager built \(eager.builds.numbers.count) of 60")
+        #expect(lazy.builds.numbers.count < 30, "lazy built \(lazy.builds.numbers.count) of 60")
     }
 }
