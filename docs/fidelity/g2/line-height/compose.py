@@ -9,7 +9,14 @@ rebuilt at any time and always shows the baselines as they are. Every panel of o
 (`scale` below, in the spec), so the sizes of two baselines can be compared by eye. Captions are wrapped to the
 width of their panel. Nothing is re-rendered: no pixel of a baseline is changed, only scaled down for the page.
 
-Covers the images listed in IMAGES. The other images in the folder were composed by hand in earlier rounds.
+Covers the images listed in IMAGES: StepCardTests.png, ImamCardTests.png, ReflectCardTests.png and
+../tracking/ContinueCardTitle.png (G2-50). The other images in the folder were composed by hand in earlier rounds.
+
+With no argument every image is written. Pass one or more image names, as they appear in `Spec.name` (for example
+`../tracking/ContinueCardTitle.png`), to write only those.
+
+One panel of ContinueCardTitle.png is not a baseline: it is rendered from `tracking/frame-continue-card.html` (the
+frame's own CSS) by headless Google Chrome at 3x, so that image needs Chrome at `CHROME` below.
 """
 
 from __future__ import annotations
@@ -272,7 +279,7 @@ IMAGES.append(
                     NOW, snap("ContinueCardTests", "continuecard_essential_default"),
                 ),
                 Panel(
-                    "Frame CSS (Home.dc.html:64-72, copied inline styles), Chrome at 3x",
+                    "Frame CSS (Home.dc.html:65-73, copied inline styles), Chrome at 3x",
                     HTML, "docs/fidelity/g2/tracking/frame-continue-card.html",
                 ),
             ]
