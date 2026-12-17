@@ -96,6 +96,59 @@ extension SplashDedicationTests {
         #expect(still != moving)  // at phase 0 the sliding segment is still outside the track
     }
 
+    /// The columns, in points from the track's left edge, where the render has a green (not grey) pixel.
+    func greenSpan(phase: Double) -> ClosedRange<Double>? {
+        let bar = OpeningLoadingBar(label: "x", reduceMotion: false, phase: phase)
+            .frame(width: SplashMetrics.barWidth, alignment: .leading)
+        guard let image = pixels(SnapshotRenderer.render(bar, background: .black)) else { return nil }
+        let scale = Double(image.width) / Double(SnapshotDevice.iPhone17.width)
+        let trackLeft = (Double(SnapshotDevice.iPhone17.width) - Double(SplashMetrics.barWidth)) / 2 * scale
+        var columns: [Int] = []
+        for row in 0..<image.height {
+            for column in 0..<image.width {
+                let offset = (row * image.width + column) * 4
+                let red = Int(image.bytes[offset])
+                let green = Int(image.bytes[offset + 1])
+                let blue = Int(image.bytes[offset + 2])
+                if green > red + 40 && green > blue + 40 { columns.append(column) }
+            }
+        }
+        guard let first = columns.min(), let last = columns.max() else { return nil }
+        return ((Double(first) - trackLeft) / scale)...((Double(last + 1) - trackLeft) / scale)
+    }
+
+    @Test func atHalfwayTheGreenSpansThirtySixToEightyFourPoints() throws {
+        let span = try #require(greenSpan(phase: 0.5))
+        #expect(abs(span.lowerBound - 36) < 1.0, "from \(span.lowerBound)")
+        #expect(abs(span.upperBound - 84) < 1.0, "to \(span.upperBound)")
+    }
+
+    @Test func atTheStartTheGreenIsOutOfSightAndAtTheEndItHasLeft() {
+        #expect(greenSpan(phase: 0) == nil)
+        #expect(greenSpan(phase: 1) == nil)
+    }
+
+    @Test func theMovingBarRepeatsTheFramesCurveAndDuration() {
+        let frames = Animation.easeInOut(duration: 1.4).repeatForever(autoreverses: false)
+        #expect(OpeningLoadingBar.animation(reduceMotion: false) == frames)
+        #expect(OpeningLoadingBar.animation(reduceMotion: false) != Animation.easeInOut(duration: 1.0)
+            .repeatForever(autoreverses: false))
+        #expect(OpeningLoadingBar.animation(reduceMotion: false) != Animation.linear(duration: 1.4)
+            .repeatForever(autoreverses: false))
+    }
+
+    @Test func theFocusModifierSitsOnTheBeginButtonAndOnNothingElse() {
+        for firstTime in [true, false] {
+            let names = ViewProbe(real(firstTime: firstTime)).typeCounts
+            let focused = names.filter {
+                $0.key.hasPrefix("SwiftUI.ModifiedContent<") && $0.key.hasSuffix("OpeningFocus>")
+            }
+            #expect(focused.count == 1, "firstTime \(firstTime)")
+            #expect(focused.keys.allSatisfy { $0.contains("<UsoolUI.VerbatimPillButton") })
+            #expect(focused.values.reduce(0, +) == 1)
+        }
+    }
+
     @Test func theOpeningHasNoProgressInput() {
         let labels = Mirror(reflecting: real()).children.compactMap(\.label)
         #expect(!labels.contains { $0.localizedCaseInsensitiveContains("progress") })

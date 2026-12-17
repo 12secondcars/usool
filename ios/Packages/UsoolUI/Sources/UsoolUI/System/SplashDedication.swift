@@ -119,7 +119,16 @@ struct OpeningPatternLayer: View {
 struct OpeningLoadingBar: View {
     let label: String
     let reduceMotion: Bool
-    @State private var phase: Double = 0
+    /// Set by a test to hold the segment at one point of the slide; the app leaves it nil and the bar slides.
+    private let fixedPhase: Double?
+    @State private var phase: Double
+
+    init(label: String, reduceMotion: Bool, phase: Double? = nil) {
+        self.label = label
+        self.reduceMotion = reduceMotion
+        fixedPhase = phase
+        _phase = State(initialValue: phase ?? 0)
+    }
 
     static var segmentWidth: CGFloat { SplashMetrics.barWidth * SplashMetrics.stillFill }
 
@@ -148,7 +157,7 @@ struct OpeningLoadingBar: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: label))
             .onAppear {
-                guard let animation = Self.animation(reduceMotion: reduceMotion) else { return }
+                guard fixedPhase == nil, let animation = Self.animation(reduceMotion: reduceMotion) else { return }
                 withAnimation(animation) { phase = 1 }
             }
     }
