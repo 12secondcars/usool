@@ -83,7 +83,7 @@ private func plantContexts(in event: inout CrashEvent) {
             "storage_size": .int(256_000_000_000), "model_note": .string(Planted.coordinates),
         ],
         "app": [
-            "app_version": .string("1.0.0"), "app_build": .string("42"), "build_type": .string("testflight"),
+            "app_version": .string("1.0.0"), "app_build": .string("42"), "build_type": .string("test"),
             "app_start_time": .string("2026-11-30T00:50:00Z"), "in_foreground": .bool(true),
             "device_app_hash": .string("e4d909c290d0fb1ca068ffaddf22cbd0"),
             "app_identifier": .string("org.usool.app"), "view_names": .string(Planted.note),

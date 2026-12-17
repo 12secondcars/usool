@@ -210,10 +210,27 @@ struct CrashScrubberShapeTests {
                 "thermal_state": .string("nominal"), "memory_size": .int(8_000_000_000),
             ],
             "app": [
-                "app_version": .string("1.0.0"), "app_build": .string("42"), "build_type": .string("testflight"),
+                "app_version": .string("1.0.0"), "app_build": .string("42"), "build_type": .string("test"),
                 "in_foreground": .bool(true),
             ],
         ]
         #expect(CrashScrubber.scrub(event, build: .test).contexts == event.contexts)
+    }
+
+    /// The values Sentry 9.37.0 writes (SentryScopeContextEnricher.swift:190-215, read 16 Dec 2026).
+    /// "testflight" is never produced: a TestFlight build reports "test".
+    @Test("build_type keeps the seven values Sentry 9.37.0 writes and nothing else")
+    func buildTypes() {
+        func scrubbedType(_ text: String) -> CrashEvent.ContextValue? {
+            var event = CrashEvent()
+            event.contexts = ["app": ["build_type": .string(text)]]
+            return CrashScrubber.scrub(event, build: .test).contexts["app"]?["build_type"]
+        }
+        for good in ["simulator", "debug", "enterprise", "adhoc", "test", "app store", "unknown"] {
+            #expect(scrubbedType(good) == .string(good), "dropped \(good)")
+        }
+        for bad in ["testflight", "TestFlight", "release", "app store ", "App Store", ""] {
+            #expect(scrubbedType(bad) == nil, "kept \(bad)")
+        }
     }
 }

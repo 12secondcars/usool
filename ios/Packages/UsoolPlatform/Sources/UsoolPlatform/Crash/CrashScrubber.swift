@@ -53,6 +53,12 @@ enum CrashScrubber {
     private static let imageSizes = 1...(1 << 36)
     private static let memory = 0...(1 << 40)
 
+    /// The `build_type` values Sentry 9.37.0 writes (`SentryScopeContextEnricher.swift:190-215`, read 16 Dec 2026).
+    /// A TestFlight build reports "test"; "testflight" is never produced.
+    private static let buildTypes: Set<String> = [
+        "simulator", "debug", "enterprise", "adhoc", "test", "app store", "unknown",
+    ]
+
     /// Context key names are Sentry's documented ones
     /// (https://develop.sentry.dev/sdk/data-model/event-payloads/contexts/, read 15 Dec 2026), except
     /// `thermal_state` and `low_power_mode`, which ADR 026 §3.2 lists for Sentry Cocoa and which are checked when
@@ -77,7 +83,7 @@ enum CrashScrubber {
         "app": [
             "app_version": .text(.version),
             "app_build": .text(.digits(maxLength: 10)),
-            "build_type": .text(.oneOf(["simulator", "debug", "test", "testflight", "enterprise", "app store"])),
+            "build_type": .text(.oneOf(buildTypes)),
             "app_start_time": .text(.isoTime),
             "in_foreground": .flag,
         ],
