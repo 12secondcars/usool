@@ -29,6 +29,8 @@ struct CrashEvent: Equatable, Sendable {
         var filename: String?
         var lineNumber: Int?
         var instructionAddress: String?
+        /// One bit: whether the frame is the app's own code. No text.
+        var inApp: Bool?
         /// Local variables: could hold anything, always dropped.
         var variables: [String: String] = [:]
         var contextLine: String?
@@ -41,6 +43,9 @@ struct CrashEvent: Equatable, Sendable {
         /// The message text: always dropped.
         var value: String?
         var mechanismType: String?
+        /// The mechanism's two flags, one bit each.
+        var mechanismHandled: Bool?
+        var mechanismSynthetic: Bool?
         var frames: [Frame] = []
     }
 

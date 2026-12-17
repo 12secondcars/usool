@@ -20,6 +20,8 @@ import Foundation
 ///     tags                     the diagnostic's own keys, each with its closed values or an integer
 ///     exception.type           identifier, up to 100 (digit runs up to 4); else "Unknown"
 ///     exception.mechanismType  identifier without digits, up to 40
+///     mechanism.handled/synthetic  a flag each (one bit, no text)
+///     frame.inApp              a flag
 ///     frame.instructionAddress 0x + 1 to 16 lower-case hex digits (a frame without one is dropped)
 ///     thread.id, isCrashed     integer 0 to 1,000,000; flag
 ///     debugImage.type          macho (an image of another type is dropped)
@@ -132,6 +134,8 @@ enum CrashScrubber {
             type: keep(exception.type, exceptionType) ?? "Unknown",
             value: nil,
             mechanismType: keep(exception.mechanismType, mechanismType),
+            mechanismHandled: exception.mechanismHandled,
+            mechanismSynthetic: exception.mechanismSynthetic,
             frames: exception.frames.compactMap(scrub(frame:))
         )
     }
@@ -143,10 +147,10 @@ enum CrashScrubber {
         )
     }
 
-    /// Only the instruction address. A frame without a valid one has nothing to symbolicate and is dropped.
+    /// The instruction address and the in-app bit. A frame without a valid one has nothing to symbolicate and is dropped.
     private static func scrub(frame: CrashEvent.Frame) -> CrashEvent.Frame? {
         guard let address = keep(frame.instructionAddress, .hexAddress) else { return nil }
-        return CrashEvent.Frame(instructionAddress: address)
+        return CrashEvent.Frame(instructionAddress: address, inApp: frame.inApp)
     }
 
     private static func scrub(image: CrashEvent.DebugImage) -> CrashEvent.DebugImage? {

@@ -41,10 +41,13 @@ private func plantStacks(in event: inout CrashEvent) {
             type: "NSRangeException",
             value: "index out of range for \(Planted.note) at \(Planted.coordinates)",
             mechanismType: "mach",
+            mechanismHandled: false,
+            mechanismSynthetic: true,
             frames: [
                 CrashEvent.Frame(
                     function: "Usool.NotesStore.save()", module: "Usool", package: "Usool",
                     filename: "NotesStore.swift", lineNumber: 41, instructionAddress: "0x0000000102a3c4f0",
+                    inApp: true,
                     variables: ["text": Planted.note, "lat": Planted.coordinates],
                     contextLine: "let note = \"\(Planted.note)\"",
                     contextBefore: [Planted.intention], contextAfter: [Planted.coordinateWords]
@@ -179,8 +182,11 @@ struct CrashScrubberTests {
         let exception = try #require(scrubbed.exceptions.first)
         #expect(exception.type == "NSRangeException")
         #expect(exception.mechanismType == "mach")
+        #expect(exception.mechanismHandled == false, "the handled flag is one bit and stays")
+        #expect(exception.mechanismSynthetic == true, "the synthetic flag is one bit and stays")
         let frame = try #require(exception.frames.first)
         #expect(frame.instructionAddress == "0x0000000102a3c4f0")
+        #expect(frame.inApp == true, "the in-app flag is one bit and stays")
         #expect(frame.function == nil && frame.module == nil && frame.package == nil, "symbols come from the server")
         #expect(frame.filename == nil && frame.lineNumber == nil)
         #expect(frame.variables.isEmpty && frame.contextLine == nil)
