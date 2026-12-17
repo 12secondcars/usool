@@ -163,55 +163,6 @@ struct OpeningLoadingBar: View {
     }
 }
 
-/// A sentence that carries one `**bold**` phrase, drawn in gold. `base` is the weight of the plain words, `accent` the
-/// weight of the gold ones. VoiceOver reads the sentence without the markers.
-struct OpeningMarkedText: View {
-    let source: String
-    let style: UsoolFont.Style
-    let base: UsoolFonts.SansWeight
-    let accent: UsoolFonts.SansWeight
-    let color: Color
-    let alignment: TextAlignment
-    /// The frame declares a line height on the dedication (`line-height: 1.5`, `Splash.dc.html:36`), so it takes the
-    /// table's (rule B, ADR 025). The "new here" link declares none and keeps the font's own line.
-    let declaresLineHeight: Bool
-    @ScaledMetric private var tracking: CGFloat
-
-    init(
-        _ source: String, style: UsoolFont.Style, base: UsoolFonts.SansWeight, accent: UsoolFonts.SansWeight,
-        color: Color, alignment: TextAlignment, declaresLineHeight: Bool = false
-    ) {
-        self.source = source
-        self.style = style
-        self.base = base
-        self.accent = accent
-        self.color = color
-        self.alignment = alignment
-        self.declaresLineHeight = declaresLineHeight
-        _tracking = ScaledMetric(wrappedValue: UsoolFont.tracking(style), relativeTo: style.relativeTo)
-    }
-
-    var attributed: AttributedString {
-        var result = AttributedString()
-        for run in InlineMarkup.runs(source) {
-            var part = AttributedString(run.text)
-            part.font = UsoolFont.font(style, weight: run.isBold ? accent : base)
-            part.foregroundColor = run.isBold ? SplashMetrics.gold : color
-            result += part
-        }
-        return result
-    }
-
-    var body: some View {
-        Text(attributed)
-            .tracking(max(tracking, UsoolFont.ligatureFreeTracking))
-            .usoolLineHeight(style, ifDeclared: declaresLineHeight)
-            .multilineTextAlignment(alignment)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(Text(verbatim: InlineMarkup.plain(source)))
-    }
-}
-
 /// Moves VoiceOver's focus to a view when the caller gave a binding (PRD 6.0: focus moves to the begin button when
 /// the Opening appears). With no binding it adds nothing.
 struct OpeningFocus: ViewModifier {
@@ -268,10 +219,7 @@ struct SplashDedicationLayout: View {
                 .fill(SplashMetrics.gold)
                 .frame(width: SplashMetrics.ruleWidth, height: SplashMetrics.ruleHeight)
                 .accessibilityHidden(true)
-            OpeningMarkedText(
-                dedication, style: .titleM, base: .semibold, accent: .extrabold, color: SplashMetrics.onBlack,
-                alignment: .center, declaresLineHeight: true
-            )
+            OpeningMarkedText(dedication, face: .dedication, color: SplashMetrics.onBlack, alignment: .center)
             .frame(maxWidth: SplashMetrics.dedicationWidth)
             ArabicText(sadaqahJariyah, style: .m, color: SplashMetrics.mutedOnBlack, isCentered: true)
         }
@@ -285,7 +233,7 @@ struct SplashDedicationLayout: View {
             if let firstTime {
                 Button(action: firstTime.perform) {
                     OpeningMarkedText(
-                        firstTime.title, style: .bodyS, base: .semibold, accent: .extrabold,
+                        firstTime.title, face: .label(.bodyS, base: .semibold, accent: .extrabold),
                         color: SplashMetrics.mutedOnBlack, alignment: .center
                     )
                     .padding(.horizontal, UsoolSpace.scale[6])

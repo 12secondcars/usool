@@ -10,10 +10,14 @@ extension SplashDedicationTests {
     /// Measured, not assumed: the Opening's content on a 375 x 667 iPhone SE is taller than the screen, so it
     /// scrolls (H-39 (ag), decided 16 Dec 2026: Josh accepts it as is). The test pins the height, so a change to the
     /// Opening's layout or type that moves it fails here and is looked at, not found later.
+    ///
+    /// 697.33 pt since the dedication draws its own style (ADR 025 addendum, 17 Dec 2026): the frame's 31.5 pt line
+    /// pitch in place of the table's 27.5 pt, on four lines, adds 4 x 4 = 16 pt to the 681.33 pt it was under the
+    /// table.
     @Test func theContentHeightOnAnIPhoneSEIsMeasured() {
         let height = HostedSize.size(of: layout(minHeight: 0), width: SnapshotDevice.iPhoneSE.width).height
         #expect(height > Self.seHeight, "the content fits in \(height) pt: the Opening no longer scrolls on an SE")
-        #expect(abs(height - 681.33) < 0.5, "the content is \(height) pt tall on an SE")
+        #expect(abs(height - 697.33) < 0.5, "the content is \(height) pt tall on an SE")
     }
 
     @Test func theArabicRunsAreReadInOrderBismillahThenThePhrase() {
@@ -24,10 +28,7 @@ extension SplashDedicationTests {
     }
 
     func marked(_ source: String) -> OpeningMarkedText {
-        OpeningMarkedText(
-            source, style: .titleM, base: .semibold, accent: .extrabold, color: SplashMetrics.onBlack,
-            alignment: .center
-        )
+        OpeningMarkedText(source, face: .dedication, color: SplashMetrics.onBlack, alignment: .center)
     }
 
     @Test func theDedicationsCharactersAreTheApprovedOnesAndOnlySadaqahIsGold() throws {

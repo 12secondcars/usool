@@ -41,11 +41,10 @@ struct SplashDedicationTests {
 
     // Snapshots
 
-    /// The layout as the snapshots draw it. The sum of its heights can land a trillionth of a pixel over a pixel
-    /// boundary at AX3 and AX5, which leaves an empty row; `PixelSnapped` removes only that noise.
+    /// The layout as the snapshots draw it (`SnapshotRenderer` removes the pixel noise from its height).
     private func picture(firstTime: Bool = true, minHeight: CGFloat = SplashDedicationTests.frameHeight)
         -> some View {
-        layout(firstTime: firstTime, minHeight: minHeight).pixelSnapped()
+        layout(firstTime: firstTime, minHeight: minHeight)
     }
 
     @Test func firstLaunchAtDefaultAndAX3OnBothWidths() {
