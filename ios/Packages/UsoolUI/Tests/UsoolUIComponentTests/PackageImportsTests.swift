@@ -7,41 +7,21 @@ import Testing
 @Suite("UsoolUI package imports")
 struct PackageImportsTests {
     /// Exactly what the package imports today (counted from the sources when this test was written).
-    static let allowedModules: Set<String> = ["SwiftUI", "UsoolDesign", "Foundation", "UIKit"]
+    /// `Accessibility` is Apple's framework for `AccessibilityNotification` (announcements), used by
+    /// `LessonCompleteToast` (lane A); it posts to VoiceOver and reaches nothing outside the app.
+    static let allowedModules: Set<String> = ["SwiftUI", "UsoolDesign", "Foundation", "UIKit", "Accessibility"]
 
-    /// Persistence, network, location, notification, biometric and logging APIs.
+    /// Persistence, network, location, notification, biometric, pasteboard, device identity, cloud key-value and
+    /// logging APIs.
     static let deniedAPIs = [
-        "UserDefaults", "@AppStorage", "FileManager", "URLSession", "CLLocationManager", "UNUserNotificationCenter",
-        "LAContext", "print(", "Logger(", "os_log",
+        "UserDefaults", "@AppStorage", "@SceneStorage", "NSUbiquitousKeyValueStore", "FileManager", "URLSession",
+        "URLRequest", "Data(contentsOf:", "CLLocationManager", "UNUserNotificationCenter", "LAContext",
+        "UIPasteboard", "identifierForVendor", "print(", "debugPrint(", "dump(", "NSLog(", "Logger(", "os_log",
     ]
 
-    /// `import X`, with attributes (`@_exported`, `@preconcurrency`) and an access modifier before it, and the
-    /// scoped form (`import struct Foundation.Date`) reduced to its module.
-    private static let importPattern = try? NSRegularExpression(
-        pattern: #"^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|internal|package|private|fileprivate|open)\s+)?"#
-            + #"import\s+(?:(?:struct|class|enum|protocol|typealias|func|var|let)\s+)?([A-Za-z_]\w*)"#,
-        options: [.anchorsMatchLines]
-    )
+    static func importedModules(in source: String) -> [String] { SwiftSourceScan.importedModules(in: source) }
 
-    static func importedModules(in source: String) -> [String] {
-        guard let pattern = importPattern else { return [] }
-        let range = NSRange(source.startIndex..., in: source)
-        return pattern.matches(in: source, range: range).compactMap { match in
-            Range(match.range(at: 1), in: source).map { String(source[$0]) }
-        }
-    }
-
-    /// The source without `//` comments, so a comment that names an API (to say it is not used) does not count.
-    static func code(of source: String) -> String {
-        source.split(separator: "\n", omittingEmptySubsequences: false).map { line in
-            line.range(of: "//").map { String(line[..<$0.lowerBound]) } ?? String(line)
-        }.joined(separator: "\n")
-    }
-
-    static func deniedAPIsUsed(in source: String) -> [String] {
-        let text = code(of: source)
-        return deniedAPIs.filter { text.contains($0) }
-    }
+    static func deniedAPIsUsed(in source: String) -> [String] { SwiftSourceScan.namesUsed(deniedAPIs, in: source) }
 
     private static var sourceFiles: [URL] {
         let root = URL(fileURLWithPath: #filePath)
@@ -67,6 +47,37 @@ struct PackageImportsTests {
             Self.importedModules(in: source)
                 == ["SwiftUI", "UsoolDesign", "Foundation", "UIKit", "Observation", "Foundation"]
         )
+    }
+
+    @Test func importsJoinedBySemicolonsOrPrefixedByCommentsAreSeen() {
+        #expect(Self.importedModules(in: "import SwiftUI; import Network") == ["SwiftUI", "Network"])
+        #expect(Self.importedModules(in: "let a = 1; import CoreLocation") == ["CoreLocation"])
+        #expect(Self.importedModules(in: "/* hello */ import Network") == ["Network"])
+        #expect(Self.importedModules(in: "/* a\n b */ import MapKit") == ["MapKit"])
+        #expect(Self.importedModules(in: "import SwiftUI // import Network") == ["SwiftUI"])
+        // Text that only looks like an import is not one.
+        #expect(Self.importedModules(in: #"let a = "x; import Network""#).isEmpty)
+        #expect(Self.importedModules(in: "let a = \"\"\"\nimport Network\n\"\"\"").isEmpty)
+        #expect(Self.importedModules(in: "// import Network").isEmpty)
+        #expect(Self.importedModules(in: "let url = \"https://x\"; import MapKit") == ["MapKit"])
+    }
+
+    @Test func theDenyScanKnowsWhereANameStartsAndWhereACommentDoes() {
+        #expect(Self.deniedAPIsUsed(in: "let x = footprint(1)").isEmpty)
+        #expect(Self.deniedAPIsUsed(in: "let x = \"https://a\"; print(1)").contains("print("))
+        #expect(Self.deniedAPIsUsed(in: "/* print( */ let ordinary = 1").isEmpty)
+        #expect(Self.deniedAPIsUsed(in: "@SceneStorage(\"k\") var x = 0").contains("@SceneStorage"))
+    }
+
+    @Test func theDenyListNamesEveryAPIG244AddedAndEachIsFoundInCode() {
+        let added = [
+            "UIPasteboard", "identifierForVendor", "@SceneStorage", "NSUbiquitousKeyValueStore", "URLRequest",
+            "Data(contentsOf:", "NSLog(", "debugPrint(", "dump(",
+        ]
+        for api in added {
+            #expect(Self.deniedAPIs.contains(api), "\(api) is not denied")
+            #expect(Self.deniedAPIsUsed(in: "let x = \(api)").contains(api), "\(api) is not found")
+        }
     }
 
     @Test func theDenyScanSeesEachForbiddenAPIAndIgnoresComments() {
