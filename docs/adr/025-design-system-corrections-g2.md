@@ -1,7 +1,7 @@
 # ADR 025: Design-system corrections from the G2 fidelity reviews, recorded once
 
 ## Status
-Proposed (15 Dec 2026). Drafted by schema-architect. It changes locked rules in docs/03, so Josh approves, amends or rejects it (03 §10). Part A records what he already approved in chat. Part B lists what was built beyond that and needs his yes, item by item. The docs/03 edits in "The 03 text changes" land with the merge of the design-change branch, after approval.
+Accepted (15 Dec 2026). Josh chose "Accept all as recommended" in chat, on the question listing B1 to B11 as built, imam tag option (i) with a PRD §9 row, the `Text.muted` placeholder for the reflection note field, and the 03 text as drafted. Drafted by schema-architect. It changes locked rules in docs/03, so Josh approves, amends or rejects it (03 §10). Part A records what he already approved in chat. Part B lists what was built beyond that and needs his yes, item by item. The docs/03 edits in "The 03 text changes" land with the merge of the design-change branch, after approval.
 
 ## Date
 15 Dec 2026
