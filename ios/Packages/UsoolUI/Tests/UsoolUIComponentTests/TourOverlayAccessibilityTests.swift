@@ -5,8 +5,10 @@ import UsoolDesign
 @testable import UsoolUI
 
 /// The tour overlay's accessibility and Reduce Motion behaviour, read from the hosted view: the accessibility
-/// elements it exposes (label, value, traits) and what it does when the stop changes. None of these tests read a
-/// constant the view also reads: delete the wiring and they fail (see the mutation notes in docs/11).
+/// elements it exposes (label, value, traits) and what the stop's arrival applies. Three things are NOT checked here
+/// and are checked by hand in the H-37 VoiceOver pass: that the announcement is posted on a step change, that the
+/// overlay hands the system's Reduce Motion setting to the arrival, and that the tour tabs show the large content
+/// viewer. A probe reads the default environment and cannot set one, and the unit-test host has no window scene.
 @MainActor
 extension TourOverlayTests {
     private var english: Locale { Locale(identifier: "en") }
@@ -120,6 +122,9 @@ extension TourOverlayTests {
         #expect(animations(moving) != noAnimation && !animations(moving).isEmpty)
     }
 
+    /// Proves the motion-off path only: the overlay draws its stops through `TourStopArrival`, and in the default
+    /// environment (Reduce Motion off) that arrival carries a transition and an animation. It does not prove that
+    /// the system setting reaches the arrival (checked by hand, H-37).
     @Test func theOverlayDrawsItsStopsThroughThatArrival() {
         // Default environment: Reduce Motion off. The overlay carries the stop's transition and animation.
         let drawn = ViewProbe(Overlay.sample(profile: 0, position: 3))
