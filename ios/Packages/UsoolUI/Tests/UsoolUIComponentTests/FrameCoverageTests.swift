@@ -33,6 +33,27 @@ struct FrameCoverageTests {
         #expect(coverage.uncoveredLeftColumns == 0 && coverage.uncoveredRightColumns == 0)
     }
 
+    /// A last row at alpha 254 (a height a step under a whole pixel) is covered; a half-covered one is not.
+    @Test func aRowOneStepShortOfOpaqueIsCoveredAndAHalfCoveredRowIsNot() throws {
+        func image(lastRowAlpha: CGFloat) -> SnapshotPixels? {
+            let size = CGSize(width: 12, height: 20)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            format.opaque = false
+            let data = UIGraphicsImageRenderer(size: size, format: format).pngData { context in
+                UIColor.white.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: size.width, height: size.height - 1))
+                context.cgContext.setBlendMode(.copy)
+                UIColor.white.withAlphaComponent(lastRowAlpha).setFill()
+                context.fill(CGRect(x: 0, y: size.height - 1, width: size.width, height: 1))
+            }
+            return SnapshotPixels(pngData: data)
+        }
+        #expect(FrameCoverage(try #require(image(lastRowAlpha: 254.0 / 255))).isCovered)
+        #expect(!FrameCoverage(try #require(image(lastRowAlpha: 0.5))).isCovered)
+        #expect(!FrameCoverage(try #require(image(lastRowAlpha: 0))).isCovered)
+    }
+
     @Test func aSingleTransparentRowIsEnough() throws {
         #expect(!FrameCoverage(try #require(image(top: 0, bottom: 1))).isCovered)
     }

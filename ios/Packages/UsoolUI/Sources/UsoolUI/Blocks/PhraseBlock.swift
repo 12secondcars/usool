@@ -112,12 +112,14 @@ struct ArabicPanel: View {
         VStack(alignment: .leading, spacing: 0) {
             if parts.contains(.transliteration) {
                 ForEach(Array(Self.words(in: transliteration ?? "").enumerated()), id: \.offset) { _, word in
-                    UsoolText(verbatim: word, style: .caption, weight: .bold).fixedSize(horizontal: true, vertical: false)
+                    UsoolText(verbatim: word, style: .caption, weight: .bold)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
             }
             if parts.contains(.english) {
                 ForEach(Array(Self.words(in: english).enumerated()), id: \.offset) { _, word in
-                    UsoolText(verbatim: word, style: .micro, weight: .regular).fixedSize(horizontal: true, vertical: false)
+                    UsoolText(verbatim: word, style: .micro, weight: .regular)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
             }
         }
@@ -216,7 +218,8 @@ struct CompactPhraseLayout: Layout {
             ProposedViewSize(width: room.map { $0 - measured.arabic.width - gap }, height: nil)
         )
         return CGSize(
-            width: room ?? measured.arabic.width + gap + column.width, height: max(measured.arabic.height, column.height)
+            width: room ?? measured.arabic.width + gap + column.width,
+            height: max(measured.arabic.height, column.height)
         )
     }
 

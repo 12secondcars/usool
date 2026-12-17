@@ -4,9 +4,10 @@ import UsoolDesign
 /// One row of the list of the 99 Names: its number in a green badge, the transliteration with the Arabic at the
 /// trailing end, the English, and the meaning. The component is the row only: it has its own 12 pt above and below and
 /// no border, radius or fill, because the prototype draws the Names as rows of one bordered container with a hairline
-/// between them, and `BorderedList` draws that. The list of 99 is a `BorderedList(stack: .lazy)`, which builds its rows lazily,
-/// so the screen (G3) puts it in its scroll view: this view has no `GeometryReader`, measures nothing per row, and does
-/// the same work whatever its position. The number is an input (the row does not know where it is).
+/// between them, and `BorderedList` draws that. The list of 99 is a `BorderedList(stack: .lazy)`, which builds
+/// its rows lazily, so the screen (G3) puts it in its scroll view: this view has no `GeometryReader`, measures
+/// nothing per row, and does the same work whatever its position. The number is an input (the row does not know
+/// where it is).
 ///
 /// Values in, nothing fetched; every string is passed in from the content. The Arabic goes through `ArabicText`.
 ///

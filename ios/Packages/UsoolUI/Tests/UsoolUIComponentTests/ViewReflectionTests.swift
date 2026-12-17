@@ -49,12 +49,13 @@ struct ViewReflectionTests {
         #expect(ViewReflection.bits(of: .isSelected) != ViewReflection.bits(of: .isHeader))
     }
 
-    /// Positive control for every sort priority assertion: the reader finds a priority that is set, and none that is not.
+    /// Positive control for every sort priority assertion: it finds a priority that is set, and none that is not.
     @Test func findsASortPriority() {
         let ranked = Color.clear.accessibilitySortPriority(3)
         #expect(ViewReflection.attachments(in: ranked).compactMap(\.sortPriority) == [3])
         #expect(ViewReflection.attachments(in: Color.clear.accessibilityLabel("x")).compactMap(\.sortPriority).isEmpty)
-        #expect(ViewReflection.attachments(in: Color.clear.accessibilitySortPriority(-2)).compactMap(\.sortPriority) == [-2])
+        let negative = Color.clear.accessibilitySortPriority(-2)
+        #expect(ViewReflection.attachments(in: negative).compactMap(\.sortPriority) == [-2])
     }
 
     /// Positive control for every "is not disabled" assertion: the reader must find a view that IS disabled.

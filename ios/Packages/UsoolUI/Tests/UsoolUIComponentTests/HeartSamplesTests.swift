@@ -137,9 +137,13 @@ struct HeartSamplesTests {
     /// strictly fewer scalars, every state after it has as many or fewer.
     private static func isFirstLongest(_ counts: [Int], chosen: Int) -> Bool {
         counts.indices.allSatisfy { index in
-            if index < chosen { counts[index] < counts[chosen] }
-            else if index > chosen { counts[index] <= counts[chosen] }
-            else { true }
+            if index < chosen {
+                counts[index] < counts[chosen]
+            } else if index > chosen {
+                counts[index] <= counts[chosen]
+            } else {
+                true
+            }
         }
     }
 

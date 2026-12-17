@@ -136,9 +136,11 @@ struct BorderedListTests {
         }
         for width in [300.0, 362.0] {
             let wordRow = word(Samples.firstWord)
-            #expect(abs(padding(of: wordRow, content: wordRow.rowContent, width: width) - 24) < 0.01, "word at \(width)")
+            let word = padding(of: wordRow, content: wordRow.rowContent, width: width)
+            #expect(abs(word - 24) < 0.01, "word at \(width)")
             let nameRow = name(Samples.firstName)
-            #expect(abs(padding(of: nameRow, content: nameRow.rowContent, width: width) - 24) < 0.01, "Name at \(width)")
+            let name = padding(of: nameRow, content: nameRow.rowContent, width: width)
+            #expect(abs(name - 24) < 0.01, "Name at \(width)")
         }
         // Positive control: the same measure reads 14 for a 7 pt padding and 0 for none.
         let bare = Text(verbatim: "x").frame(maxWidth: .infinity, alignment: .leading)

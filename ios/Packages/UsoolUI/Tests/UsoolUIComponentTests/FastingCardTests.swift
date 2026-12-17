@@ -135,8 +135,9 @@ struct FastingCardTests {
             of: UsoolText(verbatim: Samples.fastingTitle, style: .kicker), width: width, textSize: textSize
         ).height
         let note = LayoutMeasure.size(
-            of: UsoolText(verbatim: Samples.fastingNote, style: .micro, weight: .regular), width: width,
-            textSize: textSize
+            // The note is the one text the frame gives a line height (Times.dc.html:79), so it is set declared.
+            of: UsoolText(verbatim: Samples.fastingNote, style: .micro, weight: .regular, lineHeight: .declared),
+            width: width, textSize: textSize
         ).height
         let labels = [Samples.fastingSuhurLabel, Samples.fastingIftarLabel, Samples.fastingLengthLabel]
         let lines: [(String, String)] = zip(labels, values).map { ($0, $1) }

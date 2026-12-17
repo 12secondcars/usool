@@ -66,7 +66,8 @@ struct BorderedListLazinessTests {
         let rows = ForEach(names, id: \.number) { CountedRow(name: $0, builds: builds) }
         let list: AnyView = switch container {
         case .eagerStack: AnyView(VStack(spacing: 0) { rows })
-        case .borderedList(let stack): AnyView(BorderedList(inset: BorderedListInset.wordsAndNames, stack: stack) { rows })
+        case .borderedList(let stack):
+            AnyView(BorderedList(inset: BorderedListInset.wordsAndNames, stack: stack) { rows })
         }
         let screen = ScrollView { list.padding(20) }
             .defaultScrollAnchor(scrolledToEnd ? .bottom : .top)

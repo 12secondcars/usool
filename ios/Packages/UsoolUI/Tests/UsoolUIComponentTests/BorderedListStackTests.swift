@@ -54,7 +54,8 @@ struct BorderedListStackTests {
         let pixels = try picture(list(stack, rows: 25, highlighted: [24]))
         let border = try #require(pixels.bounds(of: green), "\(stack): no highlight border is drawn at all")
         let listBottom = rowTop(24) + Self.rowHeight
-        #expect(abs(border.minY - rowTop(24)) < 1, "\(stack): the border starts at \(border.minY), row at \(rowTop(24))")
+        let rowStart = rowTop(24)
+        #expect(abs(border.minY - rowStart) < 1, "\(stack): the border starts at \(border.minY), row at \(rowStart)")
         #expect(abs(border.maxY - listBottom) < 1, "\(stack): the border ends at \(border.maxY), list at \(listBottom)")
         #expect(abs(border.minX - Self.origin) < 1 && abs(border.maxX - (402 - Self.origin)) < 1, "\(stack): \(border)")
         // The bottom corners follow the list's curve (the canvas shows at the very corner); the top corners are square.

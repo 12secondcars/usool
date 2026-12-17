@@ -16,6 +16,10 @@ struct FrameCoverage {
     let uncoveredLeftColumns: Int
     let uncoveredRightColumns: Int
 
+    /// A pixel counts as covered from alpha 254. A layout height one floating-point step under a whole device
+    /// pixel (3202.9999999999995) draws its last row at 254 of 255, covered to the eye; a real gap is transparent.
+    static let coveredAlpha: UInt8 = 254
+
     var isCovered: Bool {
         uncoveredTopRows == 0 && uncoveredBottomRows == 0 && uncoveredLeftColumns == 0 && uncoveredRightColumns == 0
     }
@@ -26,7 +30,9 @@ struct FrameCoverage {
     }
 
     init(_ pixels: SnapshotPixels) {
-        func isCovered(column: Int, row: Int) -> Bool { pixels.bytes[(row * pixels.width + column) * 4 + 3] == 255 }
+        func isCovered(column: Int, row: Int) -> Bool {
+            pixels.bytes[(row * pixels.width + column) * 4 + 3] >= Self.coveredAlpha
+        }
         func rowIsCovered(_ row: Int) -> Bool { (0..<pixels.width).allSatisfy { isCovered(column: $0, row: row) } }
         /// How many rows from an edge have an uncovered pixel, stopping at the first fully covered row.
         func uncoveredRun(from start: Int, step: Int) -> Int {

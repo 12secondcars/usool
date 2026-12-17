@@ -82,38 +82,6 @@ struct HeartStateCardTests {
         }
     }
 
-    /// How far a view reaches past `room` when it is offered `room` (0 or less when it fits).
-    private static func overflow(of view: some View, room: CGFloat, textSize: DynamicTypeSize) -> CGFloat {
-        LayoutMeasure.size(of: view, width: room, textSize: textSize).width - room
-    }
-
-    @Test("G2-61 control: the never-wider-than-the-room check fails for a fixed 400 pt child and passes for 300 pt")
-    func roomCheckCanFail() {
-        let room: CGFloat = 375 - 40
-        let wide = Self.overflow(of: Color.clear.frame(width: 400, height: 10), room: room, textSize: .accessibility5)
-        #expect(wide > 0.5, "a 400 pt child is \(wide) pt past a \(room) pt room, which the check must see")
-        let narrow = Self.overflow(of: Color.clear.frame(width: 300, height: 10), room: room, textSize: .accessibility5)
-        #expect(narrow <= 0.5)
-        // A card with a 400 pt child inside it is caught too, not only a bare view.
-        let card = Card { Color.clear.frame(width: 400, height: 10) }
-        #expect(Self.overflow(of: card, room: room, textSize: .accessibility5) > 0.5)
-    }
-
-    @Test("G2-61 the longest Arabic at xxxLarge on 375 pt, the Arabic shown and hidden")
-    func longestArabicAtXXXLarge() {
-        let state = Samples.longestArabicState
-        assertSnapshot(
-            of: card(state, isSelected: true).padding(20), name: "heartstate_longest_arabic",
-            sizes: [.xxxLarge], devices: [.iPhoneSE]
-        )
-        assertSnapshot(
-            of: card(state, isSelected: true, showArabic: false).padding(20), name: "heartstate_longest_arabic_hidden",
-            sizes: [.xxxLarge], devices: [.iPhoneSE]
-        )
-        let overflow = Self.overflow(of: card(state, isSelected: true), room: 375 - 40, textSize: .xxxLarge)
-        #expect(overflow <= 0.5)
-    }
-
     @Test func pressedHeader() {
         assertSnapshot(
             of: Card {
@@ -288,7 +256,10 @@ struct HeartStateCardTests {
             var expected = padding.top + padding.bottom + header
             if selected {
                 let explanation = LayoutMeasure.size(
-                    of: UsoolText(verbatim: Samples.firstState.explanation, style: .bodyS, color: UsoolColor.Text.body),
+                    of: UsoolText(
+                        verbatim: Samples.firstState.explanation, style: .bodyS, color: UsoolColor.Text.body,
+                        lineHeight: .declared
+                    ),
                     width: inner, textSize: textSize
                 ).height
                 let panel = LayoutMeasure.size(
@@ -303,5 +274,40 @@ struct HeartStateCardTests {
             let size = LayoutMeasure.size(of: sut, width: width, textSize: textSize)
             #expect(abs(size.height - expected) < 1, "selected \(selected): \(size.height) vs \(expected)")
         }
+    }
+}
+
+/// G2-61: the room check and its control, and the xxxLarge picture.
+extension HeartStateCardTests {
+    /// How far a view reaches past `room` when it is offered `room` (0 or less when it fits).
+    private static func overflow(of view: some View, room: CGFloat, textSize: DynamicTypeSize) -> CGFloat {
+        LayoutMeasure.size(of: view, width: room, textSize: textSize).width - room
+    }
+
+    @Test("G2-61 control: the never-wider-than-the-room check fails for a fixed 400 pt child and passes for 300 pt")
+    func roomCheckCanFail() {
+        let room: CGFloat = 375 - 40
+        let wide = Self.overflow(of: Color.clear.frame(width: 400, height: 10), room: room, textSize: .accessibility5)
+        #expect(wide > 0.5, "a 400 pt child is \(wide) pt past a \(room) pt room, which the check must see")
+        let narrow = Self.overflow(of: Color.clear.frame(width: 300, height: 10), room: room, textSize: .accessibility5)
+        #expect(narrow <= 0.5)
+        // A card with a 400 pt child inside it is caught too, not only a bare view.
+        let card = Card { Color.clear.frame(width: 400, height: 10) }
+        #expect(Self.overflow(of: card, room: room, textSize: .accessibility5) > 0.5)
+    }
+
+    @Test("G2-61 the longest Arabic at xxxLarge on 375 pt, the Arabic shown and hidden")
+    func longestArabicAtXXXLarge() {
+        let state = Samples.longestArabicState
+        assertSnapshot(
+            of: card(state, isSelected: true).padding(20), name: "heartstate_longest_arabic",
+            sizes: [.xxxLarge], devices: [.iPhoneSE]
+        )
+        assertSnapshot(
+            of: card(state, isSelected: true, showArabic: false).padding(20), name: "heartstate_longest_arabic_hidden",
+            sizes: [.xxxLarge], devices: [.iPhoneSE]
+        )
+        let overflow = Self.overflow(of: card(state, isSelected: true), room: 375 - 40, textSize: .xxxLarge)
+        #expect(overflow <= 0.5)
     }
 }

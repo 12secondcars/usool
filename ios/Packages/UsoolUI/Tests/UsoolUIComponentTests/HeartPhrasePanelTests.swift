@@ -193,6 +193,12 @@ struct HeartPhrasePanelTests {
         let widestWord: (word: String, width: CGFloat)
     }
 
+    private struct ExpectedPanel {
+        let height: CGFloat
+        let stacked: Bool
+        let column: CGFloat
+    }
+
     private func pieces(of state: PreviewHeartState, textSize: DynamicTypeSize) -> Pieces {
         let arabic = LayoutMeasure.size(
             of: ArabicText(state.arabic, style: .s).fixedSize(horizontal: true, vertical: false),
@@ -214,7 +220,7 @@ struct HeartPhrasePanelTests {
     /// as its widest word, one column when it is not.
     private func expectedHeight(
         of state: PreviewHeartState, panelWidth: CGFloat, textSize: DynamicTypeSize
-    ) -> (height: CGFloat, stacked: Bool, column: CGFloat) {
+    ) -> ExpectedPanel {
         let parts = pieces(of: state, textSize: textSize)
         let inner = panelWidth - 2 * ArabicPanel.compactPadding.horizontal
         let room = inner - parts.arabicWidth - ArabicPanel.compactGap
@@ -234,7 +240,9 @@ struct HeartPhrasePanelTests {
         } else {
             content = max(parts.arabicHeight, column(room))
         }
-        return (content + 2 * ArabicPanel.compactPadding.vertical, stacked, room)
+        return ExpectedPanel(
+            height: content + 2 * ArabicPanel.compactPadding.vertical, stacked: stacked, column: room
+        )
     }
 
     @Test("G2-61 the longest Arabic at xLarge, xxLarge, xxxLarge on 375 pt: a row only where the column fits its words")

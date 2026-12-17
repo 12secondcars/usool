@@ -183,7 +183,7 @@ struct QiblahMiniBearingLayout: Layout {
     static func stacks(
         dialWidth: CGFloat, spacing: CGFloat, probeWidth: CGFloat, available: CGFloat, alwaysStacked: Bool
     ) -> Bool {
-        alwaysStacked || dialWidth + spacing + probeWidth > available + 0.5
+        alwaysStacked || dialWidth + spacing + probeWidth > available + 0.01
     }
 
     private func isStacked(width: CGFloat, _ parts: Parts) -> Bool {

@@ -62,7 +62,8 @@ extension EnvironmentValues {
 /// has its exact height, and its snapshots and measuring tests are exact. A screen with a long list asks for `.lazy`
 /// (the G3 Names screen, 99 rows), which lays the rows out in a `LazyVStack` so that in a scroll view only the rows
 /// near the screen have their body evaluated (`BorderedListLazinessTests`: 8 of 99 rows, and the last one, built at
-/// the default size; 2 and the last at AX5). The Heart and Words screens stay eager. Apple's guidance is to start with a standard stack and go lazy
+/// the default size; 2 and the last at AX5). The Heart and Words screens stay eager. Apple's guidance is to start
+/// with a standard stack and go lazy
 /// only where profiling shows a gain, and Apple notes that lazy stacks trade some layout correctness (a lazy stack
 /// outside a scroll view reports an estimated height: measured, 25 pt too tall for three rows). Pass the rows as the
 /// content, for example a `ForEach`; do not pass a lazy stack of your own, which would count as one row and get no

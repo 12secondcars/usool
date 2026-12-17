@@ -74,33 +74,37 @@ public struct QiblahStats: View {
         let labels = cellLabels(locale: locale)
         cell(
             title: String(localized: "Qiblah", bundle: .module), value: bearingText(locale: locale),
-            valueStyle: .bodyL, caption: String(localized: "from north", bundle: .module), label: labels[0]
+            valueText: ValueText(style: .bodyL), caption: String(localized: "from north", bundle: .module),
+            label: labels[0]
         )
         cell(
             title: String(localized: "Makkah", bundle: .module), value: distanceText(locale: locale),
-            valueStyle: .bodyL, caption: String(localized: "away", bundle: .module), label: labels[1]
+            valueText: ValueText(style: .bodyL), caption: String(localized: "away", bundle: .module),
+            label: labels[1]
         )
         cell(
-            title: String(localized: "From", bundle: .module), value: placeName, valueStyle: .body,
-            caption: placeNoteText(locale: locale), label: labels[2],
+            title: String(localized: "From", bundle: .module), value: placeName,
             // The frame declares a line height for the place (Qibla.dc.html:73), and not for the numbers.
-            valueLineHeight: .declared
+            valueText: ValueText(style: .body, lineHeight: .declared),
+            caption: placeNoteText(locale: locale), label: labels[2]
         )
     }
 
     private static var cellInset: CGFloat { UsoolSpace.scale[6] }
 
+    /// The style a cell's value is set in, and whether the frame declares a line height for it.
+    private struct ValueText {
+        let style: UsoolFont.Style
+        var lineHeight: UsoolText.LineHeight = .natural
+    }
+
     /// A cell and its hidden probe, which the layout measures to find the widest word in the cell.
     private func cell(
-        title: String, value: String, valueStyle: UsoolFont.Style, caption: String, label: String,
-        valueLineHeight: UsoolText.LineHeight = .natural
+        title: String, value: String, valueText: ValueText, caption: String, label: String
     ) -> some View {
         Group {
-            card(
-                title: title, value: value, valueStyle: valueStyle, caption: caption, label: label,
-                valueLineHeight: valueLineHeight
-            )
-            probe(title: title, value: value, valueStyle: valueStyle, caption: caption)
+            card(title: title, value: value, valueText: valueText, caption: caption, label: label)
+            probe(title: title, value: value, valueStyle: valueText.style, caption: caption)
         }
     }
 
@@ -124,13 +128,12 @@ public struct QiblahStats: View {
     }
 
     private func card(
-        title: String, value: String, valueStyle: UsoolFont.Style, caption: String, label: String,
-        valueLineHeight: UsoolText.LineHeight
+        title: String, value: String, valueText: ValueText, caption: String, label: String
     ) -> some View {
         let shape = RoundedRectangle(cornerRadius: UsoolRadius.l, style: .continuous)
         return VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
             UsoolText(verbatim: title, style: .micro, color: UsoolColor.Gold.s700)
-            UsoolText(verbatim: value, style: valueStyle, weight: .extrabold, lineHeight: valueLineHeight)
+            UsoolText(verbatim: value, style: valueText.style, weight: .extrabold, lineHeight: valueText.lineHeight)
             UsoolText(verbatim: caption, style: .micro, weight: .regular, color: UsoolColor.Text.muted)
         }
         .padding(Self.cellInset)
