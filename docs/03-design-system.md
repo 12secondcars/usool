@@ -166,7 +166,7 @@ Rules:
 | `radius.l` | 16 | Option buttons, quiz answers, dimension cards, result boxes |
 | `radius.xl` | 18 to 20 | Standard cards, step cards |
 | `radius.2xl` | 22 | Feature cards (black Next prayer card) |
-| `radius.pill` | height ÷ 2 | Buttons (56 → 28, 44 → 22), icon buttons, chips (44 → 20). Icon buttons are `Circle()`. Text buttons are a continuous `RoundedRectangle` whose radius is half the button's one-line height, identical to a capsule for a one-line title; the radius stays fixed when a long title wraps, so the corners never swallow the first and last lines. Text buttons have 24 pt sides, 16 pt at accessibility sizes (ADR 025). |
+| `radius.pill` | height ÷ 2 | Buttons (56 → 28, 44 → 22), icon buttons, chips (44 → 20). Icon buttons are `Circle()`. Text buttons are a continuous `RoundedRectangle` whose radius is half the button's standard height (28 or 22) at every text size, so the corners never cut into the first and last lines of a wrapped title; at the standard height it looks like a capsule. Text buttons have 24 pt sides, 16 pt at accessibility sizes (ADR 025). |
 
 Use `RoundedRectangle(cornerRadius:style: .continuous)` for all cards.
 
@@ -194,7 +194,7 @@ Use `RoundedRectangle(cornerRadius:style: .continuous)` for all cards.
 | Rule | Value |
 |---|---|
 | Minimum tap target | 44 × 44 pt (tabs are 64 × 48) |
-| Press feedback | Opacity to 0.82 while pressed (in each `ButtonStyle`) |
+| Press feedback | Opacity to 0.82 while pressed, the whole control faded as one layer (one shared modifier composites it first), and none while disabled, by its own flag or an ancestor's (ADR 025) |
 | Transition, colour and opacity | 120 to 150 ms, ease-out |
 | Compass dial rotation | 220 ms ease-out, always the short way round |
 | Focus ring (Full Keyboard Access, Switch Control) | 3 pt `brand.blue`, 2 pt offset |
