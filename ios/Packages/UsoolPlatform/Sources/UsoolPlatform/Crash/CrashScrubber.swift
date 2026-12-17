@@ -29,8 +29,8 @@ import Foundation
 ///     debugImage.uuid          8-4-4-4-12 hex
 ///     debugImage.imageAddress  hex address
 ///     debugImage.imageSize     integer 1 to 2^36
-///     debugImage.codeFile      see `CrashPath`: `Usool.app/...`, `/System/Library/...`, `/usr/lib/...`, or the
-///                              last component (letters, digits, `_ . + -`)
+///     debugImage.codeFile      see `CrashPath`: `Usool.app/...`, `/System/Library/...` or `/usr/lib/...`, with
+///                              letters, digits and `_ . + -` in each part; any other path is dropped
 ///     contexts                 `contextShapes`: os (name, version, build), device (model, model_id, arch,
 ///                              simulator, memory_size, free_memory, usable_memory, thermal_state, low_power_mode),
 ///                              app (app_version, app_build, build_type, app_start_time (UTC, `Z` only), in_foreground)

@@ -94,7 +94,7 @@ struct CrashScrubberLocationTests {
         #expect(CrashScrubber.scrub(good, build: .test).environment == "production")
     }
 
-    @Test("Install paths are cut to start at the .app bundle; system paths stay; others lose their directories")
+    @Test("Install paths are cut to start at the .app bundle; system paths stay; every other path is dropped")
     func paths() throws {
         let install = "/private/var/containers/Bundle/Application/6F1D2C3B-0000-4000-8000-ABCDEF012345/Usool.app/Usool"
         let framework = "/private/var/containers/Bundle/Application/6F1D2C3B-0000-4000-8000-ABCDEF012345"
@@ -106,22 +106,25 @@ struct CrashScrubberLocationTests {
             + "/../../../../mobile/Containers/Data/Application/AAAA-BBBB/Documents/planted.txt"
         let volumes = "/System/Volumes/Data/private/var/mobile/Containers/Data/Application/"
             + "6F1D2C3B-0000-4000-8000-ABCDEF012345/x"
-        let table: [(String, String)] = [
+        // Sentry's docs call code_file a hint for locating the image; symbolication uses the debug id.
+        let table: [(String, String?)] = [
             (install, "Usool.app/Usool"),
             (framework, "Usool.app/Frameworks/Sentry.framework/Sentry"),
             (simulator, "Usool.app/Usool"),
             ("/usr/lib/libobjc.A.dylib", "/usr/lib/libobjc.A.dylib"),
             (uikit, uikit),
-            ("/Users/planted-name/Dev/Usool/NotesStore.swift", "NotesStore.swift"),
-            ("/System/../Users/planted-name/x.dylib", "x.dylib"),
-            (dotted, "planted.txt"),
-            (volumes, "x"),
-            ("/System/Library/../../Users/planted-name/y.dylib", "y.dylib"),
-            ("/usr/lib/./libobjc.A.dylib", "libobjc.A.dylib"),
-            ("/usr/libexec/helper", "helper"),
-            ("/Users/planted-name/Josh.app/Josh", "Josh"),
+            ("/Users/planted-name/Dev/Usool/NotesStore.swift", nil),
+            ("/System/../Users/planted-name/x.dylib", nil),
+            (dotted, nil),
+            (volumes, nil),
+            ("/System/Library/../../Users/planted-name/y.dylib", nil),
+            ("/usr/lib/./libobjc.A.dylib", nil),
+            ("/usr/libexec/helper", nil),
+            ("/Users/planted-name/Josh.app/Josh", nil),
             ("Usool.app/Usool", "Usool.app/Usool"),
-            ("UIKitCore", "UIKitCore"),
+            ("UIKitCore", nil),
+            ("/private/var/containers/Bundle/Application/X/Planted Name.app/Planted", nil),
+            ("/System/Library/Frameworks/Planted Name.framework/x", nil),
         ]
         for (input, expected) in table {
             var event = CrashEvent()

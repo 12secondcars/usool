@@ -34,7 +34,7 @@ indirect enum CrashTextShape: Sendable {
     /// A whole ISO 8601 time in UTC, with `Z` (Sentry 9.37.0 always writes that); the fraction of a second is cut
     /// off. An offset such as `-05:00` would reveal the time zone, so it is not accepted.
     case isoTime
-    /// An image path: see `CrashPath`.
+    /// An image path under `Usool.app/`, `/System/Library/` or `/usr/lib/`: see `CrashPath`.
     case path
     /// The first shape that accepts.
     case anyOf([CrashTextShape])
@@ -135,23 +135,22 @@ enum CrashContextShape: Sendable {
     }
 }
 
-/// Paths in debug images. Only the bundle's own files and Apple's system libraries keep their directories.
+/// Paths in debug images. Only the bundle's own files and Apple's system libraries are kept; any other path is
+/// dropped. Sentry's docs call `code_file` a hint for locating the image: symbolication uses the debug id.
 enum CrashPath {
     static func scrubbed(_ path: String) -> String? {
         let parts = path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
-        guard let last = parts.last else { return nil }
-        guard !parts.contains(where: { $0 == "." || $0 == ".." }) else { return component(last) }
+        guard !parts.isEmpty, !parts.contains(where: { $0 == "." || $0 == ".." }) else { return nil }
         if let app = parts.firstIndex(of: "Usool.app") {
             let kept = parts[app...]
-            if kept.allSatisfy({ component($0) != nil }) { return kept.joined(separator: "/") }
-            return component(last)
+            return kept.allSatisfy({ component($0) != nil }) ? kept.joined(separator: "/") : nil
         }
         let normal = "/" + parts.joined(separator: "/")
         if normal.hasPrefix("/System/Library/") || normal.hasPrefix("/usr/lib/"),
            parts.allSatisfy({ component($0) != nil }) {
             return normal
         }
-        return component(last)
+        return nil
     }
 
     /// A file or directory name: letters, digits, `_ . + -`, 1 to 100 characters.
