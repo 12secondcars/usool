@@ -3,8 +3,9 @@ import UsoolDesign
 
 /// A title in two type styles on one line ("ʿAsr · 2:24 PM", "ʿAsr · Afternoon"). `UsoolText` sets one style per
 /// view; this sets the same things for two runs, so the title is not a special case: each run gets its style's font
-/// and its tracking (never below the no-ligature floor, as `UsoolText` does), the tracking and the line spacing scale
-/// with Dynamic Type, and the text wraps instead of truncating.
+/// and its tracking (never below the no-ligature floor, as `UsoolText` does), the tracking scales with Dynamic Type, the
+/// line is the font's own (rule B: the frame declares no line height for a title), and the text wraps instead of
+/// truncating.
 struct TwoStyleTitle: View {
     struct Run: Equatable {
         let text: String
@@ -17,7 +18,6 @@ struct TwoStyleTitle: View {
     private let second: Run
     @ScaledMetric private var firstTracking: CGFloat
     @ScaledMetric private var secondTracking: CGFloat
-    @ScaledMetric private var lineSpacing: CGFloat
 
     init(first: Run, second: Run) {
         self.first = first
@@ -25,9 +25,6 @@ struct TwoStyleTitle: View {
         _firstTracking = ScaledMetric(wrappedValue: UsoolFont.tracking(first.style), relativeTo: first.style.relativeTo)
         _secondTracking = ScaledMetric(
             wrappedValue: UsoolFont.tracking(second.style), relativeTo: second.style.relativeTo
-        )
-        _lineSpacing = ScaledMetric(
-            wrappedValue: UsoolFont.lineSpacing(first.style), relativeTo: first.style.relativeTo
         )
     }
 
@@ -54,7 +51,6 @@ struct TwoStyleTitle: View {
                 first: first, second: second, firstTracking: firstTracking, secondTracking: secondTracking
             )
         )
-            .lineSpacing(lineSpacing)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
