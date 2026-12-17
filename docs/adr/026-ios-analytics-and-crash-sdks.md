@@ -3,6 +3,8 @@
 ## Status
 Accepted in part (14 Dec 2026). Drafted by schema-architect. Josh accepted the main proposal in chat the same day ("Yes, accept it", to: Sentry through its binaries package and our own typed analytics client in place of the PostHog SDK). Still open with him (H-41): how the Sentry package comes in (amend ST-5 for the one remote package, or commit the signed zip), crash reports and consent, regions and IP settings, the event buckets, `school`, the drift warning's area key, and `permission_prompted`. No package is added and no live transport is switched on until those are answered. Original status line: Proposed (14 Dec 2026). Privacy gate: `code-reviewer`. Josh accepts, amends or rejects it; §2, §3.4 and the open questions at the end need his answer before G2-24 adds a package or a live transport. This ADR adds no dependency and no code.
 
+Updated 17 Dec 2026 to match the merged code (G2-23 to G2-62); no decision changed. §3.1, §3.2 and §6 now describe what `b79af24` built in `ios/Packages/UsoolPlatform/Sources/UsoolPlatform/`; source [P16] is added. Nothing in H-41 is answered or changed here.
+
 ## Date
 14 Dec 2026
 
@@ -66,20 +68,21 @@ The client (§3.1, Option A) is a `URLSession` POST of typed events to PostHog's
 
 #### 3.1 Analytics
 
-**Option A (recommended): the typed client.**
+**Option A (recommended): the typed client.** As built (`PostHogAnalyticsClient`, `Analytics/`), it builds the batch body and hands it to a `RequestSending`; it makes no network call itself, and no live sender exists yet (H-41 (12)).
 
 | Requirement | How |
 |---|---|
-| Opted out until the user says yes | The client starts `.optedOut`. No request, no file and no id exist until `setConsent(.optedIn)`. It stores no consent of its own: the app reads `SettingsRepository.analyticsOptIn` (UsoolData, default false) at launch and passes it and every later change |
-| Opting out | Deletes the in-memory queue and the anonymous id at once. Nothing queued is sent afterwards |
+| Opted out until the user says yes | The client starts `.optedOut`. No request, no file and no id exist until `setConsent(.optedIn)`; `track(_:)` drops events until then. It stores no consent of its own: the app reads `SettingsRepository.analyticsOptIn` (UsoolData, default false) at launch and passes it and every later change |
+| Opting out | Deletes the in-memory queue and the anonymous id at once. Nothing queued is sent afterwards. Opting in again starts with an empty queue and a new id |
 | Never identified, no person profiles | There is no identify, alias, group or register call. Every event carries `$process_person_profile: false` [P12] |
 | No IP, no GeoIP | Every event carries `$geoip_disable: true` [P10]. PostHog's project setting "IP data capture configuration" (Settings, Project, General) is set to discard (H-11) [P10] |
 | No session replay, no autocapture of screen names or text, no advertising id | The client captures nothing by itself; only `track(_:)` sends. No IDFA, no ATT prompt |
-| What is still sent | Per event: the name and exactly its 10 Onboarding §6 properties (§6 below), `distinct_id`, `timestamp`, `$process_person_profile`, `$geoip_disable`. Per request: the project token, and the headers iOS adds itself (`User-Agent` with app name and build, CFNetwork and Darwin versions; `Accept-Language`), as for the Usool API (`docs/privacy.md` §1.3). No library name, OS, device model, locale or time zone. PostHog still sees the connection's IP address at the network level |
-| Anonymous id | A random UUID made at opt-in and kept in the app's settings while opted in. `resetAnonymousID()` (Reset progress, DB-5) makes a new one and drops the queue; consent is kept (H-32) |
-| Queue | In memory only, at most 100 events, sent in batches (at 20 events, when the app goes to the background, and at opt-in). Events not sent before the app ends are lost; nothing is written to disk |
-| Transport | An ephemeral `URLSession` (no cookie store, URL cache or credential store) and no extra headers, as `UsoolAPIClient` does (`docs/privacy.md` §1.3) |
-| Host | Josh picks the region when he creates the project (H-11): EU `https://eu.i.posthog.com` or US `https://us.i.posthog.com` [P4]. Recommended: EU (ARCHITECTURE §7 aims at GDPR-grade practice) |
+| What is still sent | Per event: the name and exactly its 10 Onboarding §6 properties (§6 below), `distinct_id`, `timestamp` (ISO 8601 in UTC, with fractional seconds), `$process_person_profile`, `$geoip_disable`. Per request: a JSON body with `api_key` (the project token), `historical_migration: false` and `batch` [P12, P16], and the headers iOS adds itself (`User-Agent` with app name and build, CFNetwork and Darwin versions; `Accept-Language`), as for the Usool API (`docs/privacy.md` §1.3). No library name, OS, device model, locale or time zone. PostHog still sees the connection's IP address at the network level |
+| Anonymous id | A random UUID (`UUID().uuidString`) made at opt-in and **kept in memory only, so each launch is a new anonymous id**. This is H-41 (10)'s default, as built; the earlier text here ("kept in the app's settings while opted in") waits on Josh's answer to H-41 (10). Opting in twice keeps the same id. `resetAnonymousID()` (Reset progress, DB-5) makes a new one and drops the queue; consent is kept (H-32). While opted out it creates nothing |
+| Queue | In memory only, at most 100 events (the oldest go first), sent in batches of at most 20: by itself when 20 are waiting, and on `flush()` (`AnalyticsFlushing`, kept apart from `AnalyticsClient` so features cannot call it), which the app is to call when the scene goes to the background (not wired in the app target yet). There is no flush at opt-in: the queue is empty then. A request that fails is dropped, not retried, and the batches after it in that flush are dropped too. Opting out or resetting the id during a flush stops the batches not yet handed to the sender; a request already handed over cannot be recalled and may still go out, under the old id. Events not sent before the app ends are lost; nothing is written to disk |
+| Transport | `RequestSending` (`send(_ request: AnalyticsRequest) async throws`): the URL and the JSON body, nothing else. Tests use `RecordingRequestSender`. The live sender is not built (H-41 (12)); when it is, it is an `actor` with an ephemeral `URLSession` (no cookie store, URL cache or credential store) and no headers beyond the content type, as `UsoolAPIClient` does (`docs/privacy.md` §1.3) |
+| Host | `AnalyticsRegion` (`europe`, `unitedStates`) has no default: the build passes the one Josh picks when he creates the project (H-11, H-41 (4)). EU `https://eu.i.posthog.com/batch/` or US `https://us.i.posthog.com/batch/` [P12, P16]. Recommended: EU (ARCHITECTURE §7 aims at GDPR-grade practice). `/batch/` is a legacy route that PostHog still supports and will retire at a date to be announced; moving to capture v1 is an ADR line and a privacy gate (H-41 (9), (12)) [P16] |
+| No key | `AnalyticsConfiguration(projectToken:region:)` is nil for a missing or blank token, and `AnalyticsClients.make(configuration:sender:appVersion:)` then returns `NoOpAnalyticsClient`, which never makes a request (§3.3). The configuration's description never prints the token |
 
 **Option B (only if Josh prefers the SDK): posthog-ios 4.5.7.** `.package(url: "https://github.com/PostHog/posthog-ios", exact: "4.5.7", traits: [])` in `UsoolPlatform` (needs the same ST-5 allowlist; an empty trait set turns off the default traits [SPM3], so session replay, PostHog's crash reporting and surveys are not compiled at all). Revision `bbdafdaadeb9374c0d8ffe704362eaf1e93e0c59` [X1]. Option names from `PostHogConfig.swift` at 4.5.7 [P4] unless noted:
 - `PostHogSDK.shared.setup(_:)` is called only after consent, never before (reason 1 above), then `optIn()` (a persisted opt-out from an earlier session wins over `optOut`, lines 251 to 258). On opt-out: `optOut()`, then `close()`. Residual: up to `flushAt` queued events may still go [P10, P6]; set `flushAt = 1`.
@@ -122,11 +125,29 @@ Names and defaults are from `Sources/Swift/Options.swift` at 9.37.0 (line number
 | `beforeCaptureScreenshot`, `beforeCaptureViewHierarchy` | none | Return false | Belt and braces |
 | `environment`, `releaseName` | "production"; bundle id, version and build | Per build configuration; default release | Grouping |
 
-**The scrubber (SP-5) is an allowlist, not a search for note text** (it cannot know the text). It keeps: event id, timestamp, level, platform, release, dist, environment, SDK info; exception type and mechanism; stack traces, threads and debug images (symbolication); context `os` (name, version, build, kernel version), `device` (model, model id, architecture, simulator, memory figures, thermal state, low-power mode), `app` (version, build, build type, start time, in foreground); and, for a §6 `Diagnostic`, its fixed message and tags. It drops everything else, including:
+**The scrubber (SP-5) keeps a field only when the value has the field's declared shape** (`CrashScrubber.scrub(_:build:)`, `CrashTextShape`, `CrashContextShape`, `CrashPath`). It cannot know what a note says, so it never asks whether a value looks like a note. It keeps a value only when it is the kind of value the field is for, and it builds a new event, so a field it does not name is never copied. Every shape is ASCII only and matched against the whole string. A coordinate check (`holdsCoordinates`) then runs on every kept string as a backstop. What it keeps:
+- event id (32 lower-case hex digits), timestamp (a date from 2017 to 2100, cut to whole seconds), level (`fatal`, `error`, `warning`, `info`, `debug`), platform `cocoa`
+- release (`<this build's bundle id>@<version>`, with an optional `+<build>` of up to 10 digits; the bundle id is passed in as `CrashBuildIdentity`, and the version may be an earlier one of this app), dist (up to 10 digits), environment (`production`, `staging`, `development`, `testflight`, `debug`)
+- SDK name `sentry.cocoa` and the pinned version `9.37.0`
+- exception type (an identifier of up to 100 characters with no run of more than 4 digits, or one of the SDK's fixed titles `C++ Exception`, `Mach Exception`, `Signal Exception`, `Unknown Exception`; else "Unknown")
+- mechanism type, from the closed list `mach`, `signal`, `nsexception`, `cpp_exception`, `watchdog_termination`, and the mechanism's `handled` and `synthetic` flags
+- each frame's instruction address (`0x` and 1 to 16 lower-case hex digits; a frame without one is dropped) and `in_app` flag
+- thread id (0 to 1,000,000) and crashed flag
+- the debug images that a kept frame points into (type `macho`, UUID, address, size), so the list of every loaded image does not leave the phone
+- `code_file` only as `Usool.app/...` (cut to start at the bundle), `/System/Library/...` or `/usr/lib/...`, with letters, digits and `_ . + -` in each part
+- context `os`: name (`iOS`, `iPadOS`), version (iOS 26 or later) and build
+- context `device`: model, model id, arch, simulator, memory figures, thermal state, low-power mode
+- context `app`: version, build, build type (`simulator`, `debug`, `enterprise`, `adhoc`, `test`, `app store`, `unknown`), start time (UTC, `Z` only, whole seconds), in foreground
+- for a §6 `Diagnostic`: its fixed message and tags
+
+It drops everything else, including:
 - `user`: when no user is set, Sentry 9.x sets `user.id` to its random installation id, unconditionally and before `beforeSend` runs (`SentryClient+EventContext.m` line 28; `SentryClient.m` lines 442 and 492) [S8].
 - `contexts.app.device_app_hash`: a SHA-1 of `identifierForVendor`, the hardware model and the bundle id (`SentryScopeContextEnricher.swift` line 383; `SentryCrashMonitor_System.m` lines 385 to 425) [S9].
-- `message` and exception `value` text, `extra`, other `tags`, `breadcrumbs`, `request`, `modules`, the device locale, battery, connection type and every other context key.
-The SP-5 test plants note text and a coordinate pair in each of those fields and checks that none survive, and that `user` and `device_app_hash` are gone. Crash titles then show the exception type and stack, not the message (a cost, under "What Josh is accepting").
+- `os.kernel_version`, because `os.build` carries the same.
+- Frame function, module, package, file and line, frame variables and source lines, and thread names. Sentry symbolicates on the server from the debug image and the address once the dSYM is uploaded (H-41 (15)).
+- `message` and exception `value` text, mechanism data and meta, `extra`, other `tags`, `breadcrumbs`, `request`, `modules`, `transaction`, `server_name`, `fingerprint`, the device name, locale and time zone, battery, connection type, and every other context key.
+
+The SP-5 tests (`UsoolPlatformTests`, `Crash/`) plant note text and coordinates in every field, and a near miss in every registered context key that holds text (note text in the number and flag keys and in unregistered keys). They check that nothing survives, and they are red when either the backstop or the registry (`CrashScrubber.contextShapes`) is removed (`CrashScrubberBackstopTests`). Crash titles show the exception type and stack, not the message (a cost, under "What Josh is accepting"). `CFBundleVersion` must stay plain digits, at most 10, or the release and dist are dropped; `CFBundleShortVersionString` must stay one to four groups of one to three digits, or the release is dropped.
 
 **What a crash report still contains:** the kept fields above. **What a session contains, if sessions stay on:** a random session id, the installation id as `did`, start time, duration, status, error count, release and environment (`SentryHub.m` lines 130 to 134; `SentrySession.swift` line 259) [S10].
 
@@ -153,7 +174,7 @@ Until Josh answers, the most conservative reading (AGENTS.md §3.5) is (b). Movi
 - **Analytics.** Nothing runs before consent. After consent, nothing at launch but reading it; the first request goes after the first frame.
 
 ### 6. The `UsoolPlatform` protocols
-All six live in the `UsoolPlatform` target, one folder each under `ios/Packages/UsoolPlatform/Sources/UsoolPlatform/` (`Analytics/`, `Crash/`, `Haptics/`, `Network/`, `Biometrics/`, `IdleTimer/`), each with a live implementation and a public mock (`Recording…` or `Scripted…`, as `ScriptedLocationProvider` is) for previews and for tests in `UsoolFeatures`. Swift signatures only; G2-21, G2-23 and G2-24 write them test-first.
+All six live in the `UsoolPlatform` target, one folder each under `ios/Packages/UsoolPlatform/Sources/UsoolPlatform/` (`Analytics/`, `Crash/`, `Haptics/`, `Network/`, `Biometrics/`, `IdleTimer/`), each with a public mock (`Recording…` or `Scripted…`, as `ScriptedLocationProvider` is) for previews and for tests in `UsoolFeatures`. As merged in `b79af24` (17 Dec 2026), four have a live implementation (`LiveHaptics`, `LiveNetworkMonitor`, `LiveBiometrics`, `IdleTimerController`). Analytics has the live client but no live sender, and crash reporting has no live reporter: both wait for H-41 and H-11, and until then each factory returns a no-op. Swift signatures only, public unless marked; the app target does not use any of them yet.
 
 ```swift
 // MARK: Analytics/AnalyticsClient.swift
@@ -177,6 +198,80 @@ public protocol AnalyticsClient: AnyObject {
     /// Reset progress (DB-5, H-32): a new random anonymous id for future events, and the queue emptied. Consent stays.
     func resetAnonymousID()
 }
+
+/// Sends what is queued now; the app calls it when the scene goes to the background (§3.1). Kept apart from
+/// `AnalyticsClient` so features cannot call it.
+@MainActor
+public protocol AnalyticsFlushing: AnyObject {
+    func flush() async
+}
+
+/// No project token: every call does nothing and no request can be made, whatever the consent (§3.3).
+/// It remembers the consent value so a settings switch reads back.
+@MainActor public final class NoOpAnalyticsClient: AnalyticsClient, AnalyticsFlushing { public init() }
+
+/// For tests and previews in `UsoolFeatures`: keeps events only while opted in. An event the real client would drop
+/// (an integer out of range) goes to `rejected`, not `tracked`. Opting out or resetting empties both.
+@MainActor
+public final class RecordingAnalyticsClient: AnalyticsClient {
+    public private(set) var tracked: [AnalyticsEvent]
+    public private(set) var rejected: [AnalyticsEvent]
+    public private(set) var resetCount: Int
+    public init()
+}
+
+@MainActor
+public enum AnalyticsClients {
+    /// `PostHogAnalyticsClient` when there is a configuration, otherwise `NoOpAnalyticsClient`.
+    public static func make(
+        configuration: AnalyticsConfiguration?, sender: any RequestSending, appVersion: String
+    ) -> any AnalyticsClient & AnalyticsFlushing
+}
+
+// MARK: Analytics/AnalyticsTransport.swift
+
+/// No default: the build passes the region Josh picks (H-11, H-41 (4)).
+public enum AnalyticsRegion: Hashable, Sendable { case europe, unitedStates }
+
+/// Nil when the token is missing or blank. Its description never prints the token.
+public struct AnalyticsConfiguration: Sendable, CustomStringConvertible {
+    public init?(projectToken: String?, region: AnalyticsRegion)   // batch URL: https://<region host>/batch/
+}
+
+/// One POST: the URL and the JSON body. No headers beyond the content type, no cookies, no credentials.
+public struct AnalyticsRequest: Sendable, Equatable {
+    public let url: URL
+    public let body: Data
+}
+
+/// The seam between the client and the network. No live sender exists yet (H-41 (12)).
+public protocol RequestSending: Sendable {
+    func send(_ request: AnalyticsRequest) async throws
+}
+
+/// Keeps every request instead of sending it; `failing: true` throws on every send.
+public actor RecordingRequestSender: RequestSending {
+    public private(set) var requests: [AnalyticsRequest]
+    public private(set) var attempts: Int
+    public init(failing: Bool = false)
+}
+
+// MARK: Analytics/PostHogAnalyticsClient.swift
+
+/// The typed client (§3.1, Option A). Builds batch bodies and hands them to `sender`; no network call of its own.
+/// `appVersion` that is not one to four groups of one to four ASCII digits is sent as "unknown".
+@MainActor
+public final class PostHogAnalyticsClient: AnalyticsClient, AnalyticsFlushing {
+    public init(
+        configuration: AnalyticsConfiguration,
+        sender: any RequestSending,
+        appVersion: String,
+        makeID: @escaping @Sendable () -> String = { UUID().uuidString },
+        now: @escaping @Sendable () -> Date = { Date() }
+    )
+}
+
+// MARK: Analytics/AnalyticsEvent.swift
 
 /// Every event in 10 Onboarding §6 with exactly its properties, as typed values. Wire names are in the table below.
 public enum AnalyticsEvent: Hashable, Sendable {
@@ -207,8 +302,11 @@ public enum AnalyticsEvent: Hashable, Sendable {
     public enum LessonSource: String, CaseIterable, Sendable { case today, path, tour, link }
     public enum Guide: String, CaseIterable, Sendable { case wudu, prayer }
     public enum Prayer: String, CaseIterable, Sendable { case fajr, zuhr, asr, maghrib, isha }
+    /// Proposed buckets, H-41 (5) open.
     public enum MinutesAfterStart: String, CaseIterable, Sendable {
         case under15 = "0-14", under30 = "15-29", under60 = "30-59", under120 = "60-119", later = "120+"
+        /// Whole minutes after the prayer's start; a negative number (marked early) is the first bucket.
+        public init(minutes: Int)
     }
     public enum QiblahSource: String, CaseIterable, Sendable { case sensor, manual }
     public enum DhikrKind: String, CaseIterable, Sendable { case salawat }
@@ -225,13 +323,14 @@ public enum AnalyticsEvent: Hashable, Sendable {
 
 // MARK: Crash/CrashReporter.swift
 
-/// Crash reporting (ADR 026 §3.2). Without a DSN in the build every method does nothing.
+/// Crash reporting (ADR 026 §3.2). Without a DSN in the build every method does nothing. The live reporter over
+/// Sentry is not built yet: it waits for Josh's answers (H-41) and for the package.
 @MainActor
 public protocol CrashReporter: AnyObject {
     /// Installs the crash handler with ADR 026's options. Does nothing without a DSN or when already started.
     /// When the app calls it is Josh's answer to §3.4.
     func start()
-    /// `SentrySDK.close()`: for an opt-out, if §3.4 ties crash reports to consent.
+    /// Closes the SDK: for an opt-out, if §3.4 ties crash reports to consent.
     func stop()
     /// A non-fatal report the docs already promise. Only closed enums and integers: no text, no user data.
     func record(_ diagnostic: Diagnostic)
@@ -249,7 +348,48 @@ public enum Diagnostic: Hashable, Sendable {
         case restoreEarlierBackup, discardUnfinishedBackup, backUp, openAndMigrate, restoreAfterFailure, discardBackup
     }
     public enum ErrorDomain: String, CaseIterable, Sendable { case cocoa, posix, other }
+    // Internal: `isValid` (a negative count is not recorded), the fixed `message`
+    // ("store_opened_read_only", "content_blocks_skipped") and `tags` (step, domain, code; count).
 }
+
+/// A Sentry DSN, never printed (`description` is "CrashDSN(redacted)"). Nil for a missing or blank value.
+public struct CrashDSN: Sendable, CustomStringConvertible, CustomDebugStringConvertible {
+    public init?(_ raw: String?)
+}
+
+/// No DSN: no handler, no file, no request (§3.3).
+@MainActor public final class NoOpCrashReporter: CrashReporter { public init() }
+
+/// For tests and previews: records a valid diagnostic only between `start()` and `stop()`, as the live one will.
+@MainActor
+public final class RecordingCrashReporter: CrashReporter {
+    public private(set) var diagnostics: [Diagnostic]
+    public private(set) var startCount: Int, stopCount: Int, forgetCount: Int
+    public private(set) var isStarted: Bool
+    public init()
+}
+
+@MainActor
+public enum CrashReporters {
+    /// `live(dsn)` when there is a DSN, otherwise `NoOpCrashReporter`; `live` is never called without one.
+    public static func make(dsn: String?, live: (CrashDSN) -> any CrashReporter) -> any CrashReporter
+}
+
+// MARK: Crash/CrashScrubber.swift (internal; the live reporter's beforeSend)
+
+/// This build's own bundle id; the live reporter will pass `Bundle.main.bundleIdentifier`.
+struct CrashBuildIdentity: Equatable, Sendable { var bundleID: String }
+
+enum CrashScrubber {
+    /// SP-5, §3.2. Pure; safe on Sentry's queue. Builds a new event from declared shapes only.
+    static func scrub(_ event: CrashEvent, build: CrashBuildIdentity) -> CrashEvent
+    static let sdkVersion = "9.37.0"                         // raised with the pin
+    static let mechanismTypes: Set<String>                   // mach, signal, nsexception, cpp_exception, watchdog_termination
+    static let contextShapes: [String: [String: CrashContextShape]]   // the context registry: os, device, app
+    static func holdsCoordinates(_ text: String) -> Bool     // the backstop
+}
+// Also internal: `CrashEvent` (Crash/CrashEvent.swift), our own plain model of the parts of a Sentry event the
+// scrubber reads, and `CrashTextShape`, `CrashContextShape` and `CrashPath` (Crash/CrashShape.swift).
 
 // MARK: Haptics/Haptics.swift
 
@@ -257,18 +397,33 @@ public enum Diagnostic: Hashable, Sendable {
 public enum HapticMoment: Hashable, CaseIterable, Sendable {
     case qiblahAligned   // SensoryFeedback.success, once on entering the aligned state
     case dhikrTap        // SensoryFeedback.increase, on each tap
+    public var feedback: SensoryFeedback { get }   // .success, .increase
 }
 
+/// Nothing calls `play` in the MVP (see "Haptics, and who plays them" below).
 @MainActor
 public protocol Haptics: AnyObject {
     func play(_ moment: HapticMoment)
 }
 
+/// Played by one `.sensoryFeedback(trigger:_:)` at the app's root: `playCount` is the trigger,
+/// `lastMoment?.feedback` the feedback.
+@MainActor @Observable
+public final class LiveHaptics: Haptics {
+    public private(set) var lastMoment: HapticMoment?
+    public private(set) var playCount: Int   // changes on every play, the same moment twice included
+    public init()
+}
+
+@MainActor public final class RecordingHaptics: Haptics { public private(set) var played: [HapticMoment]; public init() }
+
 // MARK: Network/NetworkMonitor.swift
 
-public enum NetworkStatus: Hashable, Sendable { case online, offline }
+public enum NetworkStatus: Hashable, Sendable { case online, offline }   // only a satisfied path is online
 
 /// Whether the phone has a usable network path (`NWPathMonitor`), for `OfflineBanner` and retry on reconnect.
+/// It reads the path's status only. **Features never gate a request on it:** Usool is offline first, and the
+/// status can be stale or wrong, so it drives only the banner and the retry on reconnect.
 @MainActor
 public protocol NetworkMonitor: AnyObject {
     /// `.online` until the first path arrives, so the offline banner never flashes at launch.
@@ -277,24 +432,51 @@ public protocol NetworkMonitor: AnyObject {
     func statuses() -> AsyncStream<NetworkStatus>
 }
 
+/// Watches only while someone reads `statuses()`: the first reader starts a path monitor and the last one to end
+/// cancels it. With nobody reading, `status` goes back to `.online`.
+@MainActor public final class LiveNetworkMonitor: NetworkMonitor { public convenience init() }
+
+/// Driven by hand: `setStatus` is the only way the status changes; the same status again tells no one.
+@MainActor
+public final class ScriptedNetworkMonitor: NetworkMonitor {
+    public init(status: NetworkStatus = .online)
+    public func setStatus(_ newStatus: NetworkStatus)
+}
+
 // MARK: Biometrics/Biometrics.swift
 
 public enum BiometricsAvailability: Hashable, Sendable {
     /// A passcode is set; the case is what the system offers first.
     case faceID, touchID, opticID, passcodeOnly
-    /// No passcode, so the notes lock setting is hidden (PRD §6.17, ARCHITECTURE §10).
+    /// No passcode is set (`LAError.passcodeNotSet`). Nothing can unlock.
     case noPasscode
+    /// The check cannot run for another reason (no interaction allowed, an invalid context, an unknown error).
+    /// Nothing can unlock now; ask again next time.
+    case unavailable
 }
 
+/// Only `.authenticated` may unlock; every other case stays locked.
 public enum AuthenticationResult: Hashable, Sendable { case authenticated, cancelled, failed, unavailable }
 
 /// The device-owner check behind `NotesLockGate` (G2-21, SP-9): biometrics first, the device passcode as fallback.
 @MainActor
 public protocol Biometrics: AnyObject {
-    /// Asked every time; Apple says not to store the answer.
+    /// Asked every time; Apple says not to rely on the answer for long. `.noPasscode` or `.unavailable` with the
+    /// lock off: the setting is not offered. With the lock on: the notes stay locked (H-41 (13) open).
     func availability() -> BiometricsAvailability
     /// `LAPolicy.deviceOwnerAuthentication`; `reason` is the catalog's `faceID.reason` ("Unlock your private notes.").
     func authenticate(reason: String) async -> AuthenticationResult
+}
+
+/// A new `LAContext` for every call. An empty or blank `reason` returns `.unavailable` without reaching `LAContext`.
+@MainActor public final class LiveBiometrics: Biometrics { public convenience init() }
+
+/// Answers from a script, in order; when the script runs out it answers `.failed`. Remembers every reason.
+@MainActor
+public final class ScriptedBiometrics: Biometrics {
+    public var scriptedAvailability: BiometricsAvailability
+    public private(set) var reasons: [String]
+    public init(availability: BiometricsAvailability = .faceID, results: [AuthenticationResult] = [])
 }
 
 // MARK: IdleTimer/IdleTimerControlling.swift
@@ -304,14 +486,40 @@ public enum IdleTimerHolder: Hashable, Sendable { case guideMode, largeSteps }
 /// Keeps the screen awake in guide and large-steps modes and puts back what it found (PRD §3, §6.7, §6.8; G2-23).
 @MainActor
 public protocol IdleTimerControlling: AnyObject {
-    /// The first hold remembers `UIApplication.isIdleTimerDisabled` and sets it to true. Holding twice is one hold.
+    /// The first hold remembers `UIApplication.isIdleTimerDisabled` and sets it to true. Holds are counted per
+    /// holder: holding twice is two holds, and each one is ended once. Features call `holding(_:)`, not this.
     func hold(_ holder: IdleTimerHolder)
-    /// Ends that hold. When no hold is left, the remembered value is put back. An unknown holder is ignored.
+    /// Ends one hold of that holder. When no hold is left, the remembered value is put back. A holder with no hold
+    /// is ignored. Called by `IdleTimerHold`, not by features.
     func release(_ holder: IdleTimerHolder)
+}
+
+extension IdleTimerControlling {
+    /// Holds, and returns the token that releases that hold.
+    public func holding(_ holder: IdleTimerHolder) -> IdleTimerHold
+}
+
+/// One hold, released exactly once: by `end()` or when the last reference goes (`isolated deinit`). A feature keeps
+/// the token and never pairs it with a raw `release`, which would end somebody else's hold.
+@MainActor
+public final class IdleTimerHold {
+    public func end()
+}
+
+/// The live controller over `UIApplication.isIdleTimerDisabled`.
+@MainActor public final class IdleTimerController: IdleTimerControlling { public convenience init() }
+
+/// The same counting rules, in memory, for tests and previews.
+@MainActor
+public final class RecordingIdleTimer: IdleTimerControlling {
+    public var activeHolders: Set<IdleTimerHolder> { get }
+    public init()
 }
 ```
 
-**The events, against 10 Onboarding §6.** Wire names and property keys are exactly the table's. The live client adds `distinct_id`, `$process_person_profile` and `$geoip_disable`, and nothing else. It drops an event whose integer is outside its documented range (and asserts in debug builds). SP-4's test checks every case's wire name and exact key set.
+**The crash reporter and Sentry's types.** `CrashEvent` is our own model, so the scrubber needs no Sentry type and stays pure. The live reporter, when it is built, converts a Sentry `Event` to `CrashEvent` and back. Sentry requires a type whenever a mechanism is present, so where the scrubber drops a mechanism's type, the reporter leaves the mechanism off rather than inventing a type.
+
+**The events, against 10 Onboarding §6.** Wire names and property keys are exactly the table's. The client puts `distinct_id` and `timestamp` beside each event's properties and `$process_person_profile` and `$geoip_disable` inside them, and nothing else. It drops an event whose integer is outside its range; the recording client rejects the same events (`rejected`). The tour steps (1 to 8) and guide steps (wudu 1 to 9, prayer 1 to 12) come from docs/10 §6 and PRD §6.7 and §6.8. Three ranges are not in the docs and only keep a stray huge number off the wire: `duration_ms` 0 to 3,600,000, `score` 0 to 1,000, `attempt` 1 to 1,000. SP-4's test checks every case's wire name and exact key set.
 
 | Event | Case | Properties (wire key: type) | Flag |
 |---|---|---|---|
@@ -337,15 +545,15 @@ Typed like this, none of the 20 events can carry free text, coordinates, intenti
 
 **Where they live and how features get them.** All six protocols and their value types are in `UsoolPlatform`, which depends only on `UsoolDesign` (ST-5), so their payload types are its own: `AnalyticsEvent.Prayer` mirrors `UsoolDomain.PrayerName`, `AnalyticsEvent.StartPoint` mirrors `PathProgress.StartPoint`, and `Diagnostic.StoreOpenStep` mirrors `StoreOpenFailure.Step`; the one-line mappings live in `UsoolFeatures`, which sees both. The app target builds each live instance once in its dependency container (ARCHITECTURE §4.1) and passes it to feature view models' initialisers as `any AnalyticsClient` and so on; previews and tests pass the mocks. `UsoolUI` never sees them: `NotesLockGate` takes a lock state and an `onUnlock` closure, and `OfflineBanner` a Bool (the G2-38 review moved `PlaceSuggesting` out of `UsoolUI` for the same reason). Backlog G2-21's `Authenticating` is `Biometrics`; G2-23's `NetworkMonitoring` is `NetworkMonitor`; G2-24's `Analytics` and `CrashReporting` are `AnalyticsClient` and `CrashReporter`.
 
-**Swift 6 strict concurrency.** The six protocols are `@MainActor` and `AnyObject`: their callers are `@MainActor` view models (ARCHITECTURE §4.1); `SentrySDK.start` is to be called on the main thread [S6]; `UIApplication` is `@MainActor` [A4]; the live `Biometrics` makes a new `LAContext` for every call, since Apple says not to store `canEvaluatePolicy`'s answer [A2]; the live monitor gives `NWPathMonitor` its own queue and hops to the main actor (`NWPathMonitor` is `Sendable` and an `AsyncSequence`, iOS 17 and later [A3]). Every enum and struct above is `Sendable`. Two pieces run off the main actor and must be `Sendable` and pure: the scrubber (Sentry calls `beforeSend` on its own queues) and the analytics uploader (an `actor` that owns the `URLSession`, behind a small request-sending protocol so SP-3's test can count requests).
+**Swift 6 strict concurrency.** The six protocols are `@MainActor` and `AnyObject`: their callers are `@MainActor` view models (ARCHITECTURE §4.1); `SentrySDK.start` is to be called on the main thread [S6]; `UIApplication` is `@MainActor` [A4]; the live `Biometrics` makes a new `LAContext` for every call, since Apple says not to rely on `canEvaluatePolicy`'s answer for long [A2]; the live monitor gives `NWPathMonitor` its own queue (`org.usool.network-monitor`) and its `pathUpdateHandler`, and an `AsyncStream` carries each status to the main actor in order [A3]. Every public enum and struct above is `Sendable`. Two pieces run off the main actor and must be `Sendable`: the scrubber, which is also pure (Sentry calls `beforeSend` on its own queues), and the analytics sender. The client itself is `@MainActor`; it hands each request to a `RequestSending` (a `Sendable` protocol), so SP-3's tests count requests with `RecordingRequestSender`, an `actor`. The live sender, when built, is an `actor` that owns the `URLSession`.
 
 **The gate.** Each protocol is declared on one line of the form `public protocol AnalyticsClient: AnyObject {` in a `.swift` file under `ios/Packages/UsoolPlatform/Sources/`, which `phase.swift_types` matches with `\b(struct|class|enum|protocol|actor)\s+\w+`, taking the first name on the line. The five names `AnalyticsClient`, `CrashReporter`, `Haptics`, `NetworkMonitor` and `Biometrics` are exact. `IdleTimerControlling` is not in the gate's list; G2-23 asks for it.
 
 **Haptics, and who plays them.** G2-05's `DhikrCounter` and G2-10's `QiblahDial` already play exactly these two moments with `.sensoryFeedback` (`DhikrCounter.swift` line 53 and `QiblahDial.swift` line 145 on their branches, 14 Dec 2026). If a feature also called `Haptics.play` for the same moment, the phone would buzz twice. So in the MVP the two views stay the only players and nothing calls `Haptics.play`. `Haptics` is the seam the gate and ARCHITECTURE §3 ask for, with a live implementation (an observable object that records the moment and a counter, played by one `.sensoryFeedback(trigger:_:)` at the app's root [A5] as `.success` or `.increase`) and a recording mock. Its tests check that `HapticMoment` has exactly 03 §6's two cases and that the live mapping matches 03.
 
-**Biometrics, live.** `availability()` uses `canEvaluatePolicy(.deviceOwnerAuthentication, error:)`; `LAError.Code.passcodeNotSet` means `.noPasscode` [A2]. `authenticate` uses the async `evaluatePolicy(_:localizedReason:)` with `.deviceOwnerAuthentication`, which tries biometrics first and falls back to the passcode; a cancel is `.cancelled` [A2]. Unlocking lasts until the app goes to the background (G2-21), which the feature's model handles.
+**Biometrics, live.** `availability()` uses `canEvaluatePolicy(.deviceOwnerAuthentication, error:)`; only `LAError.Code.passcodeNotSet` means `.noPasscode`, and any other failure is `.unavailable`, so the lock is never hidden for the wrong reason [A2]. `authenticate` uses the async `evaluatePolicy(_:localizedReason:)` with `.deviceOwnerAuthentication`, which tries biometrics first and falls back to the passcode [A2]. An empty or blank reason returns `.unavailable` without calling it, because `LAContext` raises an Objective-C exception for an empty reason, which Swift cannot catch. `userCancel`, `systemCancel`, `appCancel` and `userFallback` are `.cancelled`; `authenticationFailed` and `biometryLockout` are `.failed`; `passcodeNotSet`, `biometryNotAvailable`, `biometryNotEnrolled`, `notInteractive` and `invalidContext` are `.unavailable`; any other error is `.failed`. Nothing but a successful evaluation is `.authenticated`. Unlocking lasts until the app goes to the background (G2-21), which the feature's model handles.
 
-**Idle timer, live.** Apple: set `isIdleTimerDisabled` "only if necessary" and reset it "when the need no longer exists" [A4]. Named holders make a second hold or a stray release harmless, and the G2-23 test covers a view that disappears without releasing (the feature releases on disappear and on going to the background).
+**Idle timer, live.** Apple: set `isIdleTimerDisabled` "only if necessary" and reset it "when the need no longer exists" [A4]. Holds are counted per holder, so two holds of one kind need two ends, and a release for a holder with no hold is ignored. Features use tokens only: `holding(_:)` returns an `IdleTimerHold` that releases once, by `end()` or when the token goes away, so a view that disappears without releasing still puts the screen back. The first hold remembers the value it found and the last release restores it, so another part of the app that had turned the timer off is not undone.
 
 ## Consequences
 - G2-24 can start now on the protocols, the mocks and the SP-3, SP-4 and SP-5 tests (the scrubber is a pure function over a Sentry `Event`). The live Sentry reporter waits for Josh's acceptance, the ST-5 amendment and the DSN (H-11). The analytics client (Option A) waits only for Josh's acceptance and the project token.
@@ -385,7 +593,7 @@ If he accepts this ADR as proposed:
 6. `school` on `welcome_step_completed`: keep it out, as H-26's default says, or send it and decide how the privacy label declares it?
 7. ARCHITECTURE §5.1's drift warning with the area key, against SP-5: drop it, or send the method and the prayer without the area?
 
-## Sources (all read 14 Dec 2026)
+## Sources (read 14 Dec 2026 unless noted)
 **PostHog**
 - [P1] Releases 4.5.0 to 4.5.7 and their notes: https://github.com/PostHog/posthog-ios/releases (API: `https://api.github.com/repos/PostHog/posthog-ios/releases`); tag commits from `git ls-remote`.
 - [P2] https://github.com/PostHog/posthog-ios/blob/4.5.7/Package.swift
@@ -402,6 +610,7 @@ If he accepts this ADR as proposed:
 - [P13] https://github.com/PostHog/posthog-ios/blob/4.5.7/PostHog/Resources/PrivacyInfo.xcprivacy and https://github.com/PostHog/posthog-ios/blob/4.5.7/vendor/PHPLCrashReporter/Resources/PrivacyInfo.xcprivacy
 - [P14] https://github.com/PostHog/posthog-ios/blob/4.5.7/PostHog/Autocapture/PostHogRageClickConfig.swift (line 14) and https://github.com/PostHog/posthog-ios/blob/4.5.7/PostHog/ErrorTracking/PostHogErrorTrackingConfig.swift (lines 38 to 41)
 - [P15] https://github.com/PostHog/posthog-ios/blob/4.5.7/PostHog/PostHogPersonProfiles.swift
+- [P16] https://posthog.com/docs/api/capture and https://posthog.com/docs/api/capture-v1 (no date on either page; read 15 Dec 2026 by code-reviewer, and again 17 Dec 2026 by schema-architect). `/batch/` is a legacy capture endpoint that "still work[s] and stay[s] supported"; PostHog plans to retire it at a date to be announced "well in advance". The `historical_migration` field "can be left out or set to `false`" for realtime events. Capture v1 (`POST /i/v1/analytics/events`) needs request headers on every request (`Authorization`, `Content-Type`, `User-Agent`, `PostHog-Sdk-Info`, `PostHog-Request-Id`, `PostHog-Attempt`, `PostHog-Request-Timestamp`) and a `uuid` on every event. Neither page mentions `$geoip_disable` (it is on [P10]); recheck it before any switch to v1 (H-41 (9), (12)).
 
 **Sentry**
 - [S1] https://github.com/getsentry/sentry-cocoa/releases/tag/9.37.0, the release list (API), asset sizes, and https://github.com/getsentry/sentry-cocoa/blob/9.37.0/CHANGELOG.md

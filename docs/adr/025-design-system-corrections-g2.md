@@ -230,3 +230,25 @@ All paths are on `agent/swiftui-builder/G2-53` (`5db6987`) unless marked.
 - Rule: a card may opt into narrow sides, 8 pt (`scale[4]`) instead of `card.pad`, at accessibility text sizes only, when its running text would otherwise break a word mid-word. `Card` owns the option and the value; the quiz verdict card uses it (G2-55, G2-59). Default sizes are unchanged.
 - Why: at AX5 on a 375 pt screen, "recommended." in a check-in explanation is wider than the verdict card's text area at 16 pt sides.
 - 03 text, §4.1, a note under the `card.pad` row: "At accessibility text sizes a card may opt into 8 pt sides (`scale[4]`) when its running text would otherwise break mid-word; the option belongs to `Card` (ADR 025 addendum)." It lands with lane A's merge.
+
+## Addendum, 17 Dec 2026: the Opening dedication keeps the frame's line height (H-39 al)
+- Josh's answer in chat, 17 Dec 2026: "Yes, use the frame's".
+- Rule: the Opening's dedication is the one exception to B7. It draws the frame's own text settings from `Splash.dc.html:36`: a 31.5 pt line pitch at default size (21 px at 1.5), scaled with Dynamic Type, and no letter tightening, through one named Opening dedication style in UsoolDesign that cites the frame. It does not take titleM's 1.25 line or its −0.01em tracking. Every other declared text keeps the table.
+- Why: the Opening is the screen Josh approved at the founder gate (H-14a) and shows on every launch. Under the table its lines sat about 4 pt closer than the frame; the frame's value is the nearest to what he approved.
+- 03 text, §3.2, a note under the table: "Exception: the Opening dedication uses the frame's 1.5 line height (ADR 025 addendum, 17 Dec 2026)." It lands with lane C's merge, with the Splash baselines and `theContentHeightOnAnIPhoneSEIsMeasured` updated.
+
+## Clarification, 17 Dec 2026: text in components the prototype does not draw (orchestrator, applying B1)
+- B1 sorts text by whether its frame declares a line height. Components marked NEW in docs/11 have no frame. For them: multi-line prose (a body, message, explanation or privacy line) takes the table's line height, as framed prose does; one-line labels, buttons, titles and counts keep the font's own line.
+- Why: framed body prose in the app sits at about 21.7 pt per line; without this, the same body style in a NEW component sat at 17.6 pt, so two screens side by side would disagree.
+- No 03 text changes. Lane C (G2-65) applies it; its baselines move once for this.
+
+## Addendum, 17 Dec 2026: the table's tracking is applied (backlog G2-50, G2-63; merged as `503d902`)
+- No new decision. This applies the letter spacing already locked in 03 §3.2. It changes no token and no 03 text. It is recorded here because it moves baselines.
+- What was wrong: `UsoolText` drew `max(tracking, ligatureFreeTracking)`, which turned the table's -0.02em (`display`, `titleL`) and -0.01em (`titleM`, `titleS`, `headline`) into +0.01 pt, so every title was looser than the frames.
+- Why the floor was not needed there: any non-zero tracking, negative included, turns off nonessential ligatures such as fi and fl (Apple, Core Text, `kCTTrackingAttributeName`, read 17 Dec 2026). The `ligatureFreeTracking` hairline (PRD §9 #14) now applies only to styles whose table tracking is 0. `TrackingTests.ligatureEvidence` measures it for all five tracked styles.
+- Scaling: `@ScaledMetric` rounds its result to the device pixel, so -0.22 pt became -0.33 pt and the kicker's 0.72 pt became 0.667 pt. Tracking now scales a reference of 1000 by the font's own text style and multiplies by the exact ratio, in one internal modifier, `usoolTracking(_:)`, used by `UsoolText` and `RichText`.
+- The kicker is drawn at the token's exact 0.06em (0.72 pt), within the table's 0.05 to 0.06em. The Home frame's 0.05em stays open under H-39 (o); the table holds (B7).
+- Baselines: 136 changed (85 UsoolUI, 51 UsoolFeatures), only title, heading and kicker lines; eight are shorter because a title now fits in fewer lines; no Arabic baseline changed. The ZakatCalculator snapshot field draws like the real field, with no tracking (`Zakat.dc.html:58`): 8 baselines.
+- The Opening dedication follows its own addendum above (no tightening) and adopts `usoolTracking` only through its named style.
+- Evidence: `docs/fidelity/g2/tracking/ContinueCardTitle.png` (widths before 215.33, after 211.00, frame 211.33 pt); `TrackingTests`.
+- Owed: a rerun of `LessonOpenPerformanceTests` on a quiet machine (it failed only under load 190 to 700; one run timed a single lesson at 73 s inside a 4.5 s run).

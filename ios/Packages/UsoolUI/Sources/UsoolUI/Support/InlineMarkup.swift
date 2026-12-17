@@ -96,7 +96,7 @@ public struct RichText: View {
 
     public var body: some View {
         Text(InlineMarkup.attributed(source, style: style, weight: weight))
-            .tracking(UsoolFont.ligatureFreeTracking)
+            .usoolTracking(style)
             .usoolLineHeight(style)
             .foregroundStyle(color)
             .multilineTextAlignment(.leading)
