@@ -25,20 +25,20 @@ struct NotesLockGateCatalogPage: View {
 /// The Opening's layout at its natural height (the live view is a full-screen scroll view, which cannot sit inside
 /// the catalog's own): first launch, with the Welcome link, and a returning launch without it.
 struct SplashDedicationCatalogPage: View {
-    private func splash(firstTime: Bool, fraction: Double) -> some View {
+    private func splash(firstTime: Bool) -> some View {
         SplashDedicationLayout(
             bismillah: Samples.openingBismillah, wordmark: Samples.openingWordmark,
             dedication: Samples.openingDedication, sadaqahJariyah: Samples.openingSadaqahJariyah,
             loadingLabel: Samples.openingLoadingLabel,
             begin: SplashAction(title: Samples.openingBegin, perform: {}),
             firstTime: firstTime ? SplashAction(title: Samples.openingFirstTime, perform: {}) : nil,
-            barFraction: fraction
+            reduceMotion: true
         )
     }
 
     var body: some View {
-        splash(firstTime: true, fraction: SplashDedication.stillFill)
-        splash(firstTime: false, fraction: 0.7)
+        splash(firstTime: true)
+        splash(firstTime: false)
     }
 }
 #endif

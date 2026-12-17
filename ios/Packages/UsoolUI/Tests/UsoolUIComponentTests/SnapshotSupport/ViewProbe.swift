@@ -1,4 +1,5 @@
 import SwiftUI
+@testable import UsoolUI
 
 /// Reads what a view actually applies (accessibility labels, traits, hiding, grouping; buttons and their roles
 /// and disabled state; appear actions; transitions) by walking the view value with `Mirror`, evaluating
@@ -53,6 +54,8 @@ struct ViewProbe {
     /// What each `.redacted(reason:)` in the view adds to an empty set of redaction reasons.
     private(set) var appliedRedactions: [RedactionReasons] = []
     private(set) var imageCount = 0
+    /// The text of every `ArabicText` in the view, in tree order (its `Text` keeps the string in attributes).
+    private(set) var arabicTexts: [String] = []
 
     init(_ view: some View) {
         var walker = Walker()
@@ -96,6 +99,7 @@ struct ViewProbe {
             context.depth += 1
             let name = String(reflecting: type(of: value))
             record(typeNamed: name, context)
+            if let arabic = value as? ArabicText, !arabic.isHidden { result.arabicTexts.append(arabic.plainText) }
             if recordLeaf(value, context) { return }
             if name.hasPrefix("SwiftUI.Button<") {
                 walkButton(value, context)

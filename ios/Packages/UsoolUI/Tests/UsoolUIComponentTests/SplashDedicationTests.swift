@@ -1,34 +1,38 @@
 import SwiftUI
 import Testing
+import UIKit
 import UsoolDesign
 @testable import UsoolUI
 
 @MainActor
 @Suite("SplashDedication")
 struct SplashDedicationTests {
-    private typealias Samples = PreviewSamples
+    typealias Samples = PreviewSamples
 
-    private func layout(firstTime: Bool = true, fraction: Double = 0.4) -> SplashDedicationLayout {
+    func layout(
+        firstTime: Bool = true, minHeight: CGFloat = SplashDedicationTests.frameHeight
+    ) -> SplashDedicationLayout {
         SplashDedicationLayout(
             bismillah: Samples.openingBismillah, wordmark: Samples.openingWordmark,
             dedication: Samples.openingDedication, sadaqahJariyah: Samples.openingSadaqahJariyah,
             loadingLabel: Samples.openingLoadingLabel,
             begin: SplashAction(title: Samples.openingBegin, perform: {}),
             firstTime: firstTime ? SplashAction(title: Samples.openingFirstTime, perform: {}) : nil,
-            barFraction: fraction, minHeight: Self.frameHeight
+            reduceMotion: true, minHeight: minHeight
         )
     }
 
-    private func real(
-        progress: Double = 0.4, firstTime: Bool = true, onBegin: @escaping () -> Void = {},
-        onFirstTime: @escaping () -> Void = {}
+    func real(
+        firstTime: Bool = true, onBegin: @escaping () -> Void = {}, onFirstTime: @escaping () -> Void = {},
+        beginFocus: AccessibilityFocusState<Bool>.Binding? = nil
     ) -> SplashDedication {
         SplashDedication(
             bismillah: Samples.openingBismillah, wordmark: Samples.openingWordmark,
             dedication: Samples.openingDedication, sadaqahJariyah: Samples.openingSadaqahJariyah,
-            loadingLabel: Samples.openingLoadingLabel, progress: progress,
+            loadingLabel: Samples.openingLoadingLabel,
             begin: SplashAction(title: Samples.openingBegin, perform: onBegin),
-            firstTime: firstTime ? SplashAction(title: Samples.openingFirstTime, perform: onFirstTime) : nil
+            firstTime: firstTime ? SplashAction(title: Samples.openingFirstTime, perform: onFirstTime) : nil,
+            beginFocus: beginFocus
         )
     }
 
@@ -47,14 +51,38 @@ struct SplashDedicationTests {
 
     @Test func returningLaunchHasNoWelcomeLink() {
         assertSnapshot(
-            of: layout(firstTime: false, fraction: 0.7), name: "splash_returning", sizes: [.standard, .ax3],
+            of: layout(firstTime: false), name: "splash_returning", sizes: [.standard, .ax3],
             devices: [.iPhone17, .iPhoneSE]
         )
     }
 
+    @Test func returningLaunchAtAX5() {
+        assertSnapshot(
+            of: layout(firstTime: false), name: "splash_returning", sizes: [.ax5], devices: [.iPhone17, .iPhoneSE]
+        )
+    }
+
+    /// H-39 (ag): the Opening on an iPhone SE (375 x 667) at default text size. The picture is the live view's layout
+    /// with the screen's height as its minimum, so it is as tall as the screen unless the content is taller.
+    private static let seHeight: CGFloat = 667
+
+    @Test func theOpeningOnAnIPhoneSEAtDefaultSize() {
+        assertSnapshot(
+            of: layout(minHeight: Self.seHeight), name: "splash_se_667", sizes: [.standard], devices: [.iPhoneSE]
+        )
+    }
+
+    /// Measured, not assumed: whether the Opening's content is taller than the screen on a 375 x 667 iPhone SE.
+    /// The figure goes in the G2-49 report and H-39 (ag).
+    @Test func theContentHeightOnAnIPhoneSEIsMeasured() {
+        let height = HostedSize.size(of: layout(minHeight: 0), width: SnapshotDevice.iPhoneSE.width).height
+        #expect(height > Self.seHeight, "the content fits in \(height) pt: the Opening no longer scrolls on an SE")
+        #expect(height < 720, "\(height) pt")
+    }
+
     // The words are the approved ones, scalar for scalar (CLAUDE.md rule 1)
 
-    private struct Source {
+    struct Source {
         var catalog: [String: String] = [:]
         var spec: [String: String] = [:]
         var frameLines: [String] = []
@@ -66,7 +94,7 @@ struct SplashDedicationTests {
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     }
 
-    private static func loadSource() throws -> Source {
+    static func loadSource() throws -> Source {
         var source = Source()
         let catalogURL = repoRoot.appendingPathComponent("ios/Usool/Resources/Localizable.xcstrings")
         let json = try JSONSerialization.jsonObject(with: Data(contentsOf: catalogURL)) as? [String: Any]
@@ -227,19 +255,6 @@ struct SplashDedicationTests {
         #expect((begins, welcomes) == (1, 1))
     }
 
-    // Reduce Motion: the bar is static; there is no timer
-
-    @Test func withReduceMotionTheBarStopsAtAFixedFillAndWithoutItFollowsProgress() {
-        #expect(SplashDedication.barFraction(progress: 0.9, reduceMotion: true) == SplashDedication.stillFill)
-        #expect(SplashDedication.barFraction(progress: 0.1, reduceMotion: true) == SplashDedication.stillFill)
-        #expect(SplashDedication.barFraction(progress: 0.9, reduceMotion: false) == 0.9)
-        #expect(SplashDedication.barFraction(progress: 3, reduceMotion: false) == 1)
-        #expect(SplashDedication.barFraction(progress: -1, reduceMotion: false) == 0)
-        #expect(SplashDedication.barFraction(progress: .nan, reduceMotion: false) == 0)
-        #expect(SplashDedication.animation(reduceMotion: true) == nil)
-        #expect(SplashDedication.animation(reduceMotion: false) != nil)
-    }
-
     // Size and contrast
 
     @Test func theBeginButtonIsAtLeast56PointsTallAtBothWidths() {
@@ -265,7 +280,7 @@ struct SplashDedicationTests {
             bismillah: Samples.openingBismillah, wordmark: "x", dedication: dedication,
             sadaqahJariyah: Samples.openingSadaqahJariyah, loadingLabel: "x",
             begin: SplashAction(title: begin, perform: {}), firstTime: SplashAction(title: welcome, perform: {}),
-            barFraction: 0.4
+            reduceMotion: true
         )
     }
 

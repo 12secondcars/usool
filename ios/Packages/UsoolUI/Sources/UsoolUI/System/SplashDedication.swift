@@ -32,12 +32,16 @@ enum SplashMetrics {
     static var barHeight: CGFloat { 3 }
     static var patternSize: CGFloat { 420 }
     static var patternTop: CGFloat { 150 }
-    static var patternLeading: CGFloat { -15 }
     static var patternOpacity: Double { 0.14 }
     /// The frame's bar track is `#1F1F1F`, which is white at 12% on black. No token holds that grey.
     static var trackOpacity: Double { 0.12 }
-    /// With Reduce Motion the frame's bar stops where its animation starts: a fill of 40% at the left.
+    /// The frame's bar segment is 40% of the track; with Reduce Motion it stops as a still fill of 40% at the left.
     static var stillFill: Double { 0.4 }
+    /// The frame's `usool-load` animation: 1.4 s, ease in and out, repeating.
+    static var loadDuration: Double { 1.4 }
+    /// The frame's keyframes move the segment from -100% to 250% of its own width.
+    static var loadStart: CGFloat { -1 }
+    static var loadEnd: CGFloat { 2.5 }
     static let gold = UsoolColor.Brand.gold
     static let green = UsoolColor.Brand.green
     static let onBlack = UsoolColor.Text.onDark
@@ -80,6 +84,8 @@ struct OpeningMark: View {
             OpeningCircle(radius: 2.4).fill(SplashMetrics.green)
         }
         .frame(width: SplashMetrics.logoSize, height: SplashMetrics.logoSize)
+        // The gold and green mark keeps its colours under Smart Invert (03 section 8).
+        .accessibilityIgnoresInvertColors()
     }
 }
 
@@ -96,22 +102,55 @@ struct OpeningPattern: View {
     }
 }
 
-/// The loading bar: a track and a fill that is a share of it. It has a label and no value, because it measures
-/// nothing a person needs to hear.
+/// The pattern layer behind the content, centred across the screen at every width (so on the logo, which is centred),
+/// and at the frame's distance from the top.
+struct OpeningPatternLayer: View {
+    var body: some View {
+        // The layer is exactly as wide as the screen, so a pattern wider than the screen overflows both sides equally.
+        Color.clear.overlay(alignment: .top) {
+            OpeningPattern().offset(y: SplashMetrics.patternTop)
+        }
+    }
+}
+
+/// The loading bar, as in the frame: a track with a segment 40% of its width that slides across, over and over. It
+/// has a label and no value, because the frame's bar measures nothing a person needs to hear. With Reduce Motion the
+/// segment stays still at the left.
 struct OpeningLoadingBar: View {
     let label: String
-    let fraction: Double
+    let reduceMotion: Bool
+    @State private var phase: Double = 0
+
+    static var segmentWidth: CGFloat { SplashMetrics.barWidth * SplashMetrics.stillFill }
+
+    /// Where the segment's left edge sits, from the track's left edge, for a phase from 0 to 1 of the slide.
+    static func segmentOffset(phase: Double, reduceMotion: Bool) -> CGFloat {
+        guard !reduceMotion else { return 0 }
+        let clamped = CGFloat(min(max(phase.isNaN ? 0 : phase, 0), 1))
+        return segmentWidth * (SplashMetrics.loadStart + (SplashMetrics.loadEnd - SplashMetrics.loadStart) * clamped)
+    }
+
+    /// The repeating slide, or nil with Reduce Motion.
+    static func animation(reduceMotion: Bool) -> Animation? {
+        reduceMotion ? nil : .easeInOut(duration: SplashMetrics.loadDuration).repeatForever(autoreverses: false)
+    }
 
     var body: some View {
         Capsule()
             .fill(SplashMetrics.onBlack.opacity(SplashMetrics.trackOpacity))
             .frame(width: SplashMetrics.barWidth, height: SplashMetrics.barHeight)
             .overlay(alignment: .leading) {
-                Capsule().fill(SplashMetrics.green).frame(width: SplashMetrics.barWidth * fraction)
+                Capsule().fill(SplashMetrics.green)
+                    .frame(width: Self.segmentWidth)
+                    .offset(x: Self.segmentOffset(phase: phase, reduceMotion: reduceMotion))
             }
             .clipShape(Capsule())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: label))
+            .onAppear {
+                guard let animation = Self.animation(reduceMotion: reduceMotion) else { return }
+                withAnimation(animation) { phase = 1 }
+            }
     }
 }
 
@@ -141,7 +180,7 @@ struct OpeningMarkedText: View {
         _tracking = ScaledMetric(wrappedValue: UsoolFont.tracking(style), relativeTo: style.relativeTo)
     }
 
-    private var attributed: AttributedString {
+    var attributed: AttributedString {
         var result = AttributedString()
         for run in InlineMarkup.runs(source) {
             var part = AttributedString(run.text)
@@ -162,6 +201,20 @@ struct OpeningMarkedText: View {
     }
 }
 
+/// Moves VoiceOver's focus to a view when the caller gave a binding (PRD 6.0: focus moves to the begin button when
+/// the Opening appears). With no binding it adds nothing.
+struct OpeningFocus: ViewModifier {
+    let binding: AccessibilityFocusState<Bool>.Binding?
+
+    func body(content: Content) -> some View {
+        if let binding {
+            content.accessibilityFocused(binding)
+        } else {
+            content
+        }
+    }
+}
+
 /// The one layout. The live view puts it in a scroll view; the snapshots draw it at a fixed minimum height.
 struct SplashDedicationLayout: View {
     let bismillah: String
@@ -171,8 +224,9 @@ struct SplashDedicationLayout: View {
     let loadingLabel: String
     let begin: SplashAction
     let firstTime: SplashAction?
-    let barFraction: Double
+    let reduceMotion: Bool
     var minHeight: CGFloat = 0
+    var beginFocus: AccessibilityFocusState<Bool>.Binding?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -186,9 +240,7 @@ struct SplashDedicationLayout: View {
         .padding(.horizontal, SplashMetrics.horizontalPadding)
         .padding(.bottom, SplashMetrics.bottomPadding)
         .frame(maxWidth: .infinity, minHeight: minHeight)
-        .background(alignment: .topLeading) {
-            OpeningPattern().offset(x: SplashMetrics.patternLeading, y: SplashMetrics.patternTop)
-        }
+        .background(alignment: .top) { OpeningPatternLayer() }
         .background(SplashMetrics.black)
         .clipped()
     }
@@ -216,8 +268,9 @@ struct SplashDedicationLayout: View {
 
     private var bottom: some View {
         VStack(spacing: SplashMetrics.bottomSpacing) {
-            OpeningLoadingBar(label: loadingLabel, fraction: barFraction)
+            OpeningLoadingBar(label: loadingLabel, reduceMotion: reduceMotion)
             VerbatimPillButton(title: begin.title, variant: .primary, action: begin.perform)
+                .modifier(OpeningFocus(binding: beginFocus))
             if let firstTime {
                 Button(action: firstTime.perform) {
                     OpeningMarkedText(
@@ -246,23 +299,11 @@ struct SplashDedicationLayout: View {
 /// logo, wordmark and rule are decoration.
 ///
 /// There is no timer. The screen decides when the Opening advances (PRD 6.0: at least 2.0 s and the first load done,
-/// capped at 3.0 s, 0.5 s before a tap counts) and passes the bar's `progress`; the two buttons go out through
-/// closures. With Reduce Motion the bar stops at a fixed fill and `progress` is ignored (03 section 6).
+/// capped at 3.0 s, 0.5 s before a tap counts); the two buttons go out through closures. The loading bar is the
+/// frame's: a segment sliding across, not a measure of progress, so there is no progress input. With Reduce Motion
+/// the segment stays still (03 section 6). `beginFocus`, when given, is the accessibility focus binding of the begin
+/// button, so the screen can move VoiceOver there (PRD 6.0).
 public struct SplashDedication: View {
-    static let stillFill = SplashMetrics.stillFill
-
-    /// How much of the bar is filled: the given progress (0...1), or with Reduce Motion a fixed, still fill.
-    static func barFraction(progress: Double, reduceMotion: Bool) -> Double {
-        guard !reduceMotion else { return stillFill }
-        guard !progress.isNaN else { return 0 }
-        return min(max(progress, 0), 1)
-    }
-
-    /// The bar's animation as progress changes, or nil with Reduce Motion.
-    static func animation(reduceMotion: Bool) -> Animation? {
-        reduceMotion ? nil : .easeOut(duration: UsoolMotion.base)
-    }
-
     private let bismillah: String
     private let wordmark: String
     private let dedication: String
@@ -270,7 +311,7 @@ public struct SplashDedication: View {
     private let loadingLabel: String
     private let begin: SplashAction
     private let firstTime: SplashAction?
-    private let progress: Double
+    private let beginFocus: AccessibilityFocusState<Bool>.Binding?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
@@ -279,18 +320,18 @@ public struct SplashDedication: View {
         dedication: String,
         sadaqahJariyah: String,
         loadingLabel: String,
-        progress: Double,
         begin: SplashAction,
-        firstTime: SplashAction? = nil
+        firstTime: SplashAction? = nil,
+        beginFocus: AccessibilityFocusState<Bool>.Binding? = nil
     ) {
         self.bismillah = bismillah
         self.wordmark = wordmark
         self.dedication = dedication
         self.sadaqahJariyah = sadaqahJariyah
         self.loadingLabel = loadingLabel
-        self.progress = progress
         self.begin = begin
         self.firstTime = firstTime
+        self.beginFocus = beginFocus
     }
 
     public var body: some View {
@@ -302,25 +343,24 @@ public struct SplashDedication: View {
                 SplashDedicationLayout(
                     bismillah: bismillah, wordmark: wordmark, dedication: dedication, sadaqahJariyah: sadaqahJariyah,
                     loadingLabel: loadingLabel, begin: begin, firstTime: firstTime,
-                    barFraction: Self.barFraction(progress: progress, reduceMotion: reduceMotion)
+                    reduceMotion: reduceMotion, beginFocus: beginFocus
                 )
             }
         }
         .scrollBounceBehavior(.basedOnSize)
         .background(SplashMetrics.black)
         .ignoresSafeArea(.container, edges: .top)
-        .animation(Self.animation(reduceMotion: reduceMotion), value: progress)
     }
 }
 
 #if DEBUG
 private typealias Samples = PreviewSamples
 
-private func sampleSplash(progress: Double = 0.4, firstTime: Bool = true) -> SplashDedication {
+private func sampleSplash(firstTime: Bool = true) -> SplashDedication {
     SplashDedication(
         bismillah: Samples.openingBismillah, wordmark: Samples.openingWordmark,
         dedication: Samples.openingDedication, sadaqahJariyah: Samples.openingSadaqahJariyah,
-        loadingLabel: Samples.openingLoadingLabel, progress: progress,
+        loadingLabel: Samples.openingLoadingLabel,
         begin: SplashAction(title: Samples.openingBegin, perform: {}),
         firstTime: firstTime ? SplashAction(title: Samples.openingFirstTime, perform: {}) : nil
     )
@@ -331,7 +371,7 @@ private func sampleSplash(progress: Double = 0.4, firstTime: Bool = true) -> Spl
 }
 
 #Preview("Returning launch, no Welcome link") {
-    sampleSplash(progress: 0.7, firstTime: false)
+    sampleSplash(firstTime: false)
 }
 
 #Preview("AX3") {
