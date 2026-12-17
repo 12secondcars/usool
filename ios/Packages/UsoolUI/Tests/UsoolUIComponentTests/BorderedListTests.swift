@@ -210,18 +210,21 @@ struct BorderedListTests {
     @Test("G2-48 a highlighted first row and a highlighted last row keep their border on the list's rounded corners")
     func highlightFollowsTheCorner() throws {
         let radius = BorderedList<EmptyView>.cornerRadius
-        let width: CGFloat = 402 - 2 * Self.origin
-        func picture(_ rows: [Bool]) throws -> (RenderedPixels, CGSize) {
+        func picture(_ rows: [Bool]) throws -> RenderedPixels {
             let list = BorderedList(inset: Self.inset) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { index, highlighted in
                     word(index.isMultiple(of: 2) ? Samples.firstWord : Samples.secondWord, isHighlighted: highlighted)
                 }
             }
-            return (try render(list.padding(Self.origin)), LayoutMeasure.size(of: list, width: width))
+            return try render(list.padding(Self.origin))
         }
         let topLeft = CGPoint(x: Self.origin + radius, y: Self.origin + radius)
         for rows in [[true, false], [true], [false, true]] {
-            let (pixels, size) = try picture(rows)
+            let pixels = try picture(rows)
+            // The picture is the list with 20 pt around it, so its size is read from the picture itself.
+            let size = CGSize(
+                width: 402 - 2 * Self.origin, height: CGFloat(pixels.height) / Self.scale - 2 * Self.origin
+            )
             let bottomRight = CGPoint(x: Self.origin + size.width - radius, y: Self.origin + size.height - radius)
             let corners = [
                 Corner(

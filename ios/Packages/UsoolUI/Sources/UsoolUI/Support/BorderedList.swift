@@ -45,8 +45,17 @@ extension EnvironmentValues {
 /// hairline after the last row: the prototype draws one there, where it doubles the container's own border.
 ///
 /// It draws only what it is given: any number of rows, whatever they are, and it holds no text of its own. The rows
-/// carry their own vertical padding (12 pt), so the container adds none. The screen supplies the rows, so it keeps its
-/// own lazy stack and scroll ids.
+/// carry their own vertical padding (12 pt), so the container adds none.
+///
+/// The rows are built lazily when there are many: the container resolves them with `Group(subviews:)` and, above
+/// `lazyThreshold` rows, lays them out in a `LazyVStack` inside its chrome, each row with the rule under it (none
+/// under the last), so in a scroll view only the rows near the screen have their body evaluated (the 99 Names,
+/// `BorderedListLazinessTests`: 7 of 99 rows built at the default size, 2 at AX5). Up to the threshold (the Heart and
+/// Words lists, 7 to 16 rows) it uses a plain `VStack`: a `LazyVStack` outside a scroll view reports an estimated
+/// height (measured: 25 pt too tall for three rows, and rows rounded up in a rendered picture), which the exact
+/// layout of a short list, its snapshots and its measuring tests must not have. Pass the rows as the content, for
+/// example a `ForEach`; do not pass a lazy stack of your own, which would count as one row and get no rules. The
+/// screen keeps its scroll view and its scroll ids.
 ///
 /// The container clips what is inside it to its rounded shape and draws its border beneath the rows. A row that tints
 /// itself (a highlighted word) fills the first or last row's corner correctly under that clip, but its 2 pt border
@@ -62,6 +71,8 @@ extension EnvironmentValues {
 /// - Parameter inset: the space at the left and right of the rows, `BorderedListInset` for the screen it is for.
 public struct BorderedList<Content: View>: View {
     static var cornerRadius: CGFloat { CardVariant.standard.cornerRadius }
+    /// More rows than this are built lazily; this many or fewer are laid out eagerly and exactly.
+    static var lazyThreshold: Int { 24 }
 
     private let inset: CGFloat
     private let content: Content
@@ -74,13 +85,10 @@ public struct BorderedList<Content: View>: View {
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
         Group(subviews: content) { rows in
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(rows.indices, id: \.self) { index in
-                    rows[index]
-                    if index < rows.count - 1 {
-                        UsoolDivider()
-                    }
-                }
+            if rows.count > Self.lazyThreshold {
+                LazyVStack(alignment: .leading, spacing: 0) { items(rows) }
+            } else {
+                VStack(alignment: .leading, spacing: 0) { items(rows) }
             }
         }
         .environment(\.borderedListInset, inset)
@@ -102,6 +110,18 @@ public struct BorderedList<Content: View>: View {
         }
         .clipShape(shape)
         .accessibilityElement(children: .contain)
+    }
+
+    /// Each row with the rule under it (none under the last), as one item so a lazy stack builds them together.
+    private func items(_ rows: SubviewsCollection) -> some View {
+        ForEach(rows.indices, id: \.self) { index in
+            VStack(alignment: .leading, spacing: 0) {
+                rows[index]
+                if index < rows.count - 1 {
+                    UsoolDivider()
+                }
+            }
+        }
     }
 
     /// The border of a highlighted row: the full width of the list, the row's height, with the list's radius on the

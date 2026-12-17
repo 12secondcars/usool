@@ -120,6 +120,16 @@ struct WordsSamplesTests {
         for sample in samples { expect(sample, matches: try name(sample.number)) }
     }
 
+    @Test("G2-48 allNames is all 99 entries of content/names.yaml in the file's order, each whole, scalar for scalar")
+    func allNamesAreTheSource() throws {
+        let source = try Self.names()
+        #expect(PreviewSamples.allNames.count == 99)
+        #expect(PreviewSamples.allNames.count == source.count)
+        for (sample, entry) in zip(PreviewSamples.allNames, source) { expect(sample, matches: entry) }
+        // Positive control: a list in another order would not match.
+        #expect(Self.scalars(String(PreviewSamples.allNames[1].number)) != source[0]["n"])
+    }
+
     @Test("G2-13 a sample that differs by one scalar is caught (positive control)")
     func aChangedScalarIsCaught() throws {
         var source = try word("allah")

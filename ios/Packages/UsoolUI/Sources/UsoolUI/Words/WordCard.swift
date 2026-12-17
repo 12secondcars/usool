@@ -6,8 +6,8 @@ import UsoolDesign
 ///
 /// It is a row, not a card: the prototype lists the words as rows of one bordered container with a hairline between
 /// them, so this draws the row only, with its own 12 pt above and below, no border, radius or fill, and
-/// `BorderedList` draws the container and the hairlines. The screen supplies the rows, so it keeps its lazy stack and
-/// its scroll ids.
+/// `BorderedList` draws the container and the hairlines, and builds the rows lazily (a `LazyVStack` inside its chrome),
+/// so the screen passes the rows to it and puts it in its scroll view; it needs no lazy stack of its own.
 ///
 /// `isHighlighted` is the state a lesson's word link lands on: the row is tinted green across the list and has a 2 pt
 /// border inside it (the list draws the border, so it follows the list's rounded corners where the row is first or
