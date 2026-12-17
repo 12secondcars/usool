@@ -230,3 +230,9 @@ All paths are on `agent/swiftui-builder/G2-53` (`5db6987`) unless marked.
 - Rule: a card may opt into narrow sides, 8 pt (`scale[4]`) instead of `card.pad`, at accessibility text sizes only, when its running text would otherwise break a word mid-word. `Card` owns the option and the value; the quiz verdict card uses it (G2-55, G2-59). Default sizes are unchanged.
 - Why: at AX5 on a 375 pt screen, "recommended." in a check-in explanation is wider than the verdict card's text area at 16 pt sides.
 - 03 text, §4.1, a note under the `card.pad` row: "At accessibility text sizes a card may opt into 8 pt sides (`scale[4]`) when its running text would otherwise break mid-word; the option belongs to `Card` (ADR 025 addendum)." It lands with lane A's merge.
+
+## Addendum, 17 Dec 2026: the Opening dedication keeps the frame's line height (H-39 al)
+- Josh's answer in chat, 17 Dec 2026: "Yes, use the frame's".
+- Rule: the Opening's dedication is the one exception to B7. It draws the frame's declared line height, 1.5 of its size (31.5 pt at default), through a named metric that cites `Splash.dc.html`, not the 03 §3.2 table's 1.25. Every other declared text keeps the table.
+- Why: the Opening is the screen Josh approved at the founder gate (H-14a) and shows on every launch. Under the table its lines sat about 4 pt closer than the frame; the frame's value is the nearest to what he approved.
+- 03 text, §3.2, a note under the table: "Exception: the Opening dedication uses the frame's 1.5 line height (ADR 025 addendum, 17 Dec 2026)." It lands with lane C's merge, with the Splash baselines and `theContentHeightOnAnIPhoneSEIsMeasured` updated.
