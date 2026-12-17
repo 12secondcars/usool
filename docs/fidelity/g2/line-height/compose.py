@@ -17,6 +17,7 @@ from __future__ import annotations
 import io
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -31,6 +32,23 @@ FONT_BOLD = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 # Revisions the images compare. 1fccdb4 is before any line-height work; 639df52 is the G2-37 head; 4d3d67d is the
 # G2-47 head (before G2-53). "now" is the working tree.
 NOW = "now"
+# A panel drawn from an HTML file (the frame's own CSS) by headless Chrome at 3x, the scale of the baselines.
+HTML = "html"
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+HTML_SIZE = (402, 175)
+
+
+def render_html(path: Path) -> Image.Image:
+    """Screenshot of `path` at 402 x 175 pt and 3x (needs Google Chrome; the page must size itself to HTML_SIZE)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        shot = Path(tmp) / "shot.png"
+        subprocess.run(
+            [CHROME, "--headless", "--disable-gpu", "--hide-scrollbars", f"--screenshot={shot}",
+             f"--window-size={HTML_SIZE[0]},{HTML_SIZE[1]}", "--force-device-scale-factor=3",
+             "--virtual-time-budget=2000", path.as_uri()],
+            check=True, capture_output=True,
+        )
+        return Image.open(shot).convert("RGB")
 
 
 @dataclass(frozen=True)
@@ -40,6 +58,8 @@ class Panel:
     path: str
 
     def load(self) -> Image.Image:
+        if self.rev == HTML:
+            return render_html(ROOT / self.path)
         if self.rev == NOW:
             return Image.open(ROOT / self.path).convert("RGB")
         data = subprocess.run(
@@ -236,9 +256,41 @@ IMAGES = [
     ),
 ]
 
+IMAGES.append(
+    Spec(
+        name="../tracking/ContinueCardTitle.png",
+        title="G2-50: the Continue card title, before (37d80a4), after (this branch) and the frame (Home.dc.html:70)",
+        scale=0.4,
+        rows=[
+            [
+                Panel(
+                    "Before (37d80a4) continuecard_essential_default.png: headline at +0.01 pt",
+                    "37d80a4", snap("ContinueCardTests", "continuecard_essential_default"),
+                ),
+                Panel(
+                    "After: headline at -0.18 pt (-0.01em)",
+                    NOW, snap("ContinueCardTests", "continuecard_essential_default"),
+                ),
+                Panel(
+                    "Frame CSS (Home.dc.html:64-72, copied inline styles), Chrome at 3x",
+                    HTML, "docs/fidelity/g2/tracking/frame-continue-card.html",
+                ),
+            ]
+        ],
+        footer=(
+            "Title letter spacing now matches the frame. The kicker is 0.05em in the frame and 0.06em in the table "
+            "(03 section 3.2); the app draws the table's value, and ScaledMetric no longer rounds it to a third of a "
+            "point. All three pictures are drawn at one scale (0.4 of the 3x pixels)."
+        ),
+    )
+)
+
 
 def main() -> int:
+    only = sys.argv[1:]
     for spec in IMAGES:
+        if only and spec.name not in only:
+            continue
         target = OUT / spec.name
         compose(spec).save(target)
         print(f"wrote {target.relative_to(ROOT)}")
