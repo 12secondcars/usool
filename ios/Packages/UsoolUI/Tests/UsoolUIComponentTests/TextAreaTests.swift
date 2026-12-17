@@ -141,8 +141,8 @@ struct TextAreaTests {
 
     /// The first column that holds ink, for the label (first band of rows) and the box (second band).
     private func inkColumns(of view: some View) throws -> InkColumns {
-        let drawn = try #require(RenderedPixels(of: view, device: .iPhoneSE))
-        let canvas = RenderedPixels.Colour(UsoolColor.Surface.canvas)
+        let drawn = try #require(PixelProbe(view, device: .iPhoneSE))
+        let canvas = PixelProbe.RGB(UsoolColor.Surface.canvas)
         let bands = drawn.inkBands(against: canvas)
         try #require(bands.count == 2, "expected a label band and a box band, found \(bands.count)")
         let columns = drawn.firstInkColumns(against: canvas)
@@ -234,11 +234,10 @@ struct TextAreaTests {
 
     // The box is drawn in the card surface with the default border, and greys out when disabled.
     @Test func theBoxIsDrawnWithTheCardSurfaceAndTheDefaultBorder() throws {
-        let canvas = RenderedPixels.Colour(UsoolColor.Surface.canvas)
+        let canvas = PixelProbe.RGB(UsoolColor.Surface.canvas)
         for enabled in [true, false] {
             let drawn = try #require(
-                RenderedPixels(
-                    of: TextAreaFace(
+                PixelProbe(TextAreaFace(
                         label: Self.label, placeholder: Self.placeholder, text: .constant(""),
                         isFocused: false, isEnabled: enabled
                     ),
@@ -247,8 +246,8 @@ struct TextAreaTests {
             )
             let box = try #require(drawn.inkBands(against: canvas).last)
             let middle = (box.lowerBound + box.upperBound) / 2
-            let fill = drawn.colour(column: 60, row: middle)
-            let border = drawn.colour(column: 1, row: middle)
+            let fill = drawn.color(column: 60, row: middle)
+            let border = drawn.color(column: 1, row: middle)
             let expectedFill = enabled ? UsoolColor.Surface.card : UsoolColor.Surface.muted
             #expect(fill.distance(to: .init(expectedFill)) <= 2, "fill \(fill), enabled \(enabled)")
             #expect(border.distance(to: .init(UsoolColor.Border.default)) <= 2, "border \(border), enabled \(enabled)")

@@ -105,8 +105,8 @@ struct TokenTests {
         #expect(UsoolFont.arabicLineSpacing(.m) > 0)
     }
 
-    @Test func lineSpacingAndTrackingFollowTheFormulas() {
-        #expect(abs(UsoolFont.lineSpacing(.body) - 0.55 * 15) < 0.0001)
+    @Test func lineHeightAndTrackingFollowTheFormulas() {
+        #expect(abs(UsoolFont.lineHeightPoints(.body) - 1.55 * 15) < 0.0001)
         #expect(abs(UsoolFont.tracking(.titleL) - (-0.02 * 26)) < 0.0001)
     }
 }

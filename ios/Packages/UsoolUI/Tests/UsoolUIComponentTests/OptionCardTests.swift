@@ -83,10 +83,10 @@ struct OptionCardTests {
             )
         }
         let disabledFace = face(Self.first, Self.firstSub, selected: true, enabled: false)
-        let drawnFace = try #require(RenderedPixels(of: disabledFace))
-        let byFlag = try #require(RenderedPixels(of: card(isEnabled: false)))
-        let byAncestor = try #require(RenderedPixels(of: card().disabled(true)))
-        let enabled = try #require(RenderedPixels(of: card()))
+        let drawnFace = try #require(PixelProbe(disabledFace))
+        let byFlag = try #require(PixelProbe(card(isEnabled: false)))
+        let byAncestor = try #require(PixelProbe(card().disabled(true)))
+        let enabled = try #require(PixelProbe(card()))
         #expect(byFlag.differingShare(from: drawnFace) == 0)
         #expect(byAncestor.differingShare(from: drawnFace) == 0)
         #expect(enabled.differingShare(from: drawnFace) > 0.001, "positive control")
@@ -152,8 +152,8 @@ struct OptionCardTests {
     }
 
     @Test func pressedDimsTo082OnlyWhenEnabled() {
-        #expect(OptionCardStyle.opacity(isPressed: true, isEnabled: true) == 0.82)
-        #expect(OptionCardStyle.opacity(isPressed: false, isEnabled: true) == 1)
-        #expect(OptionCardStyle.opacity(isPressed: true, isEnabled: false) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: true, isEnabled: true) == 0.82)
+        #expect(UsoolPressFade.opacity(isPressed: false, isEnabled: true) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: true, isEnabled: false) == 1)
     }
 }

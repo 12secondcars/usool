@@ -36,7 +36,7 @@ public struct OptionCard: View {
     /// What the button calls. The card is live only when its own flag and its environment (an ancestor's
     /// `.disabled(true)`) both allow it, so the rule holds wherever the card is hosted.
     func trigger(environmentEnabled: Bool) {
-        guard ChoiceControl.isActive(isEnabled: isEnabled, environmentEnabled: environmentEnabled) else { return }
+        guard UsoolEnabled.combined(isEnabled, environmentEnabled) else { return }
         action()
     }
 
@@ -129,7 +129,6 @@ struct OptionCardChrome<Label: View>: View {
     let isPressed: Bool
     let isEnabled: Bool
     @ViewBuilder let label: Label
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: UsoolRadius.l, style: .continuous)
@@ -144,10 +143,7 @@ struct OptionCardChrome<Label: View>: View {
                     lineWidth: OptionCardPalette.borderWidth(isSelected: isSelected)
                 )
             )
-            .contentShape(shape)
-            .usoolFocusRing(shape)
-            .opacity(OptionCardStyle.opacity(isPressed: isPressed, isEnabled: isEnabled))
-            .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
+            .usoolPressable(shape: shape, isPressed: isPressed, isEnabled: isEnabled)
     }
 }
 
@@ -156,10 +152,6 @@ struct OptionCardChrome<Label: View>: View {
 struct OptionCardStyle: ButtonStyle {
     let isSelected: Bool
     @Environment(\.isEnabled) private var environmentEnabled
-
-    static func opacity(isPressed: Bool, isEnabled: Bool) -> Double {
-        isEnabled && isPressed ? UsoolMotion.pressOpacity : 1
-    }
 
     func makeBody(configuration: Configuration) -> some View {
         OptionCardChrome(

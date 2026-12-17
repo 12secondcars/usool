@@ -8,9 +8,9 @@ struct DhikrSamplesTests {
     private func scalars(_ text: String) -> [UInt32] { text.unicodeScalars.map(\.value) }
 
     @Test func theKickerAndLineAreByteIdenticalToTheApprovedStrings() throws {
-        let catalog = try CatalogFile.appCatalog()
-        let kicker = try #require(catalog.value(for: "today.dhikrKicker"))
-        let line = try #require(catalog.value(for: "today.dhikrSalawat"))
+        let catalog = try CatalogReader.strings(at: CatalogReader.app)
+        let kicker = try #require(CatalogReader.value(for: "today.dhikrKicker", in: catalog))
+        let line = try #require(CatalogReader.value(for: "today.dhikrSalawat", in: catalog))
         #expect(scalars(DhikrCounter.sampleKicker) == scalars(kicker))
         #expect(scalars(DhikrCounter.sampleLine) == scalars(line))
         // The honorific after "the Prophet" is the single character U+FDFA.
@@ -18,7 +18,9 @@ struct DhikrSamplesTests {
     }
 
     @Test func theLabelIsTheApprovedSentenceWithoutItsCount() throws {
-        let approved = try #require(CatalogFile.appCatalog().value(for: "today.dhikrA11y"))
+        let approved = try #require(
+            CatalogReader.value(for: "today.dhikrA11y", in: CatalogReader.strings(at: CatalogReader.app))
+        )
         #expect(approved == "\(DhikrCounter.sampleLabel). {count} of 10.")
     }
 }

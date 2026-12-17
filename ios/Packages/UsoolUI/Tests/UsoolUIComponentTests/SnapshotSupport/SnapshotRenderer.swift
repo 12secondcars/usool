@@ -9,7 +9,8 @@ enum SnapshotRenderer {
         _ view: some View,
         device: SnapshotDevice = .iPhone17,
         textSize: SnapshotTextSize = .standard,
-        background: Color = UsoolColor.Surface.canvas
+        background: Color = UsoolColor.Surface.canvas,
+        isOpaque: Bool = true
     ) -> Data? {
         UsoolFonts.register()
         let framed = view
@@ -25,7 +26,7 @@ enum SnapshotRenderer {
         let renderer = ImageRenderer(content: framed)
         renderer.scale = SnapshotSettings.scale
         renderer.proposedSize = ProposedViewSize(width: device.width, height: nil)
-        renderer.isOpaque = true
+        renderer.isOpaque = isOpaque
         return renderer.uiImage?.pngData()
     }
 }

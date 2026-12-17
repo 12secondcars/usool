@@ -419,6 +419,8 @@ On any change to location, method, school, notification prefs, the time zone, or
 | 12 | No hide-Arabic control | "Show Arabic" setting + per-block reveal | User control for week-one learners |
 | 13 | Notes always visible | Optional Face ID lock on intention and reflection notes | Notes are the most personal data in the app |
 | 14 | "fi" and "fl" drawn as ligatures ("Hanafı", "Shafıʿi" with a dotless i) | Latin ligatures off in every `UsoolText` style (`UsoolFont.ligatureFreeTracking`) | A learner reading transliterations needs the dotted i; approved by Josh, 2 Dec 2026 (H-28) |
+| 15 | Imam tag on Schools is 25.00 pt high with radius 9 (`Schools.dc.html:45`, padding 10 by 5) | 23.33 pt high, radius 8, 10 pt sides and 4 pt top and bottom | Nearest tokens: the spacing scale has no 5 and the radius scale has no 9; a 1 pt radius difference does not show; approved by Josh, 15 Dec 2026 (ADR 025 B4) |
+| 16 | Home and Tour tags have radius 10 (`Home.dc.html:68`, `TourBody.dc.html:99`) | Radius 8 | The radius scale has no 10; every other tag (Wudu step card, `Wudu.dc.html:43`) is 8 in the frames; approved by Josh, 15 Dec 2026 (ADR 025 B9) |
 
 Any other difference from the prototype is a bug. The tab bar is drawn to match the prototype, not the iOS 26 system style.
 

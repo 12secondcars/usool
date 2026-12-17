@@ -94,9 +94,9 @@ struct ContinueCardTests {
     // An empty Essential label is no label: no tag is drawn and nothing is added to the spoken label.
     @Test func anEmptyEssentialLabelSpeaksAndDrawsLikeNone() throws {
         #expect(card(essential: "").spokenLabel == card(essential: nil).spokenLabel)
-        let withEmpty = try #require(RenderedPixels(of: face(essential: "").padding(22)))
-        let withNone = try #require(RenderedPixels(of: face(essential: nil).padding(22)))
-        let withTag = try #require(RenderedPixels(of: face(essential: "Essential").padding(22)))
+        let withEmpty = try #require(PixelProbe(face(essential: "").padding(22)))
+        let withNone = try #require(PixelProbe(face(essential: nil).padding(22)))
+        let withTag = try #require(PixelProbe(face(essential: "Essential").padding(22)))
         #expect(withEmpty.differingShare(from: withNone) == 0)
         // Positive control: a real tag does change the picture and the spoken label.
         #expect(withTag.differingShare(from: withNone) > 0.001)
@@ -116,29 +116,28 @@ struct ContinueCardTests {
 
     // The shape the press and focus ring follow is the shape the card is drawn in.
     @Test func theCardIsDrawnInTheShapeThePressAndFocusRingFollow() throws {
-        let drawn = try #require(RenderedPixels(of: face(), background: .black))
+        let drawn = try #require(PixelProbe(face(), background: .black))
         let shape = RoundedRectangle(cornerRadius: ContinueCard.cornerRadius, style: .continuous)
             .fill(Color.white)
-            .frame(width: drawn.widthInPoints, height: drawn.heightInPoints)
-        let pressShape = try #require(RenderedPixels(of: shape, background: .black))
+            .frame(width: drawn.pointSize.width, height: drawn.pointSize.height)
+        let pressShape = try #require(PixelProbe(shape, background: .black))
         #expect(drawn.cornerDifference(from: pressShape, cornerSize: 10) <= 4)
         // Positive control: a different radius is told apart.
         let tighter = RoundedRectangle(cornerRadius: 8, style: .continuous)
             .fill(Color.white)
-            .frame(width: drawn.widthInPoints, height: drawn.heightInPoints)
-        let other = try #require(RenderedPixels(of: tighter, background: .black))
+            .frame(width: drawn.pointSize.width, height: drawn.pointSize.height)
+        let other = try #require(PixelProbe(tighter, background: .black))
         #expect(drawn.cornerDifference(from: other, cornerSize: 10) > 40)
     }
 
     @Test func theCardHasTheStandardCardsCorners() throws {
         // The same radius as `Card`'s standard variant, so the two cannot drift.
-        let drawn = try #require(RenderedPixels(of: face(), background: .black))
+        let drawn = try #require(PixelProbe(face(), background: .black))
         let standard = try #require(
-            RenderedPixels(
-                of: Card { Color.clear.frame(height: drawn.heightInPoints - 32) }, background: .black
+            PixelProbe(Card { Color.clear.frame(height: drawn.pointSize.height - 32) }, background: .black
             )
         )
-        #expect(abs(drawn.heightInPoints - standard.heightInPoints) <= 1)
+        #expect(abs(drawn.pointSize.height - standard.pointSize.height) <= 1)
         #expect(drawn.cornerDifference(from: standard, cornerSize: 10) <= 4)
     }
 }

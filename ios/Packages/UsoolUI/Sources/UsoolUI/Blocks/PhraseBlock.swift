@@ -34,10 +34,12 @@ struct ArabicPanel: View {
                 case .transliteration:
                     UsoolText(
                         verbatim: transliteration ?? "", style: .bodyXS, weight: .semibold,
-                        color: UsoolColor.Green.s900, italic: true
+                        color: UsoolColor.Green.s900, italic: true, lineHeight: .declared
                     )
                 case .english:
-                    UsoolText(verbatim: english, style: .bodyXS, color: UsoolColor.Text.secondary)
+                    UsoolText(
+                        verbatim: english, style: .bodyXS, color: UsoolColor.Text.secondary, lineHeight: .declared
+                    )
                 }
             }
         }

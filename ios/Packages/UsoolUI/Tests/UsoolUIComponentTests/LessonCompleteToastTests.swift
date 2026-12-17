@@ -57,14 +57,14 @@ struct LessonCompleteToastTests {
     // At accessibility sizes the tick sits above the text (03 §8); at regular sizes it sits beside it.
     @Test func theTickStacksAboveTheTextAtAccessibilitySizesAndBesideItOtherwise() throws {
         func rows(_ size: SnapshotTextSize) throws -> (tickBottom: Int, textTop: Int) {
-            let drawn = try #require(RenderedPixels(of: LessonCompleteToast(message: Self.message), textSize: size))
-            let gold = RenderedPixels.Colour(UsoolColor.Brand.gold)
-            let white = RenderedPixels.Colour(UsoolColor.Text.onDark)
+            let drawn = try #require(PixelProbe(LessonCompleteToast(message: Self.message), textSize: size))
+            let gold = PixelProbe.RGB(UsoolColor.Brand.gold)
+            let white = PixelProbe.RGB(UsoolColor.Text.onDark)
             let tickRows = (0..<drawn.pixels.height).filter { row in
-                (0..<drawn.pixels.width).contains { drawn.colour(column: $0, row: row).distance(to: gold) <= 4 }
+                (0..<drawn.pixels.width).contains { drawn.color(column: $0, row: row).distance(to: gold) <= 4 }
             }
             let textRows = (0..<drawn.pixels.height).filter { row in
-                (0..<drawn.pixels.width).contains { drawn.colour(column: $0, row: row).distance(to: white) <= 4 }
+                (0..<drawn.pixels.width).contains { drawn.color(column: $0, row: row).distance(to: white) <= 4 }
             }
             return (try #require(tickRows.max()), try #require(textRows.min()))
         }
@@ -83,12 +83,12 @@ struct LessonCompleteToastTests {
     // Design, read from what is drawn
 
     @Test func textAndTickMeetContrast() throws {
-        let drawn = try #require(RenderedPixels(of: LessonCompleteToast(message: Self.message)))
-        let fill = drawn.colour(left: 4, top: drawn.heightInPoints / 2)
+        let drawn = try #require(PixelProbe(LessonCompleteToast(message: Self.message)))
+        let fill = drawn.color(x: 4, y: drawn.pointSize.height / 2)
         #expect(fill.distance(to: .init(UsoolColor.Brand.black)) <= 2, "the pill is black: \(fill)")
         let text = drawn.nearest(
             to: .init(UsoolColor.Text.onDark),
-            in: CGRect(x: 52, y: 8, width: drawn.widthInPoints - 60, height: drawn.heightInPoints - 16)
+            in: CGRect(x: 52, y: 8, width: drawn.pointSize.width - 60, height: drawn.pointSize.height - 16)
         )
         #expect(text.contrast(with: fill) >= 4.5, "text \(text) on \(fill)")
         // The tick is a graphic: 3 to 1 for non-text. Its disc is gold and its mark is the dark green.

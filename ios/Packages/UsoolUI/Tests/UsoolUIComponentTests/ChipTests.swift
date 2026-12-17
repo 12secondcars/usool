@@ -74,6 +74,20 @@ struct ChipTests {
         )
     }
 
+    @Test func aLongLabelInAGroupWrapsInsideItsChipAtAX5On375Points() {
+        let options: [ChipGroup<School>.Option] = [
+            .init(id: .hanafi, label: FlowLayoutWrappingTests.longLabel, school: .hanafi),
+            .init(id: .maliki, label: "Maliki", school: .maliki),
+        ]
+        assertSnapshot(
+            of: ChipGroup(
+                options: options, selection: .hanafi, accessibilityLabel: "School of law", onSelect: { _ in }
+            )
+            .padding(20),
+            name: "chipgroup_long_label", sizes: [.ax5], devices: [.iPhoneSE]
+        )
+    }
+
     @Test func aGroupInsideADisabledAncestorDrawsTheDisabledState() {
         assertSnapshot(
             of: group(selection: .maliki).disabled(true), name: "chipgroup_disabled_by_ancestor",
@@ -135,14 +149,14 @@ struct ChipTests {
     // The drawn state of a real chip follows `.disabled` alone: it matches the face drawn disabled.
     @Test func aDisabledChipDrawsLikeTheDisabledFaceWhetherTheFlagOrAnAncestorDisablesIt() throws {
         let disabledFace = ChipFace(label: "Hanafi", school: nil, isSelected: true, isPressed: false, isEnabled: false)
-        let face = try #require(RenderedPixels(of: disabledFace))
+        let face = try #require(PixelProbe(disabledFace))
         let byFlag = try #require(
-            RenderedPixels(of: Chip(label: "Hanafi", isSelected: true, isEnabled: false, action: {}))
+            PixelProbe(Chip(label: "Hanafi", isSelected: true, isEnabled: false, action: {}))
         )
         let byAncestor = try #require(
-            RenderedPixels(of: Chip(label: "Hanafi", isSelected: true, action: {}).disabled(true))
+            PixelProbe(Chip(label: "Hanafi", isSelected: true, action: {}).disabled(true))
         )
-        let enabled = try #require(RenderedPixels(of: Chip(label: "Hanafi", isSelected: true, action: {})))
+        let enabled = try #require(PixelProbe(Chip(label: "Hanafi", isSelected: true, action: {})))
         #expect(byFlag.differingShare(from: face) == 0)
         #expect(byAncestor.differingShare(from: face) == 0)
         #expect(enabled.differingShare(from: face) > 0.001, "positive control")
@@ -206,8 +220,8 @@ struct ChipTests {
     }
 
     @Test func pressedDimsTo082OnlyWhenEnabled() {
-        #expect(ChipStyle.opacity(isPressed: true, isEnabled: true) == 0.82)
-        #expect(ChipStyle.opacity(isPressed: false, isEnabled: true) == 1)
-        #expect(ChipStyle.opacity(isPressed: true, isEnabled: false) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: true, isEnabled: true) == 0.82)
+        #expect(UsoolPressFade.opacity(isPressed: false, isEnabled: true) == 1)
+        #expect(UsoolPressFade.opacity(isPressed: true, isEnabled: false) == 1)
     }
 }

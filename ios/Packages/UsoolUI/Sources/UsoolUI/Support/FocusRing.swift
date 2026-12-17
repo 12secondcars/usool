@@ -1,6 +1,19 @@
 import SwiftUI
 import UsoolDesign
 
+/// A test seam: SwiftUI's `isFocused` can only be read, so a snapshot or pixel test sets this to draw the ring.
+/// It is only the fallback when a parent passes no explicit focus, so a test never overrides a parent's real focus.
+private struct ForcesFocusRingKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var usoolForcesFocusRing: Bool {
+        get { self[ForcesFocusRingKey.self] }
+        set { self[ForcesFocusRingKey.self] = newValue }
+    }
+}
+
 /// Full Keyboard Access and Switch Control focus ring: 3 pt `brand.blue`, 2 pt offset (03 §6). Drawn outside the
 /// view's bounds, so it never moves the layout.
 ///
@@ -14,10 +27,11 @@ struct FocusRing<RingShape: Shape>: ViewModifier {
     let shape: RingShape
     var isFocused: Bool?
     @Environment(\.isFocused) private var environmentFocus
+    @Environment(\.usoolForcesFocusRing) private var forcesRing
 
     func body(content: Content) -> some View {
         content.overlay {
-            if isFocused ?? environmentFocus {
+            if isFocused ?? (environmentFocus || forcesRing) {
                 shape
                     .stroke(Self.color, lineWidth: Self.lineWidth)
                     .padding(-(Self.offset + Self.lineWidth / 2))

@@ -77,35 +77,39 @@ struct UsoolButtonChrome<Label: View>: View {
     let isPressed: Bool
     let isEnabled: Bool
     @ViewBuilder let label: Label
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var environmentEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private static var horizontalPadding: CGFloat { 24 }
+    /// 24 pt at default sizes. At accessibility sizes a long title wraps, so the sides give back 8 pt each to keep
+    /// whole words on a line (the corner curve takes 5 pt at the first line, so 16 stays inside the shape).
+    static func horizontalPadding(isAccessibilitySize: Bool) -> CGFloat {
+        isAccessibilitySize ? UsoolSpace.scale[8] : UsoolSpace.scale[11]
+    }
 
     var body: some View {
+        // An ancestor's `.disabled` counts too, so a fixed-state face drawn inside one shows the disabled look.
+        let isEnabled = UsoolEnabled.combined(isEnabled, environmentEnabled)
+        // The corner radius is half the single-line height at every size, so when the title wraps the corners do
+        // not swallow the first and last lines (a capsule would grow its radius with the height).
+        let shape = RoundedRectangle(cornerRadius: variant.height / 2, style: .continuous)
         label
-            .padding(.horizontal, Self.horizontalPadding)
+            .padding(.horizontal, Self.horizontalPadding(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize))
             .padding(.vertical, UsoolSpace.scale[6])
             .frame(maxWidth: variant.fillsWidth ? .infinity : nil, minHeight: variant.height)
+            .fixedSize(horizontal: false, vertical: true)
             .background {
-                if let fill = variant.fill(isEnabled: isEnabled) { Capsule().fill(fill) }
+                if let fill = variant.fill(isEnabled: isEnabled) { shape.fill(fill) }
             }
             .overlay {
-                if let border = variant.border { Capsule().strokeBorder(border, lineWidth: 1) }
+                if let border = variant.border { shape.strokeBorder(border, lineWidth: 1) }
             }
-            .contentShape(Capsule())
-            .usoolFocusRing(Capsule())
-            .opacity(UsoolButtonStyle.opacity(isPressed: isPressed, isEnabled: isEnabled))
-            .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
+            .usoolPressable(shape: shape, isPressed: isPressed, isEnabled: isEnabled)
     }
 }
 
 struct UsoolButtonStyle: ButtonStyle {
     let variant: UsoolButton.Variant
     @Environment(\.isEnabled) private var isEnabled
-
-    static func opacity(isPressed: Bool, isEnabled: Bool) -> Double {
-        isEnabled && isPressed ? UsoolMotion.pressOpacity : 1
-    }
 
     func makeBody(configuration: Configuration) -> some View {
         UsoolButtonChrome(variant: variant, isPressed: configuration.isPressed, isEnabled: isEnabled) {
@@ -137,7 +141,8 @@ private struct ButtonTitle: View {
     var body: some View {
         UsoolText(
             title, style: variant.textStyle, weight: .bold,
-            color: variant.foreground(isEnabled: isEnabled ?? environmentEnabled), alignment: .center
+            color: variant.foreground(isEnabled: UsoolEnabled.combined(isEnabled ?? true, environmentEnabled)),
+            alignment: .center
         )
     }
 }

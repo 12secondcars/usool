@@ -93,12 +93,12 @@ struct DhikrCounterTests {
 
     // What it draws is clamped to 0...10, so a bad input cannot show "13/10".
     @Test func aCountOutsideZeroToTenDrawsLikeTheNearestEnd() throws {
-        let drawnTooHigh = try #require(RenderedPixels(of: leftDisc(count: 13)))
-        let drawnTen = try #require(RenderedPixels(of: leftDisc(count: 10)))
-        let drawnTwelve = try #require(RenderedPixels(of: leftDisc(count: 12)))
-        let drawnTooLow = try #require(RenderedPixels(of: leftDisc(count: -2)))
-        let drawnZero = try #require(RenderedPixels(of: leftDisc(count: 0)))
-        let drawnThree = try #require(RenderedPixels(of: leftDisc(count: 3)))
+        let drawnTooHigh = try #require(PixelProbe(leftDisc(count: 13)))
+        let drawnTen = try #require(PixelProbe(leftDisc(count: 10)))
+        let drawnTwelve = try #require(PixelProbe(leftDisc(count: 12)))
+        let drawnTooLow = try #require(PixelProbe(leftDisc(count: -2)))
+        let drawnZero = try #require(PixelProbe(leftDisc(count: 0)))
+        let drawnThree = try #require(PixelProbe(leftDisc(count: 3)))
         #expect(drawnTooHigh.differingShare(from: drawnTen) == 0)
         #expect(drawnTwelve.differingShare(from: drawnTen) == 0)
         #expect(drawnTooLow.differingShare(from: drawnZero) == 0)
@@ -128,15 +128,15 @@ struct DhikrCounterTests {
         let counter = DhikrCounter(count: 3, accessibilityLabel: DhikrCounter.sampleLabel, action: {})
         #expect(counter.spokenLabel == DhikrCounter.sampleLabel)
         #expect(DhikrCounter(count: 3, accessibilityLabel: "Another label", action: {}).spokenLabel == "Another label")
-        let catalog = try CatalogFile.uiCatalog()
-        #expect(!catalog.contains("Count one blessing"))
+        let catalog = try CatalogReader.strings(at: CatalogReader.usoolUI)
+        #expect(!CatalogReader.contains("Count one blessing", in: catalog))
     }
 
     @Test func theCountsSpokenValueHasItsOwnCatalogKeyWithTheSameWords() throws {
-        let catalog = try CatalogFile.uiCatalog()
-        #expect(catalog.value(for: "Blessings counted: %lld of %lld") == "%1$lld of %2$lld")
+        let catalog = try CatalogReader.strings(at: CatalogReader.usoolUI)
+        #expect(CatalogReader.value(for: "Blessings counted: %lld of %lld", in: catalog) == "%1$lld of %2$lld")
         // The shared position key is still ChipGroup's alone.
-        #expect(catalog.value(for: "%lld of %lld") == "%1$lld of %2$lld")
+        #expect(CatalogReader.value(for: "%lld of %lld", in: catalog) == "%1$lld of %2$lld")
     }
 
     @Test func theTargetIsAtLeast56PointsAtEveryTextSize() {
@@ -160,21 +160,21 @@ struct DhikrCounterTests {
     // Design, read from what is drawn
 
     @Test func goldRingWhiteFillAndDarkGoldText() throws {
-        let drawn = try #require(RenderedPixels(of: leftDisc(count: 3)))
-        let ring = drawn.colour(left: 28, top: 1)
-        let fill = drawn.colour(left: 28, top: 6)
+        let drawn = try #require(PixelProbe(leftDisc(count: 3)))
+        let ring = drawn.color(x: 28, y: 1)
+        let fill = drawn.color(x: 28, y: 6)
         let text = drawn.nearest(to: .init(UsoolColor.Gold.s700), in: CGRect(x: 10, y: 18, width: 36, height: 20))
         #expect(ring.distance(to: .init(UsoolColor.Brand.gold)) <= 2, "ring \(ring)")
         #expect(fill.distance(to: .init(UsoolColor.Surface.card)) <= 2, "fill \(fill)")
         #expect(text.distance(to: .init(UsoolColor.Gold.s700)) <= 2, "text \(text)")
         // The ring is 2 pt: gold at 1.5 pt, fill again by 2.5 pt.
-        #expect(drawn.colour(left: 28, top: 1.5).distance(to: .init(UsoolColor.Brand.gold)) <= 2)
-        #expect(drawn.colour(left: 28, top: 2.5).distance(to: .init(UsoolColor.Surface.card)) <= 2)
+        #expect(drawn.color(x: 28, y: 1.5).distance(to: .init(UsoolColor.Brand.gold)) <= 2)
+        #expect(drawn.color(x: 28, y: 2.5).distance(to: .init(UsoolColor.Surface.card)) <= 2)
     }
 
     @Test func theDrawnCountMeetsTextContrastOnTheDrawnFill() throws {
-        let drawn = try #require(RenderedPixels(of: leftDisc(count: 3)))
+        let drawn = try #require(PixelProbe(leftDisc(count: 3)))
         let text = drawn.nearest(to: .init(UsoolColor.Gold.s700), in: CGRect(x: 10, y: 18, width: 36, height: 20))
-        #expect(text.contrast(with: drawn.colour(left: 28, top: 6)) >= 4.5)
+        #expect(text.contrast(with: drawn.color(x: 28, y: 6)) >= 4.5)
     }
 }

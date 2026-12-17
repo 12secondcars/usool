@@ -168,28 +168,28 @@ struct DimensionCardTests {
     // Design, read from what is drawn
 
     @Test func theBarIsGoldAndTheCardIsWhiteWithTheDefaultBorder() throws {
-        let drawn = try #require(RenderedPixels(of: face(0, progress: 1)))
-        let barRow = drawn.heightInPoints - UsoolSpace.scale[6] - 2.5
-        let bar = drawn.colour(left: 30, top: barRow)
+        let drawn = try #require(PixelProbe(face(0, progress: 1)))
+        let barRow = drawn.pointSize.height - UsoolSpace.scale[6] - 2.5
+        let bar = drawn.color(x: 30, y: barRow)
         #expect(bar.distance(to: .init(UsoolColor.Brand.gold)) <= 2, "bar \(bar)")
         #expect(bar.distance(to: .init(UsoolColor.Brand.green)) > 20)
-        #expect(drawn.colour(left: 6, top: drawn.heightInPoints / 2).distance(to: .init(UsoolColor.Surface.card)) <= 2)
+        #expect(drawn.color(x: 6, y: drawn.pointSize.height / 2).distance(to: .init(UsoolColor.Surface.card)) <= 2)
         #expect(
-            drawn.colour(left: 0.5, top: drawn.heightInPoints / 2).distance(to: .init(UsoolColor.Border.default)) <= 2
+            drawn.color(x: 0.5, y: drawn.pointSize.height / 2).distance(to: .init(UsoolColor.Border.default)) <= 2
         )
     }
 
     // The press and focus shape is the shape the card is drawn in (16 pt corners).
     @Test func theCardIsDrawnInTheShapeThePressAndFocusRingFollow() throws {
-        let drawn = try #require(RenderedPixels(of: face(0), background: .black))
+        let drawn = try #require(PixelProbe(face(0), background: .black))
         func shape(_ radius: CGFloat) -> some View {
             RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Color.white)
-                .frame(width: drawn.widthInPoints, height: drawn.heightInPoints)
+                .frame(width: drawn.pointSize.width, height: drawn.pointSize.height)
         }
-        let pressShape = try #require(RenderedPixels(of: shape(DimensionCard.cornerRadius), background: .black))
+        let pressShape = try #require(PixelProbe(shape(DimensionCard.cornerRadius), background: .black))
         let difference = drawn.cornerDifference(from: pressShape, cornerSize: 10)
         #expect(difference <= 4, "corner pixels differing: \(difference)")
-        let other = try #require(RenderedPixels(of: shape(6), background: .black))
+        let other = try #require(PixelProbe(shape(6), background: .black))
         #expect(drawn.cornerDifference(from: other, cornerSize: 10) > 40)
     }
 }

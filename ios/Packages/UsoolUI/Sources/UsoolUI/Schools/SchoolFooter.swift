@@ -6,7 +6,6 @@ import UsoolDesign
 /// renders the Markdown emphasis (the book title is italic).
 public struct SchoolFooter: View {
     private let text: String
-    @ScaledMetric(relativeTo: .caption) private var lineSpacing = UsoolFont.lineSpacing(.captionS)
 
     public init(_ text: String) { self.text = text }
 
@@ -18,7 +17,7 @@ public struct SchoolFooter: View {
     public var body: some View {
         Text(Self.attributed(text))
             .font(UsoolFont.font(.captionS))
-            .lineSpacing(lineSpacing)
+            .usoolLineHeight(.captionS)
             .foregroundStyle(UsoolColor.Text.muted)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, UsoolSpace.scale[6])

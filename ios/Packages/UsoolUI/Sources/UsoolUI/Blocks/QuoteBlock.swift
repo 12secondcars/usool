@@ -14,7 +14,9 @@ public struct QuoteBlock: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[3]) {
-            UsoolText(verbatim: text, style: .body, weight: .semibold, color: UsoolColor.Green.s900)
+            UsoolText(
+                verbatim: text, style: .body, weight: .semibold, color: UsoolColor.Green.s900, lineHeight: .declared
+            )
             UsoolText(verbatim: reference, style: .micro, color: UsoolColor.Gold.s700)
         }
         .padding(.horizontal, UsoolSpace.scale[8])
