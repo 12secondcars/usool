@@ -4,6 +4,10 @@ import UsoolDesign
 /// Wraps `Text` with one of the 13 type styles from 03 §3.2. Fonts scale with Dynamic Type; so do the line
 /// height and letter spacing. Text wraps rather than truncating.
 ///
+/// Tracking is the table's own (-0.01 em on `titleM`, `titleS` and `headline`, -0.02 em on `display` and `titleL`).
+/// Any non-zero tracking, negative included, already turns the "fi" and "fl" ligatures off (PRD §9 #14), so the
+/// `ligatureFreeTracking` hairline only stands in where the table has none (G2-50).
+///
 /// Line height follows rule B (G2-26b, ADR 025). The prototype declares a `line-height` only on prose; labels,
 /// kickers, tags, chips, buttons and one-line UI text render at the font's own line (CSS `normal`). So the default
 /// is `lineHeight: .natural`, and a call site opts in to `lineHeight: .declared` only where the frame it draws
@@ -26,7 +30,11 @@ public struct UsoolText: View {
     private let italic: Bool
     private let alignment: TextAlignment
     private let lineHeight: LineHeight
-    @ScaledMetric private var tracking: CGFloat
+    private let baseTracking: CGFloat
+    /// `ScaledMetric` rounds what it returns to the device pixel (1/3 pt), which would turn -0.22 pt into -0.33 pt.
+    /// So it scales a large reference, and the tracking is multiplied by the exact ratio.
+    @ScaledMetric private var trackingReference: CGFloat
+    private static let trackingReferenceValue: CGFloat = 1000
 
     private init(
         content: Text, style: UsoolFont.Style, weight: UsoolFonts.SansWeight?,
@@ -39,7 +47,8 @@ public struct UsoolText: View {
         self.color = color
         self.italic = italic
         self.alignment = alignment
-        _tracking = ScaledMetric(wrappedValue: UsoolFont.tracking(style), relativeTo: style.relativeTo)
+        baseTracking = UsoolFont.tracking(style)
+        _trackingReference = ScaledMetric(wrappedValue: Self.trackingReferenceValue, relativeTo: style.relativeTo)
     }
 
     /// Copy that comes from a String Catalog key.
@@ -74,10 +83,16 @@ public struct UsoolText: View {
         )
     }
 
+    private var tracking: CGFloat {
+        baseTracking == 0
+            ? UsoolFont.ligatureFreeTracking
+            : baseTracking * trackingReference / Self.trackingReferenceValue
+    }
+
     @ViewBuilder private var sized: some View {
         let base = content
             .font(UsoolFont.font(style, weight: weight, italic: italic))
-            .tracking(max(tracking, UsoolFont.ligatureFreeTracking))
+            .tracking(tracking)
         switch lineHeight {
         case .natural: base
         case .declared: base.usoolLineHeight(style)
