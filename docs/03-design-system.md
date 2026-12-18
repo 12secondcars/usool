@@ -116,6 +116,8 @@ Sizes in iOS points. Every style is created with `Font.custom(_:size:relativeTo:
 
 Nothing below 12 pt, ever. The table's line height applies to text the design declares a line height for, on the text itself or on an ancestor it inherits from (table cells and list items inherit theirs from the table or list); everything else keeps the font's own line, as the prototype's CSS `normal` does (kickers, tags, chips, buttons, tab labels, counts, meta lines, screen titles, text fields). Declared text (prose, list items, table cells, quotations, lesson and step titles) uses `lineHeight × size`, the distance between two baselines, set with `.lineHeight(.exact(points:))` (iOS 26) through `UsoolText`'s `lineHeight: .declared`, `RichText` or `SchoolFooter`, the points scaling with Dynamic Type like the font. Never use `.lineSpacing` for Latin text: SwiftUI adds it on top of the font's own line, so it overshoots the prototype's CSS line height. Letter spacing is `.tracking(em × size)`.
 
+Exception: the Opening dedication uses the frame's 1.5 line height (ADR 025 addendum, 17 Dec 2026).
+
 ### 3.3 Arabic
 
 | Token | Size | Line height | Use |

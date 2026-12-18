@@ -4,10 +4,17 @@ import SwiftUI
 /// (iOS 26, `View.lineHeight(_:)` and `AttributedString.LineHeight.exact(points:)`). The points scale with Dynamic
 /// Type exactly as the style's font does, because both follow the same system text style.
 struct UsoolLineHeight: ViewModifier {
+    /// The distance between baselines at the default text size, kept readable so a test can see what a view applies.
+    let base: CGFloat
     @ScaledMetric private var points: CGFloat
 
+    init(base: CGFloat, relativeTo textStyle: Font.TextStyle) {
+        self.base = base
+        _points = ScaledMetric(wrappedValue: base, relativeTo: textStyle)
+    }
+
     init(style: UsoolFont.Style) {
-        _points = ScaledMetric(wrappedValue: UsoolFont.lineHeightPoints(style), relativeTo: style.relativeTo)
+        self.init(base: UsoolFont.lineHeightPoints(style), relativeTo: style.relativeTo)
     }
 
     func body(content: Content) -> some View {
