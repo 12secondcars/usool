@@ -394,6 +394,14 @@
     "Next prayer: %@" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Next prayer: %@" } } }
+    },
+    "nearYou.row.detail" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } } }
+    },
+    "nearYou.row.spoken" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@, %2$@, %3$@" } } }
     }
   },
   "version" : "1.0"

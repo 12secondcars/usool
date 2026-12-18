@@ -64,6 +64,19 @@ public struct ComponentCatalog: View {
         case virtueCard = "VirtueCard"
         case viceCard = "ViceCard"
         case heartStateCard = "HeartStateCard"
+        case emptyState = "EmptyState"
+        case errorInline = "ErrorInline"
+        case offlineBanner = "OfflineBanner"
+        case skeleton = "Skeleton"
+        case mentorCard = "MentorCard"
+        case nearYouList = "NearYouList"
+        case toast = "Toast"
+        case confirmSheet = "ConfirmSheet"
+        case permissionPrompt = "PermissionPrompt"
+        case reportIssueSheet = "ReportIssueSheet"
+        case placePicker = "PlacePicker"
+        case notesLockGate = "NotesLockGate"
+        case splashDedication = "SplashDedication"
 
         var id: String { rawValue }
     }
@@ -179,6 +192,19 @@ private struct CatalogPageView: View {
         case .virtueCard: VirtueCardCatalogPage()
         case .viceCard: ViceCardCatalogPage()
         case .heartStateCard: HeartStateCardCatalogPage()
+        case .emptyState: EmptyStateCatalogPage()
+        case .errorInline: ErrorInlineCatalogPage()
+        case .offlineBanner: OfflineBannerCatalogPage()
+        case .skeleton: SkeletonCatalogPage()
+        case .mentorCard: MentorCardCatalogPage()
+        case .nearYouList: NearYouListCatalogPage()
+        case .toast: ToastCatalogPage()
+        case .confirmSheet: ConfirmSheetCatalogPage()
+        case .permissionPrompt: PermissionPromptCatalogPage()
+        case .reportIssueSheet: ReportIssueSheetCatalogPage()
+        case .placePicker: PlacePickerCatalogPage()
+        case .notesLockGate: NotesLockGateCatalogPage()
+        case .splashDedication: SplashDedicationCatalogPage()
         }
     }
 }
