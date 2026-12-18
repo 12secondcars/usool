@@ -32,9 +32,8 @@ struct PixelSnapped: Layout {
 }
 
 extension View {
-    /// See `PixelSnapped`. The view sits in a `ZStack` so the layout always has one subview to measure: a view that
-    /// builds no content of its own (a hidden `ArabicText` with padding) gives a `Layout` none, and the picture would
-    /// be empty instead of the padding's size.
+    /// See `PixelSnapped`. The `ZStack` makes a list of views one subview, so the layout always measures a single
+    /// child. Empty content measures zero, as it does in any container.
     func pixelSnapped() -> some View {
         PixelSnapped { ZStack { self } }
     }
