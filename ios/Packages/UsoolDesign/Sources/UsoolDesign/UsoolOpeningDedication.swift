@@ -16,8 +16,6 @@ extension UsoolFont {
         public static let size: CGFloat = 22
         /// The distance between two baselines at the default text size.
         public static let linePitch: CGFloat = 31.5
-        /// Letter spacing in em: none.
-        public static let trackingEm: CGFloat = 0
         public static let relativeTo: Font.TextStyle = .title2
         public static let weight: UsoolFonts.SansWeight = .semibold
         /// The weight of the gold word ("Sadaqah").
