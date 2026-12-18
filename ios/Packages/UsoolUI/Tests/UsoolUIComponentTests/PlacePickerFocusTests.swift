@@ -16,7 +16,10 @@ extension PlacePickerTests {
         return found
     }
 
-    @Test func tappingTheBoxRequestsFocusWhenEnabledAndNotWhenDisabled() throws {
+    /// What this proves: the box carries one tap gesture, and its action calls `focusRequested` only when the field is
+    /// enabled. It does not prove the field becomes first responder (`isFocused = true` is not read here: a
+    /// `FocusState` can only be read inside a window), so the name says what is read.
+    @Test func theTapGestureRequestsFocusOnlyWhenEnabled() throws {
         for (isEnabled, expected) in [(true, 1), (false, 0)] {
             var requests = 0
             let field = PlacePickerField(
