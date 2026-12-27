@@ -22,18 +22,21 @@ final class CatalogAuditTests: XCTestCase {
         }
     }
 
-    /// The catalog list is longer than one screen, so a row below the fold is not in the accessibility tree
-    /// until the list scrolls to it. Scrolls the list (never taps) until the row exists.
+    /// The catalog list is longer than one screen (at AX5 each row is as tall as three), so a row below the fold is
+    /// not in the accessibility tree until the list scrolls to it. Scrolls the list (never taps) until the row can
+    /// be tapped: down first, as the pages are visited in list order, then back up.
     @MainActor
     private func catalogRow(_ app: XCUIApplication, _ page: String) -> XCUIElement {
         let row = app.buttons["catalog.\(page)"]
         var swipes = 0
-        while !row.exists && swipes < 8 {
+        while !row.isHittable && swipes < 60 {
             app.swipeUp()
             swipes += 1
         }
-        if !row.exists {
-            for _ in 0..<8 where !row.exists { app.swipeDown() }
+        swipes = 0
+        while !row.isHittable && swipes < 120 {
+            app.swipeDown()
+            swipes += 1
         }
         return row
     }
@@ -44,80 +47,6 @@ final class CatalogAuditTests: XCTestCase {
         app.launch()
         return app
     }
-
-    /// Audit findings where the layout is correct and the audit's Dynamic Type heuristic disagrees. Approved by
-    /// Josh: seven on 2 Dec 2026 (docs/HUMAN-PENDING.md H-28) and the takbir on the PhraseBlock and PrayerStep
-    /// pages on 10 Dec 2026 (H-34). Each entry is exact (page, issue type, element label), names the sections
-    /// of its page where the finding occurs, and has its reason. Nothing else may be ignored: the same finding
-    /// in another section fails, and so does a listed section where it stops occurring. The list only grows
-    /// when Josh approves an entry.
-    private struct KnownFalsePositive: Hashable {
-        let page: String
-        let type: XCUIAccessibilityAuditType.RawValue
-        let label: String
-
-        init(page: String, type: XCUIAccessibilityAuditType, label: String) {
-            self.page = page
-            self.type = type.rawValue
-            self.label = label
-        }
-    }
-
-    private struct Approval {
-        /// Sections of the page, counted from 1 as the Next section button counts them.
-        let sections: Set<Int>
-        let reason: String
-
-        init(sections: Set<Int>, _ reason: String) {
-            self.sections = sections
-            self.reason = reason
-        }
-    }
-
-    /// One approved finding in one section.
-    private struct Occurrence: Hashable {
-        let finding: KnownFalsePositive
-        let section: Int
-    }
-
-    /// The UsoolTabBar page shows six tab bars, one per section, and each draws all five labels.
-    private static let tabBarSections: Set<Int> = [1, 2, 3, 4, 5, 6]
-
-    private static let tabLabelReason =
-        "03 §8: tab labels cap at AX1 and show the Large Content Viewer on long press (Apple's tab bar guidance)"
-
-    /// The takbir as the audit reports it: the label of `PreviewSamples.takbir` in UsoolUI.
-    private static let takbir = "ٱللَّهُ أَكْبَرُ"
-
-    private static let knownFalsePositives: [KnownFalsePositive: Approval] = [
-        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Today"):
-            Approval(sections: tabBarSections, tabLabelReason),
-        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Path"):
-            Approval(sections: tabBarSections, tabLabelReason),
-        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Prayer"):
-            Approval(sections: tabBarSections, tabLabelReason),
-        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Words"):
-            Approval(sections: tabBarSections, tabLabelReason),
-        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Heart"):
-            Approval(sections: tabBarSections, tabLabelReason),
-        KnownFalsePositive(page: "ArabicText", type: .textClipped, label: takbir): Approval(
-            sections: [3],
-            "Amiri shapes the takbir with the Allah ligature; it wraps without clipping at AX5 (ArabicTextTests)"
-        ),
-        KnownFalsePositive(page: "PhraseBlock", type: .textClipped, label: takbir): Approval(
-            sections: [3],
-            "H-34: the ArabicText takbir in Amiri; drawn in full in phraseblock_short_default (PhraseBlockTests)"
-        ),
-        KnownFalsePositive(page: "PrayerStep", type: .textClipped, label: takbir): Approval(
-            sections: [1, 2],
-            "H-34: the ArabicText takbir in Amiri; drawn in full in prayerstep_standing_bowing (PrayerStepTests)"
-        ),
-        KnownFalsePositive(page: "LessonHeader", type: .textClipped, label: "STAGE 3 · WORSHIP · LESSON 1 OF 9"):
-            Approval(
-                sections: [2],
-                "tracked uppercase kicker; wraps without clipping at AX3 and AX5 (LessonHeaderTests)"
-            ),
-    ]
 
     private var seenFalsePositives: Set<Occurrence> = []
 
@@ -132,6 +61,12 @@ final class CatalogAuditTests: XCTestCase {
                 return try runAudit(app, page: page, section: section, of: count, size: size)
             } catch let error as NSError where error.code == -56 && attempt < 3 {
                 waitForPageToSettle(app, "\(page) section \(section), before audit attempt \(attempt + 1)")
+            } catch {
+                // Out of attempts, or an error that is not a time-out. Say so and go on to the next section, so one
+                // section the system could not finish never hides every page after it.
+                return XCTFail(
+                    "\(page) [\(size.rawValue)] section \(section) of \(count): the audit did not run: \(error)"
+                )
             }
         }
     }
@@ -140,12 +75,15 @@ final class CatalogAuditTests: XCTestCase {
     private func runAudit(_ app: XCUIApplication, page: String, section: Int, of count: Int, size: TextSize) throws {
         try app.performAccessibilityAudit { issue in
             let key = KnownFalsePositive(page: page, type: issue.auditType, label: issue.element?.label ?? "")
-            if Self.knownFalsePositives[key]?.sections.contains(section) == true {
+            if CatalogAuditApprovals.knownFalsePositives[key]?.sections.contains(section) == true {
                 self.seenFalsePositives.insert(Occurrence(finding: key, section: section))
                 return true
             }
             let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' \($0.frame)" } ?? "no element"
-            XCTFail("\(page) [\(size.rawValue)] section \(section) of \(count): \(issue.compactDescription), \(element)")
+            XCTFail(
+                "\(page) [\(size.rawValue)] section \(section) of \(count): \(issue.compactDescription), \(element)"
+                    + " | \(issue.detailedDescription)"
+            )
             return true
         }
     }
@@ -195,26 +133,6 @@ final class CatalogAuditTests: XCTestCase {
         XCTFail("\(context): the page never came to rest")
     }
 
-    /// Where the Next section button says the page is: section s of S, and part p of P when the section is shown
-    /// in parts. Read from its value, "Section 4 of 13" or "Section 4 of 13, part 2 of 3".
-    private struct Position: Equatable {
-        let section: Int
-        let sections: Int
-        let part: Int
-        let parts: Int
-
-        init?(_ value: String) {
-            let numbers = value.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap(Int.init)
-            switch numbers.count {
-            case 2: (section, sections, part, parts) = (numbers[0], numbers[1], 1, 1)
-            case 4: (section, sections, part, parts) = (numbers[0], numbers[1], numbers[2], numbers[3])
-            default: return nil
-            }
-        }
-
-        var isLast: Bool { section == sections && part == parts }
-    }
-
     /// Audits the page at the top and again after each press of the toolbar's Next section button, which jumps to
     /// the next section of the page, or the next part of a section taller than the screen (AuditSectionsPage).
     /// Every section is in the accessibility tree the whole time, and a blank screen separates the sections, so
@@ -223,7 +141,7 @@ final class CatalogAuditTests: XCTestCase {
     @MainActor
     private func auditEverySection(_ app: XCUIApplication, page: String, size: TextSize) throws {
         let next = app.buttons["catalogNextSection"]
-        XCTAssertTrue(next.waitForExistence(timeout: 10), "\(page): no Next section button")
+        guard next.waitForExistence(timeout: 10) else { return XCTFail("\(page): no Next section button") }
         guard var position = Position(next.value as? String ?? ""), position.section == 1, position.part == 1 else {
             return XCTFail("\(page): unreadable section value '\(next.value as? String ?? "")'")
         }
@@ -231,7 +149,8 @@ final class CatalogAuditTests: XCTestCase {
         var guardCount = 0
         while guardCount < 200 {
             guardCount += 1
-            let label = "section \(position.section) of \(position.sections), part \(position.part) of \(position.parts)"
+            let label = "section \(position.section) of \(position.sections), "
+                + "part \(position.part) of \(position.parts)"
             waitForPageToSettle(app, "\(page) \(label)")
             assertSectionIsOnScreen(app, page: page, section: position.section)
             try audit(app, page: page, section: position.section, of: position.sections, size: size)
@@ -271,36 +190,6 @@ final class CatalogAuditTests: XCTestCase {
         XCTAssertEqual(Set(pages).count, pages.count, "a catalog row was read twice: \(pages)")
     }
 
-    /// Every row the catalog list shows, in order, read while scrolling from the top until two swipes bring
-    /// nothing new.
-    @MainActor
-    private func catalogPagesFromTopToBottom(_ app: XCUIApplication) -> [String] {
-        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "catalog."))
-        var ordered: [String] = []
-        var swipesWithNothingNew = 0
-        while swipesWithNothingNew < 2 {
-            let visible = rows.allElementsBoundByIndex
-                .sorted { $0.frame.minY < $1.frame.minY }
-                .map { String($0.identifier.dropFirst("catalog.".count)) }
-            let new = visible.filter { !ordered.contains($0) }
-            swipesWithNothingNew = new.isEmpty ? swipesWithNothingNew + 1 : 0
-            ordered += new
-            app.swipeUp()
-        }
-        // A swipe can carry a row past the screen. Reading back up catches any row the way down missed.
-        var up = 0
-        while up < 2 {
-            let visible = rows.allElementsBoundByIndex
-                .sorted { $0.frame.minY < $1.frame.minY }
-                .map { String($0.identifier.dropFirst("catalog.".count)) }
-            let missed = visible.filter { !ordered.contains($0) }
-            up = missed.isEmpty ? up + 1 : 0
-            for page in missed { ordered.append(page) }
-            app.swipeDown()
-        }
-        return ordered
-    }
-
     @MainActor
     private func auditEveryPage(at size: TextSize) throws {
         let app = launchCatalog(extraArguments: ["-catalogAuditLayout"] + size.launchArguments)
@@ -311,9 +200,20 @@ final class CatalogAuditTests: XCTestCase {
         let only = ProcessInfo.processInfo.environment["CATALOG_AUDIT_PAGES"]?.split(separator: ",").map(String.init)
         for page in pages where only?.contains(page) ?? true {
             let row = catalogRow(app, page)
-            XCTAssertTrue(row.waitForExistence(timeout: 5), "\(page) row")
-            row.tap()
-            XCTAssertTrue(app.descendants(matching: .any)["catalogPage.\(page)"].waitForExistence(timeout: 5), page)
+            guard row.waitForExistence(timeout: 5) else {
+                XCTFail("\(page): the row is not in the list")
+                continue
+            }
+            // A tap on a row at the edge of the list can be lost; tap again before calling the page unopened.
+            let opened = app.descendants(matching: .any)["catalogPage.\(page)"]
+            for _ in 1...3 where !opened.exists {
+                row.tap()
+                _ = opened.waitForExistence(timeout: 5)
+            }
+            guard opened.exists else {
+                XCTFail("\(page): the page did not open")
+                continue
+            }
             try auditEverySection(app, page: page, size: size)
             // The bar also holds the Next section button, so name the back button by what it is not.
             let back = app.navigationBars.buttons.matching(
@@ -323,14 +223,15 @@ final class CatalogAuditTests: XCTestCase {
             let pageView = app.descendants(matching: .any)["catalogPage.\(page)"]
             for _ in 1...3 where pageView.exists {
                 back.tap()
-                _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(
+                let gone = XCTNSPredicateExpectation(
                     predicate: NSPredicate(format: "exists == false"), object: pageView
-                )], timeout: 5)
+                )
+                _ = XCTWaiter().wait(for: [gone], timeout: 5)
             }
         }
         // The approved findings were approved at the standard size; at larger sizes one may or may not recur.
         guard size == .standard, only == nil else { return }
-        let approved = Self.knownFalsePositives.flatMap { finding, approval in
+        let approved = CatalogAuditApprovals.knownFalsePositives.flatMap { finding, approval in
             approval.sections.map { Occurrence(finding: finding, section: $0) }
         }
         let stale = Set(approved).subtracting(seenFalsePositives)
@@ -385,5 +286,37 @@ final class CatalogAuditTests: XCTestCase {
         XCTAssertTrue(tabs("Path").isSelected)
         XCTAssertFalse(tabs("Today").isSelected)
         XCTAssertEqual(tabs("Heart").value as? String, "Tab, 5 of 5")
+    }
+}
+
+extension CatalogAuditTests {
+    /// Every row the catalog list shows, in order, read while scrolling from the top until two swipes bring
+    /// nothing new.
+    @MainActor
+    private func catalogPagesFromTopToBottom(_ app: XCUIApplication) -> [String] {
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "catalog."))
+        var ordered: [String] = []
+        var swipesWithNothingNew = 0
+        while swipesWithNothingNew < 2 {
+            let visible = rows.allElementsBoundByIndex
+                .sorted { $0.frame.minY < $1.frame.minY }
+                .map { String($0.identifier.dropFirst("catalog.".count)) }
+            let new = visible.filter { !ordered.contains($0) }
+            swipesWithNothingNew = new.isEmpty ? swipesWithNothingNew + 1 : 0
+            ordered += new
+            app.swipeUp()
+        }
+        // A swipe can carry a row past the screen. Reading back up catches any row the way down missed.
+        var passesUp = 0
+        while passesUp < 2 {
+            let visible = rows.allElementsBoundByIndex
+                .sorted { $0.frame.minY < $1.frame.minY }
+                .map { String($0.identifier.dropFirst("catalog.".count)) }
+            let missed = visible.filter { !ordered.contains($0) }
+            passesUp = missed.isEmpty ? passesUp + 1 : 0
+            for page in missed { ordered.append(page) }
+            app.swipeDown()
+        }
+        return ordered
     }
 }

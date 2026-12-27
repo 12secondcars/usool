@@ -1,0 +1,97 @@
+import XCTest
+
+/// Audit findings where the layout is correct and the audit's Dynamic Type heuristic disagrees. Approved by
+/// Josh: seven on 2 Dec 2026 (docs/HUMAN-PENDING.md H-28) and the takbir on the PhraseBlock and PrayerStep
+/// pages on 10 Dec 2026 (H-34). Each entry is exact (page, issue type, element label), names the sections
+/// of its page where the finding occurs, and has its reason. Nothing else may be ignored: the same finding
+/// in another section fails, and so does a listed section where it stops occurring. The list only grows
+/// when Josh approves an entry.
+struct KnownFalsePositive: Hashable {
+    let page: String
+    let type: XCUIAccessibilityAuditType.RawValue
+    let label: String
+
+    init(page: String, type: XCUIAccessibilityAuditType, label: String) {
+        self.page = page
+        self.type = type.rawValue
+        self.label = label
+    }
+}
+
+struct Approval {
+    /// Sections of the page, counted from 1 as the Next section button counts them.
+    let sections: Set<Int>
+    let reason: String
+
+    init(sections: Set<Int>, _ reason: String) {
+        self.sections = sections
+        self.reason = reason
+    }
+}
+
+/// One approved finding in one section.
+struct Occurrence: Hashable {
+    let finding: KnownFalsePositive
+    let section: Int
+}
+
+enum CatalogAuditApprovals {
+    /// The UsoolTabBar page shows six tab bars, one per section, and each draws all five labels.
+    static let tabBarSections: Set<Int> = [1, 2, 3, 4, 5, 6]
+
+    static let tabLabelReason =
+        "03 §8: tab labels cap at AX1 and show the Large Content Viewer on long press (Apple's tab bar guidance)"
+
+    /// The takbir as the audit reports it: the label of `PreviewSamples.takbir` in UsoolUI.
+    static let takbir = "ٱللَّهُ أَكْبَرُ"
+
+    static let knownFalsePositives: [KnownFalsePositive: Approval] = [
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Today"):
+            Approval(sections: tabBarSections, tabLabelReason),
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Path"):
+            Approval(sections: tabBarSections, tabLabelReason),
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Prayer"):
+            Approval(sections: tabBarSections, tabLabelReason),
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Words"):
+            Approval(sections: tabBarSections, tabLabelReason),
+        KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Heart"):
+            Approval(sections: tabBarSections, tabLabelReason),
+        KnownFalsePositive(page: "ArabicText", type: .textClipped, label: takbir): Approval(
+            sections: [3],
+            "Amiri shapes the takbir with the Allah ligature; it wraps without clipping at AX5 (ArabicTextTests)"
+        ),
+        KnownFalsePositive(page: "PhraseBlock", type: .textClipped, label: takbir): Approval(
+            sections: [3],
+            "H-34: the ArabicText takbir in Amiri; drawn in full in phraseblock_short_default (PhraseBlockTests)"
+        ),
+        KnownFalsePositive(page: "PrayerStep", type: .textClipped, label: takbir): Approval(
+            sections: [1, 2],
+            "H-34: the ArabicText takbir in Amiri; drawn in full in prayerstep_standing_bowing (PrayerStepTests)"
+        ),
+        KnownFalsePositive(page: "LessonHeader", type: .textClipped, label: "STAGE 3 · WORSHIP · LESSON 1 OF 9"):
+            Approval(
+                sections: [2],
+                "tracked uppercase kicker; wraps without clipping at AX3 and AX5 (LessonHeaderTests)"
+            ),
+    ]
+}
+
+/// Where the Next section button says the page is: section s of S, and part p of P when the section is shown
+/// in parts. Read from its value, "Section 4 of 13" or "Section 4 of 13, part 2 of 3".
+struct Position: Equatable {
+    let section: Int
+    let sections: Int
+    let part: Int
+    let parts: Int
+
+    init?(_ value: String) {
+        let numbers = value.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap(Int.init)
+        switch numbers.count {
+        case 2: (section, sections, part, parts) = (numbers[0], numbers[1], 1, 1)
+        case 4: (section, sections, part, parts) = (numbers[0], numbers[1], numbers[2], numbers[3])
+        default: return nil
+        }
+    }
+
+    var isLast: Bool { section == sections && part == parts }
+}
