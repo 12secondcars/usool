@@ -33,4 +33,25 @@ final class CatalogAuditHarnessTests: XCTestCase {
         let whole = try XCTUnwrap(Position("Section 1 of 2"))
         XCTAssertTrue(CatalogAuditGeometry.mustBeWhollyInside(whole))
     }
+
+    func testAMiddlePartMustFillTheArea() throws {
+        let middle = try XCTUnwrap(Position("Section 2 of 3, part 1 of 3"))
+        XCTAssertTrue(CatalogAuditGeometry.partIsShown(
+            frame: CGRect(x: 0, y: 100, width: 402, height: 773), visible: visible, position: middle))
+        XCTAssertFalse(CatalogAuditGeometry.partIsShown(
+            frame: CGRect(x: 0, y: -260, width: 402, height: 773), visible: visible, position: middle))
+    }
+
+    func testTheLastPartMustShowTheSectionsWholeEnd() throws {
+        // SchoolDiffCard section 2 at AX5: the frame ends at 512, blank room below it.
+        let last = try XCTUnwrap(Position("Section 2 of 3, part 3 of 3"))
+        XCTAssertTrue(CatalogAuditGeometry.partIsShown(
+            frame: CGRect(x: 0, y: -260.7, width: 402, height: 773), visible: visible, position: last))
+        // A last part that still has the end of the section below the area has not arrived.
+        XCTAssertFalse(CatalogAuditGeometry.partIsShown(
+            frame: CGRect(x: 0, y: 300, width: 402, height: 773), visible: visible, position: last))
+        // Nothing of the section on screen.
+        XCTAssertFalse(CatalogAuditGeometry.partIsShown(
+            frame: CGRect(x: 0, y: -900, width: 402, height: 773), visible: visible, position: last))
+    }
 }

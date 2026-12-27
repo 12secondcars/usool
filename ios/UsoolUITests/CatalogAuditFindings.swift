@@ -114,4 +114,14 @@ enum CatalogAuditGeometry {
     /// tell: at AX5 the AnswerOption section is 752 pt tall, less than the 758 pt area, but with the room above it
     /// the page shows it in two parts.
     static func mustBeWhollyInside(_ position: Position) -> Bool { position.parts == 1 }
+
+    /// Whether a section shown in parts is on screen as its position says. A part that is not the last must fill the
+    /// visible area with the section (at least 90 %). The last part may end below the section's last element, with
+    /// blank room under it (the page adds room so a part can start in a gap), so it must instead show the section's
+    /// whole end, its frame ending inside the area, and some of the section.
+    static func partIsShown(frame: CGRect, visible: CGRect, position: Position) -> Bool {
+        let shown = frame.intersection(visible)
+        if position.part < position.parts { return shown.height >= visible.height * 0.9 }
+        return shown.height > 0 && frame.maxY <= visible.maxY + 1
+    }
 }

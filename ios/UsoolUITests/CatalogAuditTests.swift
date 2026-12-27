@@ -60,9 +60,16 @@ final class CatalogAuditTests: XCTestCase {
                 self.seenFalsePositives.insert(Occurrence(finding: key, section: section))
                 return true
             }
+            // The screen as the audit saw it, kept with the failure so a finding can be looked at, not guessed at.
+            let position = app.buttons["catalogNextSection"].value as? String ?? "?"
+            let attachment = XCTAttachment(screenshot: app.screenshot())
+            attachment.name = "\(page) [\(size.rawValue)] \(position): \(issue.compactDescription)"
+            attachment.lifetime = .keepAlways
+            self.add(attachment)
             let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' \($0.frame)" } ?? "no element"
             XCTFail(
-                "\(page) [\(size.rawValue)] section \(section) of \(count): \(issue.compactDescription), \(element)"
+                "\(page) [\(size.rawValue)] section \(section) of \(count) (\(position)): "
+                    + "\(issue.compactDescription), \(element)"
                     + " | \(issue.detailedDescription)"
             )
             return true
@@ -90,12 +97,13 @@ final class CatalogAuditTests: XCTestCase {
                 area.contains(element.frame),
                 "\(page) section \(section): \(element.frame) is not wholly inside the visible area \(visible)"
             )
-        } else {
-            let shown = element.frame.intersection(visible)
-            XCTAssertGreaterThanOrEqual(
-                shown.height, visible.height * 0.9,
-                "\(page) section \(section): \(element.frame) does not fill the visible area \(visible)"
+        } else if let position {
+            XCTAssertTrue(
+                CatalogAuditGeometry.partIsShown(frame: element.frame, visible: visible, position: position),
+                "\(page) section \(section): \(element.frame) is not shown as its part says in \(visible)"
             )
+        } else {
+            XCTFail("\(page) section \(section): the Next section button's value is unreadable")
         }
     }
 
@@ -118,12 +126,14 @@ final class CatalogAuditTests: XCTestCase {
     @MainActor
     private func waitForPageToSettle(_ app: XCUIApplication, _ context: String) {
         let probe = app.scrollViews.firstMatch.descendants(matching: .any).firstMatch
-        var previous = probe.frame
+        // The frame, or an empty one while the section is not in the tree (the page swaps which section is exposed).
+        let frame = { probe.exists ? probe.frame : CGRect.zero }
+        var previous = frame()
         let deadline = Date().addingTimeInterval(20)
         while Date() < deadline {
             Thread.sleep(forTimeInterval: 0.25)
-            let current = probe.frame
-            if current == previous { return }
+            let current = frame()
+            if current == previous, current != .zero { return }
             previous = current
         }
         XCTFail("\(context): the page never came to rest")
@@ -139,6 +149,11 @@ final class CatalogAuditTests: XCTestCase {
     private func auditEverySection(_ app: XCUIApplication, page: String, size: TextSize) throws {
         let next = app.buttons["catalogNextSection"]
         guard next.waitForExistence(timeout: 10) else { return XCTFail("\(page): no Next section button") }
+        // The page says "Preparing" until it has read its own tree and planned where each section's parts start.
+        let prepared = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "value != %@", "Preparing"), object: next
+        )
+        _ = XCTWaiter().wait(for: [prepared], timeout: 20)
         guard var position = Position(next.value as? String ?? ""), position.section == 1, position.part == 1 else {
             return XCTFail("\(page): unreadable section value '\(next.value as? String ?? "")'")
         }
