@@ -46,13 +46,18 @@ public struct DhikrCounter: View {
         action()
     }
 
-    /// What the haptic follows. Only taps move it; `count` is a parameter so a test can show that changing it alone
-    /// leaves the trigger where it was.
-    static func feedbackTrigger(taps: Int, count _: Int) -> Int { taps }
+    /// What the haptic follows: the taps and nothing else, so a count that changes by itself (a saved count loading,
+    /// the midnight reset, "Reset progress") makes no vibration.
+    static func feedbackTrigger(taps: Int) -> Int { taps }
 
-    /// "3 of 10", from the String Catalog (its own key, not `ChipGroup`'s position text).
-    static func spokenValue(count: Int, locale: Locale) -> String {
-        String(localized: "Blessings counted: \(clamped(count)) of \(limit)", bundle: .module, locale: locale)
+    /// "3 of 10", from the String Catalog (key `DhikrCounter.value`, its own key and not `ChipGroup`'s position
+    /// text). The default value is the same words built from the two numbers, so a failed lookup still speaks
+    /// "3 of 10" and never the key.
+    static func spokenValue(count: Int, locale: Locale, bundle: Bundle = .module) -> String {
+        String(
+            localized: "DhikrCounter.value", defaultValue: "\(clamped(count)) of \(limit)", bundle: bundle,
+            locale: locale
+        )
     }
 
     var spokenLabel: String { label }
@@ -64,7 +69,7 @@ public struct DhikrCounter: View {
             DhikrCounterDisc(count: count)
         }
         .buttonStyle(PressableSurfaceStyle(shape: AnyShape(Circle())))
-        .sensoryFeedback(Self.feedback, trigger: Self.feedbackTrigger(taps: taps, count: count))
+        .sensoryFeedback(Self.feedback, trigger: Self.feedbackTrigger(taps: taps))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenLabel)
         .accessibilityValue(Self.spokenValue(count: count, locale: locale))

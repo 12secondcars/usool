@@ -58,4 +58,26 @@ struct PressableSurfaceTests {
         expectBlended(pressed, unpressed, at: CGPoint(x: 28, y: 1), behind: background, "ring over \(name)")
         expectBlended(pressed, unpressed, at: CGPoint(x: 28, y: 6), behind: background, "fill over \(name)")
     }
+
+    // A disabled control does not dim when it is pressed (`isEnabled` from an ancestor's `.disabled(true)`).
+    // On black the dim is 37 levels, so any dim would show.
+    @Test func aPressedSurfaceUnderDisabledDoesNotDim() throws {
+        let unpressed = try #require(PixelProbe(card(pressed: false).disabled(true), background: .black))
+        let pressed = try #require(PixelProbe(card(pressed: true).disabled(true), background: .black))
+        #expect(pressed.differingShare(from: unpressed) == 0)
+        let middle = unpressed.pointSize.height / 2
+        #expect(pressed.color(x: 6, y: middle) == unpressed.color(x: 6, y: middle))
+        // Positive control: the same two renders enabled do differ, so the comparison can fail.
+        let enabledPressed = try #require(PixelProbe(card(pressed: true), background: .black))
+        let enabledUnpressed = try #require(PixelProbe(card(pressed: false), background: .black))
+        #expect(enabledPressed.differingShare(from: enabledUnpressed) > 0.05)
+    }
+
+    @Test func aPressedDiscUnderDisabledDoesNotDim() throws {
+        let unpressed = try #require(PixelProbe(disc(pressed: false).disabled(true), background: .black))
+        let pressed = try #require(PixelProbe(disc(pressed: true).disabled(true), background: .black))
+        #expect(pressed.differingShare(from: unpressed) == 0)
+        let enabled = try #require(PixelProbe(disc(pressed: true), background: .black))
+        #expect(enabled.differingShare(from: unpressed) > 0.01)
+    }
 }

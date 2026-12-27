@@ -59,4 +59,55 @@ struct CardTests {
     @Test func cardsCarryNoShadow() {
         #expect(!CardVariant.hasShadow)
     }
+
+    // The card at its own ideal width around a 100 pt box: the width is the box and the card's two sides.
+    private func idealSize(
+        _ variant: CardVariant = .standard, sides: CardSides, textSize: SnapshotTextSize
+    ) -> CGSize {
+        let card = Card(variant, sides: sides) { Color.clear.frame(width: 100, height: 10) }
+            .fixedSize(horizontal: true, vertical: false)
+        return fittedSize(of: card, width: 375, textSize: textSize)
+    }
+
+    // ADR 025 addendum (H-39 aj): at an accessibility size a card may opt into 8 pt sides, so its text is 16 pt wider
+    // (8 pt each side, 16 less 8). The card reads the size itself; nothing else about it changes.
+    @Test func theNarrowSidesOptionMakesTheTextSixteenPointsWiderAtAnAccessibilitySize() {
+        let standard = idealSize(sides: .standard, textSize: .ax5)
+        let narrow = idealSize(sides: .narrowAtAccessibilitySizes, textSize: .ax5)
+        #expect(standard.width - narrow.width == 16, "\(standard) against \(narrow)")
+        #expect(standard.width == 100 + 2 * UsoolSpace.scale[8], "the standard sides are 16 each, \(standard)")
+        #expect(narrow.height == standard.height, "the top and bottom padding is the variant's own")
+    }
+
+    // "Accessibility sizes" are AX1 to AX5, so the option applies at AX3 too; only the standard sizes are untouched.
+    @Test func theNarrowSidesOptionChangesNothingAtTheStandardSizes() {
+        let standard = idealSize(sides: .standard, textSize: .standard)
+        let narrow = idealSize(sides: .narrowAtAccessibilitySizes, textSize: .standard)
+        #expect(narrow == standard)
+        #expect(standard.width == 100 + 2 * UsoolSpace.scale[8])
+        // Positive controls: the option does change the card at the sizes where it applies.
+        for size in [SnapshotTextSize.ax3, .ax5] {
+            #expect(
+                idealSize(sides: .narrowAtAccessibilitySizes, textSize: size)
+                    != idealSize(sides: .standard, textSize: size),
+                "\(size)"
+            )
+        }
+    }
+
+    @Test func withoutTheOptionAnAccessibilitySizeKeepsTheVariantsSides() {
+        for variant in CardVariant.allCases {
+            let large = idealSize(variant, sides: .standard, textSize: .ax5)
+            let small = idealSize(variant, sides: .standard, textSize: .standard)
+            #expect(large == small, "\(variant)")
+        }
+    }
+
+    @Test func theNarrowSidesAreTheEightPointStepOfTheScale() {
+        #expect(CardSides.narrowAtAccessibilitySizes.padding(for: .standard, isAccessibilitySize: true) == 8)
+        #expect(CardSides.narrowAtAccessibilitySizes.padding(for: .feature, isAccessibilitySize: true) == 8)
+        #expect(CardSides.narrowAtAccessibilitySizes.padding(for: .standard, isAccessibilitySize: false) == 16)
+        #expect(CardSides.narrowAtAccessibilitySizes.padding(for: .feature, isAccessibilitySize: false) == 18)
+        #expect(CardSides.standard.padding(for: .feature, isAccessibilitySize: true) == 18)
+    }
 }

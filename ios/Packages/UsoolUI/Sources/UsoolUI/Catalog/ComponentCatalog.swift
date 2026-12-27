@@ -60,6 +60,13 @@ public struct ComponentCatalog: View {
         case placePicker = "PlacePicker"
         case notesLockGate = "NotesLockGate"
         case splashDedication = "SplashDedication"
+        case lessonRow = "LessonRow"
+        case stageAccordion = "StageAccordion"
+        case schoolFilter = "SchoolFilter"
+        case settingsList = "SettingsList"
+        case answerOption = "AnswerOption"
+        case quizQuestion = "QuizQuestion"
+        case resultCard = "ResultCard"
 
         var id: String { rawValue }
     }
@@ -171,6 +178,13 @@ private struct CatalogPageView: View {
         case .placePicker: PlacePickerCatalogPage()
         case .notesLockGate: NotesLockGateCatalogPage()
         case .splashDedication: SplashDedicationCatalogPage()
+        case .lessonRow: LessonRowCatalogPage()
+        case .stageAccordion: StageAccordionCatalogPage()
+        case .schoolFilter: SchoolFilterCatalogPage()
+        case .settingsList: SettingsListCatalogPage()
+        case .answerOption: AnswerOptionCatalogPage()
+        case .quizQuestion: QuizQuestionCatalogPage()
+        case .resultCard: ResultCardCatalogPage()
         }
     }
 }

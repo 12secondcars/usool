@@ -12,8 +12,10 @@ struct ContinueCardCatalogPage: View {
 
 struct DimensionCardCatalogPage: View {
     var body: some View {
-        DimensionCardRowSample { item in
-            DimensionCard(name: item.name, subLabel: item.sub, progress: item.progress, action: {})
+        DimensionCardRow {
+            ForEach(DimensionCard.samples, id: \.name) { item in
+                DimensionCard(name: item.name, subLabel: item.sub, progress: item.progress, action: {})
+            }
         }
         VStack(spacing: UsoolSpace.scale[5]) {
             DimensionCard(name: "Islam", subLabel: "Practice", progress: 0, action: {})
