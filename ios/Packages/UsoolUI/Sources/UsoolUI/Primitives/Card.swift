@@ -106,9 +106,12 @@ public struct Card<Content: View>: View {
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: variant.cornerRadius, style: .continuous)
         let metrics = CardMetrics.padding(variant, compact: compact)
-        let horizontal =
-            sides == .narrowAtAccessibilitySizes && dynamicTypeSize.isAccessibilitySize
-            ? UsoolSpace.scale[4] : metrics.leading
+        // `CardSides` owns the narrow rule. A compact card's own 16 pt side padding is never widened by it (a feature
+        // variant's 18 pt is not used there), hence the `min`.
+        let horizontal = min(
+            metrics.leading,
+            sides.padding(for: variant, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
+        )
         VStack(alignment: .leading, spacing: CardMetrics.rowSpacing(compact: compact)) { content }
             .padding(.vertical, metrics.top)
             .padding(.horizontal, horizontal)
