@@ -129,7 +129,9 @@ struct ArabicPanel: View {
 
     /// The pieces of a line, split where a line may break: at an ordinary space (U+0020), or just after a hyphen
     /// ("well-known" is "well-" and "known"). A no-break space (U+00A0) joins the words either side of it, as it does
-    /// in the text, so the probe measures them as one. The test kit's `WordFit.pieces` is the same rule.
+    /// in the text, so the probe measures them as one. The test kit's `WordFit.pieces` is this function.
+    /// Two limits: iOS does not break after a hyphen that starts a word, or before a digit, but this rule splits there.
+    /// No current content has either.
     static func words(in text: String) -> [String] {
         text.split(separator: "\u{0020}").flatMap { word -> [String] in
             var parts: [String] = []

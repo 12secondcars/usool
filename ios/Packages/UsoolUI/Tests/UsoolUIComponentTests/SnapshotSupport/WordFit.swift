@@ -14,22 +14,8 @@ import UsoolDesign
 @MainActor
 enum WordFit {
     /// A phrase breaks at a space or a hyphen; a piece is a word with its attached punctuation ("recommended." is
-    /// one piece, "well-known" is two: "well-" and "known").
-    static func pieces(_ text: String) -> [String] {
-        text.split(separator: " ").flatMap { word -> [String] in
-            var parts: [String] = []
-            var current = ""
-            for character in word {
-                current.append(character)
-                if character == "-" {
-                    parts.append(current)
-                    current = ""
-                }
-            }
-            if !current.isEmpty { parts.append(current) }
-            return parts
-        }
-    }
+    /// one piece, "well-known" is two: "well-" and "known"). The rule lives once, in `ArabicPanel.words(in:)`.
+    static func pieces(_ text: String) -> [String] { ArabicPanel.words(in: text) }
 
     private static let wide: CGFloat = 4000
 

@@ -304,13 +304,9 @@ struct HeartPhrasePanelTests {
 }
 
 extension HeartPhrasePanelTests {
-    @Test("G2-69 the panel splits words by the kit's one rule, WordFit.pieces: a hyphen allows a break too")
+    @Test("G2-69 the panel splits words at a space or just after a hyphen (WordFit.pieces is the same function)")
     func wordsFollowTheKitRule() {
         #expect(ArabicPanel.words(in: "a well-known one") == ["a", "well-", "known", "one"])
         #expect(ArabicPanel.words(in: "no-break\u{00A0}here-too") == ["no-", "break\u{00A0}here-", "too"])
-        let samples = ["", "one two  three", "one\u{00A0}two three", "a well-known one", "x- -y --", "plain", " a b "]
-        for text in samples {
-            #expect(ArabicPanel.words(in: text) == WordFit.pieces(text), "\(text.debugDescription)")
-        }
     }
 }
