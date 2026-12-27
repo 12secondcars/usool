@@ -11,9 +11,14 @@ import SwiftUI
 /// for the VoiceOver pass (H-37). `ViewProbeTests` holds positive controls for every kind of finding it reports:
 /// a "not applied" assertion is only worth anything because the reader is proven to see the modifier when it is.
 ///
-/// It replaced `ViewReflection`, lane B's earlier reader (deleted in G2-69). Old name to new: `labels` to `label`, `hidesSelf` to
-/// `isHidden == true`, `hiddenFromVoiceOver` to `isHiddenFromVoiceOver`, `bits(of:)` to `rawBits`, and
+/// It replaced `ViewReflection`, lane B's earlier reader (deleted in G2-69). Old name to new: `labels` to `label`,
+/// `hidesSelf` to `isHidden == true`, `hiddenFromVoiceOver` to `isHiddenFromVoiceOver`, `bits(of:)` to `rawBits`, and
 /// `disabledModifiers` to `disabledModifierCount`. `sortPriority` keeps its name.
+///
+/// It evaluates `body` off the view graph, so SwiftUI logs "Accessing Environment<...>'s value outside of being
+/// installed on a View" for every `@Environment` or `@ScaledMetric` a probed view reads in its `body` (for example
+/// `ArabicText`'s `@ScaledMetric` line spacing). That is expected here: the probe reads modifiers, not environment
+/// values, and the log line comes from the probe, not from the component.
 @MainActor
 struct ViewProbe {
     /// One accessibility attachment (`.accessibilityLabel`, `.accessibilityAddTraits`, `.accessibilityHidden`,

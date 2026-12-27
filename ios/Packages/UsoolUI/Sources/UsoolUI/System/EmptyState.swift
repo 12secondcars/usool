@@ -139,7 +139,7 @@ struct EmptyStateFace: View {
 #if DEBUG
 private typealias Samples = PreviewSamples
 
-private func noLocation(
+@MainActor private func noLocation(
     primaryEnabled: Bool = true, secondaryEnabled: Bool = true, twoActions: Bool = true
 ) -> EmptyState {
     EmptyState(

@@ -141,7 +141,7 @@ struct QuizVerdict: View {
 }
 
 #if DEBUG
-private func samplePage(
+@MainActor private func samplePage(
     _ question: QuizSampleQuestion = QuizSample.first[0], picked: Int? = nil
 ) -> some View {
     ScrollView {

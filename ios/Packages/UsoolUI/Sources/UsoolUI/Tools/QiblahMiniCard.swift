@@ -302,7 +302,7 @@ struct QiblahMiniCardStyle: ButtonStyle {
 }
 
 #if DEBUG
-private func previewCard(@ViewBuilder _ content: (QiblahMiniCard) -> some View) -> some View {
+@MainActor private func previewCard(@ViewBuilder _ content: (QiblahMiniCard) -> some View) -> some View {
     content(
         QiblahMiniCard(
             bearingDegrees: PreviewSamples.qiblahBearing, direction: .northEast,

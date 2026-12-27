@@ -3,6 +3,7 @@ import Testing
 
 /// The remembrance copy in previews and snapshots is approved text. It is generated from the app's String Catalog
 /// (Scripts/generate-dhikr-samples.py), never typed; these tests compare it, scalar for scalar, with the catalog.
+@MainActor
 @Suite("DhikrSamples")
 struct DhikrSamplesTests {
     private func scalars(_ text: String) -> [UInt32] { text.unicodeScalars.map(\.value) }

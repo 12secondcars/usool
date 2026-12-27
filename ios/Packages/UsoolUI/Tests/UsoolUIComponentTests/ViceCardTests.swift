@@ -86,7 +86,8 @@ struct ViceCardTests {
     func readingOrder() {
         let all = ViewProbe(row(Samples.secondVice)).nonEmptyAttachments
         #expect(all.filter { $0.has(.isHeader) }.count == 1)
-        #expect(all.first { $0.has(.isHeader) }?.label == "\(Samples.secondVice.name), \(Samples.secondVice.gloss ?? "")")
+        let spoken = "\(Samples.secondVice.name), \(Samples.secondVice.gloss ?? "")"
+        #expect(all.first { $0.has(.isHeader) }?.label == spoken)
         var order: [String] = []
         ViewProbe.walk(row(Samples.secondVice)) { node, _ in
             if node is HeartEntryTitle { order.append("title") }

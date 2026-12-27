@@ -129,14 +129,14 @@ public struct WordCard: View {
 }
 
 #if DEBUG
-private func wordRow(_ word: PreviewWord, isHighlighted: Bool = false) -> WordCard {
+@MainActor private func wordRow(_ word: PreviewWord, isHighlighted: Bool = false) -> WordCard {
     WordCard(
         transliteration: word.transliteration, english: word.english, arabic: word.arabic,
         definition: word.definition, isHighlighted: isHighlighted
     )
 }
 
-private func wordPreview(_ word: PreviewWord, isHighlighted: Bool = false) -> some View {
+@MainActor private func wordPreview(_ word: PreviewWord, isHighlighted: Bool = false) -> some View {
     BorderedList(inset: BorderedListInset.wordsAndNames) { wordRow(word, isHighlighted: isHighlighted) }
         .padding(UsoolSpace.scale[10])
         .background(UsoolColor.Surface.canvas)

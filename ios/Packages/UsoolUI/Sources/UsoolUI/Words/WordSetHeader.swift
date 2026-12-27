@@ -78,7 +78,7 @@ public struct WordSetHeader: View {
 }
 
 #if DEBUG
-private func headerPreview(
+@MainActor private func headerPreview(
     name: String = PreviewSamples.wordSetName, dimension: String = PreviewSamples.wordSetDimension,
     count: Int = PreviewSamples.wordSetCount
 ) -> some View {

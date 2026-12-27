@@ -105,7 +105,7 @@ private struct ResultSeal: View {
 }
 
 #if DEBUG
-private func samplePage(score: Int, message: String) -> some View {
+@MainActor private func samplePage(score: Int, message: String) -> some View {
     ScrollView {
         ResultCard(
             score: score, total: QuizSample.first.count, message: message, nextTitle: QuizSample.nextTitle,

@@ -129,7 +129,7 @@ struct NamesEntryCardStyle: ButtonStyle {
 }
 
 #if DEBUG
-private func entryPreview(isPressed: Bool = false) -> some View {
+@MainActor private func entryPreview(isPressed: Bool = false) -> some View {
     NamesEntryCardChrome(isPressed: isPressed) {
         NamesEntryCardContent(
             arabic: PreviewSamples.namesEntryArabic, title: PreviewSamples.namesEntryTitle,
