@@ -48,15 +48,13 @@ struct NextPrayerCardElementTests {
             #expect(node.traits.contains(.button))
             // The element covers the words: as tall as the name over the time, and as wide as the tick, the gap and
             // the widest of the two.
-            let name = LayoutMeasure.size(
-                of: UsoolText(verbatim: prayer.name, style: .micro), width: nil, textSize: SnapshotTextSize.ax3.dynamicType
-            )
+            let type = SnapshotTextSize.ax3.dynamicType
+            let name = LayoutMeasure.size(of: UsoolText(verbatim: prayer.name, style: .micro), width: nil, textSize: type)
             let time = LayoutMeasure.size(
-                of: UsoolText(verbatim: prayer.time, style: .micro, weight: .regular), width: nil,
-                textSize: SnapshotTextSize.ax3.dynamicType
+                of: UsoolText(verbatim: prayer.time, style: .micro, weight: .regular), width: nil, textSize: type
             )
             let words = name.height + UsoolSpace.scale[1] + time.height
-            #expect(node.frame.height >= words - 0.5, "\(prayer.name): \(node.frame.height) is shorter than the words \(words)")
+            #expect(node.frame.height >= words - 0.5, "\(prayer.name): \(node.frame.height) < words \(words)")
             let wide = PrayerTick.hitSize + PrayerTickRow.gap + max(name.width, time.width)
             #expect(node.frame.width >= wide - 0.5, "\(prayer.name): \(node.frame.width) is narrower than \(wide)")
         }
@@ -135,6 +133,21 @@ struct NextPrayerCardElementTests {
 
     // MARK: The drawn circle is where the activation point says (G2-75, review M1)
 
+    /// The smallest rectangle, in points, holding every pixel within 10 of `target` inside `area`.
+    private func inkBounds(of target: PixelProbe.RGB, in area: CGRect, probe: PixelProbe) -> CGRect? {
+        var minX = CGFloat.infinity, minY = CGFloat.infinity, maxX = -CGFloat.infinity, maxY = -CGFloat.infinity
+        for row in Int(area.minY * probe.scale)..<Int(area.maxY * probe.scale) {
+            for column in Int(area.minX * probe.scale)..<Int(area.maxX * probe.scale)
+            where probe.color(column: column, row: row).distance(to: target) <= 10 {
+                minX = min(minX, CGFloat(column) / probe.scale)
+                maxX = max(maxX, CGFloat(column + 1) / probe.scale)
+                minY = min(minY, CGFloat(row) / probe.scale)
+                maxY = max(maxY, CGFloat(row + 1) / probe.scale)
+            }
+        }
+        return minX.isFinite ? CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY) : nil
+    }
+
     /// The centre of each prayer's drawn circle, found in a render of the card, against the element's activation
     /// point. The rectangle test above builds the tick from the frame with the same rule as the code, so it cannot
     /// see the tick move; this one reads the pixels. The ink is the gold disc (done) or the green ring (todo, and
@@ -176,22 +189,12 @@ struct NextPrayerCardElementTests {
             let area = entry.frame.intersection(
                 CGRect(x: entry.point.x - 24, y: entry.point.y - 24, width: 48, height: 48)
             )
-            var minX = CGFloat.infinity, minY = CGFloat.infinity, maxX = -CGFloat.infinity, maxY = -CGFloat.infinity
-            for row in Int(area.minY * probe.scale)..<Int(area.maxY * probe.scale) {
-                for column in Int(area.minX * probe.scale)..<Int(area.maxX * probe.scale)
-                where probe.color(column: column, row: row).distance(to: target) <= 10 {
-                    minX = min(minX, CGFloat(column) / probe.scale)
-                    maxX = max(maxX, CGFloat(column + 1) / probe.scale)
-                    minY = min(minY, CGFloat(row) / probe.scale)
-                    maxY = max(maxY, CGFloat(row + 1) / probe.scale)
-                }
-            }
-            guard minX.isFinite else {
+            guard let ink = inkBounds(of: target, in: area, probe: probe) else {
                 Issue.record("\(entry.prayer.name): no circle ink in \(area)")
                 continue
             }
-            let centre = CGPoint(x: (minX + maxX) / 2, y: (minY + maxY) / 2)
-            #expect(abs(maxX - minX - PrayerTick.diameter) <= 1.5, "\(entry.prayer.name): ink width \(maxX - minX)")
+            let centre = CGPoint(x: ink.midX, y: ink.midY)
+            #expect(abs(ink.width - PrayerTick.diameter) <= 1.5, "\(entry.prayer.name): ink width \(ink.width)")
             #expect(
                 abs(centre.x - entry.point.x) <= 1 && abs(centre.y - entry.point.y) <= 1,
                 "\(entry.prayer.name): circle centre \(centre), activation point \(entry.point)"

@@ -174,7 +174,7 @@ struct PermissionPromptWrapTests {
             device: device, size: size
         )
         let share = Double(inButton.count) / Double(reference.count)
-        #expect(abs(share - 1) <= 0.04, "\(device) \(size): \(inButton.count) ink pixels, whole title \(reference.count)")
+        #expect(abs(share - 1) <= 0.04, "\(device) \(size): \(inButton.count) ink, whole title \(reference.count)")
         #expect(
             abs(inButton.bounds.width - reference.bounds.width) <= 1
                 && abs(inButton.bounds.height - reference.bounds.height) <= 1,
