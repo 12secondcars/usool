@@ -99,6 +99,19 @@ final class CatalogAuditTests: XCTestCase {
         }
     }
 
+    /// While section n is current, section n + 1 must not be in the accessibility tree. This pins the page's rule
+    /// that only the current section is exposed: if it were, the audit would scroll to it and judge it as part of
+    /// section n.
+    @MainActor
+    private func assertNextSectionIsNotExposed(_ app: XCUIApplication, page: String, position: Position) {
+        guard position.section < position.sections else { return }
+        let following = app.descendants(matching: .any)["catalogSection.\(position.section + 1)"]
+        XCTAssertFalse(
+            following.exists,
+            "\(page) section \(position.section): section \(position.section + 1) is in the accessibility tree"
+        )
+    }
+
     /// Waits until the page's first element holds the same frame for 0.25 s, so the audit never starts while the
     /// page is still moving. Scrolling is a programmatic jump with no animation and no inertia, so this is a
     /// guard rather than the fix: the fix is that the page cannot be moved by the audit (see AuditSectionsPage).
@@ -118,8 +131,9 @@ final class CatalogAuditTests: XCTestCase {
 
     /// Audits the page at the top and again after each press of the toolbar's Next section button, which jumps to
     /// the next section of the page, or the next part of a section taller than the screen (AuditSectionsPage).
-    /// Every section is in the accessibility tree the whole time, and a blank screen separates the sections, so
-    /// each stands alone when it is audited. The page is at rest and the section is on screen before each audit
+    /// Only the current section is in the accessibility tree (the audit scrolls to an off-screen element itself and
+    /// would judge sections that are not the one shown), and a blank screen separates the sections, so each stands
+    /// alone when it is audited. The page is at rest and the section is on screen before each audit
     /// starts. Each audit is one section, or one part of one, so none runs long enough to time out.
     @MainActor
     private func auditEverySection(_ app: XCUIApplication, page: String, size: TextSize) throws {
@@ -136,6 +150,7 @@ final class CatalogAuditTests: XCTestCase {
                 + "part \(position.part) of \(position.parts)"
             waitForPageToSettle(app, "\(page) \(label)")
             assertSectionIsOnScreen(app, page: page, section: position.section)
+            assertNextSectionIsNotExposed(app, page: page, position: position)
             try audit(app, page: page, section: position.section, of: position.sections, size: size)
             if position.isLast { return }
             waitForPageToSettle(app, "\(page) \(label), after the audit")
