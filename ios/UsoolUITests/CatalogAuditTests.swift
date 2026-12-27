@@ -23,20 +23,39 @@ final class CatalogAuditTests: XCTestCase {
     }
 
     /// The catalog list is longer than one screen (at AX5 each row is as tall as three), so a row below the fold is
-    /// not in the accessibility tree until the list scrolls to it. Scrolls the list (never taps) until the row can
-    /// be tapped: down first, as the pages are visited in list order, then back up.
+    /// not in the accessibility tree until the list scrolls to it. Scrolls the list (never taps) until the row
+    /// exists, down first, as the pages are visited in list order, then back up. Then brings the row wholly into
+    /// view with small slow drags: a row that only touches the bottom edge is "hittable" to XCUITest, yet a tap at
+    /// its centre lands below the screen and opens nothing (PrayerStructureTable at AX5, y 873.7 of 874).
     @MainActor
     private func catalogRow(_ app: XCUIApplication, _ page: String) -> XCUIElement {
         let row = app.buttons["catalog.\(page)"]
         var swipes = 0
-        while !row.isHittable && swipes < 60 {
+        while !row.exists && swipes < 60 {
             app.swipeUp()
             swipes += 1
         }
         swipes = 0
-        while !row.isHittable && swipes < 120 {
+        while !row.exists && swipes < 120 {
             app.swipeDown()
             swipes += 1
+        }
+        guard row.exists else { return row }
+        let window = app.windows.firstMatch.frame
+        let barBottom = app.navigationBars.firstMatch.frame.maxY
+        let visible = CGRect(x: window.minX, y: barBottom, width: window.width, height: window.maxY - barBottom)
+        for _ in 1...8 {
+            let drag = CatalogAuditGeometry.dragToReach(row: row.frame, visible: visible)
+            if drag == 0 { break }
+            let step = max(-visible.height * 0.6, min(visible.height * 0.6, drag))
+            let point = { (y: CGFloat) in
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y / window.height))
+            }
+            point(visible.midY + step / 2).press(
+                forDuration: 0.05, thenDragTo: point(visible.midY - step / 2),
+                withVelocity: .slow, thenHoldForDuration: 0.3
+            )
+            Thread.sleep(forTimeInterval: 0.4)
         }
         return row
     }
@@ -102,7 +121,9 @@ final class CatalogAuditTests: XCTestCase {
         let window = app.windows.firstMatch.frame
         let visible = CGRect(x: window.minX, y: bar.maxY, width: window.width, height: window.maxY - bar.maxY)
         let area = visible.insetBy(dx: -1, dy: -1)
-        if element.frame.height <= visible.height {
+        let next = app.buttons["catalogNextSection"]
+        let position = Position(next.value as? String ?? "")
+        if position.map(CatalogAuditGeometry.mustBeWhollyInside) ?? (element.frame.height <= visible.height) {
             XCTAssertTrue(
                 area.contains(element.frame),
                 "\(page) section \(section): \(element.frame) is not wholly inside the visible area \(visible)"

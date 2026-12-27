@@ -95,3 +95,23 @@ struct Position: Equatable {
 
     var isLast: Bool { section == sections && part == parts }
 }
+
+/// What the audit harness asks of the screen. Pure, so `CatalogAuditHarnessTests` can check it without a device.
+enum CatalogAuditGeometry {
+    /// How far to drag the catalog list, in points (positive drags the content up), to bring a row to the middle of
+    /// the visible area. Zero when the row already lies wholly inside the area, with `margin` to spare. A row that
+    /// only touches the edge is not reachable: XCUITest calls a row at y 873.7 on an 874 pt screen hittable, but a
+    /// tap lands at the row's centre, below the screen, and does nothing.
+    static func dragToReach(row: CGRect, visible: CGRect, margin: CGFloat = 24) -> CGFloat {
+        let safe = visible.insetBy(dx: 0, dy: margin)
+        if row.minY >= safe.minY && row.maxY <= safe.maxY { return 0 }
+        return row.midY - visible.midY
+    }
+
+    /// Whether the section on screen must lie wholly inside the visible area. The page shows a section in parts when
+    /// the section plus the breathing room above it is taller than the area, and says so in the Next section
+    /// button's value; a section in parts is judged by how much of the area it fills instead. The frame alone cannot
+    /// tell: at AX5 the AnswerOption section is 752 pt tall, less than the 758 pt area, but with the room above it
+    /// the page shows it in two parts.
+    static func mustBeWhollyInside(_ position: Position) -> Bool { position.parts == 1 }
+}
