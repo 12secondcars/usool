@@ -167,3 +167,31 @@ struct PixelProbe {
         pixels.differingShare(from: other.pixels)
     }
 }
+
+// MARK: Reading a rendered picture's colours
+
+/// The reader `RenderedPixels` gets for the G2-43 and G2-48 tests: where a colour is drawn in a picture.
+extension RenderedPixels {
+    /// The smallest rectangle, in points, holding every pixel of `color` inside `region` (the whole picture when nil).
+    func bounds(of color: Color, in region: CGRect? = nil) -> CGRect? {
+        let scale = SnapshotSettings.scale
+        let first = region.map { max(Int($0.minX * scale), 0) } ?? 0
+        let last = region.map { min(Int($0.maxX * scale), width - 1) } ?? width - 1
+        let top = region.map { max(Int($0.minY * scale), 0) } ?? 0
+        let bottom = region.map { min(Int($0.maxY * scale), height - 1) } ?? height - 1
+        var minX = Int.max, minY = Int.max, maxX = -1, maxY = -1
+        guard first <= last, top <= bottom else { return nil }
+        for row in top...bottom {
+            for column in first...last
+            where Self.matches(self.color(left: CGFloat(column) / scale, top: CGFloat(row) / scale), color) {
+                minX = min(minX, column); maxX = max(maxX, column)
+                minY = min(minY, row); maxY = max(maxY, row)
+            }
+        }
+        guard maxX >= 0 else { return nil }
+        return CGRect(
+            x: CGFloat(minX) / scale, y: CGFloat(minY) / scale, width: CGFloat(maxX - minX + 1) / scale,
+            height: CGFloat(maxY - minY + 1) / scale
+        )
+    }
+}

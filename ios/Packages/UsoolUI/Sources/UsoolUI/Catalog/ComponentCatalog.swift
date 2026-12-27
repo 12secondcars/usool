@@ -47,6 +47,23 @@ public struct ComponentCatalog: View {
         case dimensionCard = "DimensionCard"
         case dhikrCounter = "DhikrCounter"
         case lessonCompleteToast = "LessonCompleteToast"
+        case prayerTick = "PrayerTick"
+        case nextPrayerCard = "NextPrayerCard"
+        case unitBlocks = "UnitBlocks"
+        case prayerTimeCard = "PrayerTimeCard"
+        case fastingCard = "FastingCard"
+        case avoidTimesList = "AvoidTimesList"
+        case qiblahDial = "QiblahDial"
+        case qiblahStats = "QiblahStats"
+        case qiblahMiniCard = "QiblahMiniCard"
+        case manualDial = "ManualDial"
+        case wordSetHeader = "WordSetHeader"
+        case wordCard = "WordCard"
+        case namesEntryCard = "NamesEntryCard"
+        case nameCard = "NameCard"
+        case virtueCard = "VirtueCard"
+        case viceCard = "ViceCard"
+        case heartStateCard = "HeartStateCard"
         case emptyState = "EmptyState"
         case errorInline = "ErrorInline"
         case offlineBanner = "OfflineBanner"
@@ -165,6 +182,23 @@ private struct CatalogPageView: View {
         case .dimensionCard: DimensionCardCatalogPage()
         case .dhikrCounter: DhikrCounterCatalogPage()
         case .lessonCompleteToast: LessonCompleteToastCatalogPage()
+        case .prayerTick: PrayerTickCatalogPage()
+        case .nextPrayerCard: NextPrayerCardCatalogPage()
+        case .unitBlocks: UnitBlocksCatalogPage()
+        case .prayerTimeCard: PrayerTimeCardCatalogPage()
+        case .fastingCard: FastingCardCatalogPage()
+        case .avoidTimesList: AvoidTimesListCatalogPage()
+        case .qiblahDial: QiblahDialCatalogPage()
+        case .qiblahStats: QiblahStatsCatalogPage()
+        case .qiblahMiniCard: QiblahMiniCardCatalogPage()
+        case .manualDial: ManualDialCatalogPage()
+        case .wordSetHeader: WordSetHeaderCatalogPage()
+        case .wordCard: WordCardCatalogPage()
+        case .namesEntryCard: NamesEntryCardCatalogPage()
+        case .nameCard: NameCardCatalogPage()
+        case .virtueCard: VirtueCardCatalogPage()
+        case .viceCard: ViceCardCatalogPage()
+        case .heartStateCard: HeartStateCardCatalogPage()
         case .emptyState: EmptyStateCatalogPage()
         case .errorInline: ErrorInlineCatalogPage()
         case .offlineBanner: OfflineBannerCatalogPage()

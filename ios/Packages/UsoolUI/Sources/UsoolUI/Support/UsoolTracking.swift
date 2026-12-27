@@ -11,19 +11,24 @@ import UsoolDesign
 /// The tracking scales with Dynamic Type. `ScaledMetric` rounds what it returns to the device pixel (1/3 pt), which
 /// would turn -0.22 pt into -0.33 pt, so it scales a large reference and the tracking is multiplied by the exact ratio.
 struct UsoolTrackingModifier: ViewModifier {
-    private static let referenceValue: CGFloat = 1000
+    /// The reference `@ScaledMetric` scales: a large one, so the device-pixel rounding it applies is negligible.
+    static let scaleReference: CGFloat = 1000
 
     private let baseTracking: CGFloat
     @ScaledMetric private var reference: CGFloat
 
     init(style: UsoolFont.Style) {
         baseTracking = UsoolFont.tracking(style)
-        _reference = ScaledMetric(wrappedValue: Self.referenceValue, relativeTo: style.relativeTo)
+        _reference = ScaledMetric(wrappedValue: Self.scaleReference, relativeTo: style.relativeTo)
     }
 
-    private var tracking: CGFloat {
-        baseTracking == 0 ? UsoolFont.ligatureFreeTracking : baseTracking * reference / Self.referenceValue
+    /// The one rule: the style's own tracking scaled by the exact ratio `reference / scaleReference`, or the
+    /// ligature-free hairline where the style has none. `TwoStyleTitle` uses it too, for each of its runs.
+    static func tracking(base: CGFloat, reference: CGFloat) -> CGFloat {
+        base == 0 ? UsoolFont.ligatureFreeTracking : base * reference / scaleReference
     }
+
+    private var tracking: CGFloat { Self.tracking(base: baseTracking, reference: reference) }
 
     func body(content: Content) -> some View {
         content.tracking(tracking)
