@@ -176,9 +176,9 @@ struct QiblahRose: View, Animatable {
     /// A point `radius` from the dial's centre, in the direction `unit` (x right, y down) turned by the rose.
     private func turned(unitX: CGFloat, unitY: CGFloat, radius: CGFloat) -> CGPoint {
         let angle = Angle.degrees(rotationDegrees).radians
-        let x = unitX * cos(angle) - unitY * sin(angle)
-        let y = unitX * sin(angle) + unitY * cos(angle)
-        return CGPoint(x: (Geometry.centre + x * radius) * scale, y: (Geometry.centre + y * radius) * scale)
+        let across = unitX * cos(angle) - unitY * sin(angle)
+        let down = unitX * sin(angle) + unitY * cos(angle)
+        return CGPoint(x: (Geometry.centre + across * radius) * scale, y: (Geometry.centre + down * radius) * scale)
     }
 
     private func letter(_ text: String, unitX: CGFloat, unitY: CGFloat, color: Color) -> some View {

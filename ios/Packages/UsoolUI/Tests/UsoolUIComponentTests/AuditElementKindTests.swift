@@ -20,7 +20,8 @@ struct AuditElementKindTests {
 
     @Test func theOpeningLoadingBarIsStatusTextAndNotAControl() throws {
         let bar = OpeningLoadingBar(label: Samples.openingLoadingLabel, reduceMotion: true)
-        let node = try #require(accessibilityNodes(of: bar.padding(20)).first { $0.label == Samples.openingLoadingLabel })
+        let nodes = accessibilityNodes(of: bar.padding(20))
+        let node = try #require(nodes.first { $0.label == Samples.openingLoadingLabel })
         #expect(node.traits.contains(.staticText))
         #expect(!node.traits.contains(.button))
     }

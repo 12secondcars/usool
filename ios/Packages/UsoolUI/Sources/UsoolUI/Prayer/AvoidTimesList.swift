@@ -120,7 +120,8 @@ struct AvoidColumnsLayout: Layout {
         guard !subviews.isEmpty else { return .zero }
         if isColumns(subviews, width: proposal.width) {
             let column = columnWidth(subviews, room: proposal.width)
-            let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }.max() ?? 0
+            let fit = ProposedViewSize(width: column, height: nil)
+            let height = subviews.map { $0.sizeThatFits(fit).height }.max() ?? 0
             return CGSize(
                 width: column * CGFloat(subviews.count) + spacing * CGFloat(subviews.count - 1), height: height
             )
@@ -144,11 +145,11 @@ struct AvoidColumnsLayout: Layout {
             }
             return
         }
-        var y = bounds.minY
+        var top = bounds.minY
         for subview in subviews {
             let line = ProposedViewSize(width: bounds.width, height: nil)
-            subview.place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading, proposal: line)
-            y += subview.sizeThatFits(line).height + rowSpacing
+            subview.place(at: CGPoint(x: bounds.minX, y: top), anchor: .topLeading, proposal: line)
+            top += subview.sizeThatFits(line).height + rowSpacing
         }
     }
 }
