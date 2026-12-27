@@ -46,6 +46,19 @@ struct NextPrayerCardElementTests {
         for prayer in Samples.nextCardPrayers() {
             let node = try #require(nodes.first { $0.label == prayer.spokenText })
             #expect(node.traits.contains(.button))
+            // The element covers the words: as tall as the name over the time, and as wide as the tick, the gap and
+            // the widest of the two.
+            let name = LayoutMeasure.size(
+                of: UsoolText(verbatim: prayer.name, style: .micro), width: nil, textSize: SnapshotTextSize.ax3.dynamicType
+            )
+            let time = LayoutMeasure.size(
+                of: UsoolText(verbatim: prayer.time, style: .micro, weight: .regular), width: nil,
+                textSize: SnapshotTextSize.ax3.dynamicType
+            )
+            let words = name.height + UsoolSpace.scale[1] + time.height
+            #expect(node.frame.height >= words - 0.5, "\(prayer.name): \(node.frame.height) is shorter than the words \(words)")
+            let wide = PrayerTick.hitSize + PrayerTickRow.gap + max(name.width, time.width)
+            #expect(node.frame.width >= wide - 0.5, "\(prayer.name): \(node.frame.width) is narrower than \(wide)")
         }
     }
 
