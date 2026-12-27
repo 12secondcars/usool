@@ -122,9 +122,9 @@ extension TourOverlayTests {
         #expect(animations(moving) != noAnimation && !animations(moving).isEmpty)
     }
 
-    /// Proves the motion-off path only: the overlay draws its stops through `TourStopArrival`, and in the default
-    /// environment (Reduce Motion off) that arrival carries a transition and an animation. It does not prove that
-    /// the system setting reaches the arrival (checked by hand, H-37).
+    /// Proves the Reduce Motion off path only (the default environment, where the stop moves): the overlay draws its
+    /// stops through `TourStopArrival`, and in that environment the arrival carries a transition and an animation. It
+    /// does not prove that the system setting reaches the arrival (checked by hand, H-37).
     @Test func theOverlayDrawsItsStopsThroughThatArrival() {
         // Default environment: Reduce Motion off. The overlay carries the stop's transition and animation.
         let drawn = ViewProbe(Overlay.sample(profile: 0, position: 3))

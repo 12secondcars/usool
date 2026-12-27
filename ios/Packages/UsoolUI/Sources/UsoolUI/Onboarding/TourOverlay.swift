@@ -306,16 +306,25 @@ extension TourOverlay where Preview == EmptyView {
 }
 
 /// One tip: the frame's green tick and the words. The tick is decoration. The frame aligns the tick to the top of
-/// the row with 2 pt above it (`TourBody.dc.html:199`), 10 pt before the words.
+/// the row with 2 pt above it (`TourBody.dc.html:199`), 10 pt before the words. The tick is lane A's `FrameTick` (the
+/// same path on the same 24 unit grid), stroked with the tour's own width.
 struct TourTipRow: View {
     let text: String
+    /// The tip's `stroke-width="2.6"` on `FrameTick`'s grid (the lesson icon's tick is 3, `FrameTick.strokeUnits`).
+    static var tickStrokeUnits: CGFloat { 2.6 }
+
+    /// Round ends and joins, `tickStrokeUnits` of the grid wide at `box` points.
+    static func tickStyle(box: CGFloat) -> StrokeStyle {
+        StrokeStyle(lineWidth: box * tickStrokeUnits / FrameTick.grid, lineCap: .round, lineJoin: .round)
+    }
+
     /// The frame's 16 pt box, which grows with the text size as the start list's chevron box does.
     @ScaledMetric(relativeTo: .body) private var tickBox = UsoolSpace.scale[8]
 
     var body: some View {
         HStack(alignment: .top, spacing: UsoolSpace.scale[5]) {
-            TourTipTick()
-                .stroke(UsoolColor.Green.s700, style: TourTipTick.stroke(box: tickBox))
+            FrameTick()
+                .stroke(UsoolColor.Green.s700, style: Self.tickStyle(box: tickBox))
                 .frame(width: tickBox, height: tickBox)
                 .padding(.top, UsoolSpace.scale[1])
                 .accessibilityHidden(true)

@@ -46,10 +46,11 @@ struct TourTabStripTests {
         }
     }
 
-    /// The face's natural width fits the room its item gives it: the whole slot for an item without the ring, the
-    /// tint's width for the lit one.
+    /// A precondition of the ink test above, not a measure of the item: every face, measured alone at its natural
+    /// width, fits a 75 pt slot (the whole slot for an item without the ring; for the lit one, the tint's width that
+    /// `TourTabItem.tintWidth` computes for the same room). The face inside the item is what the ink test draws.
     @Test(arguments: [SnapshotTextSize.ax3, .ax5])
-    func eachFacesNaturalWidthFitsTheRoomItsItemGives(size: SnapshotTextSize) {
+    func preconditionEveryFaceFitsA75PointSlot(size: SnapshotTextSize) {
         for tab in UsoolTab.allCases {
             let plain = naturalWidth(tab, lit: false, size)
             #expect(plain <= Self.slot + 0.5, "\(tab) at \(size) needs \(plain) of \(Self.slot)")
