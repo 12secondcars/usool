@@ -96,7 +96,7 @@ struct QiblahDialTests {
         #expect(turned.differingShare(from: aFullTurnOn) < 0.001)
     }
 
-    /// Every value of `type` anywhere under `root`, modifier values included (which `ViewReflection.values` skips).
+    /// Every value of `type` anywhere under `root`, modifier values included (which `ViewProbe.values` skips).
     private func deepValues<T>(of type: T.Type, in root: Any) -> [T] {
         var found: [T] = []
         func visit(_ value: Any, _ depth: Int) {
@@ -104,7 +104,7 @@ struct QiblahDialTests {
             if let match = value as? T { found.append(match) }
             for child in Mirror(reflecting: value).children { visit(child.value, depth + 1) }
         }
-        ViewReflection.walk(root, hidden: false) { node, _ in visit(node, 0) }
+        ViewProbe.walk(root) { node, _ in visit(node, 0) }
         return found
     }
 

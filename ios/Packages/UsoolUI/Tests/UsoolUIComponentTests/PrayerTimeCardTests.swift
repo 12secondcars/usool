@@ -56,31 +56,31 @@ struct PrayerTimeCardTests {
 
     @Test("G2-09 the card shows the time, the window text and the units line it is given")
     func cardShows() {
-        let shown = ViewReflection.texts(in: card(2)).map(\.string)
+        let shown = ViewProbe(card(2)).textLeaves.map(\.string)
         #expect(shown.contains("2:24 PM"))
         #expect(shown.contains(Samples.prayerWindows[2]))
         #expect(shown.contains("4 units · all silent"))
-        let fajr = ViewReflection.texts(in: card(0)).map(\.string)
+        let fajr = ViewProbe(card(0)).textLeaves.map(\.string)
         #expect(fajr.contains("6:04 AM"))
         #expect(fajr.contains("2 units · first two aloud"))
     }
 
     @Test("A11Y-3 the card says one sentence for the name and units; the blocks are hidden, the next card says so")
     func cardSays() {
-        let next = ViewReflection.attachments(in: card(2, isNext: true)).filter { !$0.labels.isEmpty }
+        let next = ViewProbe(card(2, isNext: true)).nonEmptyAttachments.filter { $0.label != nil }
         #expect(next.count == 2)
-        #expect(next[0].labels == ["Next prayer: ʿAsr, Afternoon. 4 units, all silent"])
-        #expect(!next[0].hiddenByAncestor)
-        #expect(next[1].labels == ["4 units, all silent"], "the blocks' own label")
-        #expect(next[1].hiddenByAncestor, "is not a second stop")
-        let zuhr = ViewReflection.attachments(in: card(1)).flatMap(\.labels)
+        #expect(next[0].label == "Next prayer: ʿAsr, Afternoon. 4 units, all silent")
+        #expect(!next[0].isHiddenByAncestor)
+        #expect(next[1].label == "4 units, all silent", "the blocks' own label")
+        #expect(next[1].isHiddenByAncestor, "is not a second stop")
+        let zuhr = ViewProbe(card(1)).nonEmptyAttachments.compactMap(\.label)
         #expect(zuhr.first == "Zuhr, Midday. 4 units, all silent")
     }
 
     @Test("G2-09 the card uses the prototype's compact metrics: 12 and 16 padding, 8 between rows")
     func usesCompactCard() {
         var compact: [Bool] = []
-        ViewReflection.walk(card(1), hidden: false, intoBodies: false) { node, _ in
+        ViewProbe.walk(card(1), intoBodies: false) { node, _ in
             guard String(describing: type(of: node)).hasPrefix("Card<") else { return }
             compact += Mirror(reflecting: node).children.compactMap { $0.label == "compact" ? $0.value as? Bool : nil }
         }

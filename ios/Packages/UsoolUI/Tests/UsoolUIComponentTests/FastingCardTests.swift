@@ -47,26 +47,26 @@ struct FastingCardTests {
     func rowsAreOneElementEach() {
         let rows = card().rowViews()
         #expect(rows.count == 3)
-        let labels = rows.flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
+        let labels = rows.flatMap { ViewProbe($0).nonEmptyAttachments.compactMap(\.label) }
         #expect(labels == ["Suhur ends, 6:04 AM", "Iftar, 4:43 PM", "Length, 10h 39m"])
         for row in rows {
-            #expect(ViewReflection.attachments(in: row).filter { !$0.labels.isEmpty }.count == 1)
+            #expect(ViewProbe(row).nonEmptyAttachments.filter { $0.label != nil }.count == 1)
         }
     }
 
     @Test("A11Y-3 the kicker is a heading; the rows are not")
     func kickerIsAHeader() {
-        #expect(ViewReflection.attachments(in: card()).contains { $0.has(.isHeader) })
-        #expect(ViewReflection.attachments(in: card().rowViews()[0]).allSatisfy { !$0.has(.isHeader) })
+        #expect(ViewProbe(card()).nonEmptyAttachments.contains { $0.has(.isHeader) })
+        #expect(ViewProbe(card().rowViews()[0]).nonEmptyAttachments.allSatisfy { !$0.has(.isHeader) })
         // Positive control: the reader sees a header when there is one.
-        #expect(ViewReflection.attachments(in: Text(verbatim: "x").accessibilityAddTraits(.isHeader)).count == 1)
+        #expect(ViewProbe(Text(verbatim: "x").accessibilityAddTraits(.isHeader)).nonEmptyAttachments.count == 1)
     }
 
     @Test("A11Y-3 the note is read as it is printed: it is a text VoiceOver can reach")
     func noteIsReachable() {
-        let texts = ViewReflection.texts(in: card())
-        #expect(texts.first { $0.string == Samples.fastingNote }?.hiddenFromVoiceOver == false)
-        #expect(texts.first { $0.string == Samples.fastingTitle }?.hiddenFromVoiceOver == false)
+        let texts = ViewProbe(card()).textLeaves
+        #expect(texts.first { $0.string == Samples.fastingNote }?.isHiddenFromVoiceOver == false)
+        #expect(texts.first { $0.string == Samples.fastingTitle }?.isHiddenFromVoiceOver == false)
     }
 
     @Test("every word on the card is an input: a different card shows and says different words")
@@ -76,13 +76,13 @@ struct FastingCardTests {
             iftar: .init(label: "B", value: "2", spokenValue: "two"),
             length: .init(label: "C", value: "3", spokenValue: "three"), note: "N"
         )
-        let shown = ViewReflection.texts(in: other).map(\.string)
+        let shown = ViewProbe(other).textLeaves.map(\.string)
         #expect(shown.contains("T") && shown.contains("N"))
         #expect(!shown.contains(Samples.fastingNote) && !shown.contains(Samples.fastingTitle))
-        let spoken = other.rowViews().flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
+        let spoken = other.rowViews().flatMap { ViewProbe($0).nonEmptyAttachments.compactMap(\.label) }
         // What VoiceOver says is the caller's spoken value, not the printed one (and the printed one is still drawn).
         #expect(spoken == ["A, one", "B, two", "C, three"])
-        #expect(ViewReflection.texts(in: other.rowViews()[0]).map(\.string).contains("1"))
+        #expect(ViewProbe(other.rowViews()[0]).textLeaves.map(\.string).contains("1"))
     }
 
     // MARK: Layout
@@ -90,7 +90,7 @@ struct FastingCardTests {
     @Test("the card is a standard Card (the frame's 14 pt padding sits between the two compact options)")
     func usesStandardCard() {
         var found: [CardVariant] = []
-        ViewReflection.walk(card(), hidden: false, intoBodies: false) { node, _ in
+        ViewProbe.walk(card(), intoBodies: false) { node, _ in
             guard String(describing: type(of: node)).hasPrefix("Card<") else { return }
             found += Mirror(reflecting: node).children.compactMap {
                 $0.label == "variant" ? $0.value as? CardVariant : nil

@@ -61,23 +61,23 @@ struct NameCardTests {
         let last = Samples.lastName.number
         #expect(card(Samples.firstName).spokenNumber(locale: locale) == "Name \(first)")
         #expect(card(Samples.lastName).spokenNumber(locale: locale) == "Name \(last)")
-        let labels = ViewReflection.attachments(in: card(Samples.lastName)).flatMap(\.labels)
+        let labels = ViewProbe(card(Samples.lastName)).nonEmptyAttachments.compactMap(\.label)
         #expect(labels == ["Name \(last)"])
-        let texts = ViewReflection.texts(in: card(Samples.lastName)).map(\.string)
+        let texts = ViewProbe(card(Samples.lastName)).textLeaves.map(\.string)
         #expect(texts.contains("\(last)"))
     }
 
     @Test("A11Y-3 one element, read in the order the row shows: number, transliteration, Arabic, English, meaning")
     func readingOrder() {
         var order: [String] = []
-        ViewReflection.walk(card(Samples.firstName), hidden: false) { node, _ in
+        ViewProbe.walk(card(Samples.firstName)) { node, _ in
             if node is ArabicText { order.append("arabic") }
             if node is UsoolText { order.append("text") }
         }
         // number, transliteration, Arabic, English, meaning
         #expect(order == ["text", "text", "arabic", "text", "text"], "\(order)")
         // The Arabic run is an attributed string, so its leaf reads as the font name; the Latin lines are plain.
-        let strings = ViewReflection.texts(in: card(Samples.firstName)).map(\.string)
+        let strings = ViewProbe(card(Samples.firstName)).textLeaves.map(\.string)
             .filter { !$0.isEmpty && $0 != "Amiri-Regular" }
         #expect(strings == [
             String(Samples.firstName.number), Samples.firstName.transliteration, Samples.firstName.english,
@@ -106,7 +106,7 @@ struct NameCardTests {
     func noGeometryReader() {
         func hasGeometryReader(_ view: some View) -> Bool {
             var found = false
-            ViewReflection.walk(view, hidden: false) { node, _ in
+            ViewProbe.walk(view) { node, _ in
                 if String(describing: type(of: node)).hasPrefix("GeometryReader") { found = true }
             }
             return found

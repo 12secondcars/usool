@@ -60,12 +60,12 @@ struct VirtueCardTests {
     @Test("G2-14 every word is an input: other words show and are said, and the samples are gone")
     func everythingIsAnInput() {
         let other = VirtueCard(name: "N", gloss: "G", description: "D")
-        let labels = ViewReflection.attachments(in: other).flatMap(\.labels)
+        let labels = ViewProbe(other).nonEmptyAttachments.compactMap(\.label)
         #expect(labels == ["N, G"])
-        let shown = ViewReflection.texts(in: other).map(\.string)
+        let shown = ViewProbe(other).textLeaves.map(\.string)
         #expect(!shown.contains(Samples.firstVirtue.name))
         let sample = row(Samples.secondVirtue)
-        #expect(ViewReflection.attachments(in: sample).flatMap(\.labels) == [
+        #expect(ViewProbe(sample).nonEmptyAttachments.compactMap(\.label) == [
             "\(Samples.secondVirtue.name), \(Samples.secondVirtue.gloss ?? "")",
         ])
     }
@@ -73,20 +73,20 @@ struct VirtueCardTests {
     @Test("G2-14 the gloss is optional: without one the name is said alone, and no separator is drawn")
     func glossIsOptional() {
         let plain = VirtueCard(name: "N", description: "D")
-        #expect(ViewReflection.attachments(in: plain).flatMap(\.labels) == ["N"])
+        #expect(ViewProbe(plain).nonEmptyAttachments.compactMap(\.label) == ["N"])
         #expect(HeartEntryTitle.spokenLabel(name: "N", gloss: nil) == "N")
         #expect(HeartEntryTitle.spokenLabel(name: "N", gloss: "G") == "N, G")
-        let drawn = ViewReflection.values(of: TwoStyleTitle.self, in: plain)
+        let drawn = ViewProbe.values(of: TwoStyleTitle.self, in: plain)
         #expect(drawn.isEmpty)
         // Positive control: with a gloss the two-style title is there.
-        #expect(!ViewReflection.values(of: TwoStyleTitle.self, in: VirtueCard(name: "N", gloss: "G", description: "D"))
+        #expect(!ViewProbe.values(of: TwoStyleTitle.self, in: VirtueCard(name: "N", gloss: "G", description: "D"))
             .isEmpty)
     }
 
     @Test("G2-43 the dot before the gloss is joined to the name by a no-break space, so a line never starts with it")
     func noLineStartsWithTheDot() {
         func secondRun(of view: some View) -> String? {
-            let title = ViewReflection.values(of: TwoStyleTitle.self, in: view).first
+            let title = ViewProbe.values(of: TwoStyleTitle.self, in: view).first
             let run = title.flatMap { Mirror(reflecting: $0).children.first { $0.label == "second" }?.value }
             return (run as? TwoStyleTitle.Run)?.text
         }
@@ -97,7 +97,7 @@ struct VirtueCardTests {
         #expect(drawn != " · \(gloss)")
         #expect(drawn?.unicodeScalars.first?.value == 0x00A0)
         // What VoiceOver says is unchanged: the name, a comma and the term.
-        let said = ViewReflection.attachments(in: HeartEntryTitle(name: "N", gloss: gloss)).flatMap(\.labels)
+        let said = ViewProbe(HeartEntryTitle(name: "N", gloss: gloss)).nonEmptyAttachments.compactMap(\.label)
         #expect(said == ["N, \(gloss)"])
     }
 
@@ -105,26 +105,26 @@ struct VirtueCardTests {
 
     @Test("A11Y-3 the name is a heading (so the rotor can jump between entries) and the description is not")
     func nameIsAHeading() {
-        let all = ViewReflection.attachments(in: row(Samples.secondVirtue))
+        let all = ViewProbe(row(Samples.secondVirtue)).nonEmptyAttachments
         #expect(all.filter { $0.has(.isHeader) }.count == 1)
-        #expect(all.first { $0.has(.isHeader) }?.labels.first?.hasPrefix(Samples.secondVirtue.name) == true)
+        #expect(all.first { $0.has(.isHeader) }?.label?.hasPrefix(Samples.secondVirtue.name) == true)
         // Positive control: the reader sees a header when there is one, and none on plain text.
-        #expect(ViewReflection.attachments(in: Text(verbatim: "x").accessibilityAddTraits(.isHeader)).count == 1)
-        #expect(ViewReflection.attachments(in: Text(verbatim: "x")).isEmpty)
+        #expect(ViewProbe(Text(verbatim: "x").accessibilityAddTraits(.isHeader)).nonEmptyAttachments.count == 1)
+        #expect(ViewProbe(Text(verbatim: "x")).nonEmptyAttachments.isEmpty)
     }
 
     @Test("A11Y-3 the description is reached by VoiceOver: it is not hidden")
     func descriptionIsReachable() {
-        let texts = ViewReflection.texts(in: row(Samples.secondVirtue))
+        let texts = ViewProbe(row(Samples.secondVirtue)).textLeaves
         #expect(!texts.isEmpty)
-        #expect(texts.allSatisfy { !$0.hiddenFromVoiceOver })
+        #expect(texts.allSatisfy { !$0.isHiddenFromVoiceOver })
     }
 
     @Test("A11Y-3 the card is not a button: nothing to tap, no pressed state, no focus ring")
     func notInteractive() {
         func buttons(in view: some View) -> Int {
             var count = 0
-            ViewReflection.walk(view, hidden: false) { node, _ in
+            ViewProbe.walk(view) { node, _ in
                 if String(describing: type(of: node)).hasPrefix("Button<") { count += 1 }
             }
             return count

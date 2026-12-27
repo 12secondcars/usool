@@ -91,10 +91,10 @@ struct ManualDialTests {
     @Test("A11Y-3 VoiceOver reaches one label and one value on the slider; the visible label is hidden from it")
     func oneLabelOneValue() {
         for view in [realDial(), dial()] {
-            let attachments = ViewReflection.attachments(in: view)
-            #expect(attachments.flatMap(\.labels) == ["No compass here? Turn the dial to try it"])
+            let attachments = ViewProbe(view).nonEmptyAttachments
+            #expect(attachments.compactMap(\.label) == ["No compass here? Turn the dial to try it"])
             #expect(attachments.flatMap(\.values) == ["Facing 55 degrees"])
-            let reachable = ViewReflection.texts(in: view).filter { !$0.hiddenFromVoiceOver }
+            let reachable = ViewProbe(view).textLeaves.filter { !$0.isHiddenFromVoiceOver }
             #expect(!reachable.contains { $0.string == "No compass here? Turn the dial to try it" })
         }
     }
@@ -108,7 +108,7 @@ struct ManualDialTests {
                 names.insert(String(describing: type(of: value)))
                 for child in Mirror(reflecting: value).children { visit(child.value, depth + 1) }
             }
-            ViewReflection.walk(view, hidden: false) { node, _ in visit(node, 0) }
+            ViewProbe.walk(view) { node, _ in visit(node, 0) }
             #expect(names.contains("AccessibilityAdjustableAction"))
         }
     }
@@ -126,7 +126,7 @@ struct ManualDialTests {
 
     /// The opacity of every `.opacity(...)` the view attaches, in order.
     private func opacities(in view: some View) -> [Double] {
-        ViewReflection.values(of: _OpacityEffect.self, in: view).map(\.opacity)
+        ViewProbe.values(of: _OpacityEffect.self, in: view).map(\.opacity)
     }
 
     @Test("G2-36 disabled is dimmed once: the real slider shows the system's look and the card adds no opacity")
@@ -145,8 +145,8 @@ struct ManualDialTests {
 
     @Test("G2-30 the real control is a system Slider, so it takes keyboard focus and Voice Control")
     func realControlIsASlider() {
-        let sliders = ViewReflection.values(of: Slider<EmptyView, EmptyView>.self, in: realDial())
+        let sliders = ViewProbe.values(of: Slider<EmptyView, EmptyView>.self, in: realDial())
         #expect(sliders.count == 1)
-        #expect(ViewReflection.values(of: Slider<EmptyView, EmptyView>.self, in: dial()).isEmpty)
+        #expect(ViewProbe.values(of: Slider<EmptyView, EmptyView>.self, in: dial()).isEmpty)
     }
 }

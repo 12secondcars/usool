@@ -223,8 +223,8 @@ struct QiblahMiniCardTests {
 
     @Test("A11Y-3 the card is one button: its label carries the numbers, its hint is the action, nothing is read twice")
     func accessibility() {
-        let attachments = ViewReflection.attachments(in: card())
-        #expect(attachments.flatMap(\.labels) == [
+        let attachments = ViewProbe(card()).nonEmptyAttachments
+        #expect(attachments.compactMap(\.label) == [
             "Qiblah, 54.6 degrees from north, north-east. The Kaʿbah is 10,496\u{00A0}km away",
         ])
         #expect(attachments.flatMap(\.hints) == ["Open the compass"])
@@ -232,9 +232,9 @@ struct QiblahMiniCardTests {
 
     @Test("A11Y-3 the mini dial and its N are hidden from VoiceOver")
     func dialIsHidden() {
-        let mini = ViewReflection.texts(in: body()).filter { $0.string == "N" }
+        let mini = ViewProbe(body()).textLeaves.filter { $0.string == "N" }
         #expect(mini.count == 1)
-        #expect(mini.allSatisfy { $0.hiddenFromVoiceOver })
+        #expect(mini.allSatisfy { $0.isHiddenFromVoiceOver })
     }
 
     @Test("A11Y-7 Voice Control and Full Keyboard Access can say what the button shows: Open the compass")
@@ -252,7 +252,7 @@ struct QiblahMiniCardTests {
             }
             for child in Mirror(reflecting: value).children { visit(child.value, depth + 1) }
         }
-        ViewReflection.walk(card(), hidden: false) { node, _ in visit(node, 0) }
+        ViewProbe.walk(card()) { node, _ in visit(node, 0) }
         #expect(found.contains("Open the compass"))
     }
 
@@ -275,7 +275,7 @@ struct QiblahMiniCardTests {
     @Test("G2-30 the N is drawn above the needle, so the needle never covers it")
     func letterIsAboveTheNeedle() {
         var order: [String] = []
-        ViewReflection.walk(QiblahMiniDial(bearingDegrees: 0), hidden: false) { node, _ in
+        ViewProbe.walk(QiblahMiniDial(bearingDegrees: 0)) { node, _ in
             let name = String(describing: type(of: node))
             if name.hasPrefix("Canvas") { order.append("needle") }
             if node is Text { order.append("letter") }

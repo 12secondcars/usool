@@ -74,31 +74,31 @@ struct PrayerTickTests {
     @Test("G2-03 a not-started tick is not disabled: the view applies no `.disabled`, so it still takes the tap")
     func notStartedIsNotDisabled() {
         // Positive control: the same reader finds a `.disabled` put on this very tick.
-        #expect(ViewReflection.disabledModifiers(in: tick(.notStarted).disabled(true)) > 0)
-        #expect(ViewReflection.disabledModifiers(in: tick(.notStarted)) == 0)
+        #expect(ViewProbe(tick(.notStarted).disabled(true)).disabledModifierCount > 0)
+        #expect(ViewProbe(tick(.notStarted)).disabledModifierCount == 0)
     }
 
     // MARK: What VoiceOver gets (read from the modifiers the view applies)
 
-    private func applied(_ state: PrayerTickState, index: Int = 0) -> [ViewReflection.Attachment] {
-        ViewReflection.attachments(in: tick(state, index: index))
+    private func applied(_ state: PrayerTickState, index: Int = 0) -> [ViewProbe.Attachment] {
+        ViewProbe(tick(state, index: index)).nonEmptyAttachments
     }
 
     @Test("A11Y-3 the label is the approved sentence, with the time, in one element: marked")
     func spokenDone() {
-        let labels = applied(.done).flatMap(\.labels)
+        let labels = applied(.done).compactMap(\.label)
         #expect(labels == ["Fajr, 6:04 AM, prayed"])
     }
 
     @Test("A11Y-3 the label is the approved sentence, with the time, in one element: not marked yet")
     func spokenTodo() {
-        let labels = applied(.todo).flatMap(\.labels)
+        let labels = applied(.todo).compactMap(\.label)
         #expect(labels == ["Fajr, 6:04 AM, not marked yet. Double-tap to mark as prayed."])
     }
 
     @Test("A11Y-3 the label is the approved sentence, with the time, in one element: not started")
     func spokenNotStarted() {
-        let labels = applied(.notStarted).flatMap(\.labels)
+        let labels = applied(.notStarted).compactMap(\.label)
         #expect(labels == ["Fajr starts at 6:04 AM."])
     }
 
@@ -106,8 +106,8 @@ struct PrayerTickTests {
     func nothingElseIsSpoken() {
         for state in [PrayerTickState.todo, .done, .notStarted] {
             let all = applied(state, index: 3)
-            #expect(all.flatMap(\.labels) == [Samples.prayerSpoken(state, 3)])
-            // Positive control for "no value, no hint": `ViewReflectionTests.findsLabelValueHintAndTraitsOnAView`.
+            #expect(all.compactMap(\.label) == [Samples.prayerSpoken(state, 3)])
+            // Positive control for "no value, no hint": `ViewProbeReadingTests.findsLabelValueHintAndTraitsOnAView`.
             #expect(all.flatMap(\.values).isEmpty)
             #expect(all.flatMap(\.hints).isEmpty)
         }
@@ -140,11 +140,11 @@ struct PrayerTickTests {
     @Test("03 §6 the focus ring hugs the 30 pt circle, not the 44 pt hit area")
     func focusRingIsOnTheCircle() {
         // The ring is applied inside the circle view...
-        #expect(ViewReflection.values(of: FocusRing<Circle>.self, in: PrayerTickCircle(state: .todo)).count == 1)
+        #expect(ViewProbe.values(of: FocusRing<Circle>.self, in: PrayerTickCircle(state: .todo)).count == 1)
         // ...and the 44 pt body only wraps that circle: it applies no ring of its own.
         let body = PrayerTickBody(state: .todo, isPressed: false)
-        #expect(ViewReflection.values(of: FocusRing<Circle>.self, in: body, intoBodies: false).isEmpty)
-        #expect(ViewReflection.values(of: PrayerTickCircle.self, in: body, intoBodies: false).count == 1)
+        #expect(ViewProbe.values(of: FocusRing<Circle>.self, in: body, intoBodies: false).isEmpty)
+        #expect(ViewProbe.values(of: PrayerTickCircle.self, in: body, intoBodies: false).count == 1)
     }
 
     @Test("A11Y-6 the ring, the gold fill and the check keep 3:1 on their background")

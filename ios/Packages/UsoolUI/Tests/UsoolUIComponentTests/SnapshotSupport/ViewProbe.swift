@@ -11,7 +11,7 @@ import SwiftUI
 /// for the VoiceOver pass (H-37). `ViewProbeTests` holds positive controls for every kind of finding it reports:
 /// a "not applied" assertion is only worth anything because the reader is proven to see the modifier when it is.
 ///
-/// It replaces `ViewReflection`, lane B's earlier reader. Old name to new: `labels` to `label`, `hidesSelf` to
+/// It replaced `ViewReflection`, lane B's earlier reader (deleted in G2-69). Old name to new: `labels` to `label`, `hidesSelf` to
 /// `isHidden == true`, `hiddenFromVoiceOver` to `isHiddenFromVoiceOver`, `bits(of:)` to `rawBits`, and
 /// `disabledModifiers` to `disabledModifierCount`. `sortPriority` keeps its name.
 @MainActor

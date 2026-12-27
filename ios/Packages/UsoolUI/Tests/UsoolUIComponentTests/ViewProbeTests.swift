@@ -124,7 +124,7 @@ struct ViewProbeTests {
         #expect(ViewProbe(Text(verbatim: "x")).appliedRedactions.isEmpty)
     }
 
-    // What `ViewReflection` read, absorbed so the kit keeps one reader (G2-44)
+    // What `ViewReflection` (since deleted) read, absorbed so the kit keeps one reader (G2-44)
 
     @Test func readsAnAccessibilityValueAndHint() {
         let probe = ViewProbe(
