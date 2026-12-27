@@ -61,8 +61,8 @@ extension EnvironmentValues {
 /// Laziness is the caller's choice (`stack`). The default is `.eager`, a plain `VStack`: every row is built, the list
 /// has its exact height, and its snapshots and measuring tests are exact. A screen with a long list asks for `.lazy`
 /// (the G3 Names screen, 99 rows), which lays the rows out in a `LazyVStack` so that in a scroll view only the rows
-/// near the screen have their body evaluated (`BorderedListLazinessTests`: 8 of 99 rows, and the last one, built at
-/// the default size; 2 and the last at AX5). The Heart and Words screens stay eager. Apple's guidance is to start
+/// near the screen have their body evaluated (`BorderedListLazinessTests`: the rows on the screen and a few past it,
+/// never the last Name, at the default size and at AX5). The Heart and Words screens stay eager. Apple's guidance is to start
 /// with a standard stack and go lazy
 /// only where profiling shows a gain, and Apple notes that lazy stacks trade some layout correctness (a lazy stack
 /// outside a scroll view reports an estimated height: measured, 25 pt too tall for three rows). Pass the rows as the
@@ -75,8 +75,10 @@ extension EnvironmentValues {
 /// curve starts. So the row says it is highlighted (the container value `borderedListHighlighted`), and the list draws
 /// the border over that row, across the list's width, with the list's own corner radius on the corners the row
 /// shares with the list: the top two for the first row, the bottom two for the last, none for a row between. The list
-/// knows which row is first and last from the identity of the subviews it is given, so it needs neither the list's
-/// total height nor a preference, and it is the same on both stacks.
+/// knows which row is first and last from the identity of the subviews it is given, read only for a highlighted row,
+/// so it needs neither the list's total height nor a preference, and a plain row makes the lazy stack resolve nothing
+/// past the screen. The rules are drawn the same way: every row has one under it, the stack is pulled up by one
+/// hairline so the last one falls outside the container and is clipped, and nothing asks which row is last.
 ///
 /// Why not hand each row its position through the environment: an environment value set on a subview of
 /// `Group(subviews:)` does not reach the row's own body (checked: every row read the default). A container value
@@ -106,6 +108,8 @@ public struct BorderedList<Content: View>: View {
             case .lazy: LazyVStack(alignment: .leading, spacing: 0) { items(rows) }
             }
         }
+        // The last row's rule is drawn like the others, then falls below the container and is clipped.
+        .padding(.bottom, -UsoolDivider.thickness)
         .environment(\.borderedListInset, inset)
         .environment(\.isInBorderedList, true)
         .padding(.horizontal, inset)
@@ -120,8 +124,8 @@ public struct BorderedList<Content: View>: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// Each row with the rule under it (none under the last) and, on a highlighted row, its border, as one item so a
-    /// lazy stack builds them together. Rows are identified by the subview they are, not by their position.
+    /// Each row with the rule under it and, on a highlighted row, its border, as one item so a lazy stack builds them
+    /// together. The rule under the last row is clipped by the container (see `body`). Rows are identified by the subview they are, not by their position.
     private func items(_ rows: SubviewsCollection) -> some View {
         ForEach(rows) { row in
             VStack(alignment: .leading, spacing: 0) {
@@ -132,9 +136,7 @@ public struct BorderedList<Content: View>: View {
                         )
                     }
                 }
-                if row.id != rows.last?.id {
-                    UsoolDivider()
-                }
+                UsoolDivider()
             }
         }
     }

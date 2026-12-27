@@ -139,11 +139,9 @@ struct BorderedListLazinessTests {
             #expect(built < 30, "\(size): \(built) of 99 rows were built on first layout")
             #expect(built >= 1)
             #expect(drawn.builds.numbers.contains(1), "the first Name is built")
-            // SwiftUI resolves the last subview along with the collection of rows (measured: with `ForEach(rows)`, the
-            // last row's body is evaluated once at the first layout, and with `ForEach(rows.indices)` it is not), so
-            // the last Name may be built; no other row past the screen is.
-            let past = drawn.builds.numbers.subtracting([99])
-            #expect((past.max() ?? 0) < 30, "\(size): rows past the screen were built: \(past.sorted())")
+            // The list reads no row's identity unless that row is highlighted, so the last Name is not built either.
+            #expect(!drawn.builds.numbers.contains(99), "\(size): the last Name is built on first layout")
+            #expect((drawn.builds.numbers.max() ?? 0) < 30, "\(size): rows past the screen were built")
             #expect(!drawn.builds.numbers.contains(50), "a row in the middle is not built before it is scrolled to")
         }
     }
