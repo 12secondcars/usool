@@ -1,21 +1,26 @@
 #if DEBUG
 import SwiftUI
+import UIKit
 import UsoolDesign
 
 /// The catalog page as `CatalogAuditTests` audits it. `performAccessibilityAudit` scrolls a scroll view itself when
 /// it wants an element that is partly hidden, then samples the screenshot at the old position, and it measures an
 /// element under the navigation bar against the bar's pixels. That made the contrast and clipping findings differ
 /// from run to run (frames before and after the audit differed by 10 to 236 pt). So here:
-/// - the page cannot be scrolled by a gesture or by the audit; only the toolbar's Next section button moves it,
-///   with a jump (no animation, no inertia);
+/// - the page cannot be scrolled by a gesture; only the toolbar's Next section button moves it, with a jump (no
+///   animation, no inertia). The audit can still move a scroll view itself, whatever `scrollDisabled` says;
 /// - the scroll view's frame starts below the navigation bar, so the top of the visible area is the bar's edge;
 /// - one blank screen separates the sections, so a section scrolled to the top stands alone, with nothing half
 ///   under the bar or half off the bottom edge;
 /// - a section taller than the visible area (a long verse at AX3 and AX5) is shown in parts, each a jump, the
-///   first with the section's top at the top of the area and the last with its bottom at the bottom, so the audit
-///   sees all of it;
-/// - every section stays in the accessibility tree the whole time. Nothing is lazy and nothing is hidden from it
-///   except the blank spacers.
+///   first with the section's top at the top of the area and the last showing the section's last element, so the
+///   audit sees all of it;
+/// - a part starts in a gap between two elements, never inside one (`AuditPartPlan`): an element cut by the top
+///   edge of the area is measured by the audit as a whole, against the bar's pixels, and fails contrast. The
+///   gaps come from the page's own accessibility tree, read once with every section exposed, before the page
+///   hides all but the current section from it (it says "Preparing" until then);
+/// - only the current section is in the accessibility tree afterwards: the audit scrolls to an off-screen element
+///   itself and would judge sections that are not the one shown. Nothing is lazy.
 ///
 /// The button's value is "Section s of S" for a section that fits, and "Section s of S, part p of P" for one that
 /// does not. The test presses the button until the value reads the last part of the last section.
@@ -26,10 +31,9 @@ struct AuditSectionsPage<Content: View>: View {
     @State private var sectionCount = 0
     @State private var heights: [Int: CGFloat] = [:]
     @State private var viewportHeight: CGFloat = 0
-
-    /// How much of the viewport each later part advances by; the rest overlaps, so an element is whole in at
-    /// least one part when it is shorter than the overlap.
-    private let strideFraction: CGFloat = 0.6
+    /// Where each section's parts start, in the section's own coordinates; empty until the page has read its tree.
+    @State private var plans: [Int: [CGFloat]] = [:]
+    @State private var isPlanned = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -54,10 +58,13 @@ struct AuditSectionsPage<Content: View>: View {
                     ToolbarItem(placement: .primaryAction) { nextSectionButton(proxy) }
                 }
                 // The page opens at its very top, with the first section lower than the Next section button puts
-                // it. Put it there before the first audit.
+                // it. Put it there, then read the tree and plan the parts, before the first audit.
                 .task {
                     try? await Task.sleep(for: .milliseconds(300))
                     withAnimation(nil) { proxy.scrollTo(0, anchor: .top) }
+                    try? await Task.sleep(for: .milliseconds(500))
+                    makePlans()
+                    isPlanned = true
                 }
             }
         }
@@ -71,16 +78,21 @@ struct AuditSectionsPage<Content: View>: View {
                 subview
                     // Breathing room above the section: an element flush with the top edge of the visible area
                     // is measured against the bar's edge pixels as well, and fails contrast on them.
-                    .padding(.top, UsoolSpace.scale[11])
+                    .padding(.top, Self.roomAbove)
+                    // A section shown in parts gets blank room below its last element, so a part can start in a gap
+                    // above the last elements and still have the section fill the visible area.
+                    .padding(.bottom, bottomRoom(of: index))
                     // The audit test reads this container's frame to prove the section is on screen before it
                     // audits it. Numbered from 1, as the Next section button counts.
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("catalogSection.\(index + 1)")
                     // Only the section on screen is in the tree: the audit scrolls to an off-screen element itself and
-                    // would judge sections that are not the one shown.
-                    .accessibilityHidden(Self.isHiddenFromAccessibility(index: index, current: section))
+                    // would judge sections that are not the one shown. Until the plans are made every section is
+                    // exposed, so the page can read where its elements are.
+                    .accessibilityHidden(isPlanned && Self.isHiddenFromAccessibility(index: index, current: section))
                     .id(index)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[index] = $0 }
+
                     .onAppear { sectionCount = subviews.count }
                 if index < subviews.count - 1 {
                     Color.clear
@@ -93,28 +105,59 @@ struct AuditSectionsPage<Content: View>: View {
 
     static func isHiddenFromAccessibility(index: Int, current: Int) -> Bool { index != current }
 
-    /// The parts a section is shown in: one when it fits the viewport, else enough to cover it.
-    private func partCount(of index: Int) -> Int {
-        guard let height = heights[index], viewportHeight > 0, height > viewportHeight else { return 1 }
-        return 1 + Int(((height - viewportHeight) / (viewportHeight * strideFraction)).rounded(.up))
-    }
+    /// The breathing room above each section, inside the section's element.
+    private static var roomAbove: CGFloat { UsoolSpace.scale[11] }
+
+    /// The blank room added below a section shown in parts: half the viewport.
+    private var roomBelowTallSection: CGFloat { viewportHeight * 0.5 }
+
+    private func bottomRoom(of index: Int) -> CGFloat { partCount(of: index) > 1 ? roomBelowTallSection : 0 }
+
+    /// The parts a section is shown in: one when it fits the viewport, else as many as its plan has.
+    private func partCount(of index: Int) -> Int { plans[index]?.count ?? 1 }
 
     /// Where in the viewport a part of a section sits. Scrolling to the point at fraction f of a section with the
-    /// anchor at the same fraction f of the viewport shows the section's top for f = 0, its bottom for f = 1 and
-    /// the stretch between for the parts between. A section that fits has one part, at f = 0.
-    private func anchor(part: Int, of parts: Int) -> UnitPoint {
-        UnitPoint(x: 0, y: parts > 1 ? CGFloat(part) / CGFloat(parts - 1) : 0)
+    /// anchor at the same fraction f of the viewport puts the section's point (H - V) * f at the top of the
+    /// viewport, for a section of height H in a viewport of height V. So the part that starts at `top` needs
+    /// f = top / (H - V). A section that fits has one part, at f = 0.
+    private func anchor(part: Int, of index: Int) -> UnitPoint {
+        guard let top = plans[index]?[part], let height = heights[index], height > viewportHeight else {
+            return UnitPoint(x: 0, y: 0)
+        }
+        return UnitPoint(x: 0, y: min(1, max(0, top / (height - viewportHeight))))
     }
 
     private var value: String {
+        guard isPlanned else { return "Preparing" }
         let base = "Section \(section + 1) of \(sectionCount)"
         let parts = partCount(of: section)
         return parts > 1 ? "\(base), part \(part + 1) of \(parts)" : base
     }
 
+    /// Reads the page's accessibility tree, with every section exposed, and plans each section's parts around the
+    /// gaps between its elements. A section whose elements cannot be read gets evenly spaced parts.
+    private func makePlans() {
+        let reading = AuditTreeReader.read()
+        var made: [Int: [CGFloat]] = [:]
+        for (index, height) in heights where height > viewportHeight && viewportHeight > 0 {
+            let container = reading.containers[index + 1]
+            // The container's frame is the section without the room above it.
+            let top = (container?.minY ?? 0) - Self.roomAbove
+            var elements = container == nil ? [] : reading.leaves[index + 1, default: []].map {
+                AuditPartPlan.Span(top: $0.minY - top, bottom: $0.maxY - top)
+            }
+            // Nothing read: the section counts as one element, so its parts are evenly spaced.
+            if elements.isEmpty { elements = [AuditPartPlan.Span(top: 0, bottom: height)] }
+            made[index] = AuditPartPlan.tops(
+                elements: elements, height: height + roomBelowTallSection, viewport: viewportHeight
+            )
+        }
+        plans = made
+    }
+
     private func nextSectionButton(_ proxy: ScrollViewProxy) -> some View {
         Button {
-            guard sectionCount > 0 else { return }
+            guard isPlanned, sectionCount > 0 else { return }
             if part + 1 < partCount(of: section) {
                 part += 1
             } else if section + 1 < sectionCount {
@@ -122,7 +165,7 @@ struct AuditSectionsPage<Content: View>: View {
                 part = 0
             }
             withAnimation(nil) {
-                proxy.scrollTo(section, anchor: anchor(part: part, of: partCount(of: section)))
+                proxy.scrollTo(section, anchor: anchor(part: part, of: section))
             }
         } label: {
             Image(systemName: "arrow.down.to.line")
@@ -130,6 +173,124 @@ struct AuditSectionsPage<Content: View>: View {
         .accessibilityLabel(Text(verbatim: "Next section"))
         .accessibilityValue(Text(verbatim: value))
         .accessibilityIdentifier("catalogNextSection")
+    }
+}
+
+/// Where the parts of a section taller than the viewport start. Pure, so `AuditSectionsPageTests` can check it.
+enum AuditPartPlan {
+    /// An element's extent in the section's own coordinates.
+    struct Span: Equatable {
+        let top: CGFloat
+        let bottom: CGFloat
+    }
+
+    /// The most a part may advance past the one before: the rest overlaps, so an element is whole in at least one
+    /// part when it is shorter than the overlap.
+    static let longestAdvance: CGFloat = 0.9
+    /// The least a part is worth advancing; a gap closer than this is passed over.
+    static let shortestAdvance: CGFloat = 0.3
+    /// The advance when no gap is to be had (an element taller than the area).
+    static let fallbackAdvance: CGFloat = 0.6
+    /// The most room left above the element a part starts at, so it is not flush with the top edge.
+    static let breathing: CGFloat = UsoolSpace.scale[11]
+
+    /// The top of each part, in the section's coordinates, for a section of `height` shown in a viewport of
+    /// `viewport`, where `height` includes the blank room the page adds below a section shown in parts. The first
+    /// is 0. Every other lies in a gap between elements, as late as the advance allows, so no
+    /// element is cut by the top edge; where there is no such gap (an element taller than the viewport) it advances by
+    /// a fixed stride instead. The last part ends at or past the last element, and no part starts below `height -
+    /// viewport`, so each fills the viewport with the section.
+    static func tops(elements: [Span], height: CGFloat, viewport: CGFloat) -> [CGFloat] {
+        guard height > viewport, viewport > 0 else { return [0] }
+        let maxTop = height - viewport
+        let end = elements.map(\.bottom).max() ?? height
+        let starts = elements.map(\.top).sorted()
+        var tops: [CGFloat] = [0]
+        while let current = tops.last, current + viewport < end - 0.5, current < maxTop - 0.5 {
+            let limit = min(current + viewport * longestAdvance, maxTop)
+            let candidate = starts.reversed().lazy
+                .compactMap { gapStart(above: $0, in: elements) }
+                .first { $0 <= limit && $0 >= current + viewport * shortestAdvance }
+            tops.append(candidate ?? min(current + viewport * fallbackAdvance, maxTop))
+        }
+        return tops
+    }
+
+    /// Where a part may start to begin at the element that starts at `top`: in the gap above it, `breathing` above
+    /// it or halfway up the gap when that is less. `nil` when another element is across `top`.
+    private static func gapStart(above top: CGFloat, in elements: [Span]) -> CGFloat? {
+        if elements.contains(where: { $0.top < top - 0.5 && $0.bottom > top + 0.5 }) { return nil }
+        let previousBottom = elements.map(\.bottom).filter { $0 <= top + 0.5 }.max() ?? 0
+        let gap = max(0, top - previousBottom)
+        let start = top - min(breathing, gap / 2)
+        return elements.contains(where: { $0.top < start - 0.5 && $0.bottom > start + 0.5 }) ? nil : start
+    }
+}
+
+/// What the page's accessibility tree holds, read from inside the app: the frame of each `catalogSection.N`
+/// container and of the elements below it, on screen. XCUITest turns the tree on in the app it drives; without it
+/// the reading is empty and every section is planned with the fixed stride.
+@MainActor
+enum AuditTreeReader {
+    struct Reading {
+        var containers: [Int: CGRect] = [:]
+        var leaves: [Int: [CGRect]] = [:]
+    }
+
+    /// SwiftUI builds its accessibility tree only while the automation flag is on. The flag is a private symbol of
+    /// `libAccessibility`, looked up at run time; this file is DEBUG only. It is put back as it was found.
+    static func read() -> Reading {
+        typealias Setter = @convention(c) (Int32) -> Void
+        typealias Getter = @convention(c) () -> UInt8
+        let handle = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW)
+        let setter = handle.flatMap { dlsym($0, "_AXSSetAutomationEnabled") }.map { unsafeBitCast($0, to: Setter.self) }
+        let getter = handle.flatMap { dlsym($0, "_AXSAutomationEnabled") }.map { unsafeBitCast($0, to: Getter.self) }
+        let before: Int32 = (getter?() ?? 0) != 0 ? 1 : 0
+        setter?(1)
+        defer { setter?(before) }
+        return readTree()
+    }
+
+    private static func readTree() -> Reading {
+        var reading = Reading()
+        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+        for window in windows { visit(window, section: nil, into: &reading, depth: 0) }
+        return reading
+    }
+
+    private static func identifier(of object: NSObject) -> String? {
+        guard object.responds(to: Selector(("accessibilityIdentifier"))) else { return nil }
+        return object.value(forKey: "accessibilityIdentifier") as? String
+    }
+
+    private static func frame(of object: NSObject) -> CGRect {
+        let frame = object.accessibilityFrame
+        return frame.isEmpty ? (object.accessibilityPath?.bounds ?? .zero) : frame
+    }
+
+    private static func visit(_ object: NSObject, section: Int?, into reading: inout Reading, depth: Int) {
+        guard depth < 60 else { return }
+        var section = section
+        if let identifier = identifier(of: object),
+            identifier.hasPrefix("catalogSection."), let number = Int(identifier.dropFirst("catalogSection.".count)) {
+            section = number
+            reading.containers[number] = frame(of: object)
+        }
+        if object.isAccessibilityElement {
+            if let section { reading.leaves[section, default: []].append(frame(of: object)) }
+            return
+        }
+        for child in children(of: object) { visit(child, section: section, into: &reading, depth: depth + 1) }
+    }
+
+    /// What a node holds: the elements it lists, else its indexed elements, else its subviews.
+    private static func children(of object: NSObject) -> [NSObject] {
+        if let children = object.accessibilityElements { return children.compactMap { $0 as? NSObject } }
+        let count = object.accessibilityElementCount()
+        if count != NSNotFound, count > 0 {
+            return (0..<count).compactMap { object.accessibilityElement(at: $0) as? NSObject }
+        }
+        return (object as? UIView)?.subviews ?? []
     }
 }
 #endif
