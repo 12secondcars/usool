@@ -7,8 +7,8 @@ import UsoolDesign
 /// `today.prayerDesc.asrHanafi`). Without a location the card has no times; it explains why and offers "Use my
 /// location" and "Choose a city" through closures.
 ///
-/// VoiceOver visits five ticks, one stop each: a tick's own sentence says the prayer, its time and its state, so the
-/// name and time printed under it are hidden.
+/// VoiceOver has five stops, one element per prayer. Each covers the tick, the name and the time printed under it, and
+/// says one sentence (the prayer, its time and its state); its activation point is on the 44 pt tick.
 public struct NextPrayerCard: View {
     /// One of the day's five prayers, for its tick.
     public struct Prayer: Identifiable, Hashable, Sendable {

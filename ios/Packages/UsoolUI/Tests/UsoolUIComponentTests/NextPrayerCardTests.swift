@@ -122,11 +122,12 @@ struct NextPrayerCardTests {
 
     // MARK: Five stops
 
-    /// What VoiceOver can reach: the tick's own sentence is on the element that covers the tick and the words under
-    /// it (G2-75), and the tick inside it is hidden, so the sentence is read once.
-    private func spokenLabels(of view: some View) -> [String] {
-        ViewProbe(view).nonEmptyAttachments.filter { !$0.isHiddenByAncestor && $0.isHidden != true }
-            .compactMap(\.label)
+    /// What VoiceOver can reach, read from the accessibility tree the hosted view builds: the tick's own sentence is on
+    /// the element that covers the tick and the words under it (G2-75), and the tick inside it is hidden, so the
+    /// sentence is read once. The element is an overlay that reads its own size (`GeometryReader`), which a probe of
+    /// the view value cannot see into, so the tree is read instead.
+    private func spokenLabels(of view: some View, textSize: SnapshotTextSize = .standard) -> [String] {
+        accessibilityNodes(of: view.padding(20), textSize: textSize).compactMap(\.label)
     }
 
     @Test("A11Y-3 five prayers are five VoiceOver stops, and nothing printed under a tick is spoken")
@@ -134,7 +135,9 @@ struct NextPrayerCardTests {
         let ticks = card().tickViews
         let columns = PrayerTickList(ticks: ticks, prayers: Samples.nextCardPrayers(), isStacked: false).columns
         #expect(columns.count == 5)
-        let labels = columns.flatMap { spokenLabels(of: $0) }
+        let labels = spokenLabels(
+            of: PrayerTickList(ticks: ticks, prayers: Samples.nextCardPrayers(), isStacked: false)
+        )
         #expect(labels == [
             Samples.prayerSpokenDone[0], Samples.prayerSpokenDone[1], Samples.prayerSpokenTodo[2],
             Samples.prayerSpokenNotStarted[3], Samples.prayerSpokenNotStarted[4],
@@ -150,7 +153,12 @@ struct NextPrayerCardTests {
     func fiveStopsInTheRows() {
         let rows = PrayerTickList(ticks: card().tickViews, prayers: Samples.nextCardPrayers(), isStacked: true).rows
         #expect(rows.count == 5)
-        #expect(rows.flatMap { spokenLabels(of: $0) }.count == 5)
+        let labels = spokenLabels(
+            of: PrayerTickList(ticks: card().tickViews, prayers: Samples.nextCardPrayers(), isStacked: true),
+            textSize: .ax3
+        )
+        #expect(labels.count == 5)
+        #expect(labels == Samples.nextCardPrayers().map(\.spokenText))
         for row in rows {
             let texts = ViewProbe(row).textLeaves
             #expect(texts.count == 2)

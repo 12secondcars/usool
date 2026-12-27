@@ -6,11 +6,26 @@ extension View {
     /// element covers the printed name and time too, so no visible text is left outside the accessibility tree (the
     /// audit reported it as "potentially inaccessible text" when those words were hidden). Activating it does what
     /// a tap on the tick does.
-    fileprivate func prayerTickElement(_ tick: PrayerTick) -> some View {
-        accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: tick.spokenText))
-            .accessibilityAddTraits(tick.state == .done ? [.isButton, .isSelected] : .isButton)
-            .accessibilityAction { tick.trigger() }
+    ///
+    /// Only the 44 pt tick takes a touch, so `activationPoint` (given the element's size) says where the tick's
+    /// centre is. Left to default it is the element's centre, which in the stacked rows lands on the words and, in
+    /// the columns at the larger sizes, outside the circle: a tap from XCUITest, Switch Control's point mode and
+    /// Voice Control would reach nothing. The element is an overlay of the same size as the content, so its size is
+    /// known in the same layout pass (no state to wait for) and it covers the words.
+    fileprivate func prayerTickElement(
+        _ tick: PrayerTick, activationPoint: @escaping (CGSize) -> CGPoint
+    ) -> some View {
+        accessibilityHidden(true)
+            .overlay {
+                GeometryReader { proxy in
+                    Color.clear
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text(verbatim: tick.spokenText))
+                        .accessibilityAddTraits(tick.state == .done ? [.isButton, .isSelected] : .isButton)
+                        .accessibilityActivationPoint(activationPoint(proxy.size))
+                        .accessibilityAction { tick.trigger() }
+                }
+            }
     }
 }
 
@@ -39,7 +54,7 @@ struct PrayerTickColumn: View {
             .padding(.top, Self.gap - PrayerTick.hitInset)
         }
         .frame(maxWidth: .infinity)
-        .prayerTickElement(tick)
+        .prayerTickElement(tick) { CGPoint(x: $0.width / 2, y: PrayerTick.hitSize / 2) }
     }
 }
 
@@ -62,7 +77,7 @@ struct PrayerTickRow: View {
             .accessibilityHidden(true)
             Spacer(minLength: 0)
         }
-        .prayerTickElement(tick)
+        .prayerTickElement(tick) { CGPoint(x: PrayerTick.hitSize / 2, y: $0.height / 2) }
     }
 }
 

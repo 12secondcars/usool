@@ -39,15 +39,46 @@ struct QiblahDialReadoutTests {
         #expect(size.width <= room + 0.5 && size.height <= room, "\(size) in a \(room) pt square")
     }
 
-    @Test("at AX5 on 375 pt the readout fits the width and nothing is clipped: it is whole lines of text")
-    func fitsAtAX5OnTheSmallPhone() {
+    /// The one VoiceOver element of the dial: it holds the pointer, the dial and (from AX1) the readout under it.
+    private func dialNode(_ status: QiblahDial.Status = .turning, textSize: SnapshotTextSize) throws
+        -> AccessibilityNode {
+        let nodes = accessibilityNodes(of: dial(status).padding(20), textSize: textSize)
+        return try #require(nodes.first { $0.label?.hasPrefix("Compass") == true })
+    }
+
+    /// What sits above the readout in the element's frame: the pointer, the gap, the dial and the space under it, then
+    /// the gap before the readout. (The frame starts at the pointer: the space above it is padding, not content.)
+    private var heightAboveTheReadout: CGFloat {
+        QiblahDialGeometry.pointerHeight + UsoolSpace.scale[3] + QiblahDial.diameter(forWidth: 335)
+            + UsoolSpace.scale[1] + UsoolSpace.scale[9]
+    }
+
+    @Test("at AX5 on 375 pt the readout is laid out whole: its laid-out height is its natural height")
+    func fitsAtAX5OnTheSmallPhone() throws {
         let width: CGFloat = 375 - 2 * 20
-        let size = LayoutMeasure.size(of: readout, width: width, textSize: .accessibility5)
-        #expect(size.width <= width + 0.5, "\(size)")
-        // No fixed height anywhere in the readout: its height is its lines', so it is never cut.
-        let again = LayoutMeasure.size(of: readout, width: width, textSize: .accessibility5)
-        #expect(again == size)
-        let whole = LayoutMeasure.size(of: dial(), width: width, textSize: .accessibility5)
-        #expect(whole.height > QiblahDialGeometry.base + size.height, "dial \(whole) holds the readout \(size)")
+        let natural = LayoutMeasure.size(of: readout, width: width, textSize: .accessibility5)
+        #expect(natural.width <= width + 0.5, "\(natural)")
+        // The element's frame is the group, so the readout's laid-out height is what is left under the dial.
+        let node = try dialNode(textSize: .ax5)
+        let laidOut = node.frame.height - heightAboveTheReadout
+        #expect(abs(laidOut - natural.height) <= 1, "laid out \(laidOut), natural \(natural.height)")
+    }
+
+    @Test("from AX1 the one element covers the readout under the dial, so no visible text is outside an element")
+    func theElementCoversTheReadoutFromAX1() throws {
+        for size in [SnapshotTextSize.ax3, .ax5] {
+            let natural = LayoutMeasure.size(of: readout, width: 335, textSize: size.dynamicType)
+            let node = try dialNode(textSize: size)
+            #expect(
+                node.frame.height >= heightAboveTheReadout + natural.height - 1,
+                "\(size): element \(node.frame.height), needs \(heightAboveTheReadout + natural.height)"
+            )
+        }
+    }
+
+    @Test("up to xxxLarge the readout is inside the dial, so the element is the dial and the pointer only")
+    func theElementIsTheDialWhenTheReadoutIsInside() throws {
+        let node = try dialNode(textSize: .xxxLarge)
+        #expect(node.frame.height < heightAboveTheReadout, "\(node.frame)")
     }
 }

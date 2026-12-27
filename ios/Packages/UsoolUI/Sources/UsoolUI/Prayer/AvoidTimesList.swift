@@ -95,31 +95,36 @@ struct AvoidColumnsLayout: Layout {
     let spacing: CGFloat
     let rowSpacing: CGFloat
 
-    private func widest(_ subviews: Subviews) -> CGFloat {
-        subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+    /// The widest span at its own ideal width. It does not depend on the width offered, so it is measured once for the
+    /// subviews, not again in each of `isColumns`, `columnWidth` and `needed`, on every pass.
+    struct Cache {
+        var widest: CGFloat
     }
 
-    private func needed(_ subviews: Subviews) -> CGFloat {
-        widest(subviews) * CGFloat(subviews.count) + spacing * CGFloat(subviews.count - 1)
+    func makeCache(subviews: Subviews) -> Cache {
+        Cache(widest: subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0)
+    }
+
+    private func needed(_ subviews: Subviews, cache: Cache) -> CGFloat {
+        cache.widest * CGFloat(subviews.count) + spacing * CGFloat(subviews.count - 1)
     }
 
     /// Whether the columns fit `width`; with no width offered they do (the ideal size is the columns).
-    private func isColumns(_ subviews: Subviews, width: CGFloat?) -> Bool {
+    private func isColumns(_ subviews: Subviews, width: CGFloat?, cache: Cache) -> Bool {
         guard let width, width.isFinite else { return true }
-        return needed(subviews) <= width
+        return needed(subviews, cache: cache) <= width
     }
 
-    private func columnWidth(_ subviews: Subviews, room: CGFloat?) -> CGFloat {
-        let widest = widest(subviews)
-        guard let room, room.isFinite, !subviews.isEmpty else { return widest }
+    private func columnWidth(_ subviews: Subviews, room: CGFloat?, cache: Cache) -> CGFloat {
+        guard let room, room.isFinite, !subviews.isEmpty else { return cache.widest }
         let share = (room - spacing * CGFloat(subviews.count - 1)) / CGFloat(subviews.count)
-        return max(widest, share)
+        return max(cache.widest, share)
     }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
         guard !subviews.isEmpty else { return .zero }
-        if isColumns(subviews, width: proposal.width) {
-            let column = columnWidth(subviews, room: proposal.width)
+        if isColumns(subviews, width: proposal.width, cache: cache) {
+            let column = columnWidth(subviews, room: proposal.width, cache: cache)
             let fit = ProposedViewSize(width: column, height: nil)
             let height = subviews.map { $0.sizeThatFits(fit).height }.max() ?? 0
             return CGSize(
@@ -134,9 +139,9 @@ struct AvoidColumnsLayout: Layout {
         )
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        if isColumns(subviews, width: bounds.width) {
-            let column = columnWidth(subviews, room: bounds.width)
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        if isColumns(subviews, width: bounds.width, cache: cache) {
+            let column = columnWidth(subviews, room: bounds.width, cache: cache)
             for (index, subview) in subviews.enumerated() {
                 subview.place(
                     at: CGPoint(x: bounds.minX + CGFloat(index) * (column + spacing), y: bounds.minY),

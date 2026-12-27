@@ -65,27 +65,40 @@ func accessibilityNodes<V: View>(
     of view: V, width: CGFloat = 375, textSize: SnapshotTextSize = .standard,
     sourceLocation: SourceLocation = #_sourceLocation
 ) -> [AccessibilityNode] {
-    AutomationFlag.whileEnabled(sourceLocation: sourceLocation) {
-        let (window, controller) = hostedController(view, width: width, textSize: textSize)
-        defer { window?.isHidden = true }
-        controller.view.layoutIfNeeded()
-        var nodes: [AccessibilityNode] = []
-        collect(from: controller.view, into: &nodes, depth: 0)
-        return nodes
-    }
-}
-
-@MainActor
-private func collect(from object: NSObject, into nodes: inout [AccessibilityNode], depth: Int) {
-    guard depth < 40 else { return }
-    if object.isAccessibilityElement {
-        nodes.append(
+    withAccessibilityElements(of: view, width: width, textSize: textSize, sourceLocation: sourceLocation) { objects in
+        objects.map { object in
             AccessibilityNode(
                 label: object.accessibilityLabel, value: object.accessibilityValue,
                 traits: object.accessibilityTraits, isElement: true,
                 frame: object.accessibilityPath?.bounds ?? object.accessibilityFrame
             )
-        )
+        }
+    }
+}
+
+/// The live accessibility elements themselves (NSObjects), for a test that calls `accessibilityActivate()` or reads
+/// `accessibilityActivationPoint`. They are valid only inside `body`: the window and the automation flag go away
+/// when it returns.
+@MainActor
+func withAccessibilityElements<V: View, T>(
+    of view: V, width: CGFloat = 375, textSize: SnapshotTextSize = .standard,
+    sourceLocation: SourceLocation = #_sourceLocation, _ body: ([NSObject]) -> T
+) -> T {
+    AutomationFlag.whileEnabled(sourceLocation: sourceLocation) {
+        let (window, controller) = hostedController(view, width: width, textSize: textSize)
+        defer { window?.isHidden = true }
+        controller.view.layoutIfNeeded()
+        var objects: [NSObject] = []
+        collect(from: controller.view, into: &objects, depth: 0)
+        return body(objects)
+    }
+}
+
+@MainActor
+private func collect(from object: NSObject, into nodes: inout [NSObject], depth: Int) {
+    guard depth < 40 else { return }
+    if object.isAccessibilityElement {
+        nodes.append(object)
         return
     }
     if let children = object.accessibilityElements {
