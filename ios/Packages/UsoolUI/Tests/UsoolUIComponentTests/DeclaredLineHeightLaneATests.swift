@@ -17,8 +17,10 @@ import UsoolDesign
 @Suite("Lane A declared line height")
 struct DeclaredLineHeightLaneATests {
     /// SwiftUI sets each line's height on the device pixel (1/3 pt at 3x), so a declared pitch lands within one pixel
-    /// of the table's value. The bound is that pixel, and it is still tighter than the font's own line is from the
-    /// table for `titleM`, which differs by 0.5 pt at the default size and 0.4 pt at AX3 (red run, 17 Dec 2026).
+    /// of the table's value. The bound is that pixel (0.34 pt). For `titleM` the font's own line differs from the
+    /// table by 0.17 pt at the default size, less than the bound, so there the bound alone cannot tell them apart (the
+    /// "nearer the table than the font" check below skips sizes closer than one pixel); it can at the sizes where the
+    /// two are further apart (0.4 pt at AX3, red run, 17 Dec 2026).
     private static let tolerance: CGFloat = 1 / SnapshotSettings.scale + 0.01
     private static let phone: CGFloat = 375
 

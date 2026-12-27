@@ -140,9 +140,9 @@ struct TourOverlayTests {
     }
 
     @Test func theOverlayHoldsNoCountOfItsOwn() {
-        let filled = Overlay.resolve("Seven stages and {lessonCount} lessons", lessonCount: 12)
-        #expect(filled == "Seven stages and 12 lessons")
-        #expect(Overlay.resolve("No placeholder, 99 Names", lessonCount: 12) == "No placeholder, 99 Names")
+        let filled = Overlay.resolve("The list has {lessonCount} rows", lessonCount: 12)
+        #expect(filled == "The list has 12 rows")
+        #expect(Overlay.resolve("No placeholder, 99 rows", lessonCount: 12) == "No placeholder, 99 rows")
         #expect(Overlay.resolve("{lessonCount} and {lessonCount}", lessonCount: 0) == "0 and 0")
     }
 

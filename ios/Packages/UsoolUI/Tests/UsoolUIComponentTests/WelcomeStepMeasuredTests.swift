@@ -22,9 +22,9 @@ extension WelcomeStepTests {
         ).width
     }
 
-    /// Every string the three steps show (the step 1 snapshot at AX5 lists one starting point, so the other two
-    /// are measured here): the widest word of each, in the style it is drawn in, against the room it has at AX5 on
-    /// 375 pt. A text in a card or a callout has the room less that container's insets.
+    /// Every string the three steps show: the widest word of each, in the style it is drawn in, against the room
+    /// it has at AX5 on 375 pt. The snapshots hold the screens as drawn; this reads the words themselves, so a word
+    /// that breaks fails by name. A text in a card or a callout has the room less that container's insets.
     @Test func noWordOfAnyTextTheStepsShowIsBrokenAtAX5On375() {
         let roles = [
             TextRole(
@@ -108,8 +108,7 @@ extension WelcomeStepTests {
     func stepOneWithAllThreeStartingPointsAtAX5IsUnderTheRenderersLimit(device: SnapshotDevice) {
         let limit = 8192 / SnapshotSettings.scale
         let height = fittedSize(
-            of: WelcomeStep.sample(step: 1, startOptionCount: 3, fieldStandIn: true)
-                .padding(.horizontal, UsoolSpace.scale[11]).padding(.vertical, UsoolSpace.scale[10]),
+            of: Self.padded(WelcomeStep.sample(step: 1, startOptionCount: 3, fieldStandIn: true)),
             width: device.width, textSize: .ax5
         ).height
         #expect(height < limit, "step 1 at \(device.width) pt is \(height) pt, limit \(limit)")

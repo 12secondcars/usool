@@ -36,9 +36,3 @@ func fittedSize<V: View>(
     window?.isHidden = true
     return size
 }
-
-/// Holds a value a hosted view reports back (preferences arrive on the main actor during layout).
-final class Reported<Value: Sendable>: @unchecked Sendable {
-    var value: Value
-    init(_ value: Value) { self.value = value }
-}

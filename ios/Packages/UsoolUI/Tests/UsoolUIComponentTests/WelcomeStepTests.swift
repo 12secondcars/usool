@@ -8,12 +8,19 @@ import UsoolDesign
 struct WelcomeStepTests {
     typealias Samples = OnboardingSamples
 
-    private func screen(_ step: Int, canContinue: Bool = true, startOptionCount: Int = 3) -> some View {
-        WelcomeStep.sample(
-            step: step, canContinue: canContinue, startOptionCount: startOptionCount, fieldStandIn: true
-        )
+    /// The screen's own padding, shared by the snapshot screens and by the measures of them.
+    static func padded(_ view: some View) -> some View {
+        view
             .padding(.horizontal, UsoolSpace.scale[11])
             .padding(.vertical, UsoolSpace.scale[10])
+    }
+
+    private func screen(_ step: Int, canContinue: Bool = true, startOptionCount: Int = 3) -> some View {
+        Self.padded(
+            WelcomeStep.sample(
+                step: step, canContinue: canContinue, startOptionCount: startOptionCount, fieldStandIn: true
+            )
+        )
     }
 
     // Snapshots
