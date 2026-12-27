@@ -6,6 +6,14 @@ struct QiblahStatsProbeKey: LayoutValueKey {
     static let defaultValue = false
 }
 
+/// How much a probe word may be wider than the room it is given before the layout stacks: one tolerance for the
+/// stats strip and the mini card's bearing, a hundredth of a point, which is rounding noise and not a word that breaks.
+enum QiblahProbeFit {
+    static let tolerance: CGFloat = 0.01
+
+    static func overflows(width: CGFloat, room: CGFloat) -> Bool { width > room + tolerance }
+}
+
 /// Equal-width columns, like the prototype's `grid-template-columns: repeat(3, minmax(0, 1fr))`: each cell gets the
 /// same share of the width and all are as tall as the tallest, and text wraps inside its cell as in the frame.
 ///
@@ -31,10 +39,16 @@ struct QiblahStatsLayout: Layout {
         max((width - spacing * CGFloat(count - 1)) / CGFloat(count), 0)
     }
 
+    /// Whether the strip stacks: when asked, or when some probe word plus the cell's inset is wider than the column.
+    static func stacks(probeWidths: [CGFloat], cellInset: CGFloat, column: CGFloat, alwaysStacked: Bool) -> Bool {
+        alwaysStacked || probeWidths.contains { QiblahProbeFit.overflows(width: $0 + 2 * cellInset, room: column) }
+    }
+
     private func isStacked(width: CGFloat, subviews: Subviews) -> Bool {
-        if alwaysStacked { return true }
-        let column = columnWidth(in: width, count: cells(subviews).count)
-        return probes(subviews).contains { $0.sizeThatFits(.unspecified).width + 2 * cellInset > column + 0.5 }
+        Self.stacks(
+            probeWidths: probes(subviews).map { $0.sizeThatFits(.unspecified).width }, cellInset: cellInset,
+            column: columnWidth(in: width, count: cells(subviews).count), alwaysStacked: alwaysStacked
+        )
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

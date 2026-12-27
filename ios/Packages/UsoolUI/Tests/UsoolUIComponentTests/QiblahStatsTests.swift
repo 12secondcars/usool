@@ -100,6 +100,22 @@ struct QiblahStatsTests {
         #expect(QiblahStats.isStacked(for: .accessibility5))
     }
 
+    @Test("G2-71 a probe word 0.3 pt over its column stacks the strip; one that fits, or is within 0.01 pt, does not")
+    func probeOverflowUsesTheSharedTolerance() {
+        let column: CGFloat = 100
+        func stacks(probe: CGFloat) -> Bool {
+            QiblahStatsLayout.stacks(probeWidths: [probe], cellInset: 0, column: column, alwaysStacked: false)
+        }
+        #expect(stacks(probe: column + 0.3))
+        #expect(!stacks(probe: column))
+        #expect(!stacks(probe: column + QiblahProbeFit.tolerance / 2))
+        // The mini card's layout uses the same tolerance.
+        #expect(QiblahMiniBearingLayout.stacks(
+            dialWidth: 0, spacing: 0, probeWidth: column + 0.3, available: column, alwaysStacked: false
+        ))
+        #expect(QiblahProbeFit.tolerance == 0.01)
+    }
+
     @Test("A11Y-3 each cell is one element that says what it is in words, with the direction spelled out")
     func labels() {
         let labels = stats().cellLabels(locale: locale)
