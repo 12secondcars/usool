@@ -40,6 +40,7 @@ public struct QiblahDial: View {
     private let now: () -> Date
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var throttle = QiblahAnnouncementThrottle()
     @State private var held: HeldAnnouncement?
 
@@ -77,6 +78,10 @@ public struct QiblahDial: View {
 
     /// The dial is 300 pt, smaller when the width offered is, and never larger.
     static func diameter(forWidth width: CGFloat) -> CGFloat { min(max(width, 0), QiblahDialGeometry.base) }
+
+    /// From the first accessibility size the readout does not fit between the letters at its full size, and it must not
+    /// be capped, so it is shown under the dial, across the width, and the middle of the dial is left empty.
+    static func readoutIsBelowDial(for size: DynamicTypeSize) -> Bool { size.isAccessibilitySize }
 
     var ringWidth: CGFloat {
         status == .aligned ? QiblahDialGeometry.alignedRingWidth : QiblahDialGeometry.ringWidth
@@ -182,6 +187,11 @@ public struct QiblahDial: View {
             }
             .padding(.top, UsoolSpace.scale[3])
             .padding(.bottom, UsoolSpace.scale[1])
+            if Self.readoutIsBelowDial(for: dynamicTypeSize) {
+                QiblahDialReadout(value: centerValue(locale: locale), caption: centerCaption)
+                    // The dial's own sentence already carries this; reading it twice helps nobody.
+                    .accessibilityHidden(true)
+            }
             pill
         }
         .frame(maxWidth: .infinity)
@@ -199,10 +209,9 @@ public struct QiblahDial: View {
                 Circle().strokeBorder(
                     status == .aligned ? UsoolColor.Brand.green : UsoolColor.Border.default, lineWidth: ringWidth
                 )
-                QiblahRose(bearingDegrees: bearingDegrees, scale: scale)
-                    .rotationEffect(.degrees(roseDegrees))
+                QiblahRose(bearingDegrees: bearingDegrees, scale: scale, rotationDegrees: roseDegrees)
                     .animation(Self.animation(reduceMotion: reduceMotion), value: roseDegrees)
-                centre(scale: scale)
+                if !Self.readoutIsBelowDial(for: dynamicTypeSize) { centre(scale: scale) }
             }
             .frame(width: diameter, height: diameter)
             .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
@@ -216,20 +225,8 @@ public struct QiblahDial: View {
     }
 
     private func centre(scale: CGFloat) -> some View {
-        VStack(spacing: UsoolSpace.scale[1]) {
-            UsoolText(
-                verbatim: centerValue(locale: locale), style: .display, color: UsoolColor.Text.primary,
-                alignment: .center
-            )
-            UsoolText(
-                verbatim: centerCaption, style: .captionS, weight: .semibold, color: UsoolColor.Text.muted,
-                alignment: .center
-            )
-        }
-        .frame(maxWidth: QiblahDialGeometry.centreTextWidth * scale)
-        // The dial is a fixed drawing; the instruction under it (and the VoiceOver sentence) carry the same
-        // information and do grow with the text size.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        QiblahDialReadout(value: centerValue(locale: locale), caption: centerCaption)
+            .frame(maxWidth: QiblahDialGeometry.centreTextWidth * scale)
     }
 
     private var pill: some View {
@@ -247,6 +244,23 @@ public struct QiblahDial: View {
         .animation(Self.animation(reduceMotion: reduceMotion), value: status)
         // The dial's own sentence already carries this text; reading it twice helps nobody.
         .accessibilityHidden(true)
+    }
+}
+
+/// The degree readout and its caption in the middle of the dial. Readout text scales fully with the text size: only
+/// what is drawn on the dial (the letters) stops growing.
+struct QiblahDialReadout: View {
+    let value: String
+    let caption: String
+
+    var body: some View {
+        VStack(spacing: UsoolSpace.scale[1]) {
+            UsoolText(verbatim: value, style: .display, color: UsoolColor.Text.primary, alignment: .center)
+            UsoolText(
+                verbatim: caption, style: .captionS, weight: .semibold, color: UsoolColor.Text.muted,
+                alignment: .center
+            )
+        }
     }
 }
 

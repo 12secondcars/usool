@@ -156,6 +156,9 @@ struct OpeningLoadingBar: View {
             .clipShape(Capsule())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: label))
+            // A status the person hears, not a control: without a trait the 3 pt bar is an element of no kind, and
+            // the audit takes it for a target that is too small to hit.
+            .accessibilityAddTraits(.isStaticText)
             .onAppear {
                 guard fixedPhase == nil, let animation = Self.animation(reduceMotion: reduceMotion) else { return }
                 withAnimation(animation) { phase = 1 }

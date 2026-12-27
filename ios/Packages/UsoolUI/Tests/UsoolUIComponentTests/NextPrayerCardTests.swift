@@ -122,12 +122,19 @@ struct NextPrayerCardTests {
 
     // MARK: Five stops
 
+    /// What VoiceOver can reach: the tick's own sentence is on the element that covers the tick and the words under
+    /// it (G2-75), and the tick inside it is hidden, so the sentence is read once.
+    private func spokenLabels(of view: some View) -> [String] {
+        ViewProbe(view).nonEmptyAttachments.filter { !$0.isHiddenByAncestor && $0.isHidden != true }
+            .compactMap(\.label)
+    }
+
     @Test("A11Y-3 five prayers are five VoiceOver stops, and nothing printed under a tick is spoken")
     func fiveStopsInTheColumns() {
         let ticks = card().tickViews
         let columns = PrayerTickList(ticks: ticks, prayers: Samples.nextCardPrayers(), isStacked: false).columns
         #expect(columns.count == 5)
-        let labels = columns.flatMap { ViewProbe($0).nonEmptyAttachments.compactMap(\.label) }
+        let labels = columns.flatMap { spokenLabels(of: $0) }
         #expect(labels == [
             Samples.prayerSpokenDone[0], Samples.prayerSpokenDone[1], Samples.prayerSpokenTodo[2],
             Samples.prayerSpokenNotStarted[3], Samples.prayerSpokenNotStarted[4],
@@ -143,7 +150,7 @@ struct NextPrayerCardTests {
     func fiveStopsInTheRows() {
         let rows = PrayerTickList(ticks: card().tickViews, prayers: Samples.nextCardPrayers(), isStacked: true).rows
         #expect(rows.count == 5)
-        #expect(rows.flatMap { ViewProbe($0).nonEmptyAttachments.compactMap(\.label) }.count == 5)
+        #expect(rows.flatMap { spokenLabels(of: $0) }.count == 5)
         for row in rows {
             let texts = ViewProbe(row).textLeaves
             #expect(texts.count == 2)

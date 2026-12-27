@@ -140,6 +140,9 @@ struct FastingRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: "\(label), \(spokenValue)"))
+            // Information to read, not a control: without a trait the row is an element of no kind, and the audit
+            // takes it for a target that is too small to hit.
+            .accessibilityAddTraits(.isStaticText)
     }
 }
 

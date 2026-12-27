@@ -65,6 +65,9 @@ public struct UnitBlocks: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: Self.summary(units: units, firstTwoAloud: firstTwoAloud, locale: locale)))
+        // A picture with a text alternative, not a control: without a trait it is an element of no kind, and the
+        // audit takes it for a target that is too small to hit.
+        .accessibilityAddTraits(.isImage)
     }
 }
 

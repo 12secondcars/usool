@@ -28,8 +28,8 @@ public struct PrayerTick: View {
     /// Space between the circle and the edge of the 44 pt hit area.
     static var hitInset: CGFloat { (hitSize - diameter) / 2 }
 
-    private let state: PrayerTickState
-    private let spokenText: String
+    let state: PrayerTickState
+    let spokenText: String
     private let onToggle: (Bool) -> Void
     private let onNotStartedTap: () -> Void
 

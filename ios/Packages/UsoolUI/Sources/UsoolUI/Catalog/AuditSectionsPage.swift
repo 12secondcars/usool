@@ -76,6 +76,9 @@ struct AuditSectionsPage<Content: View>: View {
                     // audits it. Numbered from 1, as the Next section button counts.
                     .accessibilityElement(children: .contain)
                     .accessibilityIdentifier("catalogSection.\(index + 1)")
+                    // Only the section on screen is in the tree: the audit scrolls to an off-screen element itself and
+                    // would judge sections that are not the one shown.
+                    .accessibilityHidden(Self.isHiddenFromAccessibility(index: index, current: section))
                     .id(index)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[index] = $0 }
                     .onAppear { sectionCount = subviews.count }
@@ -87,6 +90,8 @@ struct AuditSectionsPage<Content: View>: View {
             }
         }
     }
+
+    static func isHiddenFromAccessibility(index: Int, current: Int) -> Bool { index != current }
 
     /// The parts a section is shown in: one when it fits the viewport, else enough to cover it.
     private func partCount(of index: Int) -> Int {
