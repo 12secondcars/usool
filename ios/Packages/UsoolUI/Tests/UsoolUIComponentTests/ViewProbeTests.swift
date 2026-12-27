@@ -176,6 +176,17 @@ struct ViewProbeTests {
         #expect(ViewProbe.values(of: StrokeStyle.self, in: stroked).first?.lineCap == .butt)
     }
 
+    /// Positive control for every sort priority assertion: the probe finds a priority that is set, and none that is
+    /// not, and an attachment that sets only a priority is not empty.
+    @Test func findsASortPriority() {
+        let ranked = ViewProbe(Color.clear.accessibilitySortPriority(3))
+        #expect(ranked.attachments.compactMap(\.sortPriority) == [3])
+        #expect(ranked.nonEmptyAttachments.count == 1)
+        #expect(ViewProbe(Color.clear.accessibilityLabel("x")).attachments.compactMap(\.sortPriority).isEmpty)
+        #expect(ViewProbe(Color.clear.accessibilitySortPriority(-2)).attachments.compactMap(\.sortPriority) == [-2])
+        #expect(ViewProbe(Color.clear).nonEmptyAttachments.isEmpty)
+    }
+
     @Test func readsTextsLocalisedAndVerbatim() {
         let probe = ViewProbe(VStack { Text(verbatim: "Plain words"); Text("Key words") })
         #expect(probe.texts.contains("Plain words"))

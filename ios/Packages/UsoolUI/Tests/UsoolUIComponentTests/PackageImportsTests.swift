@@ -18,6 +18,7 @@ struct PackageImportsTests {
         "URLRequest", "Data(contentsOf:", "CLLocationManager", "UNUserNotificationCenter", "LAContext",
         "UIPasteboard", "identifierForVendor", "print(", "debugPrint(", "dump(", "NSLog(", "Logger(", "os_log",
         "String(contentsOf:", ".write(to:", "NSUserActivity", ".userActivity(",
+        "toFile:", "contentsOfFile:", "FileHandle",
     ]
 
     static func importedModules(in source: String) -> [String] { SwiftSourceScan.importedModules(in: source) }
@@ -100,6 +101,24 @@ struct PackageImportsTests {
         #expect(Self.deniedAPIsUsed(in: "let s = \"a.write(to: b)\"").contains(".write(to:"))
         #expect(Self.deniedAPIsUsed(in: "let x = output.write(1)").isEmpty)
         #expect(Self.deniedAPIsUsed(in: "let x = userActivityCount").isEmpty)
+    }
+
+    /// G2-67: the path-string and handle forms of file access are as much a way out as the URL forms above.
+    @Test func theDenyListNamesPathStringFileAccessAndFileHandles() {
+        let added = ["toFile:", "contentsOfFile:", "FileHandle"]
+        for api in added {
+            #expect(Self.deniedAPIs.contains(api), "\(api) is not denied")
+        }
+        #expect(Self.deniedAPIsUsed(in: "try text.write(toFile: path, atomically: true)").contains("toFile:"))
+        #expect(Self.deniedAPIsUsed(in: "let t = try String(contentsOfFile: path)").contains("contentsOfFile:"))
+        #expect(Self.deniedAPIsUsed(in: "let h = FileHandle(forReadingAtPath: path)").contains("FileHandle"))
+        #expect(Self.deniedAPIsUsed(in: "let h = try FileHandle.standardError").contains("FileHandle"))
+        // Near misses are not findings: a longer name, a comment, an unrelated call.
+        #expect(Self.deniedAPIsUsed(in: "let x = photoFile: 1").isEmpty)
+        #expect(Self.deniedAPIsUsed(in: "let t = discontentsOfFile: 1").isEmpty)
+        #expect(Self.deniedAPIsUsed(in: "let h = MyFileHandle()").isEmpty)
+        #expect(Self.deniedAPIsUsed(in: "let h = fileHandle").isEmpty)
+        #expect(Self.deniedAPIsUsed(in: "// FileHandle, toFile: and contentsOfFile:").isEmpty)
     }
 
     @Test func theDenyScanSeesEachForbiddenAPIAndIgnoresComments() {

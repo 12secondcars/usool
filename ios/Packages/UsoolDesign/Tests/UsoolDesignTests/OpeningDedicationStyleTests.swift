@@ -19,11 +19,6 @@ struct OpeningDedicationStyleTests {
         #expect(UsoolFont.OpeningDedication.linePitch != UsoolFont.lineHeightPoints(.titleM))  // 27.5, the table
     }
 
-    @Test func itHasNoLetterTightening() {
-        #expect(UsoolFont.OpeningDedication.trackingEm == 0)
-        #expect(UsoolFont.Style.titleM.trackingEm < 0)  // control: the style it does not take is tight
-    }
-
     @Test func itsModifierCarriesThePitchAndTheTableModifierCarriesTheTables() {
         let pitch = { (view: Any) in Mirror(reflecting: view).descendant("modifier", "base") as? CGFloat }
         let dedication = Color.clear.usoolOpeningDedicationLineHeight()

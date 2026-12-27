@@ -36,7 +36,10 @@ public struct OfflineBanner: View {
                 .frame(width: glyph, height: glyph)
                 .foregroundStyle(OfflineBannerMetrics.iconColor)
                 .accessibilityHidden(Self.iconIsDecorative)
-            UsoolText(verbatim: String(localized: message), style: .bodyS, color: OfflineBannerMetrics.textColor)
+            UsoolText(
+                verbatim: String(localized: message), style: .bodyS, color: OfflineBannerMetrics.textColor,
+                lineHeight: .declared
+            )
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(OfflineBannerMetrics.padding)

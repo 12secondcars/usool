@@ -10,6 +10,10 @@ import SwiftUI
 /// technology runs), so this reads the view's value. It is a reader of what the code applies, not a replacement
 /// for the VoiceOver pass (H-37). `ViewProbeTests` holds positive controls for every kind of finding it reports:
 /// a "not applied" assertion is only worth anything because the reader is proven to see the modifier when it is.
+///
+/// It replaces `ViewReflection`, lane B's earlier reader. Old name to new: `labels` to `label`, `hidesSelf` to
+/// `isHidden == true`, `hiddenFromVoiceOver` to `isHiddenFromVoiceOver`, `bits(of:)` to `rawBits`, and
+/// `disabledModifiers` to `disabledModifierCount`. `sortPriority` keeps its name.
 @MainActor
 struct ViewProbe {
     /// One accessibility attachment (`.accessibilityLabel`, `.accessibilityAddTraits`, `.accessibilityHidden`,
@@ -32,10 +36,13 @@ struct ViewProbe {
         var isHiddenByAncestor = false
         /// The bits SwiftUI stores for the traits this attachment sets (the ones that are on, not merely masked).
         var traitBits: UInt = 0
+        /// The `.accessibilitySortPriority` this sets (higher is read first), nil when it sets none.
+        var sortPriority: Double?
 
         /// True when this attachment sets nothing: no label, value, hint, trait, hiding or container behaviour.
         var isEmpty: Bool {
             label == nil && values.isEmpty && hints.isEmpty && traitBits == 0 && isHidden != true && behavior == nil
+                && sortPriority == nil
         }
 
         /// True when this attachment sets every trait in `traits` (any `AccessibilityTraits`, not only the few
@@ -339,11 +346,22 @@ extension ViewProbe {
         return attachment
     }
 
+    private static func doubles(under node: Any, depth: Int = 0) -> [Double] {
+        guard depth < 8 else { return [] }
+        if let value = node as? Double { return [value] }
+        return Mirror(reflecting: node).children.flatMap { doubles(under: $0.value, depth: depth + 1) }
+    }
+
     /// `.accessibilityValue` and `.accessibilityHint` live under SwiftUI's own storage types, found by name.
     static func collectValuesAndHints(_ node: Any, into attachment: inout Attachment, depth: Int = 0) {
         guard depth < 12 else { return }
         let name = String(describing: type(of: node))
         if name == "AccessibilityValueStorage" { attachment.values += labelTexts(in: node); return }
+        // `.accessibilitySortPriority` is a custom property whose entry holds an optional Double.
+        if name == "AccessibilityPropertiesEntry<Optional<Double>>" {
+            attachment.sortPriority = doubles(under: node).first
+            return
+        }
         if name.hasPrefix("AccessibilityPropertiesEntry<Array<Text>>") {
             attachment.hints += labelTexts(in: node)
             return
