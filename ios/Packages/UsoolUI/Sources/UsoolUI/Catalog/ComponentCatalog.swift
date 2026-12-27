@@ -80,6 +80,7 @@ public struct ComponentCatalog: View {
         case lessonRow = "LessonRow"
         case stageAccordion = "StageAccordion"
         case schoolFilter = "SchoolFilter"
+        case segmentedFilter = "SegmentedFilter"
         case settingsList = "SettingsList"
         case answerOption = "AnswerOption"
         case quizQuestion = "QuizQuestion"
@@ -218,6 +219,7 @@ private struct CatalogPageView: View {
         case .lessonRow: LessonRowCatalogPage()
         case .stageAccordion: StageAccordionCatalogPage()
         case .schoolFilter: SchoolFilterCatalogPage()
+        case .segmentedFilter: SegmentedFilterCatalogPage()
         case .settingsList: SettingsListCatalogPage()
         case .answerOption: AnswerOptionCatalogPage()
         case .quizQuestion: QuizQuestionCatalogPage()

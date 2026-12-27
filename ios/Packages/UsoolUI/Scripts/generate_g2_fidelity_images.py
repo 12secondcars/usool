@@ -17,8 +17,8 @@ This is the one fidelity renderer in the repository.
 
 usage (from the repo root):
     python3 ios/Packages/UsoolUI/Scripts/generate_g2_fidelity_images.py [Name ...]
-        Names: AnswerOption SchoolFilter QuizQuestion ResultCard LessonRow StageAccordion HeartStateCard
-        WelcomeStep TourOverlay TourStartList (none = all ten). The tour images show the whole frame (as
+        Names: AnswerOption SchoolFilter SegmentedFilter QuizQuestion ResultCard LessonRow StageAccordion
+        HeartStateCard WelcomeStep TourOverlay TourStartList (none = all eleven). The tour images show the whole frame (as
         `--whole` draws it) beside the app snapshots, with one caption line per remaining difference.
     python3 ios/Packages/UsoolUI/Scripts/generate_g2_fidelity_images.py --whole Frame.dc.html OUT.png
         [--state JSON] [--props JSON] [--scale N]
@@ -307,6 +307,29 @@ def school_filter():
                  snap("SchoolFilterTests", "schoolfilter_shafii_default"), APP_NOTE)
 
 
+SEGMENTED_FILTER_NOTES = [
+    "Track radius: the frame draws 14 pt; the app uses UsoolRadius.l (16 pt), the nearest token.",
+    "Segment radius: the frame draws 11 pt; the app uses UsoolRadius.m (12 pt), the nearest token, so the two curves "
+    "stay concentric (the 16 pt track less the 4 pt padding).",
+    "Everything else is the frame's value: track #ECEAE3 and 52 pt tall, 4 pt padding and gap (UsoolSpace.scale[2]), "
+    "44 pt segments, 13.5 pt text, white and green 700 bold when chosen, #4A4A4A semibold when not.",
+    "The app adds what a still frame cannot show: the 0.82 pressed fade, the focus ring, the selected trait with "
+    "\"n of m\" for VoiceOver, and the stacked layout at accessibility text sizes.",
+]
+
+
+def segmented_filter():
+    # Path.dc.html, the lesson filter with "Essentials first" chosen (state.filter 'ess'): the frame's own group.
+    select = KEEP + """
+      keep(root, root.querySelector('[role="group"]'), '0 20px'); return '';"""
+    region = frame_region("SegmentedFilter", "Path.dc.html", {"filter": "ess"}, select)
+    return build("SegmentedFilter", region,
+                 "Prototype (Path.dc.html at its own 390 pt width, run by the frame's own script; Essentials first "
+                 "chosen; bundled fonts)",
+                 snap("SegmentedFilterTests", "segmentedfilter_two_essentials_default"), APP_NOTE,
+                 notes=SEGMENTED_FILTER_NOTES)
+
+
 def lesson_row():
     # Stage 3 of Path.dc.html. Its rows: done, done + Essential, now + Essential, next + Essential, and a next row with no
     # tag further down. The frame has no "now" row without the tag, so two rows are the frame's own row with its
@@ -425,7 +448,8 @@ def tour_start_list():
         notes=START_LIST_NOTES)
 
 
-FUNCS = {"AnswerOption": answer_option, "SchoolFilter": school_filter, "QuizQuestion": quiz_question,
+FUNCS = {"AnswerOption": answer_option, "SchoolFilter": school_filter, "SegmentedFilter": segmented_filter,
+         "QuizQuestion": quiz_question,
          "ResultCard": result_card, "LessonRow": lesson_row, "StageAccordion": stage_accordion,
          "HeartStateCard": heart_state_card, "WelcomeStep": welcome_step, "TourOverlay": tour_overlay,
          "TourStartList": tour_start_list}
