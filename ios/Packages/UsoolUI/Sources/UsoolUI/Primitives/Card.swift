@@ -45,21 +45,50 @@ public enum CardVariant: CaseIterable, Sendable {
     var padding: CGFloat { self == .feature ? UsoolSpace.scale[9] : UsoolSpace.scale[8] }
 }
 
+/// How wide a card's left and right padding is. A card holding running text can give its words 8 pt back at
+/// accessibility text sizes, where one word ("recommended.") can be wider than the text area of a 375 pt phone
+/// (ADR 025 addendum, 16 Dec 2026; H-39 aj). Nothing changes at the other sizes.
+public enum CardSides: Sendable {
+    /// The variant's own padding at every text size: 16 for list cards, 18 for feature cards (03 §4.1).
+    case standard
+    /// 8 pt (`scale[4]`) at accessibility text sizes, the variant's own padding at the others.
+    case narrowAtAccessibilitySizes
+
+    /// The padding at the left and right edges.
+    public func padding(for variant: CardVariant, isAccessibilitySize: Bool) -> CGFloat {
+        switch self {
+        case .standard: variant.padding
+        case .narrowAtAccessibilitySizes: isAccessibilitySize ? UsoolSpace.scale[4] : variant.padding
+        }
+    }
+}
+
 /// A surface for one idea. Content comes in as a view builder; the card supplies the fill, border, radius
 /// (continuous corners) and padding.
 public struct Card<Content: View>: View {
     private let variant: CardVariant
+    private let sides: CardSides
     private let content: Content
 
-    public init(_ variant: CardVariant = .standard, @ViewBuilder content: () -> Content) {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// - Parameter sides: `.narrowAtAccessibilitySizes` for a card that holds running text, so its words keep their
+    ///   width at accessibility sizes. The card reads the text size itself.
+    public init(
+        _ variant: CardVariant = .standard, sides: CardSides = .standard, @ViewBuilder content: () -> Content
+    ) {
         self.variant = variant
+        self.sides = sides
         self.content = content()
     }
 
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: variant.cornerRadius, style: .continuous)
         VStack(alignment: .leading, spacing: UsoolSpace.scale[6]) { content }
-            .padding(variant.padding)
+            .padding(.vertical, variant.padding)
+            .padding(
+                .horizontal, sides.padding(for: variant, isAccessibilitySize: dynamicTypeSize.isAccessibilitySize)
+            )
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(shape.fill(variant.fill))
             .overlay {
@@ -113,6 +142,19 @@ public struct Card<Content: View>: View {
     }
     .padding(20)
     .background(UsoolColor.Surface.canvas)
+}
+
+#Preview("Narrow sides, AX5") {
+    Card(sides: .narrowAtAccessibilitySizes) {
+        UsoolText(verbatim: "A card of running text", style: .headline)
+        UsoolText(
+            verbatim: "Its words keep their width at the largest text size.", style: .bodyS,
+            color: UsoolColor.Text.secondary
+        )
+    }
+    .padding(UsoolSpace.scale[11])
+    .background(UsoolColor.Surface.canvas)
+    .dynamicTypeSize(.accessibility5)
 }
 
 #Preview("Standard, AX3") {

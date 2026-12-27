@@ -18,7 +18,7 @@
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld percent" } } }
     },
-    "Blessings counted: %lld of %lld" : {
+    "DhikrCounter.value" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld" } } }
     },
@@ -37,10 +37,6 @@
     "Heart" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Heart" } } }
-    },
-    "Lesson %lld of %lld" : {
-      "extractionState" : "manual",
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Lesson %lld of %lld" } } }
     },
     "Maliki" : {
       "extractionState" : "manual",
@@ -218,6 +214,62 @@
     "nearYou.row.spoken" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@, %2$@, %3$@" } } }
+    },
+    "LessonRow.state.done" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Completed" } } }
+    },
+    "LessonRow.state.current" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Current lesson" } } }
+    },
+    "LessonRow.state.notStarted" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Not started" } } }
+    },
+    "LessonRow.position" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Lesson %1$lld of %2$lld" } } }
+    },
+    "ResultCard.score" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld" } } }
+    },
+    "StageAccordion.done" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld done" } } }
+    },
+    "StageAccordion.stage" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Stage %lld" } } }
+    },
+    "StageAccordion.badge.complete" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Complete" } } }
+    },
+    "StageAccordion.badge.partial" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "In progress" } } }
+    },
+    "StageAccordion.badge.none" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Not started" } } }
+    },
+    "StageAccordion.expanded" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Expanded" } } }
+    },
+    "StageAccordion.collapsed" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Collapsed" } } }
+    },
+    "AnswerOption.correct" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Correct" } } }
+    },
+    "AnswerOption.notQuite" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Not quite" } } }
     }
   },
   "version" : "1.0"

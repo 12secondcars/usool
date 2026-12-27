@@ -151,6 +151,8 @@ Rules:
 | `card.pad` | 16 (lists), 18 (feature cards) | Card inner padding |
 | `option.pad` | 12 × 16 | Option buttons, quiz answers |
 
+Note on `card.pad`: at accessibility text sizes a card may opt into 8 pt sides (`scale[4]`) when its running text would otherwise break mid-word; the option belongs to `Card` (ADR 025 addendum).
+
 ### 4.2 Layout
 
 - Design width 390 pt (the prototype's frames). Must also work at 375 pt (iPhone SE) and up to 440 pt (largest current iPhones). Content is a single column, portrait only.

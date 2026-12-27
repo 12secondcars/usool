@@ -125,10 +125,12 @@ struct DimensionCardTests {
         #expect(breaksAWord(.xxxLarge, width: 402))
     }
 
-    // The layout the catalog page uses: three across while every word fits, stacked as soon as one would break.
+    // The layout `DimensionCardRow` ships: three across while every word fits, stacked as soon as one would break.
     private func catalogRow(_ size: DynamicTypeSize) -> some View {
-        DimensionCardRowSample { item in
-            DimensionCardFace(name: item.name, subLabel: item.sub, progress: item.progress, isPressed: false)
+        DimensionCardRow {
+            face(0)
+            face(1)
+            face(2)
         }
         .padding(22)
         .environment(\.dynamicTypeSize, size)
@@ -157,6 +159,18 @@ struct DimensionCardTests {
         #expect(abs(defaultRow - fittedSize(of: threeAcross(.large), width: 4000).height) < 0.5)
         let large = fittedSize(of: catalogRow(.xxxLarge), width: 375).height
         #expect(large > fittedSize(of: threeAcross(.xxxLarge), width: 4000).height)
+    }
+
+    // What G3 composes: the real cards, not their faces, so the row is proven to take caller content.
+    @Test func theRowTakesTheRealCardsAndKeepsEachOneAFullButton() {
+        let row = DimensionCardRow {
+            card(0)
+            card(1)
+            card(2)
+        }
+        let height = fittedSize(of: row.padding(22), width: 375).height
+        let faces = fittedSize(of: catalogRow(.large), width: 375).height
+        #expect(abs(height - faces) < 0.5, "cards \(height), faces \(faces)")
     }
 
     @Test func theCatalogRowAtXXXLargeOnTheNarrowestPhone() {
