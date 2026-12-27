@@ -17,8 +17,9 @@ import SwiftUI
 ///
 /// It evaluates `body` off the view graph, so SwiftUI logs "Accessing Environment<...>'s value outside of being
 /// installed on a View" for every `@Environment` or `@ScaledMetric` a probed view reads in its `body` (for example
-/// `ArabicText`'s `@ScaledMetric` line spacing). That is expected here: the probe reads modifiers, not environment
-/// values, and the log line comes from the probe, not from the component.
+/// `ArabicText`'s `@ScaledMetric` line spacing). That is expected for every view the kit probes, not only
+/// `ArabicText`: the probe reads modifiers, not environment values, and the log line comes from the probe, not from
+/// the component.
 @MainActor
 struct ViewProbe {
     /// One accessibility attachment (`.accessibilityLabel`, `.accessibilityAddTraits`, `.accessibilityHidden`,
