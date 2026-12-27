@@ -310,9 +310,9 @@ def school_filter():
 SEGMENTED_FILTER_NOTES = [
     "Track radius: the frame draws 14 pt; the app uses UsoolRadius.l (16 pt), the nearest token.",
     "Segment radius: the frame draws 11 pt; the app uses UsoolRadius.m (12 pt), the nearest token, so the two curves "
-    "stay concentric (16 less the 4 pt padding).",
-    "Everything else is the frame's value: track #ECEAE3, 4 pt padding and gap, 44 pt segments, 13.5 pt text, white and "
-    "green 700 bold when chosen, #4A4A4A semibold when not.",
+    "stay concentric (the 16 pt track less the 4 pt padding).",
+    "Everything else is the frame's value: track #ECEAE3 and 52 pt tall, 4 pt padding and gap (UsoolSpace.scale[2]), "
+    "44 pt segments, 13.5 pt text, white and green 700 bold when chosen, #4A4A4A semibold when not.",
     "The app adds what a still frame cannot show: the 0.82 pressed fade, the focus ring, the selected trait with "
     "\"n of m\" for VoiceOver, and the stacked layout at accessibility text sizes.",
 ]
