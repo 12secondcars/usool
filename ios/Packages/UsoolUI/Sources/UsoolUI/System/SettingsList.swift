@@ -42,11 +42,9 @@ public struct SettingsRow: Identifiable {
         }
     }
 
-    /// The switch's binding: reads the caller's value and reports a change; it keeps nothing. `Binding`'s setter is
-    /// `@Sendable`, so `onChange` is main-actor isolated (which makes it `Sendable`); SwiftUI sets a `Toggle` on the
-    /// main actor, which `assumeIsolated` checks.
-    static func toggleBinding(isOn: Bool, onChange: @escaping @MainActor (Bool) -> Void) -> Binding<Bool> {
-        Binding(get: { isOn }, set: { newValue in MainActor.assumeIsolated { onChange(newValue) } })
+    /// The switch's binding: reads the caller's value and reports a change; it keeps nothing.
+    @MainActor static func toggleBinding(isOn: Bool, onChange: @escaping @MainActor (Bool) -> Void) -> Binding<Bool> {
+        Binding(get: { isOn }, set: { onChange($0) })
     }
 }
 
