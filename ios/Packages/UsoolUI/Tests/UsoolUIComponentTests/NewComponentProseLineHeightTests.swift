@@ -78,6 +78,10 @@ struct NewComponentProseLineHeightTests {
         #expect(abs(titled - natural) <= Self.tolerance, "MentorCard title pitch \(titled) pt, natural \(natural)")
     }
 
+    @Test func theOfflineBannerMessageIsAtTheTablesPitch() {
+        check(.bodyS, Self.pitch { OfflineBanner(message: Samples.resource($0)) }, "OfflineBanner message")
+    }
+
     private func report(message: String, note: String) -> some View {
         ReportIssueLayout(
             lessonTitle: "L",
