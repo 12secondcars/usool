@@ -13,9 +13,10 @@ import UsoolDesign
 /// stack one under the other, each the width of the row and at least 44 pt tall.
 ///
 /// Where the frame's numbers have no token the nearest one is used: the track's radius 14 is `UsoolRadius.l` (16) and
-/// the segment's radius 11 is `UsoolRadius.m` (12). The two curves stay concentric: 16 less the 4 pt padding is 12.
-/// Everything else is exact: track `UsoolColor.track`, 4 pt padding and gap, 44 pt segments,
-/// 13.5 pt text (`bodyXS`), white `Surface.card`, green `Green.s700`, grey `Text.secondary`.
+/// the segment's radius 11 is `UsoolRadius.m` (12). The two curves stay concentric: the 16 pt track less the 4 pt
+/// padding is the 12 pt segment. Everything else is exact: track `UsoolColor.track`, 4 pt padding and gap
+/// (`UsoolSpace.scale[2]`), 44 pt segments (a 52 pt track), 13.5 pt text (`bodyXS`), white `Surface.card`, green
+/// `Green.s700`, grey `Text.secondary`. The segment's own padding (8 pt each way, `scale[4]`) has no frame value.
 public struct SegmentedFilter<ID: Hashable>: View {
     /// One segment.
     public struct Option: Identifiable {
@@ -66,7 +67,7 @@ public struct SegmentedFilter<ID: Hashable>: View {
     }
 
     private var layout: AnyLayout {
-        let gap = UsoolSpace.scale[4]
+        let gap = UsoolSpace.scale[2]
         return Self.stacks(for: typeSize)
             ? AnyLayout(VStackLayout(spacing: gap))
             : AnyLayout(HStackLayout(spacing: gap))
@@ -88,7 +89,7 @@ public struct SegmentedFilter<ID: Hashable>: View {
                 .accessibilityAddTraits(ChoiceControl.traits(isSelected: isSelected))
             }
         }
-        .padding(UsoolSpace.scale[4])
+        .padding(UsoolSpace.scale[2])
         .background(
             RoundedRectangle(cornerRadius: UsoolRadius.l, style: .continuous).fill(UsoolColor.track)
         )
@@ -98,7 +99,7 @@ public struct SegmentedFilter<ID: Hashable>: View {
 }
 
 /// The label: selected is green 700 and bold, unselected is the secondary grey and semibold, disabled is muted.
-private struct SegmentLabel: View {
+struct SegmentLabel: View {
     let label: String
     let isSelected: Bool
     @Environment(\.isEnabled) private var isEnabled

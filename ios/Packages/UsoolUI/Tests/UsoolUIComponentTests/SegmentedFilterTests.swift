@@ -38,6 +38,10 @@ struct SegmentedFilterTests {
         )
     }
 
+    /// The frame's own numbers (Path.dc.html:30-38), literal so that a token expression cannot agree with itself.
+    static let frameTrackHeight: CGFloat = 52
+    static let frameTrackPadding: CGFloat = 4
+
     /// The screen's 20 pt margins around the control, as the Path draws it.
     private func page(_ filter: some View) -> some View { filter.padding(.horizontal, UsoolSpace.scale[10]) }
 
@@ -100,20 +104,24 @@ struct SegmentedFilterTests {
 
     // Behaviour
 
-    @Test func choosingASegmentReportsItsOption() {
-        var chosen: [Pick] = []
-        let live = filter(.all, of: Self.three, onSelect: { chosen.append($0) })
-        for pick in Self.three { live.select(pick) }
-        #expect(chosen == [.all, .essentials, .third])
-    }
-
-    @Test func theSelectionIsAnInputAndTheFilterKeepsNone() {
-        var chosen: [Pick] = []
-        let live = filter(.all, onSelect: { chosen.append($0) })
-        live.select(.essentials)
-        // Choosing does not move the selection: only the caller does, by passing a new one in.
-        #expect(live.selection == .all)
-        #expect(chosen == [.essentials])
+    @Test func tappingEachSegmentReportsThatSegmentsOption() {
+        // Activated through the hosted accessibility elements, as VoiceOver's double tap does, so the button's own
+        // action is what runs. The selection stays `.all` throughout: a tap reports its own segment, not the chosen one.
+        let chosen = Reported<[Pick]>([])
+        AutomationFlag.whileEnabled {
+            let (window, controller) = hostedController(
+                filter(.all, of: Self.three, onSelect: { chosen.value.append($0) }), width: 375
+            )
+            defer { window?.isHidden = true }
+            controller.view.layoutIfNeeded()
+            for pick in Self.three {
+                let accepted = activateAccessibilityElement(labelled: Self.labels[pick] ?? "", in: controller.view)
+                #expect(accepted, "\(pick) was not found or did not accept the activation")
+            }
+            // Control: a segment that is not there is reported, not silently accepted.
+            #expect(!activateAccessibilityElement(labelled: "no such segment", in: controller.view))
+        }
+        #expect(chosen.value == [.all, .essentials, .third])
     }
 
     // Accessibility, read from the elements the hosted view attaches.
@@ -147,8 +155,15 @@ struct SegmentedFilterTests {
         let probe = ViewProbe(filter(.all))
         #expect(probe.attachments.contains { $0.label == SegmentedFilterSample.groupLabel })
         #expect(probe.attachments.contains { $0.behavior != nil })
-        // Positive control: another label is not there.
-        #expect(!probe.attachments.contains { $0.label == "Not the group" })
+        // Positive control: the same filter given another group label shows that label to the probe, and not this one.
+        let other = ViewProbe(
+            Filter(
+                options: Self.options(Self.two), selection: .all, accessibilityLabel: "A different group",
+                onSelect: { _ in }
+            )
+        )
+        #expect(other.attachments.contains { $0.label == "A different group" })
+        #expect(!other.attachments.contains { $0.label == SegmentedFilterSample.groupLabel })
         // The segments are separate elements under it, and none of them carries the group's label.
         let nodes = segments(filter(.all))
         #expect(nodes.count == 2)
@@ -191,7 +206,8 @@ struct SegmentedFilterTests {
         #expect(nodes.map(\.frame.minX) == nodes.map(\.frame.minX).sorted())
         #expect(nodes.allSatisfy { abs($0.frame.height - 44) < 0.5 })
         let track = fittedSize(of: filter(.all), width: 402).height
-        #expect(abs(track - (44 + 2 * UsoolSpace.scale[4])) < 0.5, "\(track)")
+        // The frame (Path.dc.html:30-38) draws the track 52 pt tall: 44 pt segments inside 4 pt of padding.
+        #expect(abs(track - Self.frameTrackHeight) < 0.5, "\(track)")
     }
 
     @Test func atAccessibilitySizesTheSegmentsStackOneUnderTheOtherAtFullWidth() {
@@ -203,7 +219,7 @@ struct SegmentedFilterTests {
             #expect(nodes.map(\.frame.minY) == nodes.map(\.frame.minY).sorted())
             #expect(Set(nodes.map(\.frame.minY)).count == 3)
             // Each is as wide as the row (375 less two 20 pt margins less the track's own padding).
-            #expect(abs(nodes[0].frame.width - (375 - 2 * UsoolSpace.scale[10] - 2 * UsoolSpace.scale[4])) < 0.5)
+            #expect(abs(nodes[0].frame.width - (375 - 2 * UsoolSpace.scale[10] - 2 * Self.frameTrackPadding)) < 0.5)
         }
     }
 
@@ -259,14 +275,14 @@ extension SegmentedFilterTests {
     /// Segment `index` of `count`, as the picture holds it: the track fills the picture's width, 4 pt of padding around
     /// and between the segments, and each segment is 44 pt tall.
     private func segmentRect(_ index: Int, of count: Int, in pixels: PixelProbe) -> CGRect {
-        let pad = UsoolSpace.scale[4]
+        let pad = Self.frameTrackPadding
         let width = (pixels.pointSize.width - 2 * pad - CGFloat(count - 1) * pad) / CGFloat(count)
         return CGRect(x: pad + CGFloat(index) * (width + pad), y: pad, width: width, height: 44)
     }
 
     private func drawn(_ pick: Pick, segment index: Int) throws -> Drawn {
         let pixels = try #require(PixelProbe(filter(pick)))
-        #expect(abs(pixels.pointSize.height - (44 + 2 * UsoolSpace.scale[4])) < 0.5, "\(pixels.pointSize)")
+        #expect(abs(pixels.pointSize.height - Self.frameTrackHeight) < 0.5, "\(pixels.pointSize)")
         let rect = segmentRect(index, of: 2, in: pixels).insetBy(dx: 2, dy: 2)
         let white = PixelProbe.RGB(UsoolColor.Surface.card)
         let green = PixelProbe.RGB(UsoolColor.Green.s700)
@@ -297,12 +313,12 @@ extension SegmentedFilterTests {
         }
     }
 
-    @Test func theSelectedSegmentAlsoDiffersInWeightNotOnlyInColour() throws {
-        // The bold label is wider than the semibold one: the same words, drawn selected and unselected.
+    @Test func theSelectedSegmentAlsoDiffersInWeightNotOnlyInColour() {
+        // The drawn label: bold when chosen is wider than semibold when not, for the same words.
         let words = SegmentedFilterSample.essentialsFirst
-        let selected = WordFit.width(of: words, style: .bodyXS, weight: .bold, textSize: .standard)
-        let unselected = WordFit.width(of: words, style: .bodyXS, weight: .semibold, textSize: .standard)
-        #expect(selected > unselected)
+        let selected = fittedSize(of: SegmentLabel(label: words, isSelected: true).fixedSize()).width
+        let unselected = fittedSize(of: SegmentLabel(label: words, isSelected: false).fixedSize()).width
+        #expect(selected > unselected, "\(selected) vs \(unselected)")
     }
 
     // The words: the frame's own, byte for byte.
@@ -336,8 +352,4 @@ extension SegmentedFilterTests {
         let catalog = try CatalogReader.strings(at: CatalogReader.usoolUI)
         #expect(CatalogReader.contains("%lld of %lld", in: catalog))
     }
-}
-
-private extension Array {
-    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
