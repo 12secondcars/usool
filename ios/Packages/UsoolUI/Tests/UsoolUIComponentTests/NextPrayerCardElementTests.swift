@@ -48,4 +48,82 @@ struct NextPrayerCardElementTests {
             #expect(node.traits.contains(.button))
         }
     }
+
+    // MARK: Activation (H1, H2)
+
+    /// What the card reported, in order.
+    private final class Calls {
+        var toggles: [String] = []
+        var notStarted: [String] = []
+    }
+
+    private func recordingCard(_ calls: Calls) -> NextPrayerCard {
+        NextPrayerCard(
+            kicker: "Next prayer", name: Samples.prayerNames[2], time: Samples.prayerTimes[2],
+            arabicName: Samples.prayerArabic[2], description: Samples.nextPrayerDescription,
+            prayers: Samples.nextCardPrayers(), ctaTitle: "Open the prayer walkthrough",
+            onToggle: { id, value in calls.toggles.append("\(id):\(value)") },
+            onNotStartedTap: { calls.notStarted.append($0) }, onOpenWalkthrough: {}
+        )
+    }
+
+    private func activate(_ size: SnapshotTextSize) throws {
+        for prayer in Samples.nextCardPrayers() {
+            let calls = Calls()
+            let activated = withAccessibilityElements(of: recordingCard(calls).padding(20), textSize: size) {
+                objects -> Bool? in
+                objects.first { $0.accessibilityLabel == prayer.spokenText }?.accessibilityActivate()
+            }
+            #expect(activated == true, "\(prayer.name) did not take the activation")
+            switch prayer.state {
+            case .todo:
+                #expect(calls.toggles == ["\(prayer.id):true"] && calls.notStarted.isEmpty, "\(prayer.name)")
+            case .done:
+                #expect(calls.toggles == ["\(prayer.id):false"] && calls.notStarted.isEmpty, "\(prayer.name)")
+            case .notStarted:
+                #expect(calls.toggles.isEmpty && calls.notStarted == [prayer.id], "\(prayer.name)")
+            }
+        }
+    }
+
+    @Test func activatingAnElementDoesWhatATapOnItsTickDoes() throws { try activate(.standard) }
+
+    @Test func activatingAnElementDoesWhatATapOnItsTickDoesAtAX3() throws { try activate(.ax3) }
+
+    /// A finger, Switch Control's point mode and Voice Control all go to the element's activation point, and only the
+    /// 44 pt tick takes a touch. So the point must be inside the tick: in the columns centred over the frame and at
+    /// the top; in the rows at the leading edge and centred vertically.
+    private func activationPointsAreInsideTheTick(_ size: SnapshotTextSize, stacked: Bool) throws {
+        let half = PrayerTick.hitSize / 2
+        let found = withAccessibilityElements(of: card.padding(20), textSize: size) { objects in
+            Samples.nextCardPrayers().map { prayer -> (String, CGRect, CGPoint)? in
+                guard let object = objects.first(where: { $0.accessibilityLabel == prayer.spokenText }) else {
+                    return nil
+                }
+                let frame = object.accessibilityPath?.bounds ?? object.accessibilityFrame
+                return (prayer.name, frame, object.accessibilityActivationPoint)
+            }
+        }
+        #expect(found.count == 5)
+        for entry in found {
+            let (name, frame, point) = try #require(entry, "an element is missing")
+            let tick =
+                stacked
+                ? CGRect(x: frame.minX, y: frame.midY - half, width: PrayerTick.hitSize, height: PrayerTick.hitSize)
+                : CGRect(x: frame.midX - half, y: frame.minY, width: PrayerTick.hitSize, height: PrayerTick.hitSize)
+            #expect(tick.contains(point), "\(name): point \(point) is outside the tick \(tick) of \(frame)")
+        }
+    }
+
+    @Test func theActivationPointIsInsideTheTickInColumns() throws {
+        try activationPointsAreInsideTheTick(.standard, stacked: false)
+    }
+
+    @Test func theActivationPointIsInsideTheTickInColumnsAtXXXLarge() throws {
+        try activationPointsAreInsideTheTick(.xxxLarge, stacked: false)
+    }
+
+    @Test func theActivationPointIsInsideTheTickInRows() throws {
+        try activationPointsAreInsideTheTick(.ax3, stacked: true)
+    }
 }
