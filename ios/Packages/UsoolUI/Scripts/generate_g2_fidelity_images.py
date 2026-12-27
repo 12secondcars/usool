@@ -13,11 +13,13 @@ A binding the runtime cannot resolve, or a template construct it does not suppor
 name; it never draws an empty string in its place. The helmet's Google Fonts link is dropped: the fonts are the
 repo's bundled Plus Jakarta Sans and Amiri, loaded by @font-face.
 
-This is the one fidelity renderer in the repository (`render_frame.py` on the G2-52 branch is not merged).
+This is the one fidelity renderer in the repository.
 
 usage (from the repo root):
     python3 ios/Packages/UsoolUI/Scripts/generate_g2_fidelity_images.py [Name ...]
-        Names: AnswerOption SchoolFilter QuizQuestion ResultCard LessonRow StageAccordion (none = all six)
+        Names: AnswerOption SchoolFilter QuizQuestion ResultCard LessonRow StageAccordion WelcomeStep TourOverlay
+        TourStartList (none = all nine). The tour images show the whole frame (as `--whole` draws it) beside the
+        app snapshots, with one caption line per remaining difference.
     python3 ios/Packages/UsoolUI/Scripts/generate_g2_fidelity_images.py --whole Frame.dc.html OUT.png
         [--state JSON] [--props JSON] [--scale N]
         The whole frame at its own $preview size, nothing trimmed (the frame's name is relative to prototype/).
@@ -207,17 +209,29 @@ def screenshot(path, png, scale):
     return png
 
 
-def build(name, region, frame_label, snap_path, app_label):
-    """The frame half and the app half side by side. The image is as large as the page, as the page measures itself."""
+def build(name, region, frame_label, snap_path, app_label, more=(), notes=(), heading=None):
+    """The frame half and the app half(s) side by side. The image is as large as the page, as the page measures itself.
+    `more` is further (snapshot path, label) pairs beside the first; `notes` are the differences, one line each, under
+    the pictures; `heading` is a line above them (the width of each half belongs in its label)."""
     frame_html, _, left_w, styles = region
-    sw, sh = png_points(snap_path)
+    apps = [(snap_path, app_label), *more]
+    halves = ""
+    for path_, label in apps:
+        sw, sh = png_points(path_)
+        halves += (f"<div><p class='lab'>{e(label)}</p>"
+                   f"<img src='file://{path_}' width='{sw}' height='{sh}' style='display:block'></div>")
+    head = f"<p class='head'>{e(heading)}</p>" if heading else ""
+    list_ = "<ul class='notes'>" + "".join(f"<li>{e(n)}</li>" for n in notes) + "</ul>" if notes else ""
     page = ("<!doctype html><meta charset='utf-8'><style>" + FONT_CSS + styles
             + "html,body{margin:0;background:#fff}"
             ".lab{font:600 12px 'Plus Jakarta Sans',sans-serif;margin:0 0 8px 0;color:#000}"
-            ".row{display:flex;gap:28px;align-items:flex-start;padding:16px;background:#fff;width:max-content}</style>"
-            f"<div class='row'><div style='width:{left_w}px'><p class='lab'>{e(frame_label)}</p><div id='frame' style='width:{left_w}px'>{frame_html}</div></div>"
-            f"<div><p class='lab'>{e(app_label)}</p><img src='file://{snap_path}' width='{sw}' height='{sh}' style='display:block'></div></div>"
-            "<script>const row = document.querySelector('.row'); document.fonts.ready.then(() => { const box = row.getBoundingClientRect(); document.title = Math.ceil(box.width) + 'x' + Math.ceil(box.height); });</script>")
+            ".head{font:700 14px 'Plus Jakarta Sans',sans-serif;margin:0 0 10px 0;color:#000}"
+            ".notes{font:500 12px/1.5 'Plus Jakarta Sans',sans-serif;margin:16px 0 0 0;padding:0 0 0 18px;color:#000;max-width:1500px}"
+            ".row{display:flex;gap:28px;align-items:flex-start}"
+            ".page{padding:16px;background:#fff;width:max-content}</style>"
+            f"<div class='page'>{head}<div class='row'><div style='width:{left_w}px'><p class='lab'>{e(frame_label)}</p>"
+            f"<div id='frame' style='width:{left_w}px'>{frame_html}</div></div>{halves}</div>{list_}</div>"
+            "<script>const page = document.querySelector('.page'); document.fonts.ready.then(() => { const box = page.getBoundingClientRect(); document.title = Math.ceil(box.width) + 'x' + Math.ceil(box.height); });</script>")
     path = WORK / f"{name}.html"
     path.write_text(page, encoding="utf-8")
     return screenshot(path, OUT / f"{name}.png", SCALE)
@@ -325,8 +339,85 @@ def stage_accordion():
                  snap("StageAccordionTests", "stageaccordion_partial_default"), f"App (default snapshot, 402 pt; 4 of {total} rows)")
 
 
+
+# The tour images (G2-16, G2-52, G2-60, G2-64): the frame is shown WHOLE (what `--whole` draws: no select, nothing
+# trimmed, at its own $preview width) beside the app's default snapshots, and every difference is a line under them.
+
+
+# One line per difference left after the match, as the docs/11 rows list them. Words come from the frame and the
+# generated samples; nothing here is lesson text.
+WELCOME_NOTES = [
+    "Not in the shell: the frame's wordmark row (logo and Usool) and the Bismillah block with its gloss. The Welcome "
+    "screen draws them (owner G3-03).",
+    "The frame is one scrolling page with every question; the app shows one step per screen with a Back button under "
+    "Continue (PRD 9 #2), so steps 2 and 3 are the frame's lower sections. The frame's last button is step 3's "
+    "Continue; Continue and Back words on steps 1 and 2 are samples (no approved key).",
+    "Intention callout (step 3): the frame draws a green callout with a sun icon and a bold lead sentence; the app "
+    "snapshot's callout is the screen's content stand-in, plain text without the icon (owner G3-03).",
+    "\"What's this?\" (step 2): the frame sets it to the right of the school question; the app snapshot stacks it "
+    "under the question, as the screen composes it (owner G3-03).",
+    "Back keeps UsoolButton's secondary look (green 14/700 on white, 44 pt; the frame has no Back): H-39 (ai), open. "
+    "Title and paragraph gaps are scale 5 and 10 (frame 10 and 22).",
+    "Widths: frame half 390 pt, each app half 402 pt, both drawn at 2x.",
+]
+OVERLAY_NOTES = [
+    "Back and Next position: the frame pins them to the bottom of the screen, above the tab bar; the app puts them "
+    "under the tips, and the whole stop grows downward and scrolls.",
+    "Header: the frame's logo and Usool wordmark before \"Quick tour\" are not drawn (owner G3-04, the tour screen); "
+    "header, Skip, Back and Next words are samples (no approved key).",
+    "\"52\" against 49: the frame's text says 52 lessons, the app shows the real count from the content pack "
+    "(PRD 9 #5).",
+    "Buttons: Back and Next keep UsoolButton's variants (Back green 14/700 outlined, 44 pt, as wide as its words; "
+    "Next 16/700, 56 pt) where the frame has black 15/700 Back at 104 pt and 52 pt Next: H-39 (ai), open.",
+    "The frame's tab preview card (a Path sample) is a slot the caller fills; it is empty in this snapshot. Title 24 "
+    "is titleL 26; tips #3A3A3A are Text.secondary #4A4A4A.",
+    "Widths: frame half 390 pt, app half 402 pt, both drawn at 2x.",
+]
+START_LIST_NOTES = [
+    "Row 2: the frame binds \"How to pray, step by step\", the app shows the lesson's own title \"How to pray\"; "
+    "which one the tour shows is Josh's to choose (H-40 (q)).",
+    "The app half is the component alone: the frame's header (wordmark, owner G3-04), segments, white card around "
+    "the list, \"All set\" title, tips, Back and Go to Today buttons (H-39 (ai)) and tab bar belong to TourOverlay.",
+    "Badge 28 pt (frame 26; 24 and 28 are equally near on the scale), row at least 44 pt (frame 48 as drawn), the "
+    "chevron is the frame's path.",
+    "Widths: frame half 390 pt, app half 402 pt, both drawn at 2x.",
+]
+
+
+def welcome_step():
+    region = frame_region("WelcomeStep", "Main.dc.html", {}, None)
+    tests = "WelcomeStepTests"
+    return build(
+        "WelcomeStep", region, "Frame Main.dc.html (390 pt, one scrolling page, as drawn)",
+        snap(tests, "welcomestep_one_default"), "App welcomestep_one_default (402 pt, step 1)",
+        more=[(snap(tests, "welcomestep_two_default"), "App welcomestep_two_default (402 pt, step 2, with Back)"),
+              (snap(tests, "welcomestep_three_default"), "App welcomestep_three_default (402 pt, step 3, with Back)")],
+        heading="WelcomeStep: the frame whole (left, 390 pt) and the app's three steps (402 pt each)",
+        notes=WELCOME_NOTES)
+
+
+def tour_overlay():
+    region = frame_region("TourOverlay", "TourBody.dc.html", {"step": 2}, None, {"start": "new"})
+    return build(
+        "TourOverlay", region, "Frame TourBody.dc.html (390 pt, new-Muslim profile, stop 3 of 8, as drawn)",
+        snap("TourOverlayTests", "touroverlay_stop3_default"), "App touroverlay_stop3_default (402 pt, Path stop)",
+        heading="TourOverlay: the frame whole (left, 390 pt) and the app snapshot (right, 402 pt)",
+        notes=OVERLAY_NOTES)
+
+
+def tour_start_list():
+    region = frame_region("TourStartList", "TourBody.dc.html", {"step": 7}, None, {"start": "new"})
+    return build(
+        "TourStartList", region, "Frame TourBody.dc.html (390 pt, new-Muslim profile, finish stop, as drawn)",
+        snap("TourStartListTests", "tourstartlist_new_default"),
+        "App tourstartlist_new_default (402 pt, the list alone)",
+        heading="TourStartList: the frame whole (left, 390 pt) and the app snapshot (right, 402 pt)",
+        notes=START_LIST_NOTES)
+
+
 FUNCS = {"AnswerOption": answer_option, "SchoolFilter": school_filter, "QuizQuestion": quiz_question,
-         "ResultCard": result_card, "LessonRow": lesson_row, "StageAccordion": stage_accordion}
+         "ResultCard": result_card, "LessonRow": lesson_row, "StageAccordion": stage_accordion,
+         "WelcomeStep": welcome_step, "TourOverlay": tour_overlay, "TourStartList": tour_start_list}
 
 
 def main(args):
