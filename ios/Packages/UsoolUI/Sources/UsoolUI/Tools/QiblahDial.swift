@@ -178,20 +178,24 @@ public struct QiblahDial: View {
 
     public var body: some View {
         VStack(spacing: UsoolSpace.scale[9]) {
-            VStack(spacing: UsoolSpace.scale[3]) {
-                QiblahPointer()
-                    .fill(UsoolColor.Brand.green)
-                    .frame(width: QiblahDialGeometry.pointerWidth, height: QiblahDialGeometry.pointerHeight)
-                    .accessibilityHidden(true)
-                dial
+            // One element for the pointer, the dial and, from the first accessibility size, the readout under it:
+            // its frame covers every word it speaks, so no visible text is left outside the accessibility tree.
+            VStack(spacing: UsoolSpace.scale[9]) {
+                VStack(spacing: UsoolSpace.scale[3]) {
+                    QiblahPointer()
+                        .fill(UsoolColor.Brand.green)
+                        .frame(width: QiblahDialGeometry.pointerWidth, height: QiblahDialGeometry.pointerHeight)
+                    dial
+                }
+                .padding(.top, UsoolSpace.scale[3])
+                .padding(.bottom, UsoolSpace.scale[1])
+                if Self.readoutIsBelowDial(for: dynamicTypeSize) {
+                    QiblahDialReadout(value: centerValue(locale: locale), caption: centerCaption)
+                }
             }
-            .padding(.top, UsoolSpace.scale[3])
-            .padding(.bottom, UsoolSpace.scale[1])
-            if Self.readoutIsBelowDial(for: dynamicTypeSize) {
-                QiblahDialReadout(value: centerValue(locale: locale), caption: centerCaption)
-                    // The dial's own sentence already carries this; reading it twice helps nobody.
-                    .accessibilityHidden(true)
-            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: labelText(locale: locale)))
+            .accessibilityAddTraits([.isImage, .updatesFrequently])
             pill
         }
         .frame(maxWidth: .infinity)
@@ -219,9 +223,6 @@ public struct QiblahDial: View {
         .aspectRatio(1, contentMode: .fit)
         .frame(maxWidth: QiblahDialGeometry.base)
         .animation(Self.animation(reduceMotion: reduceMotion), value: status)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: labelText(locale: locale)))
-        .accessibilityAddTraits([.isImage, .updatesFrequently])
     }
 
     private func centre(scale: CGFloat) -> some View {
