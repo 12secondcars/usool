@@ -118,9 +118,22 @@ struct QiblahPointer: Shape {
 }
 
 /// The part of the dial that turns: ticks, N E S W and the Kaʿbah marker. Drawn from shapes and a `Canvas`.
-struct QiblahRose: View {
+///
+/// It turns itself: each piece is placed at its turned position, and the letters and the marker are turned about
+/// their own centres. It is not one 300 pt square put through `rotationEffect`: turned by 54.6 degrees that square's
+/// bounding box is 418 pt wide, and the accessibility tree took that box for the dial's frame (G2-75), so the dial
+/// reached past the screen. The angle is animatable data, so a change in it still sweeps through every angle between,
+/// the short way the caller chose.
+struct QiblahRose: View, Animatable {
     let bearingDegrees: Double
     let scale: CGFloat
+    /// The angle the rose is turned by, clockwise positive, unwrapped.
+    nonisolated var rotationDegrees: Double
+
+    nonisolated var animatableData: Double {
+        get { rotationDegrees }
+        set { rotationDegrees = newValue }
+    }
 
     private typealias Geometry = QiblahDialGeometry
 
@@ -131,7 +144,7 @@ struct QiblahRose: View {
                 for index in 0..<(360 / Geometry.tickStepDegrees) {
                     let isMajor = index % Geometry.ticksPerMajor == 0
                     let length = isMajor ? Geometry.majorTickLength : Geometry.minorTickLength
-                    let angle = Angle.degrees(Double(index * Geometry.tickStepDegrees)).radians
+                    let angle = Angle.degrees(Double(index * Geometry.tickStepDegrees) + rotationDegrees).radians
                     let direction = CGPoint(x: sin(angle), y: -cos(angle))
                     let outer = Geometry.tickOuterRadius * scale
                     let inner = (Geometry.tickOuterRadius - length) * scale
@@ -160,23 +173,30 @@ struct QiblahRose: View {
         .accessibilityHidden(true)
     }
 
+    /// A point `radius` from the dial's centre, in the direction `unit` (x right, y down) turned by the rose.
+    private func turned(unitX: CGFloat, unitY: CGFloat, radius: CGFloat) -> CGPoint {
+        let angle = Angle.degrees(rotationDegrees).radians
+        let x = unitX * cos(angle) - unitY * sin(angle)
+        let y = unitX * sin(angle) + unitY * cos(angle)
+        return CGPoint(x: (Geometry.centre + x * radius) * scale, y: (Geometry.centre + y * radius) * scale)
+    }
+
     private func letter(_ text: String, unitX: CGFloat, unitY: CGFloat, color: Color) -> some View {
         Text(verbatim: text)
             .font(UsoolFont.font(.bodyS, weight: .extrabold))
             .foregroundStyle(color)
-            .position(
-                x: (Geometry.centre + unitX * Geometry.letterRadius) * scale,
-                y: (Geometry.centre + unitY * Geometry.letterRadius) * scale
-            )
+            .rotationEffect(.degrees(rotationDegrees))
+            .position(turned(unitX: unitX, unitY: unitY, radius: Geometry.letterRadius))
     }
 
-    /// The Kaʿbah, at the top of the rose and then turned to the bearing about the dial's centre.
+    /// The Kaʿbah, on the rose at the bearing, turned to point out from the dial's centre.
     private var marker: some View {
-        QiblahKaabahMarker()
+        let angle = Angle.degrees(bearingDegrees).radians
+        let radius = Geometry.centre - Geometry.markerTop - Geometry.markerSize / 2
+        return QiblahKaabahMarker()
             .frame(width: Geometry.markerSize * scale, height: Geometry.markerSize * scale)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .padding(.top, Geometry.markerTop * scale)
-            .rotationEffect(.degrees(bearingDegrees))
+            .rotationEffect(.degrees(bearingDegrees + rotationDegrees))
+            .position(turned(unitX: CGFloat(sin(angle)), unitY: CGFloat(-cos(angle)), radius: radius))
     }
 }
 

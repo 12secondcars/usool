@@ -199,8 +199,7 @@ public struct QiblahDial: View {
                 Circle().strokeBorder(
                     status == .aligned ? UsoolColor.Brand.green : UsoolColor.Border.default, lineWidth: ringWidth
                 )
-                QiblahRose(bearingDegrees: bearingDegrees, scale: scale)
-                    .rotationEffect(.degrees(roseDegrees))
+                QiblahRose(bearingDegrees: bearingDegrees, scale: scale, rotationDegrees: roseDegrees)
                     .animation(Self.animation(reduceMotion: reduceMotion), value: roseDegrees)
                 centre(scale: scale)
             }
