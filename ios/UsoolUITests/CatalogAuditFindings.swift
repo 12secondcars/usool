@@ -1,11 +1,11 @@
 import XCTest
 
 /// Audit findings where the layout is correct and the audit's Dynamic Type heuristic disagrees. Approved by
-/// Josh: seven on 2 Dec 2026 (docs/HUMAN-PENDING.md H-28) and the takbir on the PhraseBlock and PrayerStep
-/// pages on 10 Dec 2026 (H-34). Each entry is exact (page, issue type, element label), names the sections
-/// of its page where the finding occurs, and has its reason. Nothing else may be ignored: the same finding
-/// in another section fails, and so does a listed section where it stops occurring. The list only grows
-/// when Josh approves an entry.
+/// Josh: seven on 2 Dec 2026 (docs/HUMAN-PENDING.md H-28), the takbir on the PhraseBlock and PrayerStep
+/// pages on 10 Dec 2026 (H-34), and the findings of H-42 on 27 Dec 2026. Each entry is exact (page, issue type,
+/// element label), names the sections of its page where the finding occurs, and has its reason. Nothing else may be
+/// ignored: the same finding in another section fails, and so does a listed section where it stops occurring.
+/// The list only grows when Josh approves an entry.
 struct KnownFalsePositive: Hashable {
     let page: String
     let type: XCUIAccessibilityAuditType.RawValue
@@ -45,6 +45,29 @@ enum CatalogAuditApprovals {
     /// The takbir as the audit reports it: the label of `PreviewSamples.takbir` in UsoolUI.
     static let takbir = "ٱللَّهُ أَكْبَرُ"
 
+    static let nextLessonCapReason =
+        "H-42 (a): the lesson Next button caps its text at AX4 (ADR 025 C, H-39 w)"
+    static let tourTabsReason =
+        "H-42 (a): the tour's tab labels cap at AX1, the tab bar's approved cap (03 §8)"
+    static let qiblahLettersReason =
+        "H-42 (c): the letters drawn on the dial and the mini card's N keep their cap; "
+            + "readouts scale fully (G2-75)"
+    static let kickersReason =
+        "H-42 (a): tracked uppercase kicker; wraps without clipping, the same pattern as the "
+            + "LessonHeader kicker (H-28)"
+    static let openingReason =
+        "H-42 (a): the Arabic phrase on the Opening, the same Amiri overhang as the takbir (H-34)"
+    static let disabledMiniReason =
+        "H-42 (a): the disabled Qiblah mini card; WCAG exempts inactive controls"
+    static let skeletonReason =
+        "H-42 (a): the Skeleton placeholder is hidden from VoiceOver"
+    static let titlesReason =
+        "H-42 (b): the title keeps the prototype's line height; the snapshots show every glyph "
+            + "drawn in full at AX5"
+    static let permissionReason =
+        "H-42 (d): 'Choose a city instead' is whole at every size; PermissionPromptWrapTests checks"
+            + " the text frame and the last glyph's ink"
+
     static let knownFalsePositives: [KnownFalsePositive: Approval] = [
         KnownFalsePositive(page: "UsoolTabBar", type: .dynamicType, label: "Today"):
             Approval(sections: tabBarSections, tabLabelReason),
@@ -73,6 +96,98 @@ enum CatalogAuditApprovals {
                 sections: [2],
                 "tracked uppercase kicker; wraps without clipping at AX3 and AX5 (LessonHeaderTests)"
             ),
+
+        // nextLessonCap
+        KnownFalsePositive(page: "NextLessonButton", type: .dynamicType, label: "Check your understanding"):
+            Approval(sections: [2], nextLessonCapReason),
+        KnownFalsePositive(page: "NextLessonButton", type: .dynamicType, label: "Next: Ghusl, the ritual bath"):
+            Approval(sections: [1], nextLessonCapReason),
+        KnownFalsePositive(page: "NextLessonButton", type: .dynamicType, label: "Stage complete: back to the path"):
+            Approval(sections: [3], nextLessonCapReason),
+
+        // tourTabs
+        KnownFalsePositive(page: "TourOverlay", type: .dynamicType, label: "Heart"):
+            Approval(sections: [1, 2, 3, 4], tourTabsReason),
+        KnownFalsePositive(page: "TourOverlay", type: .dynamicType, label: "Path"):
+            Approval(sections: [1, 2, 3, 4], tourTabsReason),
+        KnownFalsePositive(page: "TourOverlay", type: .dynamicType, label: "Prayer"):
+            Approval(sections: [1, 2, 3], tourTabsReason),
+        KnownFalsePositive(page: "TourOverlay", type: .dynamicType, label: "Today"):
+            Approval(sections: [1, 2, 3, 4], tourTabsReason),
+        KnownFalsePositive(page: "TourOverlay", type: .dynamicType, label: "Words"):
+            Approval(sections: [1, 2, 3, 4], tourTabsReason),
+
+        // qiblahLetters
+        KnownFalsePositive(page: "QiblahDial", type: .dynamicType, label: "E"):
+            Approval(sections: [1, 2, 3], qiblahLettersReason),
+        KnownFalsePositive(page: "QiblahDial", type: .dynamicType, label: "N"):
+            Approval(sections: [1, 2, 3], qiblahLettersReason),
+        KnownFalsePositive(page: "QiblahDial", type: .dynamicType, label: "S"):
+            Approval(sections: [1, 2, 3], qiblahLettersReason),
+        KnownFalsePositive(page: "QiblahDial", type: .dynamicType, label: "W"):
+            Approval(sections: [1, 2, 3], qiblahLettersReason),
+        KnownFalsePositive(page: "QiblahMiniCard", type: .dynamicType, label: "N"):
+            Approval(sections: [1, 2, 3], qiblahLettersReason),
+
+        // kickers
+        KnownFalsePositive(page: "HeartStateCard", type: .textClipped, label: "WHEN YOU OBEY"):
+            Approval(sections: [1], kickersReason),
+        KnownFalsePositive(page: "TourStartList", type: .textClipped, label: "YOUR FIRST THREE LESSONS"):
+            Approval(sections: [1], kickersReason),
+
+        // opening
+        KnownFalsePositive(
+            page: "SplashDedication", type: .textClipped,
+            label: "\u{635}\u{64E}\u{62F}\u{64E}\u{642}\u{64E}\u{629}\u{64C} \u{62C}\u{64E}\u{627}\u{631}\u{650}\u{64A}\u{64E}\u{629}\u{64C}"):
+            Approval(sections: [1, 2], openingReason),
+
+        // disabledMini
+        KnownFalsePositive(page: "QiblahMiniCard", type: .contrast, label: "N"):
+            Approval(sections: [3], disabledMiniReason),
+        KnownFalsePositive(page: "QiblahMiniCard", type: .contrast, label: "Open the compass"):
+            Approval(sections: [3], disabledMiniReason),
+        KnownFalsePositive(page: "QiblahMiniCard", type: .contrast, label: "QIBLAH"):
+            Approval(sections: [3], disabledMiniReason),
+        KnownFalsePositive(page: "QiblahMiniCard", type: .contrast, label: "The Ka\u{2BF}bah is 10,496\u{A0}km away"):
+            Approval(sections: [3], disabledMiniReason),
+        KnownFalsePositive(page: "QiblahMiniCard", type: .contrast, label: "from north, NE"):
+            Approval(sections: [3], disabledMiniReason),
+
+        // skeleton
+        KnownFalsePositive(page: "Skeleton", type: .textClipped, label: String(repeating: "\u{100BB7}", count: 22)):
+            Approval(sections: [3], skeletonReason),
+        KnownFalsePositive(page: "Skeleton", type: .textClipped, label: String(repeating: "\u{100BB7}", count: 23)):
+            Approval(sections: [3], skeletonReason),
+        KnownFalsePositive(page: "Skeleton", type: .textClipped, label: String(repeating: "\u{100BB7}", count: 40)):
+            Approval(sections: [1, 2], skeletonReason),
+        KnownFalsePositive(page: "Skeleton", type: .contrast, label: String(repeating: "\u{100BB7}", count: 22)):
+            Approval(sections: [3], skeletonReason),
+        KnownFalsePositive(page: "Skeleton", type: .contrast, label: String(repeating: "\u{100BB7}", count: 23)):
+            Approval(sections: [3], skeletonReason),
+        KnownFalsePositive(page: "Skeleton", type: .contrast, label: String(repeating: "\u{100BB7}", count: 40)):
+            Approval(sections: [1, 2], skeletonReason),
+
+        // titles
+        KnownFalsePositive(page: "LessonHeader", type: .textClipped, label: "The three dimensions of Islam"):
+            Approval(sections: [1], titlesReason),
+        KnownFalsePositive(page: "PrayerStep", type: .textClipped, label: "Enter the prayer"):
+            Approval(sections: [1], titlesReason),
+        KnownFalsePositive(page: "PrayerStep", type: .textClipped, label: "Prostrate (sujud)"):
+            Approval(sections: [3], titlesReason),
+        KnownFalsePositive(page: "PrayerStep", type: .textClipped, label: "Sit between prostrations"):
+            Approval(sections: [4], titlesReason),
+        KnownFalsePositive(
+            page: "QuizQuestion", type: .textClipped,
+            label: "In the third or fourth unit of a prayer, what do you recite while standing?"):
+            Approval(sections: [4], titlesReason),
+        KnownFalsePositive(
+            page: "QuizQuestion", type: .textClipped,
+            label: "Which dimension is \"to worship God as though you see Him\"?"):
+            Approval(sections: [1, 2, 3], titlesReason),
+
+        // permission
+        KnownFalsePositive(page: "PermissionPrompt", type: .textClipped, label: "Choose a city instead"):
+            Approval(sections: [1, 3], permissionReason),
     ]
 }
 
