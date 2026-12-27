@@ -70,8 +70,8 @@ struct NextPrayerCardElementTests {
     private func activate(_ size: SnapshotTextSize) throws {
         for prayer in Samples.nextCardPrayers() {
             let calls = Calls()
-            let activated = withAccessibilityElements(of: recordingCard(calls).padding(20), textSize: size) {
-                objects -> Bool? in
+            let card = recordingCard(calls).padding(20)
+            let activated = withAccessibilityElements(of: card, textSize: size) { objects in
                 objects.first { $0.accessibilityLabel == prayer.spokenText }?.accessibilityActivate()
             }
             #expect(activated == true, "\(prayer.name) did not take the activation")
@@ -95,18 +95,23 @@ struct NextPrayerCardElementTests {
     /// the top; in the rows at the leading edge and centred vertically.
     private func activationPointsAreInsideTheTick(_ size: SnapshotTextSize, stacked: Bool) throws {
         let half = PrayerTick.hitSize / 2
+        struct Found {
+            let name: String
+            let frame: CGRect
+            let point: CGPoint
+        }
         let found = withAccessibilityElements(of: card.padding(20), textSize: size) { objects in
-            Samples.nextCardPrayers().map { prayer -> (String, CGRect, CGPoint)? in
+            Samples.nextCardPrayers().compactMap { prayer -> Found? in
                 guard let object = objects.first(where: { $0.accessibilityLabel == prayer.spokenText }) else {
                     return nil
                 }
                 let frame = object.accessibilityPath?.bounds ?? object.accessibilityFrame
-                return (prayer.name, frame, object.accessibilityActivationPoint)
+                return Found(name: prayer.name, frame: frame, point: object.accessibilityActivationPoint)
             }
         }
-        #expect(found.count == 5)
+        #expect(found.count == 5, "an element is missing")
         for entry in found {
-            let (name, frame, point) = try #require(entry, "an element is missing")
+            let (name, frame, point) = (entry.name, entry.frame, entry.point)
             let tick =
                 stacked
                 ? CGRect(x: frame.minX, y: frame.midY - half, width: PrayerTick.hitSize, height: PrayerTick.hitSize)

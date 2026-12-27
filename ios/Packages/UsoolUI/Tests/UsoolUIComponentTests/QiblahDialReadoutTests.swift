@@ -40,7 +40,8 @@ struct QiblahDialReadoutTests {
     }
 
     /// The one VoiceOver element of the dial: it holds the pointer, the dial and (from AX1) the readout under it.
-    private func dialNode(_ status: QiblahDial.Status = .turning, textSize: SnapshotTextSize) throws -> AccessibilityNode {
+    private func dialNode(_ status: QiblahDial.Status = .turning, textSize: SnapshotTextSize) throws
+        -> AccessibilityNode {
         let nodes = accessibilityNodes(of: dial(status).padding(20), textSize: textSize)
         return try #require(nodes.first { $0.label?.hasPrefix("Compass") == true })
     }

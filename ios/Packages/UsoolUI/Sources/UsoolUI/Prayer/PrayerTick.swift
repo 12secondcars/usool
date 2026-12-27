@@ -20,8 +20,10 @@ public enum PrayerTickState: Hashable, Sendable {
 ///
 /// What VoiceOver says comes from the caller, in one sentence from the String Catalog (`today.markedA11y`,
 /// `today.unmarkedA11y`, `today.notStartedToast`): "Fajr, 6:04 AM, prayed". It is the label, so the tick is one stop
-/// that carries the name and the time; the name and time printed under it are hidden from VoiceOver. A done tick
-/// also carries the selected trait, so colour is never the only signal.
+/// that carries the name and the time. On its own the tick is that stop; inside `NextPrayerCard` the card makes one
+/// element of the tick and the name and time printed under it (this button is hidden there), with the same sentence,
+/// so focus lands on the whole column. A done tick also carries the selected trait, so colour is never the only
+/// signal.
 public struct PrayerTick: View {
     static var hitSize: CGFloat { 44 }
     static var diameter: CGFloat { 30 }

@@ -14,8 +14,9 @@ import UsoolDesign
 /// - a section taller than the visible area (a long verse at AX3 and AX5) is shown in parts, each a jump, the
 ///   first with the section's top at the top of the area and the last with its bottom at the bottom, so the audit
 ///   sees all of it;
-/// - every section stays in the accessibility tree the whole time. Nothing is lazy and nothing is hidden from it
-///   except the blank spacers.
+/// - every section is laid out the whole time (nothing is lazy), but only the section on screen is in the
+///   accessibility tree: a programmatic scroll ignores `scrollDisabled`, so the audit scrolled to an off-screen
+///   element itself and judged sections that were not the one shown. The blank spacers are hidden too.
 ///
 /// The button's value is "Section s of S" for a section that fits, and "Section s of S, part p of P" for one that
 /// does not. The test presses the button until the value reads the last part of the last section.

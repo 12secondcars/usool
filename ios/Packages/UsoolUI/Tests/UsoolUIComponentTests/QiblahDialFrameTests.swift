@@ -2,9 +2,10 @@ import SwiftUI
 import Testing
 @testable import UsoolUI
 
-/// The dial stays inside the width it is given. The rose is a 300 pt square turned about its centre; turned 54.6
-/// degrees its bounding box is 418 pt wide, and the catalog's section took that box, so it reached past a 402 pt
-/// screen (G2-75).
+/// The dial stays inside the width it is given. The rose used to be a 300 pt square turned about its centre; turned
+/// 54.6 degrees its bounding box was 418 pt wide, and the catalog's section took that box, so it reached past a 402 pt
+/// screen. The rose now turns by its own drawing (a `Canvas` and letters inside a fixed frame), so its frame never
+/// grows with the angle; this pins that at several angles (G2-75).
 @MainActor
 @Suite("QiblahDial frame")
 struct QiblahDialFrameTests {
