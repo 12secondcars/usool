@@ -108,19 +108,19 @@ struct HeartStateCardTests {
 
     @Test("G2-14 collapsed shows the when and the response only; selected adds the explanation and the phrase")
     func collapsedAndExpanded() {
-        let collapsed = ViewReflection.texts(in: card(Samples.firstState))
+        let collapsed = ViewProbe(card(Samples.firstState)).textLeaves
         #expect(collapsed.contains { $0.string == Samples.firstState.when })
         #expect(collapsed.contains { $0.string == Samples.firstState.response })
         #expect(!collapsed.contains { $0.string == Samples.firstState.explanation })
         var panels = 0
-        ViewReflection.walk(card(Samples.firstState), hidden: false) { node, _ in
+        ViewProbe.walk(card(Samples.firstState)) { node, _ in
             if node is ArabicPanel { panels += 1 }
         }
         #expect(panels == 0)
-        let expanded = ViewReflection.texts(in: card(Samples.firstState, isSelected: true))
+        let expanded = ViewProbe(card(Samples.firstState, isSelected: true)).textLeaves
         #expect(expanded.contains { $0.string == Samples.firstState.explanation })
         var shown = 0
-        ViewReflection.walk(card(Samples.firstState, isSelected: true), hidden: false) { node, _ in
+        ViewProbe.walk(card(Samples.firstState, isSelected: true)) { node, _ in
             if node is ArabicPanel { shown += 1 }
         }
         #expect(shown == 1, "positive control: the walk finds the phrase panel when it is there")
@@ -132,10 +132,10 @@ struct HeartStateCardTests {
             when: "W", response: "R", explanation: "E", arabic: "A", transliteration: "T", english: "N",
             isSelected: true, onSelect: {}
         )
-        let shown = ViewReflection.texts(in: other).map(\.string)
+        let shown = ViewProbe(other).textLeaves.map(\.string)
         #expect(shown.contains("W") && shown.contains("R") && shown.contains("E"))
         #expect(!shown.contains(Samples.firstState.when))
-        #expect(ViewReflection.attachments(in: other).flatMap(\.labels).contains("W, R"))
+        #expect(ViewProbe(other).nonEmptyAttachments.compactMap(\.label).contains("W, R"))
     }
 
     // MARK: Interaction
@@ -148,7 +148,7 @@ struct HeartStateCardTests {
         }
         #expect(HeartStateHeaderContent.minimumHeight == 44)
         var buttons = 0
-        ViewReflection.walk(card(), hidden: false) { node, _ in
+        ViewProbe.walk(card()) { node, _ in
             if String(describing: type(of: node)).hasPrefix("Button<") { buttons += 1 }
         }
         #expect(buttons == 1)
@@ -164,7 +164,7 @@ struct HeartStateCardTests {
     @Test("G2-14 pressed dims the header to 0.82 and an unpressed one does not")
     func pressedOpacity() {
         func opacities(_ pressed: Bool) -> [Double] {
-            ViewReflection.values(
+            ViewProbe.values(
                 of: _OpacityEffect.self,
                 in: HeartStateHeaderChrome(isPressed: pressed) { Color.clear }
             ).map(\.opacity)
@@ -177,7 +177,7 @@ struct HeartStateCardTests {
     @Test("A11Y-7 the header has the focus ring")
     func hasFocusRing() {
         let chrome = HeartStateHeaderChrome(isPressed: false) { Color.clear }
-        #expect(ViewReflection.values(of: FocusRing<RoundedRectangle>.self, in: chrome).count == 1)
+        #expect(ViewProbe.values(of: FocusRing<RoundedRectangle>.self, in: chrome).count == 1)
         #expect(FocusRing<RoundedRectangle>.lineWidth == 3)
     }
 
@@ -185,10 +185,10 @@ struct HeartStateCardTests {
 
     @Test("A11Y-3 the header says the when then the response, and says selected only when it is")
     func headerLabelAndTrait() {
-        let unselected = ViewReflection.attachments(in: card(Samples.firstState))
-        #expect(unselected.flatMap(\.labels).contains("\(Samples.firstState.when), \(Samples.firstState.response)"))
+        let unselected = ViewProbe(card(Samples.firstState)).nonEmptyAttachments
+        #expect(unselected.compactMap(\.label).contains("\(Samples.firstState.when), \(Samples.firstState.response)"))
         #expect(!unselected.contains { $0.has(.isSelected) })
-        let selected = ViewReflection.attachments(in: card(Samples.firstState, isSelected: true))
+        let selected = ViewProbe(card(Samples.firstState, isSelected: true)).nonEmptyAttachments
         #expect(selected.contains { $0.has(.isSelected) })
         #expect(selected.filter { $0.has(.isSelected) }.count == 1)
     }
@@ -197,7 +197,7 @@ struct HeartStateCardTests {
     func expandedIsShapeNotColour() {
         var order: [String] = []
         var insidePanel = false
-        ViewReflection.walk(card(Samples.firstState, isSelected: true), hidden: false) { node, _ in
+        ViewProbe.walk(card(Samples.firstState, isSelected: true)) { node, _ in
             if node is HeartStateHeaderContent { order.append("header") }
             if node is ArabicPanel { order.append("panel"); insidePanel = true }
             // The panel's own lines are drawn inside it: they are the panel's stop, not the card's.
@@ -236,7 +236,7 @@ struct HeartStateCardTests {
     @Test("the card is a standard Card with 8 pt between the header, the explanation and the phrase (tokens)")
     func chrome() {
         var found: [CardVariant] = []
-        ViewReflection.walk(card(isSelected: true), hidden: false, intoBodies: false) { node, _ in
+        ViewProbe.walk(card(isSelected: true), intoBodies: false) { node, _ in
             guard String(describing: type(of: node)).hasPrefix("Card<") else { return }
             found += Mirror(reflecting: node).children.compactMap {
                 $0.label == "variant" ? $0.value as? CardVariant : nil

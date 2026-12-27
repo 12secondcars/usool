@@ -70,7 +70,7 @@ struct WordCardTests {
         #expect(given.count == 1)
         #expect(given.first.map { ArabicReading.scalars($0.text) } == ArabicReading.scalars(word.arabic))
         #expect(given.first?.style == .s)
-        #expect(ViewReflection.values(of: ArabicText.self, in: card(word)).allSatisfy { !$0.isHidden })
+        #expect(ViewProbe.values(of: ArabicText.self, in: card(word)).allSatisfy { !$0.isHidden })
         // What it draws: the same scalars, every run tagged for the Arabic voice.
         let drawn = ArabicReading.drawn(in: card(word))
         #expect(drawn.count == 1)
@@ -87,7 +87,7 @@ struct WordCardTests {
     @Test("A11Y-3 VoiceOver reads the transliteration and English, then the Arabic, then the definition")
     func readingOrder() {
         var order: [String] = []
-        ViewReflection.walk(card(Samples.firstWord), hidden: false) { node, _ in
+        ViewProbe.walk(card(Samples.firstWord)) { node, _ in
             if node is TwoStyleTitle { order.append("title") }
             if node is ArabicText { order.append("arabic") }
             if let text = node as? UsoolText { _ = text; order.append("text") }
@@ -99,13 +99,13 @@ struct WordCardTests {
     func spokenTitle() {
         let spoken = "\(Samples.firstWord.transliteration), \(Samples.firstWord.english)"
         #expect(card(Samples.firstWord).spokenTitle(locale: locale) == spoken)
-        let labels = ViewReflection.attachments(in: card(Samples.firstWord)).flatMap(\.labels)
+        let labels = ViewProbe(card(Samples.firstWord)).nonEmptyAttachments.compactMap(\.label)
         #expect(labels == [spoken])
     }
 
     @Test("G2-41 the middle dot never starts a line: it is joined to the transliteration by a no-break space")
     func dotStaysWithTheTransliteration() throws {
-        let titles = ViewReflection.values(of: TwoStyleTitle.self, in: card(Samples.firstWord))
+        let titles = ViewProbe.values(of: TwoStyleTitle.self, in: card(Samples.firstWord))
         let title = try #require(titles.first)
         let runs = Mirror(reflecting: title).children.compactMap { $0.value as? TwoStyleTitle.Run }
         #expect(runs.count == 2)
@@ -115,19 +115,19 @@ struct WordCardTests {
 
     @Test("A11Y-3 a highlighted row is not announced as selected: the list is not selectable (G3 moves focus to it)")
     func highlightIsNotSelected() {
-        let highlighted = ViewReflection.attachments(in: card(Samples.firstWord, isHighlighted: true))
-        let plain = ViewReflection.attachments(in: card(Samples.firstWord))
+        let highlighted = ViewProbe(card(Samples.firstWord, isHighlighted: true)).nonEmptyAttachments
+        let plain = ViewProbe(card(Samples.firstWord)).nonEmptyAttachments
         #expect(!highlighted.contains { $0.has(.isSelected) })
         #expect(!plain.contains { $0.has(.isSelected) })
         // Positive control: the reader sees the trait when it is there.
-        #expect(ViewReflection.attachments(in: Text(verbatim: "x").accessibilityAddTraits(.isSelected)).contains {
+        #expect(ViewProbe(Text(verbatim: "x").accessibilityAddTraits(.isSelected)).nonEmptyAttachments.contains {
             $0.has(.isSelected)
         })
     }
 
     @Test("A11Y-6 the highlight is not colour only: a plain row draws no border and a highlighted one a 2 pt border")
     func highlightHasABorder() {
-        // `ViewReflection` does not enter an overlay's content, so look inside each overlay modifier for stroke styles.
+        // The stroke style lives in the overlay modifier's own value, so look inside each overlay modifier for it.
         func strokes(in node: Any, _ depth: Int = 0) -> [CGFloat] {
             guard depth < 14 else { return [] }
             if let style = node as? StrokeStyle { return [style.lineWidth] }
@@ -135,7 +135,7 @@ struct WordCardTests {
         }
         func widths(_ view: some View) -> [CGFloat] {
             var found: [CGFloat] = []
-            ViewReflection.walk(view, hidden: false) { node, _ in
+            ViewProbe.walk(view) { node, _ in
                 if String(describing: type(of: node)).hasPrefix("_OverlayModifier") { found += strokes(in: node) }
             }
             return found

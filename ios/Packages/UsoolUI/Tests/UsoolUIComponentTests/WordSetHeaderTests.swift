@@ -49,17 +49,17 @@ struct WordSetHeaderTests {
 
     @Test("A11Y-2 the set's name is the heading and nothing else is; the detail is read in words")
     func headerTrait() {
-        let attachments = ViewReflection.attachments(in: header())
+        let attachments = ViewProbe(header()).nonEmptyAttachments
         #expect(attachments.filter { $0.has(.isHeader) }.count == 1)
-        #expect(attachments.flatMap(\.labels) == ["\(dimension), \(Samples.wordSetCount)\u{00A0}words"])
+        #expect(attachments.compactMap(\.label) == ["\(dimension), \(Samples.wordSetCount)\u{00A0}words"])
         // Positive control: the reader sees a header trait when there is one.
-        let control = ViewReflection.attachments(in: Text(verbatim: "x").accessibilityAddTraits(.isHeader))
+        let control = ViewProbe(Text(verbatim: "x").accessibilityAddTraits(.isHeader)).nonEmptyAttachments
         #expect(control.contains { $0.has(.isHeader) })
     }
 
     @Test("A11Y-3 the name comes first, then the detail")
     func readingOrder() {
-        let strings = ViewReflection.texts(in: header()).map(\.string)
+        let strings = ViewProbe(header()).textLeaves.map(\.string)
         let name = strings.firstIndex(of: Samples.wordSetName)
         let detail = strings.firstIndex(of: "\(dimension)\u{00A0}· \(Samples.wordSetCount)\u{00A0}words")
         #expect(name != nil && detail != nil && (name ?? 0) < (detail ?? 0), "\(strings)")

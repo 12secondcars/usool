@@ -248,7 +248,7 @@ private struct PrayerCardLink: View {
 }
 
 #if DEBUG
-private func previewCard(hanafi: Bool = false) -> NextPrayerCard {
+@MainActor private func previewCard(hanafi: Bool = false) -> NextPrayerCard {
     NextPrayerCard(
         kicker: "Next prayer", name: PreviewSamples.prayerNames[2],
         time: hanafi ? PreviewSamples.hanafiAsrTime : PreviewSamples.prayerTimes[2],
@@ -259,7 +259,7 @@ private func previewCard(hanafi: Bool = false) -> NextPrayerCard {
     )
 }
 
-private func previewNoLocation() -> NextPrayerCard {
+@MainActor private func previewNoLocation() -> NextPrayerCard {
     NextPrayerCard(
         kicker: "Next prayer",
         noLocation: .init(

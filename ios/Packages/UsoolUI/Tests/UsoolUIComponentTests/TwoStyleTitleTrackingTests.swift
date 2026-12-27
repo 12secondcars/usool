@@ -11,7 +11,7 @@ struct TwoStyleTitleTrackingTests {
     private typealias Samples = PreviewSamples
 
     private func trackings(of view: some View) throws -> [CGFloat] {
-        let title = try #require(ViewReflection.values(of: TwoStyleTitle.self, in: view).first)
+        let title = try #require(ViewProbe.values(of: TwoStyleTitle.self, in: view).first)
         let runs = Mirror(reflecting: title).children.compactMap { $0.value as? TwoStyleTitle.Run }
         #expect(runs.count == 2)
         let attributed = TwoStyleTitle.attributed(

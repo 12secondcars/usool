@@ -1,8 +1,9 @@
 import SwiftUI
 import Testing
+@testable import UsoolUI
 
-/// Controls for what `ViewProbe` absorbed from `ViewReflection` (lane B's reader, G2-33): a static `walk(visit:)`,
-/// `labels`, `has(_:)` and `nonEmptyAttachments`, so lane B migrates its tests without a second reader. Each finding is
+/// Controls for what `ViewProbe` absorbed from `ViewReflection` (lane B's reader, G2-33; deleted in G2-69): a static
+/// `walk(visit:)`, `labels`, `has(_:)`, `nonEmptyAttachments` and the typed `values(of:in:)`. Each finding is
 /// shown present on a view that has it and absent on one that does not. Also the overlay and background walk.
 @MainActor
 @Suite("ViewProbe, walking and reading")
@@ -140,5 +141,30 @@ struct ViewProbeReadingTests {
     @Test func anImageInAnOverlayIsCounted() {
         #expect(ViewProbe(Color.clear.overlay { Image(systemName: "star") }).imageCount == 1)
         #expect(ViewProbe(Color.clear).imageCount == 0)
+    }
+
+    // Typed values: the modifier settings lane B's tests read
+
+    @Test func valuesOfATypeFindPaddingOpacityAndFocusRingSettings() {
+        let padded = ViewProbe.values(of: _PaddingLayout.self, in: Text(verbatim: "x").padding(.horizontal, 7))
+        #expect(padded.count == 1)
+        #expect(padded.first?.insets?.leading == 7)
+        #expect(ViewProbe.values(of: _PaddingLayout.self, in: Text(verbatim: "x")).isEmpty)
+
+        let faded = ViewProbe.values(of: _OpacityEffect.self, in: Text(verbatim: "x").opacity(0.25))
+        #expect(faded.map(\.opacity) == [0.25])
+        #expect(ViewProbe.values(of: _OpacityEffect.self, in: Text(verbatim: "x")).isEmpty)
+
+        let ringed = Color.clear.modifier(FocusRing(shape: Circle()))
+        #expect(ViewProbe.values(of: FocusRing<Circle>.self, in: ringed).count == 1)
+        // A ring of another shape is another type: it is not counted as this one.
+        #expect(ViewProbe.values(of: FocusRing<Capsule>.self, in: ringed).isEmpty)
+        #expect(ViewProbe.values(of: FocusRing<Circle>.self, in: Color.clear).isEmpty)
+    }
+
+    @Test func valuesOfATypeStopAtTheFirstBodyOnlyWhenAsked() {
+        let outer = Outer()
+        #expect(ViewProbe.values(of: Text.self, in: outer).count == 2)
+        #expect(ViewProbe.values(of: Text.self, in: outer, intoBodies: false).count == 1)
     }
 }

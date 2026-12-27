@@ -127,7 +127,9 @@ struct HeartStateHeaderStyle: ButtonStyle {
 }
 
 #if DEBUG
-private func stateCard(_ state: PreviewHeartState, isSelected: Bool, showArabic: Bool = true) -> HeartStateCard {
+@MainActor private func stateCard(
+    _ state: PreviewHeartState, isSelected: Bool, showArabic: Bool = true
+) -> HeartStateCard {
     HeartStateCard(
         when: state.when, response: state.response, explanation: state.explanation, arabic: state.arabic,
         transliteration: state.transliteration, english: state.english, isSelected: isSelected,

@@ -101,12 +101,12 @@ struct NextPrayerCardTests {
     @Test("G2-03 the Hanafi card shows the approved Hanafi description and says the Hanafi time")
     func hanafiCardShowsAndSays() {
         let hanafi = card(hanafi: true)
-        let shown = ViewReflection.texts(in: hanafi).map(\.string)
+        let shown = ViewProbe(hanafi).textLeaves.map(\.string)
         #expect(shown.contains(Samples.nextPrayerDescriptionHanafi))
         #expect(!shown.contains(Samples.nextPrayerDescription))
-        let spoken = ViewReflection.attachments(in: hanafi).flatMap(\.labels)
+        let spoken = ViewProbe(hanafi).nonEmptyAttachments.compactMap(\.label)
         #expect(spoken.contains("ʿAsr, 3:01 PM"))
-        #expect(hanafi.tickViews.map { ViewReflection.attachments(in: $0).flatMap(\.labels) }[2] == [
+        #expect(hanafi.tickViews.map { ViewProbe($0).nonEmptyAttachments.compactMap(\.label) }[2] == [
             "ʿAsr, 3:01 PM, not marked yet. Double-tap to mark as prayed.",
         ])
     }
@@ -114,10 +114,10 @@ struct NextPrayerCardTests {
     @Test("G2-03 the standard card shows the standard description and the standard time")
     func standardCardShowsAndSays() {
         let standard = card()
-        let shown = ViewReflection.texts(in: standard).map(\.string)
+        let shown = ViewProbe(standard).textLeaves.map(\.string)
         #expect(shown.contains(Samples.nextPrayerDescription))
         #expect(!shown.contains(Samples.nextPrayerDescriptionHanafi))
-        #expect(ViewReflection.attachments(in: standard).flatMap(\.labels).contains("ʿAsr, 2:24 PM"))
+        #expect(ViewProbe(standard).nonEmptyAttachments.compactMap(\.label).contains("ʿAsr, 2:24 PM"))
     }
 
     // MARK: Five stops
@@ -127,15 +127,15 @@ struct NextPrayerCardTests {
         let ticks = card().tickViews
         let columns = PrayerTickList(ticks: ticks, prayers: Samples.nextCardPrayers(), isStacked: false).columns
         #expect(columns.count == 5)
-        let labels = columns.flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
+        let labels = columns.flatMap { ViewProbe($0).nonEmptyAttachments.compactMap(\.label) }
         #expect(labels == [
             Samples.prayerSpokenDone[0], Samples.prayerSpokenDone[1], Samples.prayerSpokenTodo[2],
             Samples.prayerSpokenNotStarted[3], Samples.prayerSpokenNotStarted[4],
         ])
         for column in columns {
-            let texts = ViewReflection.texts(in: column)
+            let texts = ViewProbe(column).textLeaves
             #expect(texts.count == 2, "name and time are drawn")
-            #expect(texts.allSatisfy { $0.hiddenFromVoiceOver }, "but neither is a VoiceOver stop")
+            #expect(texts.allSatisfy { $0.isHiddenFromVoiceOver }, "but neither is a VoiceOver stop")
         }
     }
 
@@ -143,18 +143,18 @@ struct NextPrayerCardTests {
     func fiveStopsInTheRows() {
         let rows = PrayerTickList(ticks: card().tickViews, prayers: Samples.nextCardPrayers(), isStacked: true).rows
         #expect(rows.count == 5)
-        #expect(rows.flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }.count == 5)
+        #expect(rows.flatMap { ViewProbe($0).nonEmptyAttachments.compactMap(\.label) }.count == 5)
         for row in rows {
-            let texts = ViewReflection.texts(in: row)
+            let texts = ViewProbe(row).textLeaves
             #expect(texts.count == 2)
-            #expect(texts.allSatisfy { $0.hiddenFromVoiceOver })
+            #expect(texts.allSatisfy { $0.isHiddenFromVoiceOver })
         }
     }
 
     @Test("A11Y-3 the selected trait is on the done ticks only")
     func selectedOnDoneTicks() {
         let selected = card().tickViews.map { tick in
-            ViewReflection.attachments(in: tick).contains { $0.has(.isSelected) }
+            ViewProbe(tick).nonEmptyAttachments.contains { $0.has(.isSelected) }
         }
         #expect(selected == [true, true, false, false, false])
     }

@@ -12,7 +12,7 @@ import UsoolDesign
 /// the difference is exactly one line pitch, whatever else the component draws (an icon, a title, buttons).
 @MainActor
 @Suite("NEW components, multi-line prose line height")
-struct NewComponentProseLineHeightTests {
+struct UnframedProseLineHeightTests {
     private typealias Samples = PreviewSamples
     private static let tolerance: CGFloat = 0.5
     private static let natural: CGFloat = 1.26

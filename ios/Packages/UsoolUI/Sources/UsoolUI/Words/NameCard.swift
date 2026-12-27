@@ -128,14 +128,14 @@ enum NameCardMetrics {
 }
 
 #if DEBUG
-private func nameRow(_ name: PreviewName) -> NameCard {
+@MainActor private func nameRow(_ name: PreviewName) -> NameCard {
     NameCard(
         number: name.number, transliteration: name.transliteration, arabic: name.arabic, english: name.english,
         meaning: name.meaning
     )
 }
 
-private func namePreview(_ name: PreviewName) -> some View {
+@MainActor private func namePreview(_ name: PreviewName) -> some View {
     BorderedList(inset: BorderedListInset.wordsAndNames) { nameRow(name) }
         .padding(UsoolSpace.scale[10])
         .background(UsoolColor.Surface.canvas)

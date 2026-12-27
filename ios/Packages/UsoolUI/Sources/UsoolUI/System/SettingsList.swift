@@ -6,7 +6,7 @@ import UsoolDesign
 public struct SettingsRow: Identifiable {
     public enum Kind {
         /// A switch. The system `Toggle`, tinted green. The caller owns the value: `onChange` reports the new one.
-        case toggle(isOn: Bool, onChange: (Bool) -> Void)
+        case toggle(isOn: Bool, onChange: @MainActor (Bool) -> Void)
         /// A choice with a long or data-driven list of options (calculation method, currency, ʿAsr time). It shows the
         /// current value and calls `action`, which opens the screen's own picker (a sheet or a pushed list), so the
         /// options and their selection stay with the screen, which owns that data.
@@ -43,8 +43,8 @@ public struct SettingsRow: Identifiable {
     }
 
     /// The switch's binding: reads the caller's value and reports a change; it keeps nothing.
-    static func toggleBinding(isOn: Bool, onChange: @escaping (Bool) -> Void) -> Binding<Bool> {
-        Binding(get: { isOn }, set: onChange)
+    @MainActor static func toggleBinding(isOn: Bool, onChange: @escaping @MainActor (Bool) -> Void) -> Binding<Bool> {
+        Binding(get: { isOn }, set: { onChange($0) })
     }
 }
 

@@ -51,28 +51,28 @@ struct AvoidTimesListTests {
     @Test("A11Y-3 each span is one element: label and span together, never two stops")
     func rowsAreOneElementEach() {
         let rows = list().rowViews
-        let labels = rows.flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
+        let labels = rows.flatMap { ViewProbe($0).nonEmptyAttachments.compactMap(\.label) }
         #expect(labels == ["Sunrise, 7:29–7:44", "Before noon, 11:56–12:06", "Sunset, 4:28–4:43"])
         for row in rows {
-            #expect(ViewReflection.attachments(in: row).filter { !$0.labels.isEmpty }.count == 1)
+            #expect(ViewProbe(row).nonEmptyAttachments.filter { $0.label != nil }.count == 1)
         }
     }
 
     @Test("A11Y-3 the title is a heading; the rows are not")
     func titleIsAHeader() {
-        #expect(ViewReflection.attachments(in: list()).contains { $0.has(.isHeader) })
-        #expect(ViewReflection.attachments(in: list().rowViews[0]).allSatisfy { !$0.has(.isHeader) })
-        #expect(ViewReflection.attachments(in: Text(verbatim: "x").accessibilityAddTraits(.isHeader)).count == 1)
+        #expect(ViewProbe(list()).nonEmptyAttachments.contains { $0.has(.isHeader) })
+        #expect(ViewProbe(list().rowViews[0]).nonEmptyAttachments.allSatisfy { !$0.has(.isHeader) })
+        #expect(ViewProbe(Text(verbatim: "x").accessibilityAddTraits(.isHeader)).nonEmptyAttachments.count == 1)
     }
 
     @Test("every word is an input")
     func everythingIsAnInput() {
         let other = AvoidTimesList(title: "T", items: [.init(label: "L", span: "S", spokenSpan: "spoken S")])
-        let spoken = other.rowViews.flatMap { ViewReflection.attachments(in: $0).flatMap(\.labels) }
+        let spoken = other.rowViews.flatMap { ViewProbe($0).nonEmptyAttachments.compactMap(\.label) }
         // What VoiceOver says is the caller's spoken span; the printed one is still drawn.
         #expect(spoken == ["L, spoken S"])
-        #expect(ViewReflection.texts(in: other.rowViews[0]).map(\.string).contains("S"))
-        let shown = ViewReflection.texts(in: other).map(\.string)
+        #expect(ViewProbe(other.rowViews[0]).textLeaves.map(\.string).contains("S"))
+        let shown = ViewProbe(other).textLeaves.map(\.string)
         #expect(shown.contains("T"))
         #expect(!shown.contains(Samples.avoidTitle))
     }
@@ -82,7 +82,7 @@ struct AvoidTimesListTests {
     @Test("the list sits on the gold tint card, compact (12 pt and 16 pt padding, 8 pt between rows)")
     func usesCompactTintGoldCard() {
         var found: [(CardVariant, Bool)] = []
-        ViewReflection.walk(list(), hidden: false, intoBodies: false) { node, _ in
+        ViewProbe.walk(list(), intoBodies: false) { node, _ in
             guard String(describing: type(of: node)).hasPrefix("Card<") else { return }
             let children = Dictionary(
                 uniqueKeysWithValues: Mirror(reflecting: node).children.compactMap { child in
@@ -174,11 +174,11 @@ struct AvoidTimesListTests {
         let none = list(count: 0)
         let empty = LayoutMeasure.size(of: none, width: 335)
         #expect(empty.width == 0 && empty.height == 0, "an empty list is \(empty)")
-        #expect(!ViewReflection.texts(in: none).contains { $0.string == Samples.avoidTitle })
+        #expect(!ViewProbe(none).textLeaves.contains { $0.string == Samples.avoidTitle })
         // Positive control: the same measurement and the same reading see a list that has a span.
         let one = list(count: 1)
         let drawn = LayoutMeasure.size(of: one, width: 335)
         #expect(drawn.height > 0 && drawn.width > 0)
-        #expect(ViewReflection.texts(in: one).contains { $0.string == Samples.avoidTitle })
+        #expect(ViewProbe(one).textLeaves.contains { $0.string == Samples.avoidTitle })
     }
 }

@@ -315,7 +315,7 @@ public struct SplashDedication: View {
 #if DEBUG
 private typealias Samples = PreviewSamples
 
-private func sampleSplash(firstTime: Bool = true) -> SplashDedication {
+@MainActor private func sampleSplash(firstTime: Bool = true) -> SplashDedication {
     SplashDedication(
         bismillah: Samples.openingBismillah, wordmark: Samples.openingWordmark,
         dedication: Samples.openingDedication, sadaqahJariyah: Samples.openingSadaqahJariyah,

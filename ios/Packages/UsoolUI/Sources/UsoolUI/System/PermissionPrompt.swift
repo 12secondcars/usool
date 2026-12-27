@@ -107,7 +107,7 @@ struct PermissionPromptFace: View {
 #if DEBUG
 private typealias Samples = PreviewSamples
 
-private func samplePrompt(
+@MainActor private func samplePrompt(
     _ kind: PermissionPrompt.Kind, title: String, message: String, allow: String, later: String,
     isEnabled: Bool = true
 ) -> PermissionPrompt {
@@ -118,7 +118,7 @@ private func samplePrompt(
     )
 }
 
-private var locationPrompt: PermissionPrompt {
+@MainActor private var locationPrompt: PermissionPrompt {
     samplePrompt(
         .location, title: Samples.permissionsLocationTitle, message: Samples.permissionsLocationBody,
         allow: Samples.permissionsLocationAllow, later: Samples.permissionsLocationCity

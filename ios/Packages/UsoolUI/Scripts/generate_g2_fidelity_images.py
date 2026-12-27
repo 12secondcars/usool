@@ -391,6 +391,7 @@ WELCOME_NOTES = [
     "under the question, as the screen composes it (owner G3-03).",
     "Back keeps UsoolButton's secondary look (green 14/700 on white, 44 pt; the frame has no Back): H-39 (ai), open. "
     "Title and paragraph gaps are scale 5 and 10 (frame 10 and 22).",
+    "Step 3's text area and its privacy line come from PRD 6.1 step 3, not from the frame (the frame has neither).",
     "Widths: frame half 390 pt, each app half 402 pt, both drawn at 2x.",
 ]
 OVERLAY_NOTES = [
@@ -404,6 +405,7 @@ OVERLAY_NOTES = [
     "Next 16/700, 56 pt) where the frame has black 15/700 Back at 104 pt and 52 pt Next: H-39 (ai), open.",
     "The frame's tab preview card (a Path sample) is a slot the caller fills; it is empty in this snapshot. Title 24 "
     "is titleL 26; tips #3A3A3A are Text.secondary #4A4A4A.",
+    "The tour strip uses SF Symbol tab icons, as UsoolTabBar does (the frame draws its own SVG icons).",
     "Widths: frame half 390 pt, app half 402 pt, both drawn at 2x.",
 ]
 START_LIST_NOTES = [

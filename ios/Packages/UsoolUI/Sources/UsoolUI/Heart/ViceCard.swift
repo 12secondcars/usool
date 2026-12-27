@@ -58,7 +58,7 @@ public struct ViceCard: View {
 }
 
 #if DEBUG
-private func viceRow(_ vice: PreviewVice) -> ViceCard {
+@MainActor private func viceRow(_ vice: PreviewVice) -> ViceCard {
     ViceCard(
         name: vice.name, gloss: vice.gloss, description: vice.description, remedy: vice.remedy
     )

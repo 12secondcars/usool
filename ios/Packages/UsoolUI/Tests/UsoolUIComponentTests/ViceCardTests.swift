@@ -16,7 +16,7 @@ struct ViceCardTests {
 
     /// The markup each `RichText` in the view was given, in order (what the view hands to the drawing, not a copy).
     private func richSources(in view: some View) -> [String] {
-        ViewReflection.values(of: RichText.self, in: view).compactMap { text in
+        ViewProbe.values(of: RichText.self, in: view).compactMap { text in
             Mirror(reflecting: text).children.first { $0.label == "source" }?.value as? String
         }
     }
@@ -65,7 +65,7 @@ struct ViceCardTests {
     @Test("G2-14 every word is an input; the remedy is the content's own markup string, drawn by RichText")
     func everythingIsAnInput() {
         let other = ViceCard(name: "N", gloss: "G", description: "D", remedy: "**H:** R")
-        #expect(ViewReflection.attachments(in: other).flatMap(\.labels).contains("N, G"))
+        #expect(ViewProbe(other).nonEmptyAttachments.compactMap(\.label).contains("N, G"))
         // The description and the remedy reach RichText as they were given, the remedy with its markers.
         #expect(richSources(in: other) == ["D", "**H:** R"])
         #expect(InlineMarkup.plain("**H:** R") == "H: R")
@@ -77,27 +77,26 @@ struct ViceCardTests {
         let runs = InlineMarkup.runs(drawn[1])
         #expect(runs.first?.isBold == true)
         #expect(runs.dropFirst().allSatisfy { !$0.isBold })
-        #expect(!ViewReflection.attachments(in: other).flatMap(\.labels).contains(Samples.firstVice.name))
+        #expect(!ViewProbe(other).nonEmptyAttachments.compactMap(\.label).contains(Samples.firstVice.name))
     }
 
     // MARK: What VoiceOver says
 
     @Test("A11Y-3 three stops in the order shown: the name (a heading), the description, the remedy")
     func readingOrder() {
-        let all = ViewReflection.attachments(in: row(Samples.secondVice))
+        let all = ViewProbe(row(Samples.secondVice)).nonEmptyAttachments
         #expect(all.filter { $0.has(.isHeader) }.count == 1)
-        #expect(all.first { $0.has(.isHeader) }?.labels == [
-            "\(Samples.secondVice.name), \(Samples.secondVice.gloss ?? "")",
-        ])
+        let spoken = "\(Samples.secondVice.name), \(Samples.secondVice.gloss ?? "")"
+        #expect(all.first { $0.has(.isHeader) }?.label == spoken)
         var order: [String] = []
-        ViewReflection.walk(row(Samples.secondVice), hidden: false) { node, _ in
+        ViewProbe.walk(row(Samples.secondVice)) { node, _ in
             if node is HeartEntryTitle { order.append("title") }
             if node is RichText { order.append("rich") }
         }
         #expect(order == ["title", "rich", "rich"], "\(order)")
         // Positive control: the reader sees a header on a header and not on plain text.
-        #expect(ViewReflection.attachments(in: Text(verbatim: "x").accessibilityAddTraits(.isHeader)).count == 1)
-        #expect(ViewReflection.attachments(in: Text(verbatim: "x")).isEmpty)
+        #expect(ViewProbe(Text(verbatim: "x").accessibilityAddTraits(.isHeader)).nonEmptyAttachments.count == 1)
+        #expect(ViewProbe(Text(verbatim: "x")).nonEmptyAttachments.isEmpty)
     }
 
     @Test("A11Y-3 the colour of the remedy panel is not the only signal: its heading says what it is")

@@ -40,14 +40,14 @@ struct NamesEntryCardTests {
         var opened = 0
         card(onOpen: { opened += 1 }).trigger()
         #expect(opened == 1)
-        let buttons = ViewReflection.values(of: Button<NamesEntryCardContent>.self, in: card())
+        let buttons = ViewProbe.values(of: Button<NamesEntryCardContent>.self, in: card())
         #expect(buttons.count == 1)
     }
 
     @Test("G2-13 pressed dims to 0.82 and an unpressed card does not")
     func pressedOpacity() {
         func opacities(_ pressed: Bool) -> [Double] {
-            ViewReflection.values(of: _OpacityEffect.self, in: NamesEntryCardChrome(isPressed: pressed) { content() })
+            ViewProbe.values(of: _OpacityEffect.self, in: NamesEntryCardChrome(isPressed: pressed) { content() })
                 .map(\.opacity)
         }
         #expect(opacities(true) == [0.82])
@@ -57,7 +57,7 @@ struct NamesEntryCardTests {
     @Test("A11Y-7 the card has the focus ring")
     func hasFocusRing() {
         let chrome = NamesEntryCardChrome(isPressed: false) { content() }
-        let rings = ViewReflection.values(of: FocusRing<RoundedRectangle>.self, in: chrome)
+        let rings = ViewProbe.values(of: FocusRing<RoundedRectangle>.self, in: chrome)
         #expect(rings.count == 1)
     }
 
@@ -72,14 +72,14 @@ struct NamesEntryCardTests {
     @Test("A11Y-3 VoiceOver reads the Arabic in the Arabic voice, then the title, then the line; the chevron is hidden")
     func readingOrder() {
         var order: [String] = []
-        ViewReflection.walk(card(), hidden: false) { node, hidden in
+        ViewProbe.walk(card()) { node, hidden in
             if node is ArabicText { order.append("arabic") }
             if node is UsoolText { order.append("text") }
             if node is Image { order.append(hidden ? "chevron hidden" : "chevron") }
         }
         #expect(order == ["arabic", "text", "text", "chevron hidden"], "\(order)")
         // The Arabic run is an attributed string, so its leaf reads as the font name; the Latin lines are plain.
-        let texts = ViewReflection.texts(in: card()).map(\.string)
+        let texts = ViewProbe(card()).textLeaves.map(\.string)
             .filter { !$0.isEmpty && $0 != "Amiri-Regular" }
         #expect(texts == [Samples.namesEntryTitle, Samples.namesEntryCaption])
     }
@@ -98,7 +98,7 @@ struct NamesEntryCardTests {
             }
             for child in Mirror(reflecting: value).children { visit(child.value, depth + 1) }
         }
-        ViewReflection.walk(card(), hidden: false) { node, _ in visit(node, 0) }
+        ViewProbe.walk(card()) { node, _ in visit(node, 0) }
         #expect(found.contains(Samples.namesEntryTitle))
     }
 

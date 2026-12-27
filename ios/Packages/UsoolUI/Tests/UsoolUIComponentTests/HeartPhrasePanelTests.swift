@@ -125,11 +125,11 @@ struct HeartPhrasePanelTests {
 
     private func readingOrder(_ view: some View) -> [String] {
         var order: [String] = []
-        ViewReflection.walk(view, hidden: false) { node, hidden in
+        ViewProbe.walk(view) { node, hidden in
             // Words VoiceOver cannot reach (the layout's hidden width probe) are not part of the reading order.
             guard !hidden else { return }
             if node is ArabicText { order.append("arabic") }
-            if let text = node as? UsoolText { order.append(ViewReflection.texts(in: text).first?.string ?? "?") }
+            if let text = node as? UsoolText { order.append(ViewProbe(text).textLeaves.first?.string ?? "?") }
             if node is InlineLinkButton { order.append("reveal") }
         }
         // The link's own title is a text inside it: one stop, not two.
@@ -165,12 +165,12 @@ struct HeartPhrasePanelTests {
             let italic: Bool
         }
         var found: [Drawn] = []
-        for text in ViewReflection.values(of: UsoolText.self, in: panel()) {
+        for text in ViewProbe.values(of: UsoolText.self, in: panel()) {
             let fields = Dictionary(uniqueKeysWithValues: Mirror(reflecting: text).children.compactMap { child in
                 child.label.map { ($0, child.value) }
             })
             found.append(Drawn(
-                string: ViewReflection.texts(in: text).first?.string ?? "",
+                string: ViewProbe(text).textLeaves.first?.string ?? "",
                 style: fields["style"] as? UsoolFont.Style ?? .body,
                 weight: fields["weight"] as? UsoolFonts.SansWeight, italic: fields["italic"] as? Bool ?? true
             ))
@@ -205,7 +205,7 @@ struct HeartPhrasePanelTests {
             width: nil, textSize: textSize
         )
         func words(_ text: String, _ weight: UsoolFonts.SansWeight, _ style: UsoolFont.Style) -> [(String, CGFloat)] {
-            text.split(whereSeparator: \.isWhitespace).map(String.init).map { word in
+            WordFit.pieces(text).map { word in
                 (word, LayoutMeasure.size(
                     of: UsoolText(verbatim: word, style: style, weight: weight), width: nil, textSize: textSize
                 ).width)
@@ -283,13 +283,13 @@ struct HeartPhrasePanelTests {
     @Test("G2-61 the Arabic is given a higher sort priority than anything else in the panel, so it is read first")
     func arabicIsReadFirst() {
         for visible in [true, false] {
-            let priorities = ViewReflection.attachments(in: panel(Samples.longestArabicState, visible: visible))
+            let priorities = ViewProbe(panel(Samples.longestArabicState, visible: visible)).nonEmptyAttachments
                 .compactMap(\.sortPriority)
             #expect(priorities == [ArabicPanel.arabicSortPriority], "visible \(visible): \(priorities)")
         }
         #expect(ArabicPanel.arabicSortPriority > 0)
         // The stacked panel reads in order already and sets none.
-        #expect(ViewReflection.attachments(in: panel(compact: false)).compactMap(\.sortPriority).isEmpty)
+        #expect(ViewProbe(panel(compact: false)).nonEmptyAttachments.compactMap(\.sortPriority).isEmpty)
     }
 
     @Test("G2-61 a short Arabic at the same sizes stays a row, so the rule does not stack everything")
@@ -300,5 +300,13 @@ struct HeartPhrasePanelTests {
         #expect(!expected.stacked)
         let ink = try inks(try render(panel(Samples.firstState).frame(width: panelWidth), size: .xxxLarge))
         #expect(ink.text.minY < ink.arabic.maxY)
+    }
+}
+
+extension HeartPhrasePanelTests {
+    @Test("G2-69 the panel splits words at a space or just after a hyphen (WordFit.pieces is the same function)")
+    func wordsFollowTheKitRule() {
+        #expect(ArabicPanel.words(in: "a well-known one") == ["a", "well-", "known", "one"])
+        #expect(ArabicPanel.words(in: "no-break\u{00A0}here-too") == ["no-", "break\u{00A0}here-", "too"])
     }
 }

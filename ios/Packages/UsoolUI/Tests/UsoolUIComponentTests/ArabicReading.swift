@@ -8,7 +8,7 @@ import UsoolDesign
 enum ArabicReading {
     /// The string and style each `ArabicText` in `view` was given, in order.
     static func given(in view: Any) -> [(text: String, style: UsoolFont.ArabicStyle?)] {
-        ViewReflection.values(of: ArabicText.self, in: view).map { arabic in
+        ViewProbe.values(of: ArabicText.self, in: view).map { arabic in
             let children = Mirror(reflecting: arabic).children
             return (
                 children.first { $0.label == "text" }?.value as? String ?? "",
@@ -19,8 +19,8 @@ enum ArabicReading {
 
     /// The attributed strings the `ArabicText` views of `view` draw.
     static func drawn(in view: Any) -> [AttributedString] {
-        ViewReflection.values(of: ArabicText.self, in: view).flatMap { arabic in
-            ViewReflection.values(of: Text.self, in: arabic).compactMap { attributed(in: $0, depth: 0) }
+        ViewProbe.values(of: ArabicText.self, in: view).flatMap { arabic in
+            ViewProbe.values(of: Text.self, in: arabic).compactMap { attributed(in: $0, depth: 0) }
         }
     }
 

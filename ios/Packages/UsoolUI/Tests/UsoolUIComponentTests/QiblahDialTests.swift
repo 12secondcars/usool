@@ -96,23 +96,11 @@ struct QiblahDialTests {
         #expect(turned.differingShare(from: aFullTurnOn) < 0.001)
     }
 
-    /// Every value of `type` anywhere under `root`, modifier values included (which `ViewReflection.values` skips).
-    private func deepValues<T>(of type: T.Type, in root: Any) -> [T] {
-        var found: [T] = []
-        func visit(_ value: Any, _ depth: Int) {
-            guard depth < 40 else { return }
-            if let match = value as? T { found.append(match) }
-            for child in Mirror(reflecting: value).children { visit(child.value, depth + 1) }
-        }
-        ViewReflection.walk(root, hidden: false) { node, _ in visit(node, 0) }
-        return found
-    }
-
     @Test("G2-30 the status pill is a rounded rectangle with the frame's 26 pt radius, not a capsule")
     func pillShape() {
-        let corners = deepValues(of: RoundedRectangle.self, in: turnRight)
+        let corners = ViewProbe.values(of: RoundedRectangle.self, in: turnRight)
         #expect(corners.contains { $0.cornerSize.width == 26 })
-        #expect(deepValues(of: Capsule.self, in: turnRight).isEmpty)
+        #expect(ViewProbe.values(of: Capsule.self, in: turnRight).isEmpty)
     }
 
     // MARK: Aligned feedback

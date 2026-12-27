@@ -85,7 +85,7 @@ struct MentorCardFace: View {
 #if DEBUG
 private typealias Samples = PreviewSamples
 
-private func sampleCard(isEnabled: Bool = true) -> MentorCard {
+@MainActor private func sampleCard(isEnabled: Bool = true) -> MentorCard {
     MentorCard(
         title: Samples.resource(Samples.emptyMentorTitle), message: Samples.resource(Samples.emptyMentorBody),
         action: StateAction(title: Samples.resource(Samples.emptyMentorAction), isEnabled: isEnabled, perform: {})

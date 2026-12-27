@@ -182,7 +182,7 @@ public struct NotesLockGate<Content: View>: View {
 #if DEBUG
 private typealias Samples = PreviewSamples
 
-private func sampleGate(_ state: NotesLockState) -> some View {
+@MainActor private func sampleGate(_ state: NotesLockState) -> some View {
     NotesLockGate(
         state: state, lockedTitle: Samples.resource(Samples.notesLocked),
         unlockTitle: Samples.resource(Samples.notesUnlock), onUnlock: {},

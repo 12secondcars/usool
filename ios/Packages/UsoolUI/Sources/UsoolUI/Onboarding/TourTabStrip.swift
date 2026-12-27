@@ -29,9 +29,9 @@ struct TourTabStrip: View {
 
 struct TourTabItem: View {
     /// The highlight ring is at least this wide and tall, whatever the label needs (frame: min 64 by 52).
-    static var ringMinimumSize: CGSize { CGSize(width: UsoolSpace.scale[16], height: UsoolSpace.scale[15]) }
+    nonisolated static var ringMinimumSize: CGSize { CGSize(width: UsoolSpace.scale[16], height: UsoolSpace.scale[15]) }
     /// Space between the face and the ring's edge (frame: padding 4 above and below, 6 at the sides).
-    static var ringInsets: EdgeInsets {
+    nonisolated static var ringInsets: EdgeInsets {
         EdgeInsets(
             top: UsoolSpace.scale[2], leading: UsoolSpace.scale[3], bottom: UsoolSpace.scale[2],
             trailing: UsoolSpace.scale[3]
@@ -43,13 +43,13 @@ struct TourTabItem: View {
     let onSelect: ((UsoolTab) -> Void)?
 
     /// The gold ring's width. The frame draws it as a box-shadow, so it sits outside the tinted item.
-    static var ringWidth: CGFloat { UsoolSpace.scale[1] }
+    nonisolated static var ringWidth: CGFloat { UsoolSpace.scale[1] }
 
     /// How wide the highlight is, given the room its slot offers and the width its face needs. The ring (2 pt, drawn
     /// outside the tint) keeps clear of the neighbouring slots while the face fits without it; a face that needs
     /// more takes up to the whole slot. The side insets shrink to the room that is left (never below zero) and the
     /// tint is at least `ringMinimumSize.width` where that fits.
-    static func tintWidth(room: CGFloat, faceWidth: CGFloat) -> CGFloat {
+    nonisolated static func tintWidth(room: CGFloat, faceWidth: CGFloat) -> CGFloat {
         let available = min(room, max(room - 2 * ringWidth, faceWidth))
         let side = min(ringInsets.leading, max(0, (available - faceWidth) / 2))
         return min(max(ringMinimumSize.width, faceWidth + 2 * side), available)

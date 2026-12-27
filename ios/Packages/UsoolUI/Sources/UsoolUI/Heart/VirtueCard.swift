@@ -41,7 +41,7 @@ public struct VirtueCard: View {
 }
 
 #if DEBUG
-private func virtueRow(_ virtue: PreviewVirtue) -> VirtueCard {
+@MainActor private func virtueRow(_ virtue: PreviewVirtue) -> VirtueCard {
     VirtueCard(name: virtue.name, gloss: virtue.gloss, description: virtue.description)
 }
 

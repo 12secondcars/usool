@@ -133,6 +133,28 @@ struct CardTests {
         #expect(plainNarrow.height == 10 + 2 * UsoolSpace.scale[8], "the default card keeps 16 top and bottom")
     }
 
+    // The reviewed rule for the side padding, for every combination. Without the `min` in `Card.body`, a compact
+    // feature card would take the feature's 18 pt at the standard sizes instead of the compact 16 pt.
+    @Test("G2-74 the side padding is 8 when narrow at an accessibility size, else 16 compact or the variant's own")
+    func sidePaddingFollowsTheRuleForEveryCombination() {
+        for variant in CardVariant.allCases {
+            for compact in [false, true] {
+                for sides in [CardSides.standard, .narrowAtAccessibilitySizes] {
+                    for size in [SnapshotTextSize.standard, .ax3] {
+                        let narrowNow = sides == .narrowAtAccessibilitySizes && size == .ax3
+                        let expected: CGFloat =
+                            narrowNow ? UsoolSpace.scale[4] : (compact ? UsoolSpace.scale[8] : variant.padding)
+                        let width = idealSize(variant, compact: compact, sides: sides, textSize: size).width
+                        #expect(
+                            width == 100 + 2 * expected,
+                            "\(variant) compact \(compact) \(sides) \(size): \(width), side \(expected)"
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     @Test func theNarrowSidesAreTheEightPointStepOfTheScale() {
         #expect(CardSides.narrowAtAccessibilitySizes.padding(for: .standard, isAccessibilitySize: true) == 8)
         #expect(CardSides.narrowAtAccessibilitySizes.padding(for: .feature, isAccessibilitySize: true) == 8)
