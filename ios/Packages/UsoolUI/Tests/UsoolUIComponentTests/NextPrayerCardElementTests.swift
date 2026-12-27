@@ -120,6 +120,84 @@ struct NextPrayerCardElementTests {
         }
     }
 
+    // MARK: The drawn circle is where the activation point says (G2-75, review M1)
+
+    /// The centre of each prayer's drawn circle, found in a render of the card, against the element's activation
+    /// point. The rectangle test above builds the tick from the frame with the same rule as the code, so it cannot
+    /// see the tick move; this one reads the pixels. The ink is the gold disc (done) or the green ring (todo, and
+    /// not started at its dimmed opacity over the card's own black), from the design tokens.
+    private func circleCentresAgreeWithTheActivationPoints(_ size: SnapshotTextSize) throws {
+        // Top-leading in the host, so the element frames and the render share one origin.
+        let hosted = card.padding(20).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        let probe = try #require(PixelProbe(card.padding(20), device: .iPhoneSE, textSize: size))
+        let cardBlack = probe.color(x: 375 - 30, y: 30)
+        let ring = PixelProbe.RGB(UsoolColor.Ring.todo)
+        let notStartedRing = ring.blended(PrayerTickBody.notStartedOpacity, over: cardBlack)
+        let gold = PixelProbe.RGB(UsoolColor.Brand.gold)
+
+        struct Found {
+            let prayer: NextPrayerCard.Prayer
+            let frame: CGRect
+            let point: CGPoint
+        }
+        let found = withAccessibilityElements(of: hosted, width: 375, textSize: size) { objects in
+            Samples.nextCardPrayers().compactMap { prayer -> Found? in
+                guard let object = objects.first(where: { $0.accessibilityLabel == prayer.spokenText }) else {
+                    return nil
+                }
+                return Found(
+                    prayer: prayer, frame: object.accessibilityPath?.bounds ?? object.accessibilityFrame,
+                    point: object.accessibilityActivationPoint
+                )
+            }
+        }
+        #expect(found.count == 5, "an element is missing")
+        for entry in found {
+            let target =
+                switch entry.prayer.state {
+                case .done: gold
+                case .todo: ring
+                case .notStarted: notStartedRing
+                }
+            // Only the circle, not the words under it: the 44 pt hit area (and 2 pt) around the point.
+            let area = entry.frame.intersection(
+                CGRect(x: entry.point.x - 24, y: entry.point.y - 24, width: 48, height: 48)
+            )
+            var minX = CGFloat.infinity, minY = CGFloat.infinity, maxX = -CGFloat.infinity, maxY = -CGFloat.infinity
+            for row in Int(area.minY * probe.scale)..<Int(area.maxY * probe.scale) {
+                for column in Int(area.minX * probe.scale)..<Int(area.maxX * probe.scale)
+                where probe.color(column: column, row: row).distance(to: target) <= 10 {
+                    minX = min(minX, CGFloat(column) / probe.scale)
+                    maxX = max(maxX, CGFloat(column + 1) / probe.scale)
+                    minY = min(minY, CGFloat(row) / probe.scale)
+                    maxY = max(maxY, CGFloat(row + 1) / probe.scale)
+                }
+            }
+            guard minX.isFinite else {
+                Issue.record("\(entry.prayer.name): no circle ink in \(area)")
+                continue
+            }
+            let centre = CGPoint(x: (minX + maxX) / 2, y: (minY + maxY) / 2)
+            #expect(abs(maxX - minX - PrayerTick.diameter) <= 1.5, "\(entry.prayer.name): ink width \(maxX - minX)")
+            #expect(
+                abs(centre.x - entry.point.x) <= 1 && abs(centre.y - entry.point.y) <= 1,
+                "\(entry.prayer.name): circle centre \(centre), activation point \(entry.point)"
+            )
+        }
+    }
+
+    @Test func theDrawnCircleIsCentredOnTheActivationPoint() throws {
+        try circleCentresAgreeWithTheActivationPoints(.standard)
+    }
+
+    @Test func theDrawnCircleIsCentredOnTheActivationPointAtXXXLarge() throws {
+        try circleCentresAgreeWithTheActivationPoints(.xxxLarge)
+    }
+
+    @Test func theDrawnCircleIsCentredOnTheActivationPointAtAX3() throws {
+        try circleCentresAgreeWithTheActivationPoints(.ax3)
+    }
+
     @Test func theActivationPointIsInsideTheTickInColumns() throws {
         try activationPointsAreInsideTheTick(.standard, stacked: false)
     }
