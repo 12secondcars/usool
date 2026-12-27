@@ -65,6 +65,8 @@ public struct TextArea: View {
                 axis: .vertical
             )
             .lineLimit(TextAreaMetrics.lineLimits)
+            // A vertical field takes its description from the prompt; with no placeholder nothing names it.
+            .accessibilityLabel(Text(verbatim: spokenLabel))
             .font(TextAreaMetrics.font)
             .foregroundStyle(TextAreaPalette.text(isEnabled: isEnabled))
             .disabled(!isEnabled)
