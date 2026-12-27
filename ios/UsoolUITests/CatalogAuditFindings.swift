@@ -138,7 +138,8 @@ enum CatalogAuditApprovals {
         // opening
         KnownFalsePositive(
             page: "SplashDedication", type: .textClipped,
-            label: "\u{635}\u{64E}\u{62F}\u{64E}\u{642}\u{64E}\u{629}\u{64C} \u{62C}\u{64E}\u{627}\u{631}\u{650}\u{64A}\u{64E}\u{629}\u{64C}"):
+            label: "\u{635}\u{64E}\u{62F}\u{64E}\u{642}\u{64E}\u{629}\u{64C} "
+                + "\u{62C}\u{64E}\u{627}\u{631}\u{650}\u{64A}\u{64E}\u{629}\u{64C}"):
             Approval(sections: [1, 2], openingReason),
 
         // disabledMini
