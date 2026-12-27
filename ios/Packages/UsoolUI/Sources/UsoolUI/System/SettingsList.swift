@@ -117,7 +117,7 @@ private struct SettingsSectionView: View {
             }
             .settingsCard()
             if let footer = section.footer {
-                UsoolText(verbatim: footer, style: .caption, color: UsoolColor.Text.muted)
+                UsoolText(verbatim: footer, style: .caption, color: UsoolColor.Text.muted, lineHeight: .declared)
                     .padding(.horizontal, UsoolSpace.scale[4])
             }
         }

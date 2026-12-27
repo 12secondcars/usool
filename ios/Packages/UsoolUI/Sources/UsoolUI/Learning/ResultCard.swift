@@ -76,7 +76,9 @@ struct ResultMessage: View {
     let text: String
 
     var body: some View {
-        UsoolText(verbatim: text, style: .body, color: UsoolColor.Text.secondary, alignment: .center)
+        UsoolText(
+            verbatim: text, style: .body, color: UsoolColor.Text.secondary, alignment: .center, lineHeight: .declared
+        )
             .frame(maxWidth: ResultCard.messageMaxWidth)
     }
 }

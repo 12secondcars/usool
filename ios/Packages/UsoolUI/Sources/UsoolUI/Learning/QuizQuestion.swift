@@ -96,7 +96,7 @@ public struct QuizQuestion: View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[9]) {
             VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {
                 UsoolText(verbatim: topic, style: .kicker, color: UsoolColor.Gold.s700)
-                UsoolText(verbatim: prompt, style: .titleM)
+                UsoolText(verbatim: prompt, style: .titleM, lineHeight: .declared)
                     .accessibilityAddTraits(.isHeader)
             }
             VStack(spacing: UsoolSpace.scale[5]) {
@@ -124,7 +124,7 @@ struct QuizVerdict: View {
 
     /// The why, as the card draws it. The word-fit tests measure this view, so they cannot drift from the card.
     static func whyText(_ why: String) -> some View {
-        UsoolText(verbatim: why, style: .bodyS, color: UsoolColor.Text.secondary)
+        UsoolText(verbatim: why, style: .bodyS, color: UsoolColor.Text.secondary, lineHeight: .declared)
     }
 
     /// The card takes the narrow sides at accessibility sizes: the words of a why are very wide there ("recommended."

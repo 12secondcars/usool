@@ -125,7 +125,7 @@ private struct LessonRowContent: View {
     private var titleText: some View {
         UsoolText(
             verbatim: title, style: .bodyS, weight: .semibold,
-            color: isEnabled ? UsoolColor.Text.primary : UsoolColor.Text.muted
+            color: isEnabled ? UsoolColor.Text.primary : UsoolColor.Text.muted, lineHeight: .declared
         )
     }
 

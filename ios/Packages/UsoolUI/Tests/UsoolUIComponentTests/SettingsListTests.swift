@@ -34,7 +34,7 @@ struct SettingsListTests {
         SettingsList.sampleSections.filter { ids.contains($0.id) }
     }
 
-    private static let partsAtAX3 = [["prayer", "learning", "usage"], ["lock", "data", "about"]]
+    private static let partsAtAX3 = [["prayer", "learning", "usage"], ["lock", "data"], ["about"]]
     private static let partsAtAX5 = [["prayer", "learning"], ["usage"], ["lock"], ["data", "about"]]
 
     @Test func everyKindAtDefaultOnBothWidths() {
@@ -42,8 +42,10 @@ struct SettingsListTests {
     }
 
     // From AX3 the whole list is taller than an image can be (the renderer leaves a band at the top and bottom of a
-    // very tall image, and the background-coverage check reports it), so it is drawn in parts.
-    @Test func everySectionAtAX3InTwoParts() {
+    // very tall image, and the background-coverage check reports it), so it is drawn in parts. With the settings
+    // footers on the table's line height (G2-66), "lock" and "about" together left a band of 9 device pixels at the
+    // top and 8 at the bottom (857 pt tall), so "about" is its own part.
+    @Test func everySectionAtAX3InThreeParts() {
         for (index, ids) in Self.partsAtAX3.enumerated() {
             assertSnapshot(
                 of: staticList(sections(ids)), name: "settingslist_ax3_part\(index + 1)", sizes: [.ax3],

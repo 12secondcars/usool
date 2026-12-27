@@ -161,7 +161,7 @@ private struct StageAccordionDetail<Lessons: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            UsoolText(verbatim: about, style: .caption, color: UsoolColor.Text.secondary)
+            UsoolText(verbatim: about, style: .caption, color: UsoolColor.Text.secondary, lineHeight: .declared)
                 .padding(.horizontal, UsoolSpace.scale[8])
                 .padding(.bottom, UsoolSpace.scale[6])
             // The header already says "n of m done", so the bar is not a second stop for VoiceOver.
