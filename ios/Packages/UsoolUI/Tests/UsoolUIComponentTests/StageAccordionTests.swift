@@ -295,25 +295,65 @@ extension StageAccordionTests {
         }
     }
 
-    // The progress bar: gold until the stage is complete, green when it is (green.700, ADR 025). The nearest existing
-    // ProgressBar styles are used (docs/11); the colour test finds the bar by its colour anywhere in the card.
+    /// The bar's own rect inside `drawn(...)`: under the header (the collapsed accordion's height) and under the about
+    /// text, which is measured as the accordion draws it (caption style on the declared line height, 8 pt in from the
+    /// card's sides). The page puts the card `scale[10]` in from the picture's edges.
+    private func barBox(_ stage: PathSampleStage, badge: StageBadge) -> CGRect {
+        let page = UsoolSpace.scale[10]
+        let cardWidth = SnapshotDevice.iPhone17.width - 2 * page
+        let side = UsoolSpace.scale[8]
+        let header = fittedSize(
+            of: accordion(stage, badge: badge, done: 0, expanded: false, states: []), width: cardWidth
+        ).height
+        let about = fittedSize(
+            of: UsoolText(verbatim: stage.about, style: .caption, lineHeight: .declared), width: cardWidth - 2 * side
+        ).height
+        return CGRect(
+            x: page + side, y: page + header + about + UsoolSpace.scale[6], width: cardWidth - 2 * side,
+            height: ProgressBar.Thickness.compact.points
+        )
+    }
+
+    // The progress bar: gold until the stage is complete, green.700 when it is (ADR 025). The probe reads only the
+    // bar's own rect. The badge and the lesson discs are green.700 and a current lesson's ring is gold, so a probe
+    // anywhere else in the card passes on the wrong bar colour.
     @Test func theBarIsGoldWhilePartialAndGreenWhenComplete() throws {
-        func whole(_ pixels: PixelProbe) -> CGRect {
-            CGRect(x: 0, y: 0, width: pixels.pointSize.width, height: pixels.pointSize.height)
-        }
+        let partialBar = barBox(PathSample.stage3, badge: .partial)
+        let completeBar = barBox(PathSample.stage1, badge: .complete)
+        let noneBar = barBox(PathSample.stage3, badge: .none)
         let partialPixels = try drawn(partial)
         let completePixels = try drawn(complete)
         let nonePixels = try drawn(notStarted)
-        let partialBar = partialPixels.nearest(to: .init(UsoolColor.Brand.gold), in: whole(partialPixels))
-        let completeBar = completePixels.nearest(to: .init(UsoolColor.Green.s700), in: whole(completePixels))
-        #expect(partialBar.distance(to: .init(UsoolColor.Brand.gold)) <= 2, "partial \(partialBar)")
-        #expect(completeBar.distance(to: .init(UsoolColor.Green.s700)) <= 2, "complete \(completeBar)")
-        // Positive controls: a partial stage has no green bar, and a complete one has no gold bar (the gold ring of a
-        // current lesson is in the partial stage only).
-        let noGreen = nonePixels.nearest(to: .init(UsoolColor.Brand.green), in: whole(nonePixels))
-        #expect(noGreen.distance(to: .init(UsoolColor.Brand.green)) > 10)
-        let noGold = completePixels.nearest(to: .init(UsoolColor.Brand.gold), in: whole(completePixels))
-        #expect(noGold.distance(to: .init(UsoolColor.Brand.gold)) > 10)
+        let gold = PixelProbe.RGB(UsoolColor.Brand.gold)
+        let green = PixelProbe.RGB(UsoolColor.Green.s700)
+        let brandGreen = PixelProbe.RGB(UsoolColor.Brand.green)
+        let partialGold = partialPixels.nearest(to: gold, in: partialBar)
+        let completeGreen = completePixels.nearest(to: green, in: completeBar)
+        #expect(partialGold.distance(to: gold) <= 2, "partial \(partialGold)")
+        #expect(completeGreen.distance(to: green) <= 2, "complete \(completeGreen)")
+        // Controls in the same rects: no green.700 in the partial or the not-started bar, no gold in the complete
+        // bar, and the complete bar is green.700, not brand green (the two differ by 22 on the largest channel).
+        let partialNoGreen = partialPixels.nearest(to: green, in: partialBar)
+        let noneNoGreen = nonePixels.nearest(to: green, in: noneBar)
+        let completeNoGold = completePixels.nearest(to: gold, in: completeBar)
+        let completeNotBrand = completePixels.nearest(to: brandGreen, in: completeBar)
+        #expect(partialNoGreen.distance(to: green) > 10, "partial \(partialNoGreen)")
+        #expect(noneNoGreen.distance(to: green) > 10, "not started \(noneNoGreen)")
+        #expect(completeNoGold.distance(to: gold) > 10, "complete \(completeNoGold)")
+        #expect(completeNotBrand.distance(to: brandGreen) > 10, "complete \(completeNotBrand)")
+        // The rect is the bar and not something near it: the rows just above and below it are the card's white.
+        for (box, pixels) in [(partialBar, partialPixels), (completeBar, completePixels)] {
+            let above = pixels.color(x: box.midX, y: box.minY - 1)
+            let below = pixels.color(x: box.midX, y: box.maxY + 1)
+            #expect(above.distance(to: .init(UsoolColor.Surface.card)) <= 2, "above \(above)")
+            #expect(below.distance(to: .init(UsoolColor.Surface.card)) <= 2, "below \(below)")
+        }
+    }
+
+    @Test func theBarStyleIsGreenOnlyForACompleteStage() {
+        #expect(accordion(PathSample.stage1, badge: .complete, done: 4, states: []).barStyle == .green)
+        #expect(accordion(PathSample.stage3, badge: .partial, done: 2, states: []).barStyle == .gold)
+        #expect(accordion(PathSample.stage3, badge: .none, done: 0, states: []).barStyle == .gold)
     }
 
     @Test func theCardIsWhiteWithTheDefaultBorder() throws {

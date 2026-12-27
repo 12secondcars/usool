@@ -50,6 +50,7 @@ struct DeclaredLineHeightLaneATests {
         _ name: String, _ style: UsoolFont.Style, _ make: (String) -> V,
         sourceLocation: SourceLocation = #_sourceLocation
     ) {
+        var told = 0
         for size in Self.sizes {
             let measured = Self.pitch(make, at: size)
             let expected = Self.tablePitch(style, at: size)
@@ -58,7 +59,21 @@ struct DeclaredLineHeightLaneATests {
                 "\(name) at \(size.dynamicType): \(measured) pt between baselines, the table's \(style) is \(expected)",
                 sourceLocation: sourceLocation
             )
+            // Closer to the table than to the font's own line. The tolerance alone is only 0.06 pt tighter than the
+            // gap between the two for the quiz prompt at AX3, so this is what says the table was applied. It holds
+            // where the two are further apart than one device pixel; closer than that, SwiftUI's rounding to the
+            // pixel makes them the same number (the prompt at the default size: 27.5 pt and the font's 27.67 are both
+            // 27.67 on screen) and nothing could tell them apart.
+            let natural = Self.pitch({ UsoolText(verbatim: $0, style: style) }, at: size)
+            guard abs(natural - expected) > 1 / SnapshotSettings.scale else { continue }
+            told += 1
+            #expect(
+                abs(measured - expected) < abs(measured - natural),
+                "\(name) at \(size.dynamicType): \(measured) pt is nearer the font's \(natural) than \(expected)",
+                sourceLocation: sourceLocation
+            )
         }
+        #expect(told > 0, "\(name): at no size is the table apart from the font's line", sourceLocation: sourceLocation)
     }
 
     private func expectNatural<V: View>(

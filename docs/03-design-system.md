@@ -151,7 +151,7 @@ Rules:
 | `card.pad` | 16 (lists), 18 (feature cards) | Card inner padding |
 | `option.pad` | 12 × 16 | Option buttons, quiz answers |
 
-Note on `card.pad`: At accessibility text sizes a card may opt into 8 pt sides (`scale[4]`) when its running text would otherwise break mid-word; the option belongs to `Card` (ADR 025 addendum).
+Note on `card.pad`: at accessibility text sizes a card may opt into 8 pt sides (`scale[4]`) when its running text would otherwise break mid-word; the option belongs to `Card` (ADR 025 addendum).
 
 ### 4.2 Layout
 

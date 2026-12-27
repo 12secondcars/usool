@@ -56,7 +56,7 @@ struct QuizVerdictFitTests {
         let margin = Self.verdictTextWidthAtAX5 - width
         #expect(margin >= 1, "\(Self.recommended) is \(width) pt of \(Self.verdictTextWidthAtAX5): margin \(margin)")
         let over = width - Self.oldCardTextWidthAtAX5
-        #expect(over > 0, "wider than the old width, by \(over)")
+        #expect(over >= 1, "\(Self.recommended) is wider than the old width by \(over), at least 1 pt")
     }
 
     /// The distinct pieces of every why, widest rendered first; equal widths in string order, so the ranking is the
