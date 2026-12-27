@@ -114,7 +114,7 @@ Sites are in `UsoolUI/Prayer`, `Tools`, `Words`, `Heart`. `RichText` already app
 | Site | Draws | Frame checked | Declared? | Line height |
 |---|---|---|---|---|
 | Prayer/NextPrayerCard.swift:171 | description | Home.dc.html:47 `<p>` 13px, line-height 1.5 | declared | declared |
-| Prayer/NextPrayerCard.swift:181 | no-location message | NEW state, no frame; multi-line prose (ADR 025 clarification); nearest is the description above | declared (NEW prose) | declared |
+| Prayer/NextPrayerCard.swift:184 | no-location message | NEW state, no frame; multi-line prose (ADR 025 clarification); nearest is the description above | declared (NEW prose) | declared |
 | Prayer/PrayerTimeCard.swift:55 | prayer window | Times.dc.html:49 `<span>` 12px, line-height 1.45 | declared | declared |
 | Prayer/FastingCard.swift:91 | blessed-days note | Times.dc.html:79 `<span>` 12px, line-height 1.4 | declared | declared |
 | Tools/QiblahStats.swift (place value, `.body`) | place name | Qibla.dc.html:73 `<span>` 15px/800, line-height 1.25 (the bearing and distance values, 17px, declare none) | declared | declared |

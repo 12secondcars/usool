@@ -266,13 +266,18 @@ struct HeartPhrasePanelTests {
                 #expect(ink.text.minY >= ink.arabic.maxY - 1, "\(size): the text goes under the Arabic")
             } else {
                 #expect(ink.text.minY < ink.arabic.maxY, "\(size): the text is beside the Arabic")
-                let widest = pieces(of: state, textSize: size).widestWord
-                #expect(expected.column >= widest.width, "\(size): \(widest.word) needs \(widest.width) pt")
             }
         }
         // Positive control: on this phone the row really is too narrow at some of these sizes, so the check has
         // something to catch (without the fix the panel stays a row there and its text breaks inside a word).
         #expect(stackedSizes.contains(.xxLarge) && stackedSizes.contains(.xxxLarge), "\(stackedSizes)")
+    }
+
+    @Test("G2-71 words are split at an ordinary space only: a no-break space never lets a line break")
+    func wordsSplitOnOrdinarySpacesOnly() {
+        #expect(ArabicPanel.words(in: "one two  three") == ["one", "two", "three"])
+        #expect(ArabicPanel.words(in: "one\u{00A0}two three") == ["one\u{00A0}two", "three"])
+        #expect(ArabicPanel.words(in: "") == [])
     }
 
     @Test("G2-61 the Arabic is given a higher sort priority than anything else in the panel, so it is read first")

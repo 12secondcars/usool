@@ -183,6 +183,17 @@ struct LaneBLineHeightTests {
                 "transliteration at \(size.label): \(transliteration), natural \(Self.naturalPitch(.caption, size))"
             )
             #expect(abs(Self.declaredPitch(.caption, size) - Self.naturalPitch(.caption, size)) > 0.9, "control")
+            let meaning = Self.pitch({ text in
+                ArabicPanel(
+                    parts: [.transliteration, .english], arabic: state.arabic, transliteration: "A",
+                    english: text, arabicStyle: .s, layout: .compact, onReveal: {}
+                )
+            }, at: size.type)
+            #expect(
+                abs(meaning - Self.naturalPitch(.micro, size)) <= 1,
+                "meaning at \(size.label): \(meaning), natural \(Self.naturalPitch(.micro, size))"
+            )
+            #expect(abs(Self.declaredPitch(.micro, size) - Self.naturalPitch(.micro, size)) > 0.9, "control")
         }
     }
 }

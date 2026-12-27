@@ -127,9 +127,10 @@ struct ArabicPanel: View {
         .accessibilityHidden(true)
     }
 
-    /// The words of a line, split where a line may break.
+    /// The words of a line, split where a line may break: at an ordinary space only. A no-break space (U+00A0) joins
+    /// the words either side of it, as it does in the text, so the probe measures them as one.
     static func words(in text: String) -> [String] {
-        text.split(whereSeparator: \.isWhitespace).map(String.init)
+        text.split(separator: "\u{0020}").map(String.init)
     }
 
     private var compactContent: some View {
