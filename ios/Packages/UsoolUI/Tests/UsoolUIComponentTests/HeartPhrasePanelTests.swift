@@ -205,7 +205,7 @@ struct HeartPhrasePanelTests {
             width: nil, textSize: textSize
         )
         func words(_ text: String, _ weight: UsoolFonts.SansWeight, _ style: UsoolFont.Style) -> [(String, CGFloat)] {
-            text.split(whereSeparator: \.isWhitespace).map(String.init).map { word in
+            WordFit.pieces(text).map { word in
                 (word, LayoutMeasure.size(
                     of: UsoolText(verbatim: word, style: style, weight: weight), width: nil, textSize: textSize
                 ).width)
@@ -300,5 +300,17 @@ struct HeartPhrasePanelTests {
         #expect(!expected.stacked)
         let ink = try inks(try render(panel(Samples.firstState).frame(width: panelWidth), size: .xxxLarge))
         #expect(ink.text.minY < ink.arabic.maxY)
+    }
+}
+
+extension HeartPhrasePanelTests {
+    @Test("G2-69 the panel splits words by the kit's one rule, WordFit.pieces: a hyphen allows a break too")
+    func wordsFollowTheKitRule() {
+        #expect(ArabicPanel.words(in: "a well-known one") == ["a", "well-", "known", "one"])
+        #expect(ArabicPanel.words(in: "no-break\u{00A0}here-too") == ["no-", "break\u{00A0}here-", "too"])
+        let samples = ["", "one two  three", "one\u{00A0}two three", "a well-known one", "x- -y --", "plain", " a b "]
+        for text in samples {
+            #expect(ArabicPanel.words(in: text) == WordFit.pieces(text), "\(text.debugDescription)")
+        }
     }
 }

@@ -127,10 +127,23 @@ struct ArabicPanel: View {
         .accessibilityHidden(true)
     }
 
-    /// The words of a line, split where a line may break: at an ordinary space only. A no-break space (U+00A0) joins
-    /// the words either side of it, as it does in the text, so the probe measures them as one.
+    /// The pieces of a line, split where a line may break: at an ordinary space (U+0020), or just after a hyphen
+    /// ("well-known" is "well-" and "known"). A no-break space (U+00A0) joins the words either side of it, as it does
+    /// in the text, so the probe measures them as one. The test kit's `WordFit.pieces` is the same rule.
     static func words(in text: String) -> [String] {
-        text.split(separator: "\u{0020}").map(String.init)
+        text.split(separator: "\u{0020}").flatMap { word -> [String] in
+            var parts: [String] = []
+            var current = ""
+            for character in word {
+                current.append(character)
+                if character == "-" {
+                    parts.append(current)
+                    current = ""
+                }
+            }
+            if !current.isEmpty { parts.append(current) }
+            return parts
+        }
     }
 
     private var compactContent: some View {
