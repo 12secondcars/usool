@@ -36,18 +36,19 @@ struct PermissionPromptWrapTests {
 
     private func category(_ size: SnapshotTextSize) -> UIContentSizeCategory {
         switch size {
-        case .standard, .xxxLarge: .large
+        case .standard: .large
+        case .xxxLarge: .extraExtraExtraLarge
         case .ax3: .accessibilityExtraLarge
         case .ax5: .accessibilityExtraExtraExtraLarge
         }
     }
 
     /// The width CoreText needs for `text` in the title's font at `size`, with the tracking `UsoolText` applies.
-    private func needed(_ text: String, size: SnapshotTextSize) -> CGFloat {
+    private func needed(_ text: String, size: SnapshotTextSize) throws -> CGFloat {
         let traits = UITraitCollection(preferredContentSizeCategory: category(size))
         let points = UIFontMetrics(forTextStyle: .callout)
             .scaledValue(for: UsoolFont.Style.bodyS.size, compatibleWith: traits)
-        let font = UIFont(name: UsoolFonts.sansName(.bold, italic: false), size: points)!
+        let font = try #require(UIFont(name: UsoolFonts.sansName(.bold, italic: false), size: points))
         let tracking = UsoolTrackingModifier.tracking(
             base: UsoolFont.tracking(.bodyS), reference: UsoolTrackingModifier.scaleReference
         )
@@ -70,10 +71,10 @@ struct PermissionPromptWrapTests {
         return (CGFloat(first) / probe.scale - leading)...(CGFloat(last + 1) / probe.scale - leading)
     }
 
-    @Test func theTextFrameIsAtLeastAsWideAsItsGlyphsNeedWithTracking() {
+    @Test func theTextFrameIsAtLeastAsWideAsItsGlyphsNeedWithTracking() throws {
         for size in sizes {
             let frame = LayoutMeasure.size(of: title(), width: nil, textSize: size.dynamicType).width
-            let glyphs = needed(label, size: size)
+            let glyphs = try needed(label, size: size)
             #expect(frame >= glyphs - 0.01, "\(size): frame \(frame), glyphs need \(glyphs)")
         }
     }
@@ -89,8 +90,10 @@ struct PermissionPromptWrapTests {
         }
     }
 
-    /// The last glyph's ink is inside the frame and reaches its end (no ellipsis, no cut). Default and AX3 fit on one
-    /// line in a 402 pt render; AX5 is 416 pt wide and wraps in the button (below).
+    /// On one line, the ink is inside the text's frame and reaches its end. This renders the title with `fixedSize`,
+    /// which cannot truncate, so it shows where the glyphs are drawn against the frame, not that nothing is cut; the
+    /// test below renders the button itself for that. Default and AX3 fit on one line in a 402 pt render; AX5 is
+    /// 416 pt wide and wraps in the button.
     @Test(arguments: [SnapshotTextSize.standard, .ax3])
     func theInkIsInsideTheFrameAndTheLastGlyphIsDrawn(size: SnapshotTextSize) throws {
         let leading = UsoolSpace.scale[10]
@@ -109,10 +112,10 @@ struct PermissionPromptWrapTests {
     }
 
     @Test(arguments: [CGFloat(375), 402], [DynamicTypeSize.large, .accessibility3, .accessibility5])
-    func everyWordFitsTheRoomItHasInTheButtonAndTheButtonHoldsEveryLine(phone: CGFloat, size: DynamicTypeSize) {
+    func everyWordFitsTheRoomItHasInTheButtonAndTheButtonHoldsEveryLine(phone: CGFloat, size: DynamicTypeSize) throws {
         let texts = size == .large ? SnapshotTextSize.standard : (size == .accessibility3 ? .ax3 : .ax5)
         let room = room(phone: phone, size: size)
-        let widest = label.split(separator: " ").map { needed(String($0), size: texts) }.max() ?? 0
+        let widest = try label.split(separator: " ").map { try needed(String($0), size: texts) }.max() ?? 0
         #expect(widest <= room, "widest word \(widest) in \(room)")
 
         let text = LayoutMeasure.size(of: title(), width: room, textSize: size)
@@ -123,5 +126,59 @@ struct PermissionPromptWrapTests {
         #expect(box.width <= phone + 0.5, "\(box) in \(phone)")
         #expect(box.height >= text.height + 2 * UsoolSpace.scale[6] - 0.5, "button \(box), title \(text)")
         #expect(box.height >= UsoolButton.Variant.secondary.height)
+    }
+
+    /// The title's drawn ink in `view` over the card or canvas: the pixels in the title's own colour (the secondary
+    /// button's green), counted and bounded, so the border and the fill are left out.
+    private func titleInk(
+        _ view: some View, device: SnapshotDevice, size: SnapshotTextSize
+    ) throws -> (count: Int, bounds: CGRect) {
+        let probe = try #require(PixelProbe(view, device: device, textSize: size))
+        let target = PixelProbe.RGB(UsoolButton.Variant.secondary.foreground)
+        var count = 0
+        var minX = Int.max, minY = Int.max, maxX = -1, maxY = -1
+        for row in 0..<probe.pixels.height {
+            for column in 0..<probe.pixels.width
+            where probe.color(column: column, row: row).distance(to: target) <= 30 {
+                count += 1
+                minX = min(minX, column); maxX = max(maxX, column)
+                minY = min(minY, row); maxY = max(maxY, row)
+            }
+        }
+        try #require(maxX >= 0, "no title ink")
+        let scale = probe.scale
+        return (
+            count,
+            CGRect(
+                x: CGFloat(minX) / scale, y: CGFloat(minY) / scale, width: CGFloat(maxX - minX + 1) / scale,
+                height: CGFloat(maxY - minY + 1) / scale
+            )
+        )
+    }
+
+    /// The button itself, at the room it has, draws every word whole: its title's ink matches a render of the same
+    /// title with no limit on its lines (same count of ink pixels to a few per cent, same extent to a point), so
+    /// there is no ellipsis and no cut line at any phone width or size.
+    @Test(arguments: [SnapshotDevice.iPhoneSE, .iPhone17], [SnapshotTextSize.standard, .ax3, .ax5])
+    func theButtonDrawsTheWholeTitleAtEveryPhoneAndSize(device: SnapshotDevice, size: SnapshotTextSize) throws {
+        let room = room(phone: device.width, size: size.dynamicType)
+        let inButton = try titleInk(
+            button().padding(.horizontal, EmptyStateMetrics.horizontalPadding), device: device, size: size
+        )
+        let reference = try titleInk(
+            UsoolText(
+                verbatim: label, style: .bodyS, weight: .bold, color: UsoolButton.Variant.secondary.foreground,
+                alignment: .center
+            )
+            .frame(width: room).fixedSize(horizontal: false, vertical: true),
+            device: device, size: size
+        )
+        let share = Double(inButton.count) / Double(reference.count)
+        #expect(abs(share - 1) <= 0.04, "\(device) \(size): \(inButton.count) ink pixels, whole title \(reference.count)")
+        #expect(
+            abs(inButton.bounds.width - reference.bounds.width) <= 1
+                && abs(inButton.bounds.height - reference.bounds.height) <= 1,
+            "\(device) \(size): ink \(inButton.bounds.size), whole title \(reference.bounds.size)"
+        )
     }
 }
