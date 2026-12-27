@@ -162,4 +162,35 @@ extension TourOverlayTests {
         #expect(colour(3).distance(to: .init(UsoolColor.Border.default)) <= 2, "\(colour(3))")
         #expect(colour(7).distance(to: .init(UsoolColor.Border.default)) <= 2)
     }
+
+    // The tip's tick is the frame's path, not a symbol (TourBody.dc.html:199)
+
+    /// The path `M5 12l5 5 9-10` in a 24 unit box at 16 pt, stroked 2.6 units with round ends: the ink is 14 units
+    /// wide and 10 tall, plus the stroke, in points.
+    @Test func theTipTickIsTheFramesPathAt16PointWithAStrokeOf2Point6Units() throws {
+        let tipText = "Tip"
+        let drawn = try #require(PixelProbe(TourTipRow(text: tipText)))
+        let green = PixelProbe.RGB(UsoolColor.Green.s700)
+        let tick = try #require(drawn.box(of: green, tolerance: 40), "no tick drawn")
+        let box = UsoolSpace.scale[8]
+        let unit = box / TourTipTick.boxUnits
+        let stroke = TourTipTick.strokeUnits * unit
+        let width = (TourTipTick.end.x - TourTipTick.start.x) * unit + stroke
+        let height = (TourTipTick.bottom.y - TourTipTick.end.y) * unit + stroke
+        #expect(abs(tick.width - width) <= 1.5, "tick \(tick), expected \(width) wide")
+        #expect(abs(tick.height - height) <= 1.5, "tick \(tick), expected \(height) tall")
+        // The metrics are the frame's: 24 unit box shown at 16 pt, stroke 2.6 units = 1.73 pt, round caps and joins.
+        #expect(box == 16)
+        let style = TourTipTick.stroke(box: box)
+        #expect(abs(style.lineWidth - 2.6 * 16 / 24) < 0.001 && style.lineCap == .round && style.lineJoin == .round)
+        // Control: the earlier heavy checkmark symbol is not this size (it was a font glyph, about 11 by 9 pt).
+        let symbol = try #require(
+            PixelProbe(
+                Image(systemName: "checkmark").imageScale(.small).fontWeight(.heavy)
+                    .foregroundStyle(UsoolColor.Green.s700)
+            )
+        )
+        let old = try #require(symbol.box(of: green, tolerance: 40))
+        #expect(abs(old.width - width) > 0.4 || abs(old.height - height) > 0.4, "the control cannot tell: \(old)")
+    }
 }

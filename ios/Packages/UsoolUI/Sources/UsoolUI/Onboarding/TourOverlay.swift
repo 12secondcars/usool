@@ -305,16 +305,19 @@ extension TourOverlay where Preview == EmptyView {
     }
 }
 
-/// One tip: a green tick and the words. The tick is decoration.
+/// One tip: the frame's green tick and the words. The tick is decoration. The frame aligns the tick to the top of
+/// the row with 2 pt above it (`TourBody.dc.html:199`), 10 pt before the words.
 struct TourTipRow: View {
     let text: String
+    /// The frame's 16 pt box, which grows with the text size as the start list's chevron box does.
+    @ScaledMetric(relativeTo: .body) private var tickBox = UsoolSpace.scale[8]
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: UsoolSpace.scale[5]) {
-            Image(systemName: "checkmark")
-                .imageScale(.small)
-                .fontWeight(.heavy)
-                .foregroundStyle(UsoolColor.Green.s700)
+        HStack(alignment: .top, spacing: UsoolSpace.scale[5]) {
+            TourTipTick()
+                .stroke(UsoolColor.Green.s700, style: TourTipTick.stroke(box: tickBox))
+                .frame(width: tickBox, height: tickBox)
+                .padding(.top, UsoolSpace.scale[1])
                 .accessibilityHidden(true)
             UsoolText(verbatim: text, style: TourOverlay<EmptyView>.tipStyle, color: UsoolColor.Text.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)

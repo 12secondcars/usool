@@ -45,25 +45,43 @@ struct TourTabItem: View {
     /// The gold ring's width. The frame draws it as a box-shadow, so it sits outside the tinted item.
     static var ringWidth: CGFloat { UsoolSpace.scale[1] }
 
+    /// How wide the highlight is, given the room its slot offers and the width its face needs. The ring (2 pt, drawn
+    /// outside the tint) keeps clear of the neighbouring slots while the face fits without it; a face that needs
+    /// more takes up to the whole slot. The side insets shrink to the room that is left (never below zero) and the
+    /// tint is at least `ringMinimumSize.width` where that fits.
+    static func tintWidth(room: CGFloat, faceWidth: CGFloat) -> CGFloat {
+        let available = min(room, max(room - 2 * ringWidth, faceWidth))
+        let side = min(ringInsets.leading, max(0, (available - faceWidth) / 2))
+        return min(max(ringMinimumSize.width, faceWidth + 2 * side), available)
+    }
+
+    /// The face every item draws, lit or not.
+    private var face: some View {
+        UsoolTabFace(tab: tab, isActive: isHighlighted)
+    }
+
+    /// The lit item: the face with the ring around it, as wide as `tintWidth(room:faceWidth:)` allows.
     private var ring: some View {
         let shape = RoundedRectangle(cornerRadius: UsoolRadius.m, style: .continuous)
         let outer = RoundedRectangle(cornerRadius: UsoolRadius.m + Self.ringWidth, style: .continuous)
-        return UsoolTabFace(tab: tab, isActive: isHighlighted)
-            .padding(Self.ringInsets)
-            .frame(minWidth: Self.ringMinimumSize.width, minHeight: Self.ringMinimumSize.height)
-            .background(shape.fill(isHighlighted ? UsoolColor.Surface.greenTint : Color.clear))
-            .overlay {
-                if isHighlighted {
-                    outer.strokeBorder(UsoolColor.Brand.gold, lineWidth: Self.ringWidth).padding(-Self.ringWidth)
-                }
-            }
+        return TourRingLayout { face }
+            .background(shape.fill(UsoolColor.Surface.greenTint))
+            .overlay { outer.strokeBorder(UsoolColor.Brand.gold, lineWidth: Self.ringWidth).padding(-Self.ringWidth) }
     }
 
-    /// The tab's slot: the ring centred in the fifth of the strip, the whole slot the target when tappable.
+    /// An item without the ring has the whole slot, as `UsoolTabBar`'s items have; the lit one is centred in it.
     private var slot: some View {
-        ring
-            .frame(maxWidth: .infinity, minHeight: UsoolTabBar.minimumTabSize.height)
-            .contentShape(Rectangle())
+        Group {
+            if isHighlighted {
+                ring
+            } else {
+                face
+                    .padding(.vertical, Self.ringInsets.top)
+                    .frame(minHeight: Self.ringMinimumSize.height)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: UsoolTabBar.minimumTabSize.height)
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder var body: some View {
@@ -82,5 +100,22 @@ struct TourTabItem: View {
                 .accessibilityAddTraits(isHighlighted ? [.isStaticText, .isSelected] : .isStaticText)
                 .usoolTabLargeContentViewer(tab)
         }
+    }
+}
+
+/// Lays the lit item's face out in its ring: the width comes from `TourTabItem.tintWidth(room:faceWidth:)` for the
+/// room the slot offers, the height is the face and its vertical insets (at least the ring's minimum).
+private struct TourRingLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let face = subviews[0].sizeThatFits(.unspecified)
+        let insets = TourTabItem.ringInsets
+        return CGSize(
+            width: TourTabItem.tintWidth(room: proposal.width ?? .infinity, faceWidth: face.width),
+            height: max(TourTabItem.ringMinimumSize.height, face.height + insets.top + insets.bottom)
+        )
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews[0].place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: .unspecified)
     }
 }
