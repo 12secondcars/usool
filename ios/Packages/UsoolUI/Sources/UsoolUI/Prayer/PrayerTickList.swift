@@ -1,8 +1,21 @@
 import SwiftUI
 import UsoolDesign
 
+extension View {
+    /// The tick, its name and its time as one element: the tick's own sentence is what VoiceOver says, and the
+    /// element covers the printed name and time too, so no visible text is left outside the accessibility tree (the
+    /// audit reported it as "potentially inaccessible text" when those words were hidden). Activating it does what
+    /// a tap on the tick does.
+    fileprivate func prayerTickElement(_ tick: PrayerTick) -> some View {
+        accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: tick.spokenText))
+            .accessibilityAddTraits(tick.state == .done ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { tick.trigger() }
+    }
+}
+
 /// One prayer under the card's five-across layout: the tick, then its name and time in small type. The printed name
-/// and time are for the eye; VoiceOver gets the tick's own sentence, so both are hidden from it.
+/// and time are for the eye; VoiceOver gets the tick's own sentence for all three, as one element.
 struct PrayerTickColumn: View {
     let tick: PrayerTick
     let name: String
@@ -13,7 +26,7 @@ struct PrayerTickColumn: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            tick
+            tick.accessibilityHidden(true)
             VStack(spacing: Self.gap) {
                 UsoolText(verbatim: name, style: .micro, color: UsoolColor.Text.onDark, alignment: .center)
                 UsoolText(
@@ -26,6 +39,7 @@ struct PrayerTickColumn: View {
             .padding(.top, Self.gap - PrayerTick.hitInset)
         }
         .frame(maxWidth: .infinity)
+        .prayerTickElement(tick)
     }
 }
 
@@ -40,7 +54,7 @@ struct PrayerTickRow: View {
 
     var body: some View {
         HStack(spacing: Self.gap) {
-            tick
+            tick.accessibilityHidden(true)
             VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
                 UsoolText(verbatim: name, style: .micro, color: UsoolColor.Text.onDark)
                 UsoolText(verbatim: time, style: .micro, weight: .regular, color: UsoolColor.Text.onDarkMuted)
@@ -48,6 +62,7 @@ struct PrayerTickRow: View {
             .accessibilityHidden(true)
             Spacer(minLength: 0)
         }
+        .prayerTickElement(tick)
     }
 }
 
