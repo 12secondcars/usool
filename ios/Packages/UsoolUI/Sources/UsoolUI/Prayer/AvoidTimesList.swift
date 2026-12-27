@@ -49,18 +49,15 @@ public struct AvoidTimesList: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// The spans side by side in equal columns.
+    /// The spans, in equal columns while they all fit side by side and one per line when they do not. One layout
+    /// decides, so the rows are the same views at every size: a switch between two view trees (`ViewThatFits`) made
+    /// the accessibility audit lose the rows when the text size changed.
     var columnsRow: some View {
-        AvoidColumnsLayout(spacing: UsoolSpace.scale[4]) {
+        AvoidColumnsLayout(
+            spacing: UsoolSpace.scale[4], rowSpacing: CardMetrics.rowSpacing(compact: true)
+        ) {
             ForEach(Array(rowViews.enumerated()), id: \.offset) { $0.element }
         }
-    }
-
-    private var stackedRows: some View {
-        VStack(alignment: .leading, spacing: CardMetrics.rowSpacing(compact: true)) {
-            ForEach(Array(rowViews.enumerated()), id: \.offset) { $0.element }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     public var body: some View {
@@ -68,10 +65,7 @@ public struct AvoidTimesList: View {
         if !items.isEmpty {
             Card(Self.variant, compact: true) {
                 titleText
-                ViewThatFits(in: .horizontal) {
-                    columnsRow
-                    stackedRows
-                }
+                columnsRow
             }
         }
     }
@@ -95,32 +89,66 @@ struct AvoidTimeRow: View {
     }
 }
 
-/// Equal columns, left-aligned, as wide as the widest span needs and spread over the room there is. Its ideal width
-/// is every column at the widest span's width, so a container that cannot give that much (`ViewThatFits`) moves on.
+/// Equal columns, left-aligned, as wide as the widest span needs and spread over the room there is. When the columns
+/// at the widest span's width do not fit the width offered, the spans stack, one per line, each at its own width.
 struct AvoidColumnsLayout: Layout {
     let spacing: CGFloat
+    let rowSpacing: CGFloat
+
+    private func widest(_ subviews: Subviews) -> CGFloat {
+        subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+    }
+
+    private func needed(_ subviews: Subviews) -> CGFloat {
+        widest(subviews) * CGFloat(subviews.count) + spacing * CGFloat(subviews.count - 1)
+    }
+
+    /// Whether the columns fit `width`; with no width offered they do (the ideal size is the columns).
+    private func isColumns(_ subviews: Subviews, width: CGFloat?) -> Bool {
+        guard let width, width.isFinite else { return true }
+        return needed(subviews) <= width
+    }
 
     private func columnWidth(_ subviews: Subviews, room: CGFloat?) -> CGFloat {
-        let widest = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
-        guard let room, !subviews.isEmpty else { return widest }
+        let widest = widest(subviews)
+        guard let room, room.isFinite, !subviews.isEmpty else { return widest }
         let share = (room - spacing * CGFloat(subviews.count - 1)) / CGFloat(subviews.count)
         return max(widest, share)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         guard !subviews.isEmpty else { return .zero }
-        let column = columnWidth(subviews, room: proposal.width)
-        let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }.max() ?? 0
-        return CGSize(width: column * CGFloat(subviews.count) + spacing * CGFloat(subviews.count - 1), height: height)
+        if isColumns(subviews, width: proposal.width) {
+            let column = columnWidth(subviews, room: proposal.width)
+            let height = subviews.map { $0.sizeThatFits(ProposedViewSize(width: column, height: nil)).height }.max() ?? 0
+            return CGSize(
+                width: column * CGFloat(subviews.count) + spacing * CGFloat(subviews.count - 1), height: height
+            )
+        }
+        let line = ProposedViewSize(width: proposal.width, height: nil)
+        let sizes = subviews.map { $0.sizeThatFits(line) }
+        return CGSize(
+            width: sizes.map(\.width).max() ?? 0,
+            height: sizes.map(\.height).reduce(0, +) + rowSpacing * CGFloat(subviews.count - 1)
+        )
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let column = columnWidth(subviews, room: bounds.width)
-        for (index, subview) in subviews.enumerated() {
-            subview.place(
-                at: CGPoint(x: bounds.minX + CGFloat(index) * (column + spacing), y: bounds.minY),
-                anchor: .topLeading, proposal: ProposedViewSize(width: column, height: nil)
-            )
+        if isColumns(subviews, width: bounds.width) {
+            let column = columnWidth(subviews, room: bounds.width)
+            for (index, subview) in subviews.enumerated() {
+                subview.place(
+                    at: CGPoint(x: bounds.minX + CGFloat(index) * (column + spacing), y: bounds.minY),
+                    anchor: .topLeading, proposal: ProposedViewSize(width: column, height: nil)
+                )
+            }
+            return
+        }
+        var y = bounds.minY
+        for subview in subviews {
+            let line = ProposedViewSize(width: bounds.width, height: nil)
+            subview.place(at: CGPoint(x: bounds.minX, y: y), anchor: .topLeading, proposal: line)
+            y += subview.sizeThatFits(line).height + rowSpacing
         }
     }
 }
