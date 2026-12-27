@@ -49,7 +49,9 @@ struct NextPrayerCardElementTests {
             // The element covers the words: as tall as the name over the time, and as wide as the tick, the gap and
             // the widest of the two.
             let type = SnapshotTextSize.ax3.dynamicType
-            let name = LayoutMeasure.size(of: UsoolText(verbatim: prayer.name, style: .micro), width: nil, textSize: type)
+            let name = LayoutMeasure.size(
+                of: UsoolText(verbatim: prayer.name, style: .micro), width: nil, textSize: type
+            )
             let time = LayoutMeasure.size(
                 of: UsoolText(verbatim: prayer.time, style: .micro, weight: .regular), width: nil, textSize: type
             )
