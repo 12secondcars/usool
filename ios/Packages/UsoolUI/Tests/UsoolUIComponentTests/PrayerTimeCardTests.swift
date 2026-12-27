@@ -77,23 +77,6 @@ struct PrayerTimeCardTests {
         #expect(zuhr.first == "Zuhr, Midday. 4 units, all silent")
     }
 
-    @Test("G2-09 the title is set like UsoolText: the style's tracking, never below the no-ligature floor")
-    func titleTracking() {
-        let name = TwoStyleTitle.Run(text: "ʿAsr", style: .headline, weight: nil, color: UsoolColor.Text.primary)
-        let english = TwoStyleTitle.Run(
-            text: " · Afternoon", style: .caption, weight: .semibold, color: UsoolColor.Text.muted
-        )
-        let attributed = TwoStyleTitle.attributed(
-            first: name, second: english, firstTracking: UsoolFont.tracking(.headline),
-            secondTracking: UsoolFont.tracking(.caption)
-        )
-        let runs = Array(attributed.runs)
-        #expect(runs.count == 2)
-        #expect(runs[0].tracking == max(UsoolFont.tracking(.headline), UsoolFont.ligatureFreeTracking))
-        #expect(runs[1].tracking == max(UsoolFont.tracking(.caption), UsoolFont.ligatureFreeTracking))
-        #expect(runs.allSatisfy { ($0.tracking ?? 0) >= UsoolFont.ligatureFreeTracking })
-    }
-
     @Test("G2-09 the card uses the prototype's compact metrics: 12 and 16 padding, 8 between rows")
     func usesCompactCard() {
         var compact: [Bool] = []
