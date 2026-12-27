@@ -101,4 +101,18 @@ extension WelcomeStepTests {
         let whole = widthOfCard(label: Samples.startOptions[0].label, sub: nil, textSize: .ax5)
         #expect(whole > available, "the unbroken label fits, so the measure cannot tell: \(whole)")
     }
+
+    /// The renderer cannot write an image taller than 8192 px (2730 pt at 3x). Step 1 with all three starting points,
+    /// at AX5, as the snapshot draws it (the screen's own padding), is measured on both widths against that limit.
+    @Test(arguments: SnapshotDevice.allCases)
+    func stepOneWithAllThreeStartingPointsAtAX5IsUnderTheRenderersLimit(device: SnapshotDevice) {
+        let limit = 8192 / SnapshotSettings.scale
+        let height = fittedSize(
+            of: WelcomeStep.sample(step: 1, startOptionCount: 3, fieldStandIn: true)
+                .padding(.horizontal, UsoolSpace.scale[11]).padding(.vertical, UsoolSpace.scale[10]),
+            width: device.width, textSize: .ax5
+        ).height
+        #expect(height < limit, "step 1 at \(device.width) pt is \(height) pt, limit \(limit)")
+        #expect(height > 1000, "the measure sees a tall view: \(height)")
+    }
 }

@@ -54,8 +54,9 @@ struct WelcomeStepTests {
     @Test(arguments: [1, 2, 3])
     func holdsAtAX5OnBothWidths(step: Int) {
         assertSnapshot(
-            // Step 1 lists one starting point here: with all three the image is taller than the renderer can draw.
-            of: screen(step, startOptionCount: step == 1 ? 1 : 3), name: "welcomestep_ax5_\(step)", sizes: [.ax5],
+            // Step 1 lists all three starting points: 2273 pt on 375 pt is under the 8192 px limit (2730 pt at 3x),
+            // measured in `stepOneWithAllThreeStartingPointsAtAX5IsUnderTheRenderersLimit`.
+            of: screen(step), name: "welcomestep_ax5_\(step)", sizes: [.ax5],
             devices: [.iPhone17, .iPhoneSE]
         )
     }

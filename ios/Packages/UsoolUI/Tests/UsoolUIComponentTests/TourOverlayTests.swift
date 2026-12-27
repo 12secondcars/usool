@@ -80,13 +80,14 @@ struct TourOverlayTests {
         )
     }
 
-    // Every stop at AX5 on both widths. Stops 1 to 7 are at most 2100 pt tall at 375 pt (6301 px at 3x), under the
-    // renderer's 8192 px. Stop 8 with its start list is 2746 to 2883 pt (over), so it is drawn with an empty preview
-    // slot here; the start list at AX5 is in the TourStartList snapshots.
+    // Every stop at AX5 on both widths, whole. The tallest is stop 8 with its start list at 2451 pt on 375 pt (7352 px
+    // at 3x), under the renderer's 8192 px (measured in `theFinishStopWithItsStartListAtAX5IsUnderTheRenderersLimit`),
+    // so stop 8 is drawn with its start list like the default and AX3 snapshots.
     @Test(arguments: 1...8)
     func holdsAtAX5OnBothWidths(position: Int) {
         assertSnapshot(
-            of: screen(position: position), name: "touroverlay_ax5_stop\(position)", sizes: [.ax5],
+            of: position == 8 ? AnyView(TourOverlayFinishSample(profile: 0)) : AnyView(screen(position: position)),
+            name: "touroverlay_ax5_stop\(position)", sizes: [.ax5],
             devices: [.iPhone17, .iPhoneSE]
         )
     }
