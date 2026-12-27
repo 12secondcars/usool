@@ -267,7 +267,7 @@ final class CatalogAuditTests: XCTestCase {
         let app = launchCatalog()
         XCTAssertTrue(app.descendants(matching: .any)["componentCatalog"].waitForExistence(timeout: 10))
         let pages = catalogPagesFromTopToBottom(app)
-        XCTAssertGreaterThanOrEqual(pages.count, 40, "the catalog list read short: \(pages)")
+        XCTAssertGreaterThanOrEqual(pages.count, 81, "the catalog list read short: \(pages)")
         XCTAssertEqual(Set(pages).count, pages.count, "a catalog row was read twice: \(pages)")
     }
 
@@ -306,7 +306,7 @@ final class CatalogAuditTests: XCTestCase {
         let app = launchCatalog(extraArguments: ["-catalogAuditLayout"] + size.launchArguments)
         XCTAssertTrue(app.descendants(matching: .any)["componentCatalog"].waitForExistence(timeout: 10))
         let pages = catalogPagesFromTopToBottom(app)
-        XCTAssertGreaterThanOrEqual(pages.count, 40, "the catalog list read short: \(pages)")
+        XCTAssertGreaterThanOrEqual(pages.count, 81, "the catalog list read short: \(pages)")
         // TEST_RUNNER_CATALOG_AUDIT_PAGES=UsoolText,Chip narrows a local run to those pages. Unset, every page runs.
         let only = ProcessInfo.processInfo.environment["CATALOG_AUDIT_PAGES"]?.split(separator: ",").map(String.init)
         for page in pages where only?.contains(page) ?? true {
