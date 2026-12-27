@@ -62,12 +62,11 @@ extension EnvironmentValues {
 /// has its exact height, and its snapshots and measuring tests are exact. A screen with a long list asks for `.lazy`
 /// (the G3 Names screen, 99 rows), which lays the rows out in a `LazyVStack` so that in a scroll view only the rows
 /// near the screen have their body evaluated (`BorderedListLazinessTests`: the rows on the screen and a few past it,
-/// never the last Name, at the default size and at AX5). The Heart and Words screens stay eager. Apple's guidance is to start
-/// with a standard stack and go lazy
-/// only where profiling shows a gain, and Apple notes that lazy stacks trade some layout correctness (a lazy stack
-/// outside a scroll view reports an estimated height: measured, 25 pt too tall for three rows). Pass the rows as the
-/// content, for example a `ForEach`; do not pass a lazy stack of your own, which would count as one row and get no
-/// rules. The screen keeps its scroll view and its scroll ids.
+/// never the last Name, at the default size and at AX5). The Heart and Words screens stay eager. Apple's guidance is
+/// to start with a standard stack and go lazy only where profiling shows a gain, and Apple notes that lazy stacks
+/// trade some layout correctness (a lazy stack outside a scroll view reports an estimated height: measured, 25 pt
+/// too tall for three rows). Pass the rows as the content, for example a `ForEach`; do not pass a lazy stack of your
+/// own, which would count as one row and get no rules. The screen keeps its scroll view and its scroll ids.
 ///
 /// The container clips what is inside it to its rounded shape and draws its border beneath the rows. A row that tints
 /// itself (a highlighted word) fills the first or last row's corner correctly under that clip, but its 2 pt border
@@ -125,7 +124,8 @@ public struct BorderedList<Content: View>: View {
     }
 
     /// Each row with the rule under it and, on a highlighted row, its border, as one item so a lazy stack builds them
-    /// together. The rule under the last row is clipped by the container (see `body`). Rows are identified by the subview they are, not by their position.
+    /// together. The rule under the last row is clipped by the container (see `body`). Rows are identified by the
+    /// subview they are, not by their position.
     private func items(_ rows: SubviewsCollection) -> some View {
         ForEach(rows) { row in
             VStack(alignment: .leading, spacing: 0) {

@@ -5,8 +5,8 @@ import UsoolDesign
 /// view; this sets the same things for two runs, so the title is not a special case: each run gets its style's font
 /// and its tracking by the one rule `UsoolText` uses (`UsoolTrackingModifier.tracking`: the table's own tracking,
 /// negative included, and the no-ligature hairline only where the table has none), the tracking scales with Dynamic
-/// Type by the exact ratio, the line is the font's own (rule B: the frame declares no line height for a title), and the text wraps
-/// instead of truncating.
+/// Type by the exact ratio, the line is the font's own (rule B: the frame declares no line height for a title), and
+/// the text wraps instead of truncating.
 struct TwoStyleTitle: View {
     struct Run: Equatable {
         let text: String
