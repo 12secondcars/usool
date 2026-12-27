@@ -106,7 +106,7 @@ struct SegmentedFilterTests {
 
     @Test func tappingEachSegmentReportsThatSegmentsOption() {
         // Activated through the hosted accessibility elements, as VoiceOver's double tap does, so the button's own
-        // action is what runs. The selection stays `.all` throughout: a tap reports its own segment, not the chosen one.
+        // action is what runs. The selection stays `.all` throughout: a tap reports its own segment.
         let chosen = Reported<[Pick]>([])
         AutomationFlag.whileEnabled {
             let (window, controller) = hostedController(
