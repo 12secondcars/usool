@@ -67,6 +67,9 @@ public struct ComponentCatalog: View {
         case answerOption = "AnswerOption"
         case quizQuestion = "QuizQuestion"
         case resultCard = "ResultCard"
+        case welcomeStep = "WelcomeStep"
+        case tourStartList = "TourStartList"
+        case tourOverlay = "TourOverlay"
 
         var id: String { rawValue }
     }
@@ -185,6 +188,9 @@ private struct CatalogPageView: View {
         case .answerOption: AnswerOptionCatalogPage()
         case .quizQuestion: QuizQuestionCatalogPage()
         case .resultCard: ResultCardCatalogPage()
+        case .welcomeStep: WelcomeStepCatalogPage()
+        case .tourStartList: TourStartListCatalogPage()
+        case .tourOverlay: TourOverlayCatalogPage()
         }
     }
 }
