@@ -56,15 +56,33 @@ struct CardTests {
         #expect(CardVariant.allCases.count == 5)
     }
 
+    @Test("default padding and row gap are unchanged: 16 (18 on the feature card) all round, 12 between rows")
+    func defaultMetricsAreUnchanged() {
+        for variant in CardVariant.allCases {
+            let inset = CardMetrics.padding(variant, compact: false)
+            let expected = variant == .feature ? UsoolSpace.scale[9] : UsoolSpace.scale[8]
+            #expect([inset.top, inset.leading, inset.bottom, inset.trailing] == Array(repeating: expected, count: 4))
+        }
+        #expect(CardMetrics.rowSpacing(compact: false) == UsoolSpace.scale[6])
+    }
+
+    @Test("compact is the prototype's Prayer tab card: 12 top and bottom, 16 at the sides, 8 between rows")
+    func compactMetrics() {
+        let inset = CardMetrics.padding(.outlinedGold, compact: true)
+        #expect(inset.top == UsoolSpace.scale[6] && inset.bottom == UsoolSpace.scale[6])
+        #expect(inset.leading == UsoolSpace.scale[8] && inset.trailing == UsoolSpace.scale[8])
+        #expect(CardMetrics.rowSpacing(compact: true) == UsoolSpace.scale[4])
+    }
+
     @Test func cardsCarryNoShadow() {
         #expect(!CardVariant.hasShadow)
     }
 
     // The card at its own ideal width around a 100 pt box: the width is the box and the card's two sides.
     private func idealSize(
-        _ variant: CardVariant = .standard, sides: CardSides, textSize: SnapshotTextSize
+        _ variant: CardVariant = .standard, compact: Bool = false, sides: CardSides, textSize: SnapshotTextSize
     ) -> CGSize {
-        let card = Card(variant, sides: sides) { Color.clear.frame(width: 100, height: 10) }
+        let card = Card(variant, compact: compact, sides: sides) { Color.clear.frame(width: 100, height: 10) }
             .fixedSize(horizontal: true, vertical: false)
         return fittedSize(of: card, width: 375, textSize: textSize)
     }
@@ -101,6 +119,18 @@ struct CardTests {
             let small = idealSize(variant, sides: .standard, textSize: .standard)
             #expect(large == small, "\(variant)")
         }
+    }
+
+    // The two options together: compact sets the vertical padding (12), narrow sides set the horizontal (8) at AX3.
+    @Test func compactWithNarrowSidesGivesTheCompactHeightAndTheNarrowSidesAtAX3() {
+        let compactNarrow = idealSize(compact: true, sides: .narrowAtAccessibilitySizes, textSize: .ax3)
+        let compactStandard = idealSize(compact: true, sides: .standard, textSize: .ax3)
+        let plainNarrow = idealSize(sides: .narrowAtAccessibilitySizes, textSize: .ax3)
+        #expect(compactNarrow.height == 10 + 2 * UsoolSpace.scale[6], "\(compactNarrow)")
+        #expect(compactNarrow.width == 100 + 2 * UsoolSpace.scale[4], "\(compactNarrow)")
+        #expect(compactStandard.width == 100 + 2 * UsoolSpace.scale[8], "\(compactStandard)")
+        #expect(compactStandard.height == compactNarrow.height)
+        #expect(plainNarrow.height == 10 + 2 * UsoolSpace.scale[8], "the default card keeps 16 top and bottom")
     }
 
     @Test func theNarrowSidesAreTheEightPointStepOfTheScale() {

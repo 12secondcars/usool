@@ -17,9 +17,9 @@ This is the one fidelity renderer in the repository.
 
 usage (from the repo root):
     python3 ios/Packages/UsoolUI/Scripts/generate_g2_fidelity_images.py [Name ...]
-        Names: AnswerOption SchoolFilter QuizQuestion ResultCard LessonRow StageAccordion WelcomeStep TourOverlay
-        TourStartList (none = all nine). The tour images show the whole frame (as `--whole` draws it) beside the
-        app snapshots, with one caption line per remaining difference.
+        Names: AnswerOption SchoolFilter QuizQuestion ResultCard LessonRow StageAccordion HeartStateCard
+        WelcomeStep TourOverlay TourStartList (none = all ten). The tour images show the whole frame (as
+        `--whole` draws it) beside the app snapshots, with one caption line per remaining difference.
     python3 ios/Packages/UsoolUI/Scripts/generate_g2_fidelity_images.py --whole Frame.dc.html OUT.png
         [--state JSON] [--props JSON] [--scale N]
         The whole frame at its own $preview size, nothing trimmed (the frame's name is relative to prototype/).
@@ -339,6 +339,16 @@ def stage_accordion():
                  snap("StageAccordionTests", "stageaccordion_partial_default"), f"App (default snapshot, 402 pt; 4 of {total} rows)")
 
 
+def heart_state_card():
+    # Heart.dc.html, the second "four moments" card ("When you slip", Repentance): the frame's own section, with its
+    # kicker, title, explanation and duaa panel. The app half is the second state, selected and expanded.
+    select = KEEP + """
+      keep(root, root.querySelectorAll('section')[1], '20px'); return '';"""
+    region = frame_region("HeartStateCard", "Heart.dc.html", {}, select)
+    return build("HeartStateCard", region,
+                 "Prototype (Heart.dc.html, run by the frame's own script: the second state card, 350 pt wide; bundled fonts)",
+                 snap("HeartStateCardTests", "heartstate_second_expanded_default"),
+                 "App (default snapshot, 402 pt, selected and expanded)")
 
 # The tour images (G2-16, G2-52, G2-60, G2-64): the frame is shown WHOLE (what `--whole` draws: no select, nothing
 # trimmed, at its own $preview width) beside the app's default snapshots, and every difference is a line under them.
@@ -417,7 +427,8 @@ def tour_start_list():
 
 FUNCS = {"AnswerOption": answer_option, "SchoolFilter": school_filter, "QuizQuestion": quiz_question,
          "ResultCard": result_card, "LessonRow": lesson_row, "StageAccordion": stage_accordion,
-         "WelcomeStep": welcome_step, "TourOverlay": tour_overlay, "TourStartList": tour_start_list}
+         "HeartStateCard": heart_state_card, "WelcomeStep": welcome_step, "TourOverlay": tour_overlay,
+         "TourStartList": tour_start_list}
 
 
 def main(args):

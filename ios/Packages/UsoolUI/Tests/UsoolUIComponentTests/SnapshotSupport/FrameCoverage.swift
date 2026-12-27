@@ -26,7 +26,9 @@ struct FrameCoverage {
     }
 
     init(_ pixels: SnapshotPixels) {
-        func isCovered(column: Int, row: Int) -> Bool { pixels.bytes[(row * pixels.width + column) * 4 + 3] == 255 }
+        func isCovered(column: Int, row: Int) -> Bool {
+            pixels.bytes[(row * pixels.width + column) * 4 + 3] == 255
+        }
         func rowIsCovered(_ row: Int) -> Bool { (0..<pixels.width).allSatisfy { isCovered(column: $0, row: row) } }
         /// How many rows from an edge have an uncovered pixel, stopping at the first fully covered row.
         func uncoveredRun(from start: Int, step: Int) -> Int {

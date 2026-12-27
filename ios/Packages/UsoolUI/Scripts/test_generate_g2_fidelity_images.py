@@ -22,8 +22,8 @@ spec = importlib.util.spec_from_file_location("fidelity", SCRIPT)
 fidelity = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fidelity)
 
-IMAGES = ["AnswerOption", "SchoolFilter", "QuizQuestion", "ResultCard", "LessonRow", "StageAccordion", "WelcomeStep",
-          "TourOverlay", "TourStartList"]
+IMAGES = ["AnswerOption", "SchoolFilter", "QuizQuestion", "ResultCard", "LessonRow", "StageAccordion", "HeartStateCard",
+          "WelcomeStep", "TourOverlay", "TourStartList"]
 
 
 def png_rows(path):
