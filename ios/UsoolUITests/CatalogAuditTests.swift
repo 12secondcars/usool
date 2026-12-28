@@ -225,13 +225,7 @@ final class CatalogAuditTests: XCTestCase {
                 _ = XCTWaiter().wait(for: [gone], timeout: 5)
             }
         }
-        let log = "SET ASIDE AS OFF SCREEN [\(size.rawValue)]: \(recorder.setAsideLog.count)\n"
-            + recorder.setAsideLog.sorted().joined(separator: "\n")
-        NSLog("%@", log)
-        let attachment = XCTAttachment(string: log)
-        attachment.name = "findings set aside as off screen [\(size.rawValue)]"
-        attachment.lifetime = .keepAlways
-        add(attachment)
+        attachRunLogs(size: size)
         // The approved findings were approved at the standard size; at larger sizes one may or may not recur.
         guard size == .standard, only == nil else { return }
         let approved = CatalogAuditApprovals.knownFalsePositives.flatMap { finding, approval in
@@ -260,6 +254,23 @@ final class CatalogAuditTests: XCTestCase {
 }
 
 extension CatalogAuditTests {
+    /// The findings set aside as off screen, and the approved findings seen, kept with the run so it can be read.
+    @MainActor
+    private func attachRunLogs(size: TextSize) {
+        let aside = "SET ASIDE AS OFF SCREEN [\(size.rawValue)]: \(recorder.setAsideLog.count)\n"
+            + recorder.setAsideLog.sorted().joined(separator: "\n")
+        let seen = "APPROVED FINDINGS SEEN [\(size.rawValue)]\n" + seenFalsePositives
+            .map { "\($0.finding.page) section \($0.section) '\($0.finding.label)' type \($0.finding.type)" }
+            .sorted().joined(separator: "\n")
+        for (name, text) in [("findings set aside as off screen", aside), ("approved findings seen", seen)] {
+            NSLog("%@", text)
+            let attachment = XCTAttachment(string: text)
+            attachment.name = "\(name) [\(size.rawValue)]"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+        }
+    }
+
     /// The audit only checks what is on screen. So a section the Next section button did not bring up would go
     /// unaudited in silence. Fails unless the section is on screen below the navigation bar: wholly, when it fits
     /// the visible area, and otherwise with its visible part filling the area (the page shows a taller section in
