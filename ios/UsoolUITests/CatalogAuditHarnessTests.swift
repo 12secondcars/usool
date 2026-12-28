@@ -54,4 +54,116 @@ final class CatalogAuditHarnessTests: XCTestCase {
         XCTAssertFalse(CatalogAuditGeometry.partIsShown(
             frame: CGRect(x: 0, y: -900, width: 402, height: 773), visible: visible, position: last))
     }
+
+    // MARK: Off-screen findings and their coverage (H-42 e)
+
+    private let section = CGRect(x: 0, y: 0, width: 402, height: 900)
+
+    private func element(_ y: CGFloat, _ height: CGFloat, _ label: String = "Name", type: UInt = 48) -> AuditElement {
+        AuditElement(frame: CGRect(x: 16, y: y, width: 300, height: height), in: section, type: type, label: label)
+    }
+
+    func testAnElementWhollyAboveTheAreaIsOffScreen() {
+        // NextPrayerCard AX5 section 1 part 2: the Arabic prayer name at y 12 to 111, the area starting at 116.
+        let frame = CGRect(x: 16, y: 12, width: 300, height: 99)
+        XCTAssertEqual(CatalogAuditGeometry.placement(of: frame, in: visible), .whollyAbove)
+    }
+
+    func testAnElementWhollyBelowTheAreaIsOffScreen() {
+        let frame = CGRect(x: 16, y: 880, width: 300, height: 60)
+        XCTAssertEqual(CatalogAuditGeometry.placement(of: frame, in: visible), .whollyBelow)
+    }
+
+    func testAnElementTouchingTheEdgeIsStillOffScreen() {
+        XCTAssertEqual(CatalogAuditGeometry.placement(of: CGRect(x: 0, y: 16, width: 50, height: 100), in: visible),
+                       .whollyAbove)
+        XCTAssertEqual(CatalogAuditGeometry.placement(of: CGRect(x: 0, y: 874, width: 50, height: 40), in: visible),
+                       .whollyBelow)
+    }
+
+    func testAStraddlingElementIsNotSetAside() {
+        // QiblahMiniCard 'from north, NE' at y -59 to 85 against an area starting at 116 is wholly above;
+        // the same element with one point still showing is not.
+        XCTAssertEqual(CatalogAuditGeometry.placement(of: CGRect(x: 0, y: 20, width: 50, height: 97), in: visible),
+                       .straddling)
+        XCTAssertEqual(CatalogAuditGeometry.placement(of: CGRect(x: 0, y: 800, width: 50, height: 100), in: visible),
+                       .straddling)
+    }
+
+    func testAnElementInsideTheAreaIsOnScreen() {
+        XCTAssertEqual(CatalogAuditGeometry.placement(of: CGRect(x: 0, y: 300, width: 50, height: 100), in: visible),
+                       .whollyOnScreen)
+        // The area is judged with a point to spare, as the section check does.
+        XCTAssertEqual(CatalogAuditGeometry.placement(of: CGRect(x: 0, y: 115.5, width: 50, height: 100), in: visible),
+                       .whollyOnScreen)
+    }
+
+    func testASetAsideElementSeenWhollyOnScreenInAnotherPartPasses() {
+        var coverage = AuditCoverage(section: 1, visibleHeight: visible.height)
+        coverage.setAside(element(12, 99), part: 2, finding: "Contrast failed")
+        coverage.recordWhollyOnScreen([element(12, 99), element(200, 40, "Other")], part: 1)
+        XCTAssertEqual(coverage.setAsideCount, 1)
+        XCTAssertEqual(coverage.failures(page: "NextPrayerCard"), [])
+    }
+
+    func testCoverageDoesNotDependOnWhichPartCameFirst() {
+        var coverage = AuditCoverage(section: 1, visibleHeight: visible.height)
+        coverage.recordWhollyOnScreen([element(12, 99)], part: 3)
+        coverage.setAside(element(12, 99), part: 2, finding: "Contrast failed")
+        XCTAssertEqual(coverage.failures(page: "NextPrayerCard"), [])
+    }
+
+    func testASetAsideElementNeverWhollyOnScreenFailsAndIsNamed() {
+        var coverage = AuditCoverage(section: 2, visibleHeight: visible.height)
+        coverage.setAside(element(12, 99, "from north, NE"), part: 2, finding: "Contrast failed")
+        coverage.recordWhollyOnScreen([element(400, 40, "Other")], part: 1)
+        let failures = coverage.failures(page: "QiblahMiniCard")
+        XCTAssertEqual(failures.count, 1)
+        XCTAssertTrue(failures[0].contains("QiblahMiniCard section 2"), failures[0])
+        XCTAssertTrue(failures[0].contains("from north, NE"), failures[0])
+        XCTAssertTrue(failures[0].contains("part 2"), failures[0])
+        XCTAssertTrue(failures[0].contains("Contrast failed"), failures[0])
+    }
+
+    func testAnElementTallerThanTheAreaFailsAndIsReportedAsSuch() {
+        // QuranBlock: 782 pt in a 758 pt area. It can never be wholly on screen, so it is never ignored.
+        var coverage = AuditCoverage(section: 1, visibleHeight: visible.height)
+        let tall = element(-300, 782, "Quran")
+        coverage.setAside(tall, part: 2, finding: "Text clipped")
+        coverage.recordWhollyOnScreen([element(10, 40, "Other")], part: 1)
+        let failures = coverage.failures(page: "QuranBlock")
+        XCTAssertEqual(failures.count, 1)
+        XCTAssertTrue(failures[0].contains("taller than the visible area"), failures[0])
+        XCTAssertTrue(failures[0].contains("782"), failures[0])
+        XCTAssertTrue(failures[0].contains("Quran"), failures[0])
+    }
+
+    func testIdentityIsTheFrameInTheSectionPlusTypeAndLabel() {
+        let moved = AuditElement(
+            frame: CGRect(x: 16, y: 512, width: 300, height: 99),
+            in: CGRect(x: 0, y: 500, width: 402, height: 900), type: 48, label: "Name")
+        // The same element in the section, whatever the scroll position of the part.
+        XCTAssertEqual(moved, element(12, 99))
+        XCTAssertNotEqual(element(12, 99), element(12, 99, "Other"))
+        XCTAssertNotEqual(element(12, 99), element(12, 99, type: 49))
+        XCTAssertNotEqual(element(12, 99), element(300, 99))
+    }
+
+    func testElementsWithAnEmptyLabelMatchByFrameAndType() {
+        var coverage = AuditCoverage(section: 1, visibleHeight: visible.height)
+        coverage.setAside(element(12, 99, ""), part: 2, finding: "Text clipped")
+        coverage.setAside(element(400, 99, ""), part: 2, finding: "Text clipped")
+        coverage.recordWhollyOnScreen([element(12, 99, "")], part: 1)
+        let failures = coverage.failures(page: "NameCard")
+        XCTAssertEqual(failures.count, 1, "\(failures)")
+        XCTAssertTrue(failures[0].contains("400"), failures[0])
+    }
+
+    func testTheSameElementSetAsideTwiceIsReportedOnce() {
+        var coverage = AuditCoverage(section: 1, visibleHeight: visible.height)
+        coverage.setAside(element(12, 99), part: 2, finding: "Contrast failed")
+        coverage.setAside(element(12, 99), part: 3, finding: "Contrast failed")
+        XCTAssertEqual(coverage.failures(page: "P").count, 1)
+    }
 }
+
