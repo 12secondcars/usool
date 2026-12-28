@@ -57,20 +57,20 @@ final class CatalogAuditRecorder {
         coverages[target.section] = coverage
     }
 
-    /// Sets the finding aside and returns true when its element lies wholly outside the visible area in this part.
-    /// A straddling element, or one wholly on screen, is not set aside and is judged as before.
+    /// Sets the finding aside and returns true when its element lies wholly outside the visible area in this part,
+    /// or crosses an edge of it (H-42 e and h). One wholly on screen is not set aside and is judged as before.
     func setAsideIfOffScreen(
         _ issue: XCUIAccessibilityAuditIssue, target: AuditTarget, visible: CGRect, sectionFrame: CGRect
     ) -> Bool {
-        guard let element = issue.element,
-              [Placement.whollyAbove, .whollyBelow]
-                .contains(CatalogAuditGeometry.placement(of: element.frame, in: visible))
-        else { return false }
+        guard let element = issue.element else { return false }
+        let placement = CatalogAuditGeometry.placement(of: element.frame, in: visible)
+        guard placement.isSetAside else { return false }
         let audited = AuditElement(
             frame: element.frame, in: sectionFrame, type: element.elementType.rawValue, label: element.label
         )
-        coverages[target.section]?.setAside(audited, part: target.part, finding: issue.compactDescription)
-        setAsideLog.insert("\(target.page) [\(target.size)] section \(target.section) part \(target.part): "
+        coverages[target.section]?.setAside(
+            audited, part: target.part, finding: issue.compactDescription, placement: placement)
+        setAsideLog.insert("\(target.page) [\(target.size)] section \(target.section) part \(target.part) (\(placement)): "
             + "\(issue.compactDescription), \(audited.summary); element \(element.frame), "
             + "section \(sectionFrame), visible area \(visible)")
         return true

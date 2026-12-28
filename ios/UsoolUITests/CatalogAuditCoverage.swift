@@ -3,6 +3,10 @@ import XCTest
 /// Where an element lies against the visible area of the screen in one part of a section.
 enum Placement: Equatable {
     case whollyOnScreen, whollyAbove, whollyBelow, straddling
+
+    /// Whether a finding on an element placed so is set aside, on condition of coverage (H-42 e and h): the
+    /// element is wholly off screen or crosses an edge of the visible area.
+    var isSetAside: Bool { self != .whollyOnScreen }
 }
 
 extension CatalogAuditGeometry {
@@ -64,6 +68,7 @@ struct AuditCoverage {
         let element: AuditElement
         let part: Int
         let finding: String
+        let placement: Placement
     }
 
     let section: Int
@@ -85,8 +90,10 @@ struct AuditCoverage {
         seen += elements
     }
 
-    mutating func setAside(_ element: AuditElement, part: Int, finding: String) {
-        setAsideElements.append(SetAside(element: element, part: part, finding: finding))
+    mutating func setAside(
+        _ element: AuditElement, part: Int, finding: String, placement: Placement = .whollyAbove
+    ) {
+        setAsideElements.append(SetAside(element: element, part: part, finding: finding, placement: placement))
     }
 
     func failures(page: String) -> [String] {
@@ -94,8 +101,10 @@ struct AuditCoverage {
         var messages: [String] = []
         for aside in setAsideElements where !reported.contains(aside.element) {
             reported.append(aside.element)
+            let how = aside.placement == .straddling ? "the element crosses an edge of the visible area"
+                : "the element is wholly off screen"
             let who = "\(page) section \(section): \(aside.element.summary), finding '\(aside.finding)' "
-                + "set aside as wholly off screen in part \(aside.part)"
+                + "set aside because \(how) in part \(aside.part)"
             if aside.element.relativeFrame.height > visibleHeight + 2 * CatalogAuditGeometry.areaTolerance {
                 messages.append("\(who), and the element is taller than the visible area (\(Int(visibleHeight)) pt), "
                     + "so it can never be audited wholly on screen")

@@ -81,13 +81,49 @@ final class CatalogAuditHarnessTests: XCTestCase {
                        .whollyBelow)
     }
 
-    func testAStraddlingElementIsNotSetAside() {
-        // QiblahMiniCard 'from north, NE' at y -59 to 85 against an area starting at 116 is wholly above;
-        // the same element with one point still showing is not.
-        XCTAssertEqual(CatalogAuditGeometry.placement(of: CGRect(x: 0, y: 20, width: 50, height: 97), in: visible),
-                       .straddling)
-        XCTAssertEqual(CatalogAuditGeometry.placement(of: CGRect(x: 0, y: 800, width: 50, height: 100), in: visible),
-                       .straddling)
+    func testAStraddlingElementIsSetAsideToo() {
+        // Changed from "a straddling element is NOT set aside" by Josh's decision H-42 (h), 28 Dec 2026: the rule
+        // of (e) also covers an element crossing an edge of the visible area, with the same coverage check.
+        // ReportIssueSheet 'Lesson title' at y 78 to 129 against an area starting at 116.
+        let top = CGRect(x: 0, y: 78, width: 300, height: 51)
+        XCTAssertEqual(CatalogAuditGeometry.placement(of: top, in: visible), .straddling)
+        XCTAssertTrue(Placement.straddling.isSetAside)
+        // SettingsList 'Lock my notes with Face ID' at y 853 to 1012 against an area ending at 874.
+        let bottom = CGRect(x: 0, y: 853, width: 300, height: 159)
+        XCTAssertEqual(CatalogAuditGeometry.placement(of: bottom, in: visible), .straddling)
+        XCTAssertTrue(Placement.whollyAbove.isSetAside)
+        XCTAssertTrue(Placement.whollyBelow.isSetAside)
+        XCTAssertFalse(Placement.whollyOnScreen.isSetAside)
+    }
+
+    func testAStraddlingElementCoveredWhollyOnScreenElsewhereIsIgnored() {
+        var coverage = AuditCoverage(section: 1, visibleHeight: visible.height)
+        coverage.setAside(element(78, 51, "Lesson title"), part: 1, finding: "Contrast failed", placement: .straddling)
+        coverage.recordWhollyOnScreen([element(78, 51, "Lesson title")], part: 2)
+        XCTAssertEqual(coverage.setAsideCount, 1)
+        XCTAssertEqual(coverage.failures(page: "ReportIssueSheet"), [])
+    }
+
+    func testAnUncoveredStraddlingElementFailsAndIsNamed() {
+        var coverage = AuditCoverage(section: 1, visibleHeight: visible.height)
+        coverage.setAside(
+            element(853, 159, "Lock my notes with Face ID"), part: 1, finding: "Text clipped", placement: .straddling)
+        coverage.recordWhollyOnScreen([element(10, 40, "Other")], part: 1)
+        let failures = coverage.failures(page: "SettingsList")
+        XCTAssertEqual(failures.count, 1)
+        XCTAssertTrue(failures[0].contains("SettingsList section 1"), failures[0])
+        XCTAssertTrue(failures[0].contains("Lock my notes with Face ID"), failures[0])
+        XCTAssertTrue(failures[0].contains("crosses an edge"), failures[0])
+        XCTAssertTrue(failures[0].contains("part 1"), failures[0])
+    }
+
+    func testAStraddlingElementTallerThanTheAreaStillFailsAndIsReported() {
+        var coverage = AuditCoverage(section: 1, visibleHeight: visible.height)
+        coverage.setAside(element(-20, 782, "Quran"), part: 1, finding: "Text clipped", placement: .straddling)
+        coverage.recordWhollyOnScreen([element(-20, 782, "Quran")], part: 2)
+        let failures = coverage.failures(page: "QuranBlock")
+        XCTAssertEqual(failures.count, 1)
+        XCTAssertTrue(failures[0].contains("taller than the visible area"), failures[0])
     }
 
     func testAnElementInsideTheAreaIsOnScreen() {
