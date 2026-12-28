@@ -100,4 +100,34 @@ struct AuditSectionsPageTests {
         #expect(plan[1] < 500)
         #expect(plan[1] > 400)
     }
+
+    // MARK: The scroll view starts below the visible area's top edge
+
+    @Test func aPartPutsTheBoundaryItStartsAtOnTheVisibleAreasTopEdge() {
+        // StageAccordion section 1 at AX5 (G2-78): the header ends at 379.67 and the text starts there, no gap. The
+        // scroll view starts `rowAboveViewport` (1 pt) below the visible area's top, so an offset of 379.67 left
+        // the header's last point inside the area, and the audit failed contrast with no element.
+        let offset = AuditPartPlan.offset(forTop: 379.67, height: 1628, viewport: 723)
+        let pointOnScreenRelativeToTheVisibleTop = 379.67 - offset + AuditPartPlan.rowAboveViewport
+        #expect(pointOnScreenRelativeToTheVisibleTop == 0)
+    }
+
+    @Test func theFirstPartIsNotMoved() {
+        #expect(AuditPartPlan.offset(forTop: 0, height: 1628, viewport: 723) == 0)
+    }
+
+    @Test func theOffsetNeverGoesPastTheSectionsEnd() {
+        #expect(AuditPartPlan.offset(forTop: 905, height: 1628, viewport: 723) == 905)
+        let last: CGFloat = 905
+        #expect(AuditPartPlan.offset(forTop: last, height: 1628, viewport: 723) == last)
+    }
+
+    @Test func everyPlannedPartIsMovedByTheRowAndClampedAtTheEnd() {
+        let plan = AuditPartPlan.tops(elements: spans([(44, 300), (300, 600), (600, 900), (900, 1200)]),
+                                      height: 1250, viewport: 500)
+        for top in plan {
+            #expect(AuditPartPlan.offset(forTop: top, height: 1250, viewport: 500)
+                == (top == 0 ? 0 : min(top + AuditPartPlan.rowAboveViewport, 1250 - 500)))
+        }
+    }
 }

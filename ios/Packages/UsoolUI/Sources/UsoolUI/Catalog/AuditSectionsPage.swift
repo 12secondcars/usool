@@ -47,7 +47,7 @@ struct AuditSectionsPage<Content: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             // A thin row above the scroll view keeps the scroll view's frame below the navigation bar.
-            Color.clear.frame(height: 1).accessibilityHidden(true)
+            Color.clear.frame(height: AuditPartPlan.rowAboveViewport).accessibilityHidden(true)
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: UsoolSpace.scale[12]) {
@@ -144,7 +144,8 @@ struct AuditSectionsPage<Content: View>: View {
         guard let top = plans[index]?[part], let height = heights[index], height > viewportHeight else {
             return UnitPoint(x: 0, y: 0)
         }
-        return UnitPoint(x: 0, y: min(1, max(0, top / (height - viewportHeight))))
+        let offset = AuditPartPlan.offset(forTop: top, height: height, viewport: viewportHeight)
+        return UnitPoint(x: 0, y: min(1, max(0, offset / (height - viewportHeight))))
     }
 
     private var value: String {
@@ -213,6 +214,20 @@ enum AuditPartPlan {
     static let fallbackAdvance: CGFloat = 0.6
     /// The most room left above the element a part starts at, so it is not flush with the top edge.
     static let breathing: CGFloat = UsoolSpace.scale[11]
+
+    /// The height of the thin row above the scroll view that keeps its frame below the navigation bar. The scroll
+    /// view's top, where an offset puts the section's point, is this far below the top of the visible area.
+    static let rowAboveViewport: CGFloat = 1
+
+    /// The scroll offset that puts the point `top` of a section (as planned by `tops`) on the top edge of the
+    /// visible area, not of the scroll view: the part's boundary lies on the edge, so the element above it is wholly
+    /// above the area. Without the row's height the element above it kept its last point inside the area and the
+    /// audit failed contrast on it with no element named (StageAccordion, G2-78). The first part is not moved, and no
+    /// offset goes past the section's end.
+    static func offset(forTop top: CGFloat, height: CGFloat, viewport: CGFloat) -> CGFloat {
+        guard top > 0 else { return 0 }
+        return min(top + rowAboveViewport, max(0, height - viewport))
+    }
 
     /// The top of each part, in the section's coordinates, for a section of `height` shown in a viewport of
     /// `viewport`, where `height` includes the blank room the page adds below a section shown in parts. The first
