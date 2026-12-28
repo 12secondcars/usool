@@ -35,6 +35,10 @@ struct AuditSectionsPage<Content: View>: View {
     @State private var part = 0
     @State private var sectionCount = 0
     @State private var heights: [Int: CGFloat] = [:]
+    /// Where each section starts in the scroll view's content.
+    @State private var sectionTops: [Int: CGFloat] = [:]
+    /// The painted bands of each section that is shown in parts, read from the pixels (AuditPaintScan).
+    @State private var bands: [Int: [AuditPartPlan.Span]] = [:]
     @State private var viewportHeight: CGFloat = 0
     /// Where each section's parts start, in the section's own coordinates; empty until the page has read its tree.
     @State private var plans: [Int: [CGFloat]] = [:]
@@ -58,6 +62,7 @@ struct AuditSectionsPage<Content: View>: View {
                     }
                     .padding(UsoolSpace.scale[10])
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .coordinateSpace(.named(Self.contentSpace))
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
                 }
                 .scrollEdgeEffectHidden(true, for: .top)
@@ -72,6 +77,7 @@ struct AuditSectionsPage<Content: View>: View {
                     try? await Task.sleep(for: .milliseconds(300))
                     withAnimation(nil) { proxy.scrollTo(0, anchor: .top) }
                     try? await Task.sleep(for: .milliseconds(500))
+                    await readPaint()
                     // As tall as all the content above it, so the offset of any section stays within the content
                     // however short the content gets.
                     fixedTrailingRoom = contentHeight
@@ -112,6 +118,9 @@ struct AuditSectionsPage<Content: View>: View {
                     .accessibilityHidden(isPlanned && Self.isHiddenFromAccessibility(index: index, current: section))
                     .id(index)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[index] = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.contentSpace)).minY } action: {
+                        sectionTops[index] = $0
+                    }
 
                     .onAppear { sectionCount = subviews.count }
                 if index < subviews.count - 1 {
@@ -121,6 +130,21 @@ struct AuditSectionsPage<Content: View>: View {
                 }
             }
         }
+    }
+
+    private static var contentSpace: String { "auditContent" }
+
+    /// Reads the painted bands of every section taller than the visible area, then puts the page back at its top.
+    private func readPaint() async {
+        guard viewportHeight > 0, let scroll = AuditPaintScan.scrollView(contentHeight: contentHeight) else { return }
+        var read: [Int: [AuditPartPlan.Span]] = [:]
+        for (index, height) in heights where height > viewportHeight {
+            guard let top = sectionTops[index] else { continue }
+            read[index] = await AuditPaintScan.bands(in: scroll, top: top, height: height)
+        }
+        scroll.setContentOffset(.zero, animated: false)
+        try? await Task.sleep(for: .milliseconds(200))
+        bands = read
     }
 
     static func isHiddenFromAccessibility(index: Int, current: Int) -> Bool { index != current }
@@ -167,6 +191,9 @@ struct AuditSectionsPage<Content: View>: View {
             var elements = container == nil ? [] : reading.leaves[index + 1, default: []].map {
                 AuditPartPlan.Span(top: $0.minY - top, bottom: $0.maxY - top)
             }
+            // What is painted is not all in the tree (a divider), and what is in the tree is more than what is painted
+            // (the leading between the lines of one text): a gap is outside both.
+            elements += bands[index] ?? []
             // Nothing read: the section counts as one element, so its parts are evenly spaced.
             if elements.isEmpty { elements = [AuditPartPlan.Span(top: 0, bottom: height)] }
             made[index] = AuditPartPlan.tops(
