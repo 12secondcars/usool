@@ -201,4 +201,28 @@ final class CatalogAuditHarnessTests: XCTestCase {
         coverage.setAside(element(12, 99), part: 3, finding: "Contrast failed")
         XCTAssertEqual(coverage.failures(page: "P").count, 1)
     }
+
+    // MARK: The page must not move while the audit runs
+
+    func testAPageThatStaysPutIsStill() {
+        let frame = CGRect(x: 0, y: 141, width: 402, height: 300)
+        XCTAssertNil(CatalogAuditGeometry.stillnessProblem(
+            before: frame, now: frame.offsetBy(dx: 0, dy: 0.4), visible: visible, when: "during the audit"))
+    }
+
+    func testAPageThatMovedIsReported() {
+        // QiblahMiniCard section 3 was read at y 141 and audited at y 994.
+        let before = CGRect(x: 0, y: 141, width: 402, height: 300)
+        let problem = CatalogAuditGeometry.stillnessProblem(
+            before: before, now: before.offsetBy(dx: 0, dy: 853), visible: visible, when: "during the audit")
+        XCTAssertNotNil(problem)
+        XCTAssertTrue(problem?.contains("moved") ?? false, problem ?? "")
+    }
+
+    func testABlankScreenIsReportedEvenWhenTheFrameDidNotChange() {
+        let frame = CGRect(x: 0, y: 994, width: 402, height: 300)
+        let problem = CatalogAuditGeometry.stillnessProblem(
+            before: frame, now: frame, visible: visible, when: "after the audit")
+        XCTAssertTrue(problem?.contains("blank") ?? false, problem ?? "")
+    }
 }

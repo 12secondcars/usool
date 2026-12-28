@@ -62,7 +62,23 @@ final class CatalogAuditTests: XCTestCase {
         let sectionElement = app.descendants(matching: .any)["catalogSection.\(section)"]
         try recorder.recordPart(target, section: sectionElement, visible: visible)
         let sectionFrame = sectionElement.frame
+        // The page must not move while the audit runs: the frame read before it is the frame during it (in the
+        // issue handler) and after it, and the section is on screen in all three. A moved page was audited as
+        // something other than the part recorded (the last section of a page once read y 141 and was audited at
+        // y 994 on a blank screen).
+        var movedDuring: [String] = []
+        let checkStill = { (when: String) in
+            let now = sectionElement.frame
+            if let problem = CatalogAuditGeometry.stillnessProblem(
+                before: sectionFrame, now: now, visible: visible, when: when
+            ) { movedDuring.append(problem) }
+        }
+        defer {
+            checkStill("after the audit")
+            for problem in Set(movedDuring).sorted() { XCTFail("\(target): \(problem)") }
+        }
         try app.performAccessibilityAudit { issue in
+            checkStill("during the audit")
             // A finding on an element wholly outside the visible area is judged against the bar's pixels, not the
             // element's own. It is set aside (H-42 e) and never counts as an approved finding. The section fails
             // unless the element is audited wholly on screen in another part (the recorder's uncoveredFindings).

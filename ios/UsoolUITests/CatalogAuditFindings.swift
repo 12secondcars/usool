@@ -251,4 +251,16 @@ enum CatalogAuditGeometry {
         if position.part < position.parts { return shown.height >= visible.height * 0.9 }
         return shown.height > 0 && frame.maxY <= visible.maxY + 1
     }
+
+    /// What is wrong, if anything, when the section's frame at `when` is not the frame read before the audit, or
+    /// the section is not on screen (a blank screen). The frame may differ by rounding, a point at most.
+    static func stillnessProblem(before: CGRect, now: CGRect, visible: CGRect, when: String) -> String? {
+        let tolerance = areaTolerance
+        let same = abs(now.minY - before.minY) <= tolerance && abs(now.height - before.height) <= tolerance
+        if !same { return "the page moved \(when): the section was at \(before), then at \(now)" }
+        if now.intersection(visible).height <= 0 {
+            return "the screen is blank \(when): the section \(now) is outside \(visible)"
+        }
+        return nil
+    }
 }
