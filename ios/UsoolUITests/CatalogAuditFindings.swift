@@ -252,6 +252,21 @@ enum CatalogAuditGeometry {
         return shown.height > 0 && frame.maxY <= visible.maxY + 1
     }
 
+    /// The frames the visible area's top edge cuts: from above it to inside it. A part is planned to start in a gap
+    /// (`AuditPartPlan`), so none is cut. An element is judged as a whole against the navigation bar's pixels when
+    /// the edge cuts it, and fails contrast with no element named (G2-78). One taller than the area cannot start in
+    /// a gap, so it is not counted. Cuts by the bottom edge are the coverage rule's business: the element is whole in
+    /// the next part.
+    static func elementsCutByTopEdge(_ frames: [CGRect], visible: CGRect) -> [CGRect] {
+        frames.filter {
+            $0.height <= visible.height && $0.minY < visible.minY && $0.maxY > visible.minY + cutTolerance
+        }
+    }
+
+    /// The page scrolls to whole pixels (a third of a point at 3x), so an element that abuts the one above it can show
+    /// one pixel of it at the top edge. The audit passes with that (StageAccordion, G2-78); two pixels is a cut.
+    static let cutTolerance: CGFloat = 0.34
+
     /// What is wrong, if anything, when the section's frame at `when` is not the frame read before the audit, or
     /// the section is not on screen (a blank screen). The frame may differ by rounding, a point at most.
     static func stillnessProblem(before: CGRect, now: CGRect, visible: CGRect, when: String) -> String? {

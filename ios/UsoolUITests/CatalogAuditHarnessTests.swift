@@ -225,4 +225,45 @@ final class CatalogAuditHarnessTests: XCTestCase {
             before: frame, now: frame, visible: visible, when: "after the audit")
         XCTAssertTrue(problem?.contains("blank") ?? false, problem ?? "")
     }
+
+    // MARK: A part's top edge must not cut an element (G2-78)
+
+    func testAnElementEndingOnePointInsideTheAreaIsCutByTheTopEdge() {
+        // StageAccordion section 1 part 2 at AX5: the stage header spans y -238.7 to 117.0, the area starts at 116.
+        let header = CGRect(x: 20, y: -238.67, width: 362, height: 355.67)
+        let text = CGRect(x: 36, y: 117, width: 330, height: 338)
+        let cut = CatalogAuditGeometry.elementsCutByTopEdge([header, text], visible: visible)
+        XCTAssertEqual(cut, [header])
+    }
+
+    func testElementsAboveAndBelowTheTopEdgeAreNotCut() {
+        let above = CGRect(x: 20, y: -240, width: 362, height: 356)
+        let below = CGRect(x: 36, y: 116, width: 330, height: 338)
+        XCTAssertTrue(CatalogAuditGeometry.elementsCutByTopEdge([above, below], visible: visible).isEmpty)
+    }
+
+    func testAnElementTallerThanTheAreaIsNotReportedAsCut() {
+        // It cannot start in a gap: the section itself, and a verse taller than the area.
+        let tall = CGRect(x: 20, y: -238, width: 362, height: 1604)
+        XCTAssertTrue(CatalogAuditGeometry.elementsCutByTopEdge([tall], visible: visible).isEmpty)
+    }
+
+    func testAnElementCutByTheBottomEdgeIsNotCutByTheTopEdge() {
+        // The bottom edge is the coverage rule's business: the element is whole in the next part.
+        let low = CGRect(x: 20, y: 700, width: 362, height: 300)
+        XCTAssertTrue(CatalogAuditGeometry.elementsCutByTopEdge([low], visible: visible).isEmpty)
+    }
+
+    func testAHairlineDividerHalfAPointOverTheTopEdgeIsCut() {
+        // DataTable section 1 part 2 at AX5: the plan began the part at 465.5, in the middle of the gap between two
+        // rows, where a 1 pt divider is drawn. The page did not know the divider.
+        let divider = CGRect(x: 36, y: 115.5, width: 330, height: 1)
+        XCTAssertEqual(CatalogAuditGeometry.elementsCutByTopEdge([divider], visible: visible), [divider])
+    }
+
+    func testOnePixelOfAnElementAtTheTopEdgeIsPixelSnappingNotACut() {
+        // StageAccordion section 2 part 2 at AX5: the stage header ends at 116.33, one pixel at 3x.
+        let header = CGRect(x: 20, y: -239.33, width: 362, height: 355.67)
+        XCTAssertTrue(CatalogAuditGeometry.elementsCutByTopEdge([header], visible: visible).isEmpty)
+    }
 }

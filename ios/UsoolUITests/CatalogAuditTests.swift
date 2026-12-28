@@ -60,7 +60,9 @@ final class CatalogAuditTests: XCTestCase {
         let (page, section, size) = (target.page, target.section, target.size)
         let visible = recorder.visibleArea(app)
         let sectionElement = app.descendants(matching: .any)["catalogSection.\(section)"]
-        try recorder.recordPart(target, section: sectionElement, visible: visible)
+        for cut in try recorder.recordPart(target, section: sectionElement, visible: visible) {
+            XCTFail("\(target): the part starts inside an element: \(cut)")
+        }
         let sectionFrame = sectionElement.frame
         // The page must not move while the audit runs (see PageStillness).
         let stillness = PageStillness(before: sectionFrame, visible: visible)
