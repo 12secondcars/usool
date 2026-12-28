@@ -3,7 +3,7 @@ import XCTest
 /// Audit findings where the layout is correct and the audit's Dynamic Type heuristic disagrees. Approved by
 /// Josh: seven on 2 Dec 2026 (docs/HUMAN-PENDING.md H-28), the takbir on the PhraseBlock and PrayerStep
 /// pages on 10 Dec 2026 (H-34), and the findings of H-42 on 27 Dec 2026, including the same element wherever the
-/// catalog shows it (H-42 f). Each entry is exact (page, issue type,
+/// catalog shows it (H-42 f) and the NameCard Arabic (H-42 g). Each entry is exact (page, issue type,
 /// element label), names the sections of its page where the finding occurs, and has its reason. Nothing else may be
 /// ignored: the same finding in another section fails, and so does a listed section where it stops occurring.
 /// The list only grows when Josh approves an entry.
@@ -65,6 +65,9 @@ enum CatalogAuditApprovals {
     static let titlesReason =
         "H-42 (b): the title keeps the prototype's line height; the snapshots show every glyph "
             + "drawn in full at AX5"
+    static let nameCardReason =
+        "H-42 (g): the NameCard Arabic row, the Amiri overhang of H-34; NameCardArabicInkTests (0da1fb6) shows every "
+            + "glyph inside the row at default, AX3 and AX5. The audit reports no element, so the label is empty"
     static let permissionReason =
         "H-42 (d): 'Choose a city instead' is whole at every size; PermissionPromptWrapTests checks"
             + " the text frame and the last glyph's ink"
@@ -189,6 +192,10 @@ enum CatalogAuditApprovals {
             page: "QuizQuestion", type: .textClipped,
             label: "Which dimension is \"to worship God as though you see Him\"?"):
             Approval(sections: [1, 2, 3], titlesReason),
+
+        // nameCard: reported with no element, so the label is empty
+        KnownFalsePositive(page: "NameCard", type: .textClipped, label: ""):
+            Approval(sections: [1], nameCardReason),
 
         // permission
         KnownFalsePositive(page: "PermissionPrompt", type: .textClipped, label: "Choose a city instead"):
