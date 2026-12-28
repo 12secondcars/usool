@@ -40,7 +40,8 @@ struct QuranBlockTranslationContrastTests {
         #expect(!solid.isEmpty, "\(size): no pixel of the translation's colour")
         for point in solid.prefix(400) {
             let around = probe.nearest(to: canvas, in: CGRect(x: point.x - 6, y: point.y - 6, width: 12, height: 12))
-            #expect(around.isClose(to: canvas, tolerance: 3), "\(size): beside \(point) the nearest panel pixel is \(around)")
+            let message = Comment(rawValue: "\(size): beside \(point) the nearest panel pixel is \(around)")
+            #expect(around.isClose(to: canvas, tolerance: 3), message)
         }
     }
 }
