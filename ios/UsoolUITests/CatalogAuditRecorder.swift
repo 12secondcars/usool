@@ -1,0 +1,85 @@
+import XCTest
+
+/// Where the audit is: one part of one section of one page at one text size.
+struct AuditTarget: CustomStringConvertible {
+    let page: String
+    let section: Int
+    let part: Int
+    /// How many sections the page has.
+    let sections: Int
+    let size: String
+
+    var description: String { "\(page) [\(size)] section \(section) part \(part)" }
+}
+
+/// Keeps what each section of the page being audited has shown the audit, and the findings set aside as wholly off
+/// screen (H-42 e). Reset for every page and checked when the page's last part has been audited. The geometry and
+/// the verdict are `AuditCoverage`'s, which is unit tested; this class only reads them off the screen.
+@MainActor
+final class CatalogAuditRecorder {
+    private var coverages: [Int: AuditCoverage] = [:]
+    /// Every finding set aside in this run, one line each, so a run can be read afterwards.
+    private(set) var setAsideLog: Set<String> = []
+
+    /// The visible area: below the navigation bar, to the bottom of the window.
+    func visibleArea(_ app: XCUIApplication) -> CGRect {
+        let bar = app.navigationBars.firstMatch.frame
+        let window = app.windows.firstMatch.frame
+        return CGRect(x: window.minX, y: bar.maxY, width: window.width, height: window.maxY - bar.maxY)
+    }
+
+    func screenshot(_ app: XCUIApplication, _ name: String) -> XCTAttachment {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        return attachment
+    }
+
+    func startPage() { coverages = [:] }
+
+    /// Records the section's elements that lie wholly inside the visible area, read in one snapshot. These are the
+    /// elements the audit judges as shown in this part.
+    func recordPart(_ target: AuditTarget, section: XCUIElement, visible: CGRect) throws {
+        let root = try section.snapshot()
+        var found: [AuditElement] = []
+        var queue: [any XCUIElementSnapshot] = [root]
+        while let next = queue.popLast() {
+            queue += next.children
+            guard next.frame.height > 0, CatalogAuditGeometry.placement(of: next.frame, in: visible) == .whollyOnScreen
+            else { continue }
+            found.append(AuditElement(
+                frame: next.frame, in: root.frame, type: next.elementType.rawValue, label: next.label
+            ))
+        }
+        var coverage = coverages[target.section]
+            ?? AuditCoverage(section: target.section, visibleHeight: visible.height)
+        coverage.recordWhollyOnScreen(found, part: target.part)
+        coverages[target.section] = coverage
+    }
+
+    /// Sets the finding aside and returns true when its element lies wholly outside the visible area in this part.
+    /// A straddling element, or one wholly on screen, is not set aside and is judged as before.
+    func setAsideIfOffScreen(
+        _ issue: XCUIAccessibilityAuditIssue, target: AuditTarget, visible: CGRect, sectionFrame: CGRect
+    ) -> Bool {
+        guard let element = issue.element,
+              [Placement.whollyAbove, .whollyBelow]
+                .contains(CatalogAuditGeometry.placement(of: element.frame, in: visible))
+        else { return false }
+        let audited = AuditElement(
+            frame: element.frame, in: sectionFrame, type: element.elementType.rawValue, label: element.label
+        )
+        coverages[target.section]?.setAside(audited, part: target.part, finding: issue.compactDescription)
+        setAsideLog.insert("\(target.page) [\(target.size)] section \(target.section) part \(target.part): "
+            + "\(issue.compactDescription), \(audited.summary); element \(element.frame), "
+            + "section \(sectionFrame), visible area \(visible)")
+        return true
+    }
+
+    /// One message for every finding set aside on this page whose element was never audited wholly on screen.
+    func uncoveredFindings(page: String) -> [String] {
+        let messages = coverages.keys.sorted().flatMap { coverages[$0]?.failures(page: page) ?? [] }
+        coverages = [:]
+        return messages
+    }
+}

@@ -59,8 +59,8 @@ final class CatalogAuditHarnessTests: XCTestCase {
 
     private let section = CGRect(x: 0, y: 0, width: 402, height: 900)
 
-    private func element(_ y: CGFloat, _ height: CGFloat, _ label: String = "Name", type: UInt = 48) -> AuditElement {
-        AuditElement(frame: CGRect(x: 16, y: y, width: 300, height: height), in: section, type: type, label: label)
+    private func element(_ top: CGFloat, _ height: CGFloat, _ label: String = "Name", type: UInt = 48) -> AuditElement {
+        AuditElement(frame: CGRect(x: 16, y: top, width: 300, height: height), in: section, type: type, label: label)
     }
 
     func testAnElementWhollyAboveTheAreaIsOffScreen() {
@@ -166,4 +166,3 @@ final class CatalogAuditHarnessTests: XCTestCase {
         XCTAssertEqual(coverage.failures(page: "P").count, 1)
     }
 }
-

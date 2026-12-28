@@ -39,10 +39,13 @@ struct AuditElement: Equatable {
 
     /// Frames read in different parts differ by rounding, so they match within a point.
     static func == (lhs: AuditElement, rhs: AuditElement) -> Bool {
-        let near = { (a: CGFloat, b: CGFloat) in abs(a - b) <= CatalogAuditGeometry.areaTolerance }
-        let (l, r) = (lhs.relativeFrame, rhs.relativeFrame)
+        let near = { (lhsValue: CGFloat, rhsValue: CGFloat) in
+            abs(lhsValue - rhsValue) <= CatalogAuditGeometry.areaTolerance
+        }
+        let (left, right) = (lhs.relativeFrame, rhs.relativeFrame)
         return lhs.type == rhs.type && lhs.label == rhs.label
-            && near(l.minX, r.minX) && near(l.minY, r.minY) && near(l.width, r.width) && near(l.height, r.height)
+            && near(left.minX, right.minX) && near(left.minY, right.minY)
+            && near(left.width, right.width) && near(left.height, right.height)
     }
 
     var summary: String {

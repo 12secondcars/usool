@@ -2,7 +2,8 @@ import XCTest
 
 /// Audit findings where the layout is correct and the audit's Dynamic Type heuristic disagrees. Approved by
 /// Josh: seven on 2 Dec 2026 (docs/HUMAN-PENDING.md H-28), the takbir on the PhraseBlock and PrayerStep
-/// pages on 10 Dec 2026 (H-34), and the findings of H-42 on 27 Dec 2026. Each entry is exact (page, issue type,
+/// pages on 10 Dec 2026 (H-34), and the findings of H-42 on 27 Dec 2026, including the same element wherever the
+/// catalog shows it (H-42 f). Each entry is exact (page, issue type,
 /// element label), names the sections of its page where the finding occurs, and has its reason. Nothing else may be
 /// ignored: the same finding in another section fails, and so does a listed section where it stops occurring.
 /// The list only grows when Josh approves an entry.
@@ -111,7 +112,7 @@ enum CatalogAuditApprovals {
         KnownFalsePositive(page: "TourOverlay", type: .dynamicType, label: "Path"):
             Approval(sections: [1, 2, 3, 4], tourTabsReason),
         KnownFalsePositive(page: "TourOverlay", type: .dynamicType, label: "Prayer"):
-            Approval(sections: [1, 2, 3], tourTabsReason),
+            Approval(sections: [1, 2, 3, 4], tourTabsReason),
         KnownFalsePositive(page: "TourOverlay", type: .dynamicType, label: "Today"):
             Approval(sections: [1, 2, 3, 4], tourTabsReason),
         KnownFalsePositive(page: "TourOverlay", type: .dynamicType, label: "Words"):
@@ -134,6 +135,9 @@ enum CatalogAuditApprovals {
             Approval(sections: [1], kickersReason),
         KnownFalsePositive(page: "TourStartList", type: .textClipped, label: "YOUR FIRST THREE LESSONS"):
             Approval(sections: [1], kickersReason),
+        // H-42 (f): TourOverlay embeds TourStartList, so the same kicker is the same element there.
+        KnownFalsePositive(page: "TourOverlay", type: .textClipped, label: "YOUR FIRST THREE LESSONS"):
+            Approval(sections: [4], kickersReason + "; same element in TourOverlay (H-42 f)"),
 
         // opening
         KnownFalsePositive(
