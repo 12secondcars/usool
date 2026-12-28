@@ -266,4 +266,10 @@ final class CatalogAuditHarnessTests: XCTestCase {
         let header = CGRect(x: 20, y: -239.33, width: 362, height: 355.67)
         XCTAssertTrue(CatalogAuditGeometry.elementsCutByTopEdge([header], visible: visible).isEmpty)
     }
+
+    func testAnElementStartingAtTheEdgeToWithinFloatingPointNoiseIsNotCut() {
+        // StageAccordion section 1 part 2 at AX3: y 115.99999999999989, the area starts at 116.
+        let flush = CGRect(x: 28, y: 115.99999999999989, width: 346, height: 108.67)
+        XCTAssertTrue(CatalogAuditGeometry.elementsCutByTopEdge([flush], visible: visible).isEmpty)
+    }
 }

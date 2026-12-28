@@ -11,7 +11,7 @@ struct AuditPaintScanTests {
     /// One flag per point: painted or blank.
     private func rows(_ painted: [(Int, Int)], count: Int) -> [Bool] {
         var rows = [Bool](repeating: false, count: count)
-        for (from, to) in painted { for row in from..<to { rows[row] = true } }
+        for (first, last) in painted { for row in first..<last { rows[row] = true } }
         return rows
     }
 

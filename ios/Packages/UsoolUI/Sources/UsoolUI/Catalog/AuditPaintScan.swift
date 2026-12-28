@@ -79,15 +79,15 @@ enum AuditPaintScan {
         let furthest = max(0, scroll.contentSize.height - screen)
         var offset = top
         while offset < top + height {
-            let at = min(offset, furthest)
-            scroll.setContentOffset(CGPoint(x: 0, y: at), animated: false)
+            let landed = min(offset, furthest)
+            scroll.setContentOffset(CGPoint(x: 0, y: landed), animated: false)
             try? await Task.sleep(for: .milliseconds(150))
             let rows = captureRows(of: scroll)
             for (index, isPainted) in rows.enumerated() {
-                let row = Int(((at - top) * rowsPerPoint).rounded()) + index
+                let row = Int(((landed - top) * rowsPerPoint).rounded()) + index
                 if row >= 0, row < painted.count, isPainted { painted[row] = true }
             }
-            if at >= furthest { break }
+            if landed >= furthest { break }
             offset += screen
         }
         return bands(painted: painted, pointsPerRow: 1 / rowsPerPoint, joinGap: joinGap)
@@ -118,9 +118,9 @@ enum AuditPaintScan {
         guard drew else { return [] }
         let margin = Int(sideMargin * rowsPerPoint)
         return (0..<height).map { row in
-            let from = (row * width + margin) * 4
-            let to = (row * width + max(margin, width - margin)) * 4
-            return isPainted(row: Array(data[from..<to]), tolerance: tolerance)
+            let first = (row * width + margin) * 4
+            let end = (row * width + max(margin, width - margin)) * 4
+            return isPainted(row: Array(data[first..<end]), tolerance: tolerance)
         }
     }
 }

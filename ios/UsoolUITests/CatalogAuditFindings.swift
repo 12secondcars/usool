@@ -259,7 +259,7 @@ enum CatalogAuditGeometry {
     /// the next part.
     static func elementsCutByTopEdge(_ frames: [CGRect], visible: CGRect) -> [CGRect] {
         frames.filter {
-            $0.height <= visible.height && $0.minY < visible.minY && $0.maxY > visible.minY + cutTolerance
+            $0.height <= visible.height && $0.minY < visible.minY - 0.01 && $0.maxY > visible.minY + cutTolerance
         }
     }
 
