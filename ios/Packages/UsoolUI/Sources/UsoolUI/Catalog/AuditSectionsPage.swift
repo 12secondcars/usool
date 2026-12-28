@@ -19,6 +19,11 @@ import UsoolDesign
 ///   edge of the area is measured by the audit as a whole, against the bar's pixels, and fails contrast. The
 ///   gaps come from the page's own accessibility tree, read once with every section exposed, before the page
 ///   hides all but the current section from it (it says "Preparing" until then);
+/// - the room below the last section is fixed once the page is planned, as tall as everything above it. The audit's
+///   Dynamic Type check lays the page out again at other text sizes for a moment, and the content shrinks (at AX5
+///   from 4587 to 3204 pt). A scroll view whose content gets shorter than the offset moves the offset back to the
+///   end, and never restores it when the content grows again: the last section was audited 853 pt away from where
+///   it was read, on a blank screen. Room that does not depend on the text size cannot shrink with it;
 /// - only the current section is in the accessibility tree afterwards: the audit scrolls to an off-screen element
 ///   itself and would judge sections that are not the one shown. Nothing is lazy.
 ///
@@ -34,6 +39,10 @@ struct AuditSectionsPage<Content: View>: View {
     /// Where each section's parts start, in the section's own coordinates; empty until the page has read its tree.
     @State private var plans: [Int: [CGFloat]] = [:]
     @State private var isPlanned = false
+    /// The height of the scroll view's content, as it is laid out.
+    @State private var contentHeight: CGFloat = 0
+    /// The room below the last section once the page is planned; until then, one viewport.
+    @State private var fixedTrailingRoom: CGFloat?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -43,13 +52,13 @@ struct AuditSectionsPage<Content: View>: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: UsoolSpace.scale[12]) {
                         sections
-                        // Room to bring the last section to the top of the visible area.
-                        Color.clear
-                            .containerRelativeFrame(.vertical)
-                            .accessibilityHidden(true)
+                        // Room to bring the last section to the top of the visible area, and to keep it there while the
+                        // audit lays the page out at other text sizes (see above).
+                        trailingRoom
                     }
                     .padding(UsoolSpace.scale[10])
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
                 }
                 .scrollEdgeEffectHidden(true, for: .top)
                 .scrollDisabled(true)
@@ -63,10 +72,21 @@ struct AuditSectionsPage<Content: View>: View {
                     try? await Task.sleep(for: .milliseconds(300))
                     withAnimation(nil) { proxy.scrollTo(0, anchor: .top) }
                     try? await Task.sleep(for: .milliseconds(500))
+                    // As tall as all the content above it, so the offset of any section stays within the content
+                    // however short the content gets.
+                    fixedTrailingRoom = contentHeight
                     makePlans()
                     isPlanned = true
                 }
             }
+        }
+    }
+
+    @ViewBuilder private var trailingRoom: some View {
+        if let fixedTrailingRoom {
+            Color.clear.frame(height: fixedTrailingRoom).accessibilityHidden(true)
+        } else {
+            Color.clear.containerRelativeFrame(.vertical).accessibilityHidden(true)
         }
     }
 
