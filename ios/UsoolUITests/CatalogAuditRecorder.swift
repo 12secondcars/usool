@@ -70,7 +70,8 @@ final class CatalogAuditRecorder {
         )
         coverages[target.section]?.setAside(
             audited, part: target.part, finding: issue.compactDescription, placement: placement)
-        setAsideLog.insert("\(target.page) [\(target.size)] section \(target.section) part \(target.part) (\(placement)): "
+        setAsideLog.insert("\(target.page) [\(target.size)] section \(target.section) part \(target.part), "
+            + "\(placement): "
             + "\(issue.compactDescription), \(audited.summary); element \(element.frame), "
             + "section \(sectionFrame), visible area \(visible)")
         return true
@@ -81,5 +82,27 @@ final class CatalogAuditRecorder {
         let messages = coverages.keys.sorted().flatMap { coverages[$0]?.failures(page: page) ?? [] }
         coverages = [:]
         return messages
+    }
+}
+
+/// Watches the section's frame across one audit. The frame read before it must equal the frame in the issue handler
+/// and after the audit, and the section must be on screen each time: the last section of a page once read y 141 and
+/// was audited at y 994 on a blank screen (the page's content shrank under the audit's Dynamic Type check and the
+/// scroll view moved its offset; see AuditSectionsPage).
+final class PageStillness {
+    private let before: CGRect
+    private let visible: CGRect
+    private(set) var problems: [String] = []
+
+    init(before: CGRect, visible: CGRect) {
+        self.before = before
+        self.visible = visible
+    }
+
+    func check(_ now: CGRect, when: String) {
+        guard let problem = CatalogAuditGeometry.stillnessProblem(
+            before: before, now: now, visible: visible, when: when
+        ), !problems.contains(problem) else { return }
+        problems.append(problem)
     }
 }
