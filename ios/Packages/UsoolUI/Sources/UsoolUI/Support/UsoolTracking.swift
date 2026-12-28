@@ -30,8 +30,17 @@ struct UsoolTrackingModifier: ViewModifier {
 
     private var tracking: CGFloat { Self.tracking(base: baseTracking, reference: reference) }
 
-    func body(content: Content) -> some View {
-        content.tracking(tracking)
+    /// Positive spacing (the kicker's 0.06 em) is `kerning`: `tracking` adds its space after the last glyph too, so a
+    /// tracked line's frame ended a gap past its last letter, and the catalog audit reported 'TAB 2 OF 5 · BOTTOM BAR',
+    /// 'YOUR FIRST THREE LESSONS' and 'WHEN YOU OBEY' as clipped (G2-77). `kerning` spaces the same glyphs the same
+    /// way and stops at the last one. The title styles' negative tracking and the ligature-free hairline stay
+    /// `tracking`, so no other text moves.
+    @ViewBuilder func body(content: Content) -> some View {
+        if baseTracking > 0 {
+            content.kerning(tracking)
+        } else {
+            content.tracking(tracking)
+        }
     }
 }
 
