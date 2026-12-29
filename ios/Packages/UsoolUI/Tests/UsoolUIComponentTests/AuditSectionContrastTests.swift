@@ -135,11 +135,11 @@ struct AuditSectionContrastTests {
         let whole = CGRect(x: 0, y: 0, width: Self.width, height: rendered.measure.probe.pointSize.height)
         let outline = checker.check(
             .mark(
-                "PrayerTimeCard", "next-prayer outline, 2 pt", .brandGold, on: .canvas, alsoOn: [.card], holds: false
+                "PrayerTimeCard", "next-prayer outline, 2 pt", .gold, on: .canvas, alsoOn: [.card]
             ),
             in: whole
         )
-        #expect(outline.tokens < ContrastItem.nonText && outline.tokens > 2.7, "outline \(outline.tokens)")
+        #expect(outline.tokens >= ContrastItem.nonText, "outline \(outline.tokens)")
         let names = rendered.frame(containing: Samples.prayerEnglish[index])
         let window = rendered.frame(containing: Samples.prayerWindows[index])
         let top = names.maxY + rendered.frame(containing: Samples.prayerTimes[index]).height
