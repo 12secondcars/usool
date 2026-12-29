@@ -81,7 +81,7 @@ final class CatalogAuditTests: XCTestCase {
                 return true
             }
             let exact = ExactException(
-                page: page, size: size, section: section, part: target.part, message: issue.compactDescription
+                page: page, size: size, section: section, part: target.part, message: issue.detailedDescription
             )
             if issue.element == nil, CatalogAuditApprovals.exactExceptions[exact] != nil {
                 self.seenExactExceptions.insert(exact)

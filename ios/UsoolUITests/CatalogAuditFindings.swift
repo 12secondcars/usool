@@ -84,9 +84,6 @@ enum CatalogAuditApprovals {
     static let qiblahLettersReason =
         "H-42 (c): the letters drawn on the dial and the mini card's N keep their cap; "
             + "readouts scale fully (G2-75)"
-    static let kickersReason =
-        "H-42 (a): tracked uppercase kicker; wraps without clipping, the same pattern as the "
-            + "LessonHeader kicker (H-28)"
     static let openingReason =
         "H-42 (a): the Arabic phrase on the Opening, the same Amiri overhang as the takbir (H-34)"
     static let disabledMiniReason =
@@ -126,11 +123,6 @@ enum CatalogAuditApprovals {
             sections: [1, 2],
             "H-34: the ArabicText takbir in Amiri; drawn in full in prayerstep_standing_bowing (PrayerStepTests)"
         ),
-        KnownFalsePositive(page: "LessonHeader", type: .textClipped, label: "STAGE 3 · WORSHIP · LESSON 1 OF 9"):
-            Approval(
-                sections: [2],
-                "tracked uppercase kicker; wraps without clipping at AX3 and AX5 (LessonHeaderTests)"
-            ),
 
         // nextLessonCap
         KnownFalsePositive(page: "NextLessonButton", type: .dynamicType, label: "Check your understanding"):
@@ -163,15 +155,6 @@ enum CatalogAuditApprovals {
             Approval(sections: [1, 2, 3], qiblahLettersReason),
         KnownFalsePositive(page: "QiblahMiniCard", type: .dynamicType, label: "N"):
             Approval(sections: [1, 2, 3], qiblahLettersReason),
-
-        // kickers
-        KnownFalsePositive(page: "HeartStateCard", type: .textClipped, label: "WHEN YOU OBEY"):
-            Approval(sections: [1], kickersReason),
-        KnownFalsePositive(page: "TourStartList", type: .textClipped, label: "YOUR FIRST THREE LESSONS"):
-            Approval(sections: [1], kickersReason),
-        // H-42 (f): TourOverlay embeds TourStartList, so the same kicker is the same element there.
-        KnownFalsePositive(page: "TourOverlay", type: .textClipped, label: "YOUR FIRST THREE LESSONS"):
-            Approval(sections: [4], kickersReason + "; same element in TourOverlay (H-42 f)"),
 
         // opening
         KnownFalsePositive(
