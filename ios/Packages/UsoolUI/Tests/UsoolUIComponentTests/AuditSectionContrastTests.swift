@@ -28,7 +28,7 @@ struct AuditSectionContrastTests {
     private typealias Item = ContrastItem
 
     /// The section at `index` of a catalog page's content, laid out as `AuditSectionsPage` lays it out.
-    private func section<Content: View>(_ index: Int, of content: Content) -> some View {
+    func section<Content: View>(_ index: Int, of content: Content) -> some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[12]) {
             Group(subviews: content) { subviews in
                 subviews[index].padding(.top, UsoolSpace.scale[11])
@@ -38,7 +38,7 @@ struct AuditSectionContrastTests {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private struct Rendered {
+    struct Rendered {
         let checker: SectionContrastChecker
         let nodes: [AccessibilityNode]
 
@@ -51,10 +51,10 @@ struct AuditSectionContrastTests {
         }
     }
 
-    private func render<V: View>(_ view: V) throws -> Rendered {
-        let probe = try #require(PixelProbe(view, textSize: .ax5))
+    func render<V: View>(_ view: V, at size: SnapshotTextSize = .ax5) throws -> Rendered {
+        let probe = try #require(PixelProbe(view, textSize: size))
         let hosted = view.frame(maxHeight: .infinity, alignment: .top)
-        let nodes = accessibilityNodes(of: hosted, width: Self.width, textSize: .ax5)
+        let nodes = accessibilityNodes(of: hosted, width: Self.width, textSize: size)
         return Rendered(checker: SectionContrastChecker(measure: SectionContrastMeasure(probe: probe)), nodes: nodes)
     }
 
