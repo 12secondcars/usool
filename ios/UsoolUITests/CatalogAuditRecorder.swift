@@ -20,6 +20,9 @@ final class CatalogAuditRecorder {
     private var coverages: [Int: AuditCoverage] = [:]
     /// Every finding set aside in this run, one line each, so a run can be read afterwards.
     private(set) var setAsideLog: Set<String> = []
+    /// Elements the top edge of the visible area cuts, one line each. Planning information only: a cut element is
+    /// not a failure. A finding on it is set aside and held to the coverage rule (H-42 e and h).
+    private(set) var cutLog: Set<String> = []
 
     /// The visible area: below the navigation bar, to the bottom of the window.
     func visibleArea(_ app: XCUIApplication) -> CGRect {
@@ -40,12 +43,11 @@ final class CatalogAuditRecorder {
     /// Records the section's elements that lie wholly inside the visible area, read in one snapshot. These are the
     /// elements the audit judges as shown in this part.
     ///
-    /// Returns the elements the visible area's top edge cuts in this part, as text (see `elementsCutByTopEdge`).
-    /// The page plans every part to start in a gap between elements, so any is a bug in the plan. An element inside
-    /// one taller than the area is not counted: that one could not start in a gap.
-    func recordPart(_ target: AuditTarget, section: XCUIElement, visible: CGRect) throws -> [String] {
+    /// Also notes, in `cutLog`, the elements the visible area's top edge cuts in this part (see
+    /// `elementsCutByTopEdge`). The page plans parts to start in a gap where it can, but an element taller than the
+    /// area is always cut, and nothing in H-42 fails a part for a cut with no finding.
+    func recordPart(_ target: AuditTarget, section: XCUIElement, visible: CGRect) throws {
         let root = try section.snapshot()
-        var cuts: [String] = []
         var untallNodes: [(any XCUIElementSnapshot)] = []
         var stack: [any XCUIElementSnapshot] = root.children
         while let next = stack.popLast() {
@@ -53,8 +55,9 @@ final class CatalogAuditRecorder {
         }
         for node in untallNodes
         where !CatalogAuditGeometry.elementsCutByTopEdge([node.frame], visible: visible).isEmpty {
-            cuts.append("t\(node.elementType.rawValue) '\(node.label.prefix(40))' \(node.frame) is cut by the top "
-                + "edge of the visible area (\(Int(visible.minY)))")
+            cutLog.insert(
+                "\(target): t\(node.elementType.rawValue) '\(node.label.prefix(40))' \(node.frame) "
+                    + "is cut by the top edge of the visible area (\(Int(visible.minY)))")
         }
         var found: [AuditElement] = []
         var queue: [any XCUIElementSnapshot] = [root]
@@ -70,7 +73,6 @@ final class CatalogAuditRecorder {
             ?? AuditCoverage(section: target.section, visibleHeight: visible.height)
         coverage.recordWhollyOnScreen(found, part: target.part)
         coverages[target.section] = coverage
-        return cuts
     }
 
     /// Sets the finding aside and returns true when its element lies wholly outside the visible area in this part,
