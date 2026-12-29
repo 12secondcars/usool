@@ -30,8 +30,20 @@ struct UsoolTrackingModifier: ViewModifier {
 
     private var tracking: CGFloat { Self.tracking(base: baseTracking, reference: reference) }
 
-    func body(content: Content) -> some View {
-        content.tracking(tracking)
+    /// Positive spacing (the kicker's 0.06 em) is `kerning`, the rest `tracking` (H-42 i). With `tracking` the catalog
+    /// audit reported the tracked kickers ('TAB 2 OF 5 · BOTTOM BAR', 'YOUR FIRST THREE LESSONS', 'WHEN YOU OBEY') as
+    /// clipped; with `kerning` it does not. Frame, ink and accessibility label measure the same either way and no
+    /// snapshot moves, so why the audit differs is not known (G2-77). Kickers are capitals, so the "fi" and "fl"
+    /// ligatures `kerning` keeps do not occur. The titles' negative tracking and the ligature-free hairline stay
+    /// `tracking`.
+    static func usesKerning(base: CGFloat) -> Bool { base > 0 }
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if Self.usesKerning(base: baseTracking) {
+            content.kerning(tracking)
+        } else {
+            content.tracking(tracking)
+        }
     }
 }
 

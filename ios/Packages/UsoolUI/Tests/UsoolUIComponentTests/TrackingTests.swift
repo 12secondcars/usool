@@ -31,6 +31,16 @@ struct TrackingTests {
 
     private static var glyphs: CGFloat { CGFloat(Self.sample.count) }
 
+    @Test func positiveSpacingUsesKerningAndTheRestTracking() {
+        #expect(UsoolTrackingModifier.usesKerning(base: UsoolFont.tracking(.kicker)))
+        #expect(UsoolFont.tracking(.kicker) > 0)
+        for style in [UsoolFont.Style.display, .titleL, .titleM, .titleS, .headline] {
+            #expect(!UsoolTrackingModifier.usesKerning(base: UsoolFont.tracking(style)), "\(style)")
+        }
+        // The ligature-free hairline (a style with no tracking) stays `tracking`.
+        #expect(!UsoolTrackingModifier.usesKerning(base: 0))
+    }
+
     @Test func negativeTrackingNarrowsTitlesAsTheTableSays() {
         for style in [UsoolFont.Style.display, .titleL, .titleM, .titleS, .headline] {
             let drawn = Self.width(UsoolText(verbatim: Self.sample, style: style))

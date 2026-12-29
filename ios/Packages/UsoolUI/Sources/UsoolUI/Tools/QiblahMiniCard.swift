@@ -252,28 +252,47 @@ enum QiblahMiniDialGeometry {
 struct QiblahMiniDial: View {
     let bearingDegrees: Double
 
+    var body: some View {
+        QiblahMiniDialDrawing(bearingDegrees: bearingDegrees).accessibilityHidden(true)
+    }
+}
+
+/// What the dial draws, with no accessibility modifier, so a test can read the elements it would expose.
+struct QiblahMiniDialDrawing: View {
+    let bearingDegrees: Double
+
     private typealias Geometry = QiblahMiniDialGeometry
 
     var body: some View {
         ZStack {
-            Circle().inset(by: Geometry.ringInset).fill(UsoolColor.Surface.greenTint)
-            Circle().inset(by: Geometry.ringInset).stroke(UnitBlocks.silentColor, lineWidth: Geometry.ringWidth)
-            Canvas { context, size in
-                let centre = CGPoint(x: size.width / 2, y: size.height / 2)
-                var north = Path()
-                north.move(to: CGPoint(x: centre.x, y: centre.y - Geometry.needleLength))
-                north.addLine(to: CGPoint(x: centre.x + Geometry.needleHalfWidth, y: centre.y))
-                north.addLine(to: CGPoint(x: centre.x - Geometry.needleHalfWidth, y: centre.y))
-                north.closeSubpath()
-                var tail = Path()
-                tail.move(to: CGPoint(x: centre.x, y: centre.y + Geometry.needleLength))
-                tail.addLine(to: CGPoint(x: centre.x - Geometry.needleHalfWidth, y: centre.y))
-                tail.addLine(to: CGPoint(x: centre.x + Geometry.needleHalfWidth, y: centre.y))
-                tail.closeSubpath()
-                context.fill(north, with: .color(UsoolColor.Brand.green))
-                context.fill(tail, with: .color(UnitBlocks.silentColor))
+            // Ring, tint and needle are hidden from accessibility, so the letter is the dial's one element and its
+            // frame is the letter's own box. A parent that combines the dial would otherwise get the union of these,
+            // and the turned needle makes that 61 pt square at 54.6 degrees: the audit read all of it as the N.
+            ZStack {
+                Circle().inset(by: Geometry.ringInset).fill(UsoolColor.Surface.greenTint)
+                Circle().inset(by: Geometry.ringInset).stroke(UnitBlocks.silentColor, lineWidth: Geometry.ringWidth)
+                Canvas { context, size in
+                    let centre = CGPoint(x: size.width / 2, y: size.height / 2)
+                    // Turned inside the drawing, not with `rotationEffect`: that grows the view's frame to the
+                    // turned square (61 pt at 54.6 degrees), and a parent that combines the dial reads that frame.
+                    context.translateBy(x: centre.x, y: centre.y)
+                    context.rotate(by: .degrees(bearingDegrees))
+                    context.translateBy(x: -centre.x, y: -centre.y)
+                    var north = Path()
+                    north.move(to: CGPoint(x: centre.x, y: centre.y - Geometry.needleLength))
+                    north.addLine(to: CGPoint(x: centre.x + Geometry.needleHalfWidth, y: centre.y))
+                    north.addLine(to: CGPoint(x: centre.x - Geometry.needleHalfWidth, y: centre.y))
+                    north.closeSubpath()
+                    var tail = Path()
+                    tail.move(to: CGPoint(x: centre.x, y: centre.y + Geometry.needleLength))
+                    tail.addLine(to: CGPoint(x: centre.x - Geometry.needleHalfWidth, y: centre.y))
+                    tail.addLine(to: CGPoint(x: centre.x + Geometry.needleHalfWidth, y: centre.y))
+                    tail.closeSubpath()
+                    context.fill(north, with: .color(UsoolColor.Brand.green))
+                    context.fill(tail, with: .color(UnitBlocks.silentColor))
+                }
             }
-            .rotationEffect(.degrees(bearingDegrees))
+            .accessibilityHidden(true)
             // After the needle, so the needle never covers it. It stays upright: north does not move.
             Text(verbatim: "N")
                 .font(UsoolFont.font(.micro))
@@ -283,7 +302,6 @@ struct QiblahMiniDial: View {
         .frame(width: Geometry.size, height: Geometry.size)
         // The N is a drawing: the dial does not grow with the text, so the letter stops before it would not fit.
         .dynamicTypeSize(...DynamicTypeSize.large)
-        .accessibilityHidden(true)
     }
 }
 
