@@ -240,7 +240,9 @@ final class CatalogAuditTests: XCTestCase {
             let staleExact = Set(CatalogAuditApprovals.exactExceptions.keys).subtracting(seenExactExceptions)
                 .map { "\($0.page) [\($0.size)] section \($0.section) part \($0.part): \($0.message)" }
                 .sorted()
-            XCTAssertTrue(staleExact.isEmpty, "approved exact exceptions no longer reported, remove them: \(staleExact)")
+            XCTAssertTrue(
+                staleExact.isEmpty, "approved exact exceptions no longer reported, remove them: \(staleExact)"
+            )
         }
         // The approved findings were approved at the standard size; at larger sizes one may or may not recur.
         guard size == .standard, only == nil else { return }
