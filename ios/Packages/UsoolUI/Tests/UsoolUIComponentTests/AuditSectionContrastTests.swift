@@ -230,4 +230,101 @@ struct AuditSectionContrastTests {
         let measured = rendered.checker.texts
         #expect(tags == 1 && shown == 10 && measured == shown, "shown \(shown), measured \(measured)")
     }
+
+    // MARK: TourOverlay, section 4 (the finish stop with the start list)
+
+    /// Section 4 of the catalog page is the last stop of the new-Muslim tour with `TourStartList` in the preview
+    /// slot. `TourOverlay` draws no scrim, spotlight or callout card (it is a flow of views on the canvas, ending
+    /// in the tab strip), so the surfaces here are the canvas, the preview card (and its rows, also `Surface.card`),
+    /// the green pill and the tab strip's card. A surface outside that list is reported as unexpected.
+    @Test func tourOverlaySectionFourTextsAndMarksAtAX5() throws {
+        typealias Samples = OnboardingSamples
+        let profile = Samples.tourProfiles[0]
+        let stops = profile.stops
+        let stop = try #require(stops.last)
+        let rendered = try render(section(3, of: TourOverlayCatalogPage()))
+        let checker = rendered.checker
+        // 1 header + 1 heading + the rows + the stop's kicker, title and body + its tips + Next and Back + the tabs.
+        let elements = 1 + 1 + profile.startTitles.count + 3 + stop.tips.count + 2 + UsoolTab.allCases.count
+        #expect(rendered.nodes.count == elements, "elements: \(rendered.nodes.compactMap(\.label))")
+
+        let last = stops.count
+        let header = rendered.frame(containing: "Step \(last) of \(last)")
+        let headerText = Samples.tourHeader(position: last, count: last)
+        checker.check(.text("TourOverlay", [headerText], .muted, on: .canvas), in: header)
+        let heading = rendered.frame(containing: profile.startLabel)
+        checker.check(.text("TourOverlay", [profile.startLabel], .gold, on: .card), in: heading)
+        try checkStartRows(rendered, profile.startTitles)
+        checkStopText(rendered, stop)
+        let next = rendered.frame(containing: Samples.placeholderFinish)
+        checker.check(.text("TourOverlay", [Samples.placeholderFinish], .white, on: .green), in: next)
+        checker.check(.mark("TourOverlay", "Next arrow", .white, on: .green), in: next)
+        let back = rendered.frame(containing: Samples.placeholderBack)
+        checker.check(.text("TourOverlay", [Samples.placeholderBack], .green, on: .card), in: back)
+        checkTabs(rendered)
+        // All 8 segments are filled at the last stop: a row of green bars under the header.
+        let bars = CGRect(x: 0, y: header.maxY, width: Self.width, height: 30)
+        checker.check(.mark("TourOverlay", "progress segments, all filled", .green, on: .canvas), in: bars)
+        let shown = 2 + 2 * profile.startTitles.count + 3 + stop.tips.count + 2 + UsoolTab.allCases.count
+        #expect(checker.texts == shown, "shown \(shown), measured \(checker.texts)")
+    }
+
+    /// The numbered rows of the start list: the number in its disc, the title and the chevron.
+    private func checkStartRows(_ rendered: Rendered, _ titles: [String]) throws {
+        let checker = rendered.checker
+        for (number, title) in titles.enumerated() {
+            let row = rendered.frame(containing: title)
+            let disc = try #require(rendered.measure.solidBounds(of: Token.green.rgb, in: row), "disc of \(title)")
+            let chevron = CGRect(x: row.maxX - 70, y: row.minY, width: 70, height: row.height)
+            let digit = Item.text("TourOverlay", [String(number + 1)], .white, on: .green)
+            checker.check(digit, in: disc.insetBy(dx: 6, dy: 6))
+            checker.check(.text("TourOverlay", [title], .primary, on: .card), in: row, excluding: disc)
+            let ring = disc.insetBy(dx: -4, dy: -4)
+            checker.check(.mark("TourOverlay", "start row number disc", .green, on: .card), in: ring)
+            checker.check(.mark("TourOverlay", "start row chevron", .green, on: .card), in: chevron)
+        }
+    }
+
+    /// The stop's kicker, title, paragraph and tips, each tip with its tick.
+    private func checkStopText(_ rendered: Rendered, _ stop: OnboardingSamples.TourStopSample) {
+        let checker = rendered.checker
+        let kicker = rendered.frame(containing: stop.kicker)
+        checker.check(.text("TourOverlay", [stop.kicker], .gold, on: .canvas), in: kicker)
+        let title = rendered.frame(containing: stop.title)
+        checker.check(.text("TourOverlay", [stop.title], .primary, on: .canvas), in: title)
+        let body = rendered.frame(containing: stop.body)
+        checker.check(.text("TourOverlay", [stop.body], .secondary, on: .canvas), in: body)
+        for tip in stop.tips {
+            let frame = rendered.frame(containing: tip)
+            checker.check(.text("TourOverlay", [tip], .secondary, on: .canvas), in: frame)
+            // The tick sits between the page's edge padding and the words.
+            let tick = CGRect(x: 40, y: frame.minY, width: frame.minX - 40, height: frame.height)
+            checker.check(.mark("TourOverlay", "tip tick", .green, on: .canvas), in: tick)
+        }
+    }
+
+    /// The tab strip: a muted icon above a muted label in each slot (none is lit at this stop).
+    private func checkTabs(_ rendered: Rendered) {
+        let checker = rendered.checker
+        for tab in UsoolTab.allCases {
+            // A tab's name is also a word in a tip ("... on Today"): the tab is the element labelled exactly so.
+            let tabs = rendered.nodes.filter { $0.label == tab.title }
+            #expect(tabs.count == 1, "elements labelled \(tab.title): \(tabs.count)")
+            let frame = tabs.first?.frame ?? .zero
+            let icon = CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: 30)
+            let label = CGRect(x: frame.minX, y: frame.minY + 30, width: frame.width, height: frame.height - 30)
+            checker.check(.text("TourOverlay", [tab.title], .muted, on: .card), in: label)
+            checker.check(.mark("TourOverlay", "tab icon \(tab.rawValue)", .muted, on: .card), in: icon)
+        }
+    }
+
+    /// The edges that carry no meaning of their own: the borders of the preview card, the rows and the tab strip.
+    /// Recorded, not held to 3 (every row is its own button, read one by one, with its title inside it).
+    @Test func tourOverlayEdgesAreDecorative() {
+        let card = Contrast.ratio(UsoolColor.Border.default, UsoolColor.Surface.card)
+        let canvas = Contrast.ratio(UsoolColor.Border.default, UsoolColor.Surface.canvas)
+        let kind = "ROW | TourOverlay | decorative"
+        Attachment.record("\(kind) | row and card borders | Border.default | Surface.card | \(card) | EXEMPT")
+        Attachment.record("\(kind) | card edge | Border.default | Surface.canvas | \(canvas) | EXEMPT")
+    }
 }
