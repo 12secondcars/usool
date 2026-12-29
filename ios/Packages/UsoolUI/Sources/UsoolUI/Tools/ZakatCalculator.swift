@@ -162,6 +162,10 @@ public struct ZakatCalculator: View {
             } else {
                 TextField(text: $text, axis: .vertical) { Text(verbatim: texts.title) }
                     .lineLimit(1...4)
+                    // A vertical-axis field keeps the height it measured at the previous text size when the size
+                    // changes back (62 pt for 24 pt, found by the audit's Dynamic Type check, G2-77). A new identity
+                    // per size makes it measure again. A plain single-line field is flagged "Text clipped" instead.
+                    .id(dynamicTypeSize)
                     .keyboardType(Self.keyboard)
                     .fieldTextStyle()
                     .focused($isFocused)
