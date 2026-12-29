@@ -30,6 +30,7 @@ final class CatalogAuditTests: XCTestCase {
     }
 
     private var seenFalsePositives: Set<Occurrence> = []
+    private var seenExactExceptions: Set<ExactException> = []
 
     private let recorder = CatalogAuditRecorder()
 
@@ -77,6 +78,13 @@ final class CatalogAuditTests: XCTestCase {
             // unless the element is audited wholly on screen in another part (the recorder's uncoveredFindings).
             if self.recorder.setAsideIfOffScreen(issue, target: target, visible: visible, sectionFrame: sectionFrame) {
                 self.add(self.recorder.screenshot(app, "set aside: \(target) \(issue.compactDescription)"))
+                return true
+            }
+            let exact = ExactException(
+                page: page, size: size, section: section, part: target.part, message: issue.compactDescription
+            )
+            if issue.element == nil, CatalogAuditApprovals.exactExceptions[exact] != nil {
+                self.seenExactExceptions.insert(exact)
                 return true
             }
             let key = KnownFalsePositive(page: page, type: issue.auditType, label: issue.element?.label ?? "")
@@ -228,6 +236,12 @@ final class CatalogAuditTests: XCTestCase {
             }
         }
         attachRunLogs(size: size)
+        if size == .accessibility5, only == nil {
+            let staleExact = Set(CatalogAuditApprovals.exactExceptions.keys).subtracting(seenExactExceptions)
+                .map { "\($0.page) [\($0.size)] section \($0.section) part \($0.part): \($0.message)" }
+                .sorted()
+            XCTAssertTrue(staleExact.isEmpty, "approved exact exceptions no longer reported, remove them: \(staleExact)")
+        }
         // The approved findings were approved at the standard size; at larger sizes one may or may not recur.
         guard size == .standard, only == nil else { return }
         let approved = CatalogAuditApprovals.knownFalsePositives.flatMap { finding, approval in
@@ -264,7 +278,13 @@ extension CatalogAuditTests {
         let seen = "APPROVED FINDINGS SEEN [\(size.rawValue)]\n" + seenFalsePositives
             .map { "\($0.finding.page) section \($0.section) '\($0.finding.label)' type \($0.finding.type)" }
             .sorted().joined(separator: "\n")
-        for (name, text) in [("findings set aside as off screen", aside), ("approved findings seen", seen)] {
+        let exact = "APPROVED EXACT EXCEPTIONS SEEN [\(size.rawValue)]\n" + seenExactExceptions
+            .map { "\($0.page) [\($0.size)] section \($0.section) part \($0.part): \($0.message)" }
+            .sorted().joined(separator: "\n")
+        for (name, text) in [
+            ("findings set aside as off screen", aside), ("approved findings seen", seen),
+            ("approved exact exceptions seen", exact),
+        ] {
             NSLog("%@", text)
             let attachment = XCTAttachment(string: text)
             attachment.name = "\(name) [\(size.rawValue)]"

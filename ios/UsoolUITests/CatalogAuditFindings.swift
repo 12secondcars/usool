@@ -36,7 +36,38 @@ struct Occurrence: Hashable {
     let section: Int
 }
 
+/// An approved finding that is exact to one part of one section at one text size, and that the audit reports with no
+/// element. Nothing is a wildcard: page, size, section, part and message must all match, and the finding must name no
+/// element.
+struct ExactException: Hashable {
+    let page: String
+    /// The text size's raw value in the harness, for example "accessibility5".
+    let size: String
+    let section: Int
+    let part: Int
+    let message: String
+}
+
 enum CatalogAuditApprovals {
+    static let elementlessContrastMessage = "Contrast failed for SwiftUI.AccessibilityNode"
+
+    static let sectionContrastReason =
+        "H-42 (j): the audit names no element; AuditSectionContrastTests measured every text and mark in the section "
+            + "at AX5 and all are at least 4.5:1 (the lowest is 4.88)"
+
+    /// Checked only in the AX5 run, where they are reported; the run fails if one is no longer reported.
+    static let exactExceptions: [ExactException: String] = [
+        ExactException(
+            page: "DataTable", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
+        ): sectionContrastReason,
+        ExactException(
+            page: "PrayerTimeCard", size: "accessibility5", section: 3, part: 2, message: elementlessContrastMessage
+        ): sectionContrastReason,
+        ExactException(
+            page: "StageAccordion", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
+        ): sectionContrastReason,
+    ]
+
     /// The UsoolTabBar page shows six tab bars, one per section, and each draws all five labels.
     static let tabBarSections: Set<Int> = [1, 2, 3, 4, 5, 6]
 
