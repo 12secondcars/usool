@@ -28,7 +28,7 @@
 | `brand.white` | `#FFFFFF` | Abyad | Cards, lesson pages, text on green and on black |
 | `brand.black` | `#000000` | Aswad | Headings, the feature cards (Next prayer, Nisab), Opening screen |
 | `brand.blue` | `#1A5F8D` | Azraq | Keyboard focus ring, Hanafi school colour |
-| `brand.gold` | `#AF934C` | Gold | Accents on black, the logo, highlights, next-prayer outline, done-prayer ticks |
+| `brand.gold` | `#AF934C` | Gold | Accents on black, the logo, highlights, done-prayer ticks |
 
 ### 2.2 Accessible shades (use these for text and buttons)
 
@@ -39,7 +39,7 @@
 | `green.700` (action) | `#007A00` | Primary buttons, links, small green text, active tab label |
 | `green.800` (pressed) | `#005C00` | Pressed state |
 | `green.900` | `#003D00` | Text on green tint (success result) |
-| `gold.700` (text) | `#7A6635` | Small gold text: kickers, "Recommended" tag, counts |
+| `gold.700` (text) | `#7A6635` | Small gold text: kickers, "Recommended" tag, counts; the next-prayer card outline (3:1 non-text contrast, PRD §9 row 17) |
 | `gold.900` | `#3B3220` | Text on gold tint |
 
 ### 2.3 Neutrals and surfaces

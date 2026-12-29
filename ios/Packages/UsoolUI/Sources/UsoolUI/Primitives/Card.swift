@@ -28,7 +28,7 @@ public enum CardVariant: CaseIterable, Sendable {
     var borderColor: Color? {
         switch self {
         case .standard: UsoolColor.Border.default
-        case .outlinedGold: UsoolColor.Brand.gold
+        case .outlinedGold: UsoolColor.Gold.s700
         case .feature, .tintGold, .tintGreen: nil
         }
     }

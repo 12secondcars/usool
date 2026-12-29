@@ -48,7 +48,7 @@ struct CardTests {
         #expect(Variant.standard.borderWidth == 1)
         #expect(Variant.standard.borderColor == UsoolColor.Border.default)
         #expect(Variant.outlinedGold.borderWidth == 2)
-        #expect(Variant.outlinedGold.borderColor == UsoolColor.Brand.gold)
+        #expect(Variant.outlinedGold.borderColor == UsoolColor.Gold.s700)
         #expect(Variant.feature.fill == UsoolColor.Brand.black)
     }
 
