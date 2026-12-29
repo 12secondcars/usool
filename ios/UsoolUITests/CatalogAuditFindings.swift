@@ -68,6 +68,15 @@ enum CatalogAuditApprovals {
         ): sectionContrastReason,
     ]
 
+    /// The key an elementless finding is looked up by. The message is the issue's `detailedDescription`, the only
+    /// text that names the failing type ("Contrast failed for SwiftUI.AccessibilityNode"); `compactDescription` is
+    /// just "Contrast failed" and would never match.
+    static func exactException(for target: AuditTarget, message: String) -> ExactException {
+        ExactException(
+            page: target.page, size: target.size, section: target.section, part: target.part, message: message
+        )
+    }
+
     /// The UsoolTabBar page shows six tab bars, one per section, and each draws all five labels.
     static let tabBarSections: Set<Int> = [1, 2, 3, 4, 5, 6]
 

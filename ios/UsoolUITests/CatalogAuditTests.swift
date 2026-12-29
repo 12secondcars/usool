@@ -80,9 +80,7 @@ final class CatalogAuditTests: XCTestCase {
                 self.add(self.recorder.screenshot(app, "set aside: \(target) \(issue.compactDescription)"))
                 return true
             }
-            let exact = ExactException(
-                page: page, size: size, section: section, part: target.part, message: issue.detailedDescription
-            )
+            let exact = CatalogAuditApprovals.exactException(for: target, message: issue.detailedDescription)
             if issue.element == nil, CatalogAuditApprovals.exactExceptions[exact] != nil {
                 self.seenExactExceptions.insert(exact)
                 return true

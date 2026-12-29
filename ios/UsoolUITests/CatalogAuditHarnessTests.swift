@@ -272,4 +272,38 @@ final class CatalogAuditHarnessTests: XCTestCase {
         let flush = CGRect(x: 28, y: 115.99999999999989, width: 346, height: 108.67)
         XCTAssertTrue(CatalogAuditGeometry.elementsCutByTopEdge([flush], visible: visible).isEmpty)
     }
+
+    // MARK: The exact exceptions are found by the key a real finding builds
+
+    func testTheKeyOfARealReportedFindingIsTheListedKey() {
+        // The run reported DataTable at AX5, section 1 part 2: compactDescription "Contrast failed", no element,
+        // detailedDescription "Contrast failed for SwiftUI.AccessibilityNode".
+        let target = AuditTarget(page: "DataTable", section: 1, part: 2, sections: 3, size: "accessibility5")
+        let key = CatalogAuditApprovals.exactException(
+            for: target, message: "Contrast failed for SwiftUI.AccessibilityNode")
+        XCTAssertNotNil(CatalogAuditApprovals.exactExceptions[key])
+        // The short description is what failed to match before.
+        let compact = CatalogAuditApprovals.exactException(for: target, message: "Contrast failed")
+        XCTAssertNil(CatalogAuditApprovals.exactExceptions[compact])
+    }
+
+    func testEveryListedExceptionIsFoundByItsOwnTarget() {
+        for listed in CatalogAuditApprovals.exactExceptions.keys {
+            let target = AuditTarget(
+                page: listed.page, section: listed.section, part: listed.part, sections: 9, size: listed.size)
+            XCTAssertEqual(CatalogAuditApprovals.exactException(for: target, message: listed.message), listed)
+        }
+    }
+
+    func testAnExceptionDoesNotMatchAnotherPartSectionOrSize() {
+        let listed = CatalogAuditApprovals.exactExceptions.keys.first { $0.page == "DataTable" }!
+        for (section, part, size) in [(listed.section + 1, listed.part, listed.size),
+                                      (listed.section, listed.part + 1, listed.size),
+                                      (listed.section, listed.part, "accessibility3"),
+        ] {
+            let target = AuditTarget(page: listed.page, section: section, part: part, sections: 9, size: size)
+            XCTAssertNil(CatalogAuditApprovals.exactExceptions[
+                CatalogAuditApprovals.exactException(for: target, message: listed.message)])
+        }
+    }
 }
