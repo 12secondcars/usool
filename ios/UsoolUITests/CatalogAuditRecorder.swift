@@ -24,6 +24,23 @@ final class CatalogAuditRecorder {
     /// not a failure. A finding on it is set aside and held to the coverage rule (H-42 e and h).
     private(set) var cutLog: Set<String> = []
 
+    /// The section's elements as read before the audit, one line each, frames relative to the section. Kept so a
+    /// page that moves during the audit can be told what moved (see `describeTree`).
+    private(set) var treeBeforeAudit = ""
+
+    /// The section's elements now, one line each, indented by depth, with frames relative to the section.
+    func describeTree(_ section: XCUIElement) -> String {
+        guard let root = try? section.snapshot() else { return "(the section could not be read)" }
+        return describe(root, origin: root.frame, depth: 0)
+    }
+
+    private func describe(_ node: any XCUIElementSnapshot, origin: CGRect, depth: Int) -> String {
+        let frame = node.frame.offsetBy(dx: -origin.minX, dy: -origin.minY)
+        let line = String(repeating: "  ", count: depth) + "t\(node.elementType.rawValue) "
+            + "'\(node.label.prefix(30).replacingOccurrences(of: "\n", with: " "))' \(frame)"
+        return ([line] + node.children.map { describe($0, origin: origin, depth: depth + 1) }).joined(separator: "\n")
+    }
+
     /// The visible area: below the navigation bar, to the bottom of the window.
     func visibleArea(_ app: XCUIApplication) -> CGRect {
         let bar = app.navigationBars.firstMatch.frame
@@ -48,6 +65,7 @@ final class CatalogAuditRecorder {
     /// area is always cut, and nothing in H-42 fails a part for a cut with no finding.
     func recordPart(_ target: AuditTarget, section: XCUIElement, visible: CGRect) throws {
         let root = try section.snapshot()
+        treeBeforeAudit = describe(root, origin: root.frame, depth: 0)
         var untallNodes: [(any XCUIElementSnapshot)] = []
         var stack: [any XCUIElementSnapshot] = root.children
         while let next = stack.popLast() {

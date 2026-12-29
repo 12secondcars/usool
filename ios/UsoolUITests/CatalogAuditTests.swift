@@ -68,6 +68,15 @@ final class CatalogAuditTests: XCTestCase {
         defer {
             stillness.check(sectionElement.frame, when: "after the audit")
             for problem in stillness.problems { XCTFail("\(target): \(problem)") }
+            if !stillness.problems.isEmpty {
+                let trees = [("before", recorder.treeBeforeAudit), ("after", recorder.describeTree(sectionElement))]
+                for (name, tree) in trees {
+                    let attachment = XCTAttachment(string: tree)
+                    attachment.name = "\(target) section tree \(name) the audit"
+                    attachment.lifetime = .keepAlways
+                    add(attachment)
+                }
+            }
         }
         try app.performAccessibilityAudit { issue in
             stillness.check(sectionElement.frame, when: "during the audit")
