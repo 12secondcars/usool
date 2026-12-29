@@ -306,4 +306,20 @@ final class CatalogAuditHarnessTests: XCTestCase {
                 CatalogAuditApprovals.exactException(for: target, message: listed.message)])
         }
     }
+
+    func testTheTourOverlaySectionFourExceptionsAreListedForPartsTwoAndThreeOnly() {
+        // H-42 (l): the run reports each part's finding twice; the key is the same, so two keys cover four reports.
+        for part in [2, 3] {
+            let target = AuditTarget(page: "TourOverlay", section: 4, part: part, sections: 4, size: "accessibility5")
+            let key = CatalogAuditApprovals.exactException(
+                for: target, message: "Contrast failed for SwiftUI.AccessibilityNode")
+            XCTAssertNotNil(CatalogAuditApprovals.exactExceptions[key], "part \(part)")
+        }
+        for part in [1, 4, 5] {
+            let target = AuditTarget(page: "TourOverlay", section: 4, part: part, sections: 4, size: "accessibility5")
+            let key = CatalogAuditApprovals.exactException(
+                for: target, message: "Contrast failed for SwiftUI.AccessibilityNode")
+            XCTAssertNil(CatalogAuditApprovals.exactExceptions[key], "part \(part)")
+        }
+    }
 }
