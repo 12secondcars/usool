@@ -95,10 +95,18 @@ struct PixelProbe {
     /// Every pixel (as its centre point, in points) whose colour is within `tolerance` of `target`.
     func points(near target: RGB, tolerance: Int = 24) -> [CGPoint] {
         var found: [CGPoint] = []
-        for row in 0..<pixels.height {
-            for column in 0..<pixels.width {
-                guard color(column: column, row: row).isClose(to: target, tolerance: tolerance) else { continue }
-                found.append(CGPoint(x: (CGFloat(column) + 0.5) / scale, y: (CGFloat(row) + 0.5) / scale))
+        let (width, height) = (pixels.width, pixels.height)
+        pixels.bytes.withUnsafeBufferPointer { bytes in
+            for row in 0..<height {
+                var index = row * width * 4
+                for column in 0..<width {
+                    if abs(Int(bytes[index]) - target.red) <= tolerance
+                        && abs(Int(bytes[index + 1]) - target.green) <= tolerance
+                        && abs(Int(bytes[index + 2]) - target.blue) <= tolerance {
+                        found.append(CGPoint(x: (CGFloat(column) + 0.5) / scale, y: (CGFloat(row) + 0.5) / scale))
+                    }
+                    index += 4
+                }
             }
         }
         return found
@@ -113,20 +121,41 @@ struct PixelProbe {
     /// The drawn colour inside `rect` (in points) that is nearest `target`. Text is anti-aliased, so a glyph's solid
     /// core is found as the pixel closest to the colour it was drawn in.
     func nearest(to target: RGB, in rect: CGRect) -> RGB {
-        var best = color(x: rect.minX, y: rect.minY)
-        for row in Int(rect.minY * scale)..<Int(rect.maxY * scale) {
-            for column in Int(rect.minX * scale)..<Int(rect.maxX * scale) {
-                let candidate = color(column: column, row: row)
-                if candidate.distance(to: target) < best.distance(to: target) { best = candidate }
+        let best = color(x: rect.minX, y: rect.minY)
+        var bestColour = best
+        var bestDistance = max(abs(best.red - target.red), abs(best.green - target.green), abs(best.blue - target.blue))
+        let width = pixels.width
+        pixels.bytes.withUnsafeBufferPointer { bytes in
+            for row in Int(rect.minY * scale)..<Int(rect.maxY * scale) {
+                for column in Int(rect.minX * scale)..<Int(rect.maxX * scale) {
+                    let index = (row * width + column) * 4
+                    let red = Int(bytes[index]), green = Int(bytes[index + 1]), blue = Int(bytes[index + 2])
+                    let distance = max(abs(red - target.red), abs(green - target.green), abs(blue - target.blue))
+                    if distance < bestDistance {
+                        bestDistance = distance
+                        bestColour = RGB(red: red, green: green, blue: blue)
+                    }
+                }
             }
         }
-        return best
+        return bestColour
     }
 
     /// For each row, the first column that differs from `background` (nil for a blank row).
     func firstInkColumns(against background: RGB, threshold: Int = 8) -> [Int?] {
-        (0..<pixels.height).map { row in
-            (0..<pixels.width).first { isInk(column: $0, row: row, against: background, threshold: threshold) }
+        let (width, height) = (pixels.width, pixels.height)
+        return pixels.bytes.withUnsafeBufferPointer { bytes in
+            (0..<height).map { row -> Int? in
+                var index = row * width * 4
+                for column in 0..<width {
+                    if max(
+                        abs(Int(bytes[index]) - background.red), abs(Int(bytes[index + 1]) - background.green),
+                        abs(Int(bytes[index + 2]) - background.blue)
+                    ) > threshold { return column }
+                    index += 4
+                }
+                return nil
+            }
         }
     }
 
@@ -147,18 +176,29 @@ struct PixelProbe {
 
     /// How many pixels in the four corner squares (`cornerSize` points a side) are covered in one picture and bare in
     /// the other, against black. Two shapes with the same corners differ by a few anti-aliased pixels at most.
+    /// The largest channel of the pixel at `index`: its distance from black.
+    private static func brightest(_ bytes: UnsafeBufferPointer<UInt8>, at index: Int) -> Int {
+        max(Int(bytes[index]), Int(bytes[index + 1]), Int(bytes[index + 2]))
+    }
+
     func cornerDifference(from other: PixelProbe, cornerSize: CGFloat) -> Int {
-        let black = RGB(red: 0, green: 0, blue: 0)
+        let threshold = 8
         let side = Int(cornerSize * scale)
         guard pixels.width == other.pixels.width, pixels.height == other.pixels.height else { return Int.max }
+        let width = pixels.width
         var differing = 0
-        for rowStart in [0, pixels.height - side] {
-            for columnStart in [0, pixels.width - side] {
-                for row in rowStart..<(rowStart + side) {
-                    for column in columnStart..<(columnStart + side)
-                    where isInk(column: column, row: row, against: black)
-                        != other.isInk(column: column, row: row, against: black) {
-                        differing += 1
+        pixels.bytes.withUnsafeBufferPointer { mine in
+            other.pixels.bytes.withUnsafeBufferPointer { theirs in
+                for rowStart in [0, pixels.height - side] {
+                    for columnStart in [0, width - side] {
+                        for row in rowStart..<(rowStart + side) {
+                            for column in columnStart..<(columnStart + side) {
+                                let index = (row * width + column) * 4
+                                let inkHere = Self.brightest(mine, at: index) > threshold
+                                let inkThere = Self.brightest(theirs, at: index) > threshold
+                                if inkHere != inkThere { differing += 1 }
+                            }
+                        }
                     }
                 }
             }
@@ -169,33 +209,5 @@ struct PixelProbe {
     /// Share of pixels (0 to 1) that differ from another rendering of the same size.
     func differingShare(from other: PixelProbe) -> Double {
         pixels.differingShare(from: other.pixels)
-    }
-}
-
-// MARK: Reading a rendered picture's colours
-
-/// The reader `RenderedPixels` gets for the G2-43 and G2-48 tests: where a colour is drawn in a picture.
-extension RenderedPixels {
-    /// The smallest rectangle, in points, holding every pixel of `color` inside `region` (the whole picture when nil).
-    func bounds(of color: Color, in region: CGRect? = nil) -> CGRect? {
-        let scale = SnapshotSettings.scale
-        let first = region.map { max(Int($0.minX * scale), 0) } ?? 0
-        let last = region.map { min(Int($0.maxX * scale), width - 1) } ?? width - 1
-        let top = region.map { max(Int($0.minY * scale), 0) } ?? 0
-        let bottom = region.map { min(Int($0.maxY * scale), height - 1) } ?? height - 1
-        var minX = Int.max, minY = Int.max, maxX = -1, maxY = -1
-        guard first <= last, top <= bottom else { return nil }
-        for row in top...bottom {
-            for column in first...last
-            where Self.matches(self.color(left: CGFloat(column) / scale, top: CGFloat(row) / scale), color) {
-                minX = min(minX, column); maxX = max(maxX, column)
-                minY = min(minY, row); maxY = max(maxY, row)
-            }
-        }
-        guard maxX >= 0 else { return nil }
-        return CGRect(
-            x: CGFloat(minX) / scale, y: CGFloat(minY) / scale, width: CGFloat(maxX - minX + 1) / scale,
-            height: CGFloat(maxY - minY + 1) / scale
-        )
     }
 }

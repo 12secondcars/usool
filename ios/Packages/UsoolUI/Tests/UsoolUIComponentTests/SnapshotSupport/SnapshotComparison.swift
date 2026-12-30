@@ -39,16 +39,31 @@ struct SnapshotPixels {
         channelTolerance: Int = SnapshotSettings.channelTolerance
     ) -> Double {
         guard width == other.width, height == other.height else { return 1 }
-        var differing = 0
-        var index = 0
-        while index < bytes.count {
-            let isDifferent = (0..<4).contains { channel in
-                abs(Int(bytes[index + channel]) - Int(other.bytes[index + channel])) > channelTolerance
+        let total = width * height
+        let count = min(bytes.count, other.bytes.count)
+        let differing = bytes.withUnsafeBufferPointer { mine -> Int in
+            other.bytes.withUnsafeBufferPointer { theirs -> Int in
+                guard let first = mine.baseAddress, let second = theirs.baseAddress, count > 0 else { return 0 }
+                // The usual case: the rendering is the baseline, byte for byte.
+                if memcmp(first, second, count) == 0 { return 0 }
+                var differing = 0
+                var index = 0
+                while index + 3 < count {
+                    // A pixel whose four bytes are equal cannot differ; most pixels are.
+                    if UnsafeRawPointer(first + index).loadUnaligned(as: UInt32.self)
+                        != UnsafeRawPointer(second + index).loadUnaligned(as: UInt32.self) {
+                        let red = abs(Int(first[index]) - Int(second[index])) > channelTolerance
+                        let green = abs(Int(first[index + 1]) - Int(second[index + 1])) > channelTolerance
+                        let blue = abs(Int(first[index + 2]) - Int(second[index + 2])) > channelTolerance
+                        let alpha = abs(Int(first[index + 3]) - Int(second[index + 3])) > channelTolerance
+                        if red || green || blue || alpha { differing += 1 }
+                    }
+                    index += 4
+                }
+                return differing
             }
-            if isDifferent { differing += 1 }
-            index += 4
         }
-        return Double(differing) / Double(width * height)
+        return Double(differing) / Double(total)
     }
 }
 
