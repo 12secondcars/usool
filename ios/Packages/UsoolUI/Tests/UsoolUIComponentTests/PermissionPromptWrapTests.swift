@@ -38,6 +38,7 @@ struct PermissionPromptWrapTests {
         switch size {
         case .standard: .large
         case .xxxLarge: .extraExtraExtraLarge
+        case .ax2: .accessibilityLarge
         case .ax3: .accessibilityExtraLarge
         case .ax5: .accessibilityExtraExtraExtraLarge
         }
