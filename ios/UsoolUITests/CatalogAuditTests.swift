@@ -40,6 +40,20 @@ class CatalogAuditTests: XCTestCase {
 
     private let recorder = CatalogAuditRecorder()
 
+    /// Every finding the system audit reported in this run, one line each, with what became of it. Read afterwards
+    /// from the "all audit findings" attachment, so an approval can be checked against real data.
+    private var findingLog: Set<String> = []
+
+    private func log(_ issue: XCUIAccessibilityAuditIssue, _ target: AuditTarget, _ outcome: String) {
+        let element = issue.element.map {
+            "type \($0.elementType.rawValue) identifier '\($0.identifier)' label '\($0.label)' frame \($0.frame)"
+        } ?? "no element"
+        findingLog.insert(
+            "\(target) | \(outcome) | audit type \(issue.auditType.rawValue) | \(element) | "
+                + "compact '\(issue.compactDescription)' | detailed '\(issue.detailedDescription)'"
+        )
+    }
+
     /// Fails once per issue, naming the page, the section and the element, so a failure says what to fix.
     @MainActor
     private func audit(_ app: XCUIApplication, _ target: AuditTarget) throws {
@@ -60,6 +74,21 @@ class CatalogAuditTests: XCTestCase {
                 )
             }
         }
+    }
+
+    /// What approved this finding, if anything, and notes it as seen: an exact exception or a known false positive.
+    private func approvedOutcome(_ issue: XCUIAccessibilityAuditIssue, _ target: AuditTarget) -> String? {
+        let exact = CatalogAuditApprovals.exactException(for: target, message: issue.detailedDescription)
+        if issue.element == nil, CatalogAuditApprovals.exactExceptions[exact] != nil {
+            seenExactExceptions.insert(exact)
+            return "approved exact exception"
+        }
+        let key = KnownFalsePositive(page: target.page, type: issue.auditType, label: issue.element?.label ?? "")
+        if CatalogAuditApprovals.knownFalsePositives[key]?.sections.contains(target.section) == true {
+            seenFalsePositives.insert(Occurrence(finding: key, section: target.section))
+            return "approved known false positive"
+        }
+        return nil
     }
 
     @MainActor
@@ -90,22 +119,18 @@ class CatalogAuditTests: XCTestCase {
             // element's own. It is set aside (H-42 e) and never counts as an approved finding. The section fails
             // unless the element is audited wholly on screen in another part (the recorder's uncoveredFindings).
             if self.recorder.setAsideIfOffScreen(issue, target: target, visible: visible, sectionFrame: sectionFrame) {
+                self.log(issue, target, "set aside")
                 self.add(self.recorder.screenshot(app, "set aside: \(target) \(issue.compactDescription)"))
                 // The site still produces its approved contrast finding, so its exception is not stale.
                 let seen = CatalogAuditApprovals.exceptionSeen(at: target, auditType: issue.auditType)
                 self.seenExactExceptions.formUnion(seen.map { [$0] } ?? [])
                 return true
             }
-            let exact = CatalogAuditApprovals.exactException(for: target, message: issue.detailedDescription)
-            if issue.element == nil, CatalogAuditApprovals.exactExceptions[exact] != nil {
-                self.seenExactExceptions.insert(exact)
+            if let outcome = self.approvedOutcome(issue, target) {
+                self.log(issue, target, outcome)
                 return true
             }
-            let key = KnownFalsePositive(page: page, type: issue.auditType, label: issue.element?.label ?? "")
-            if CatalogAuditApprovals.knownFalsePositives[key]?.sections.contains(section) == true {
-                self.seenFalsePositives.insert(Occurrence(finding: key, section: section))
-                return true
-            }
+            self.log(issue, target, "FAILED")
             // The screen as the audit saw it, kept with the failure so a finding can be looked at, not guessed at.
             let position = app.buttons["catalogNextSection"].value as? String ?? "?"
             let attachment = XCTAttachment(screenshot: app.screenshot())
@@ -286,7 +311,10 @@ extension CatalogAuditTests {
         let exact = "APPROVED EXACT EXCEPTIONS SEEN [\(size.rawValue)]\n" + seenExactExceptions
             .map { "\($0.page) [\($0.size)] section \($0.section) part \($0.part): \($0.message)" }
             .sorted().joined(separator: "\n")
+        let all = "ALL AUDIT FINDINGS [\(size.rawValue)]: \(findingLog.count)\n"
+            + findingLog.sorted().joined(separator: "\n")
         for (name, text) in [
+            ("all audit findings", all),
             ("findings set aside as off screen", aside), ("elements cut by the top edge", cut),
             ("approved findings seen", seen),
             ("approved exact exceptions seen", exact),
