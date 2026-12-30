@@ -65,7 +65,7 @@ class CatalogAuditTests: XCTestCase {
     @MainActor
     private func runAudit(_ app: XCUIApplication, _ target: AuditTarget) throws {
         let (page, section, size) = (target.page, target.section, target.size)
-        let visible = recorder.visibleArea(app)
+        let visible = try recorder.visibleArea(app)
         let sectionElement = app.descendants(matching: .any)["catalogSection.\(section)"]
         try recorder.recordPart(target, section: sectionElement, visible: visible)
         let sectionFrame = sectionElement.frame
@@ -309,7 +309,9 @@ extension CatalogAuditTests {
         guard element.exists else {
             return XCTFail("\(page) section \(section): the section is not in the accessibility tree")
         }
-        let visible = recorder.visibleArea(app)
+        guard let visible = try? recorder.visibleArea(app) else {
+            return XCTFail("\(page) section \(section): \(AuditHarnessError.controlRowMissing)")
+        }
         let area = visible.insetBy(dx: -1, dy: -1)
         let next = app.buttons["catalogNextSection"]
         let position = Position(next.value as? String ?? "")

@@ -26,6 +26,18 @@ final class CatalogAuditHarnessTests: XCTestCase {
         XCTAssertEqual(row.midY - drag, visible.midY, accuracy: 0.01)
     }
 
+    func testTheVisibleAreaStartsUnderTheControlRow() throws {
+        let area = try CatalogAuditRecorder.visibleArea(
+            window: CGRect(x: 0, y: 0, width: 402, height: 874), controls: CGRect(x: 0, y: 0, width: 402, height: 122))
+        XCTAssertEqual(area, CGRect(x: 0, y: 122, width: 402, height: 752))
+    }
+
+    func testAMissingControlRowFailsInsteadOfGivingTheWholeWindow() {
+        let window = CGRect(x: 0, y: 0, width: 402, height: 874)
+        XCTAssertThrowsError(try CatalogAuditRecorder.visibleArea(window: window, controls: nil))
+        XCTAssertThrowsError(try CatalogAuditRecorder.visibleArea(window: window, controls: .zero))
+    }
+
     func testASectionInPartsIsNotHeldToWhollyInside() throws {
         // AnswerOption section 2 at AX5: 752 pt tall, the area 758 pt, and the page says "part 1 of 2".
         let inParts = try XCTUnwrap(Position("Section 2 of 2, part 1 of 2"))

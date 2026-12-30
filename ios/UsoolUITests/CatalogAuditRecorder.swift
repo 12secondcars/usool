@@ -1,5 +1,10 @@
 import XCTest
 
+enum AuditHarnessError: Error, CustomStringConvertible {
+    case controlRowMissing
+    var description: String { "the page's control row (catalogControls) is not in the accessibility tree" }
+}
+
 /// Where the audit is: one part of one section of one page at one text size.
 struct AuditTarget: CustomStringConvertible {
     let page: String
@@ -42,16 +47,17 @@ final class CatalogAuditRecorder {
     }
 
     /// The visible area on an audit page: below the page's Back and Next section row, to the bottom of the window.
-    /// The page hides the navigation bar, so the row is the top edge.
-    ///
-    /// The row's own identifier (`catalogControls`) does not reach the accessibility tree: the page's identifier
-    /// `catalogPage.<name>` replaces it, on the row, the 1 pt strip under it and the scroll view. The row is the
-    /// first of those, an Other element, in tree order. The Back button's frame is inside it.
-    func visibleArea(_ app: XCUIApplication) -> CGRect {
-        let controls = app.otherElements.matching(
-            NSPredicate(format: "identifier BEGINSWITH %@", "catalogPage.")
-        ).element(boundBy: 0).frame
-        let window = app.windows.firstMatch.frame
+    /// The page hides the navigation bar, so the row (`catalogControls`) is the top edge. Throws if the row is not
+    /// in the tree: a zero frame would make the whole window the visible area and pass the audit on false ground.
+    func visibleArea(_ app: XCUIApplication) throws -> CGRect {
+        let controls = app.otherElements["catalogControls"].firstMatch
+        let frame = controls.exists ? controls.frame : nil
+        return try Self.visibleArea(window: app.windows.firstMatch.frame, controls: frame)
+    }
+
+    /// The arithmetic of `visibleArea(_:)`, apart from the screen.
+    nonisolated static func visibleArea(window: CGRect, controls: CGRect?) throws -> CGRect {
+        guard let controls, controls.height > 0 else { throw AuditHarnessError.controlRowMissing }
         return CGRect(x: window.minX, y: controls.maxY, width: window.width, height: window.maxY - controls.maxY)
     }
 
