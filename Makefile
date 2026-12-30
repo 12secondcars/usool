@@ -17,6 +17,10 @@ UI_WORKERS ?= 3
 IOS_WORKERS ?= 3
 PARALLEL_UI = -parallel-testing-enabled YES -parallel-testing-worker-count $(UI_WORKERS) -maximum-parallel-testing-workers $(UI_WORKERS)
 PARALLEL_IOS = -parallel-testing-enabled YES -parallel-testing-worker-count $(IOS_WORKERS) -maximum-parallel-testing-workers $(IOS_WORKERS)
+# Every run that boots a simulator makes its own for the run and deletes it afterwards (pass or fail), by UDID, with
+# any clone xcodebuild left. Inside the quoted command, $$USOOL_SIM_UDID is that device.
+WITH_SIM := SIM='$(SIM)' ios/Scripts/with-temp-simulator.sh
+TEMP_DEST := platform=iOS Simulator,id=$$USOOL_SIM_UDID
 XCPRETTY := $(shell command -v xcbeautify >/dev/null 2>&1 && echo "xcbeautify --quieter" || echo cat)
 TOOLS := cd tools && uv run --quiet
 
@@ -42,8 +46,9 @@ ios: ## Build the app for the iPhone 17 simulator
 
 test-ios: ## Unit + snapshot tests for the app and every package (coverage in build/coverage)
 	rm -rf $(BUILD)/TestResults.xcresult
-	set -o pipefail; xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool -destination '$(DEST)' \
-	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/TestResults.xcresult -enableCodeCoverage YES $(PARALLEL_IOS) | $(XCPRETTY)
+	$(WITH_SIM) test-ios bash -c 'set -o pipefail; xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool \
+	  -destination "$(TEMP_DEST)" -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/TestResults.xcresult \
+	  -enableCodeCoverage YES $(PARALLEL_IOS) | $(XCPRETTY)'
 	mkdir -p $(BUILD)/coverage
 	xcrun xccov view --report --json $(BUILD)/TestResults.xcresult > $(BUILD)/coverage/coverage.json
 
@@ -52,12 +57,14 @@ test-domain: ## swift test in UsoolDomain (no simulator)
 
 test-ui: ## XCUITest journeys
 	rm -rf $(BUILD)/UITestResults.xcresult
-	set -o pipefail; xcodebuild test -project $(PROJECT) -scheme UsoolUITests -testPlan UsoolUITests -destination '$(DEST)' \
-	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/UITestResults.xcresult $(PARALLEL_UI) | $(XCPRETTY)
+	$(WITH_SIM) test-ui bash -c 'set -o pipefail; xcodebuild test -project $(PROJECT) -scheme UsoolUITests \
+	  -testPlan UsoolUITests -destination "$(TEMP_DEST)" -derivedDataPath $(BUILD)/DerivedData \
+	  -resultBundlePath $(BUILD)/UITestResults.xcresult $(PARALLEL_UI) | $(XCPRETTY)'
 
 snapshots: ## Snapshot tests; RECORD=1 records new baselines (design-approved only)
-	TEST_RUNNER_SNAPSHOT_RECORD=$(RECORD) xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool \
-	  -destination '$(DEST)' -derivedDataPath $(BUILD)/DerivedData -only-testing:UsoolUIComponentTests | $(XCPRETTY)
+	$(WITH_SIM) snapshots bash -c 'set -o pipefail; TEST_RUNNER_SNAPSHOT_RECORD=$(RECORD) xcodebuild test \
+	  -project $(PROJECT) -scheme Usool -testPlan Usool -destination "$(TEMP_DEST)" -derivedDataPath $(BUILD)/DerivedData \
+	  -only-testing:UsoolUIComponentTests | $(XCPRETTY)'
 
 api: ## Run the API locally with reload (mock upstream)
 	cd api && USOOL_UPSTREAM=mock uv run uvicorn app.main:app --reload
