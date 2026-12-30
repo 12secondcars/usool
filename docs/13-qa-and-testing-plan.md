@@ -257,6 +257,8 @@ Run per release: E2E-1 to E2E-8 on all; manual exploratory 30 min per device; te
 
 **Component catalog audit:** `make test-a11y` runs the system accessibility audit on every section of every catalog page at the default size, AX3 and AX5 (36 shard classes, about 2 hours on one simulator), with only the approved exceptions allowed and a stale exception a failure. It has its own target, test plan (`UsoolA11y`) and result bundle (`build/A11yResults.xcresult`); `make test-ui` runs every other UI test (journeys, harness and pure tests) and `make test-ui` and `make lint` fail if a test class is in neither or in both (`ios/Scripts/check-ui-test-split.py`). The a11y-audit job in `.github/workflows/ios.yml` and `make ci` run it.
 
+**One build, every suite:** `make test-all` takes the run lock and one temporary simulator, builds once (`build-for-testing`), then runs the `Usool`, `UsoolUITests` and `UsoolA11y` plans on that build one after the other, keeps going after a failing suite, and prints one summary (also `build/test-all-summary.txt`): per suite the wall time and counts, every failing test with its message, every audit finding (class, page, size, section, part, message). It writes the same result bundles and `build/coverage/coverage.json` as the single targets, which stay as they are for the gates. `SUITES="ios ui a11y"` picks suites; `ONLY="ClassA,ClassB"` reruns just those classes (a suite name in `ONLY` selects the whole suite). Scripts: `ios/Scripts/test-all.sh`, `test-all-plan.py`, `test-all-summary.py`.
+
 **Manual scripts** (in `docs/a11y-scripts.md`, run with VoiceOver on a real iPhone before beta and before launch):
 
 | Script | Pass when a VoiceOver user can… |

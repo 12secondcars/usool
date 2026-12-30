@@ -5,6 +5,8 @@ SHELL := /bin/bash
 export PATH := /opt/homebrew/bin:$(HOME)/.local/bin:$(PATH)
 
 SIM ?= iPhone 17
+SUITES ?= ios ui a11y
+ONLY ?=
 # The exact runtime the snapshot baselines are recorded on (iOS 26.5, build 23F77, Xcode 27.2; H-34). The simulator
 # scripts fail with a clear message if it is not installed. Change it only together with re-recorded baselines.
 SIM_RUNTIME ?= com.apple.CoreSimulator.SimRuntime.iOS-26-5
@@ -24,7 +26,7 @@ TEMP_DEST := platform=iOS Simulator,id=$$USOOL_SIM_UDID
 XCPRETTY := $(shell command -v xcbeautify >/dev/null 2>&1 && echo "xcbeautify --quieter" || echo cat)
 TOOLS := cd tools && uv run --quiet
 
-.PHONY: help setup ios test-ios test-domain test-ui test-a11y check-ui-split snapshots api test-api lint lint-swift lint-python \
+.PHONY: help setup ios test-ios test-all test-domain test-ui test-a11y check-ui-split snapshots api test-api lint lint-swift lint-python \
         content-extract content content-check content-schema openapi secrets-scan \
         ci ci-guardrails ci-gitleaks ci-content ci-api ci-ios \
         verify-g0 verify-g1 verify-g2 verify-g3 verify-g4
@@ -48,6 +50,10 @@ test-ios: ## Unit + snapshot tests for the app and every package (coverage in bu
 	$(LOCK) test-ios bash -c "WORKERS=$(IOS_WORKERS) BUILD=$(BUILD) PROJECT=$(PROJECT) SIM='$(SIM)' SIM_RUNTIME='$(SIM_RUNTIME)' \
 	  XCPRETTY='$(XCPRETTY)' ios/Scripts/test-ios.sh && mkdir -p $(BUILD)/coverage \
 	  && xcrun xccov view --report --json $(BUILD)/TestResults.xcresult > $(BUILD)/coverage/coverage.json"
+
+test-all: check-ui-split ## Build once, run SUITES (default "ios ui a11y") on one temporary simulator, one summary; ONLY="<classes>" reruns just those
+	$(LOCK) test-all $(WITH_SIM) test-all env BUILD='$(BUILD)' PROJECT='$(PROJECT)' SUITES='$(SUITES)' ONLY='$(ONLY)' \
+	  IOS_WORKERS=$(IOS_WORKERS) UI_WORKERS=$(UI_WORKERS) XCPRETTY='$(XCPRETTY)' ios/Scripts/test-all.sh
 
 test-domain: ## swift test in UsoolDomain (no simulator)
 	cd ios/Packages/UsoolDomain && swift test
