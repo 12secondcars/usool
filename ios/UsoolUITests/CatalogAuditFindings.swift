@@ -87,6 +87,21 @@ enum CatalogAuditApprovals {
         )
     }
 
+    /// The listed exception a finding of this type at this site belongs to, if any.
+    /// XCUITest attributes the same contrast finding to an element on some runs and to none on others, so a site
+    /// is not stale while it still produces a contrast finding, whichever way it is reported. All listed
+    /// exceptions are contrast findings; any other audit type never counts.
+    static func exceptionSeen(at target: AuditTarget, auditType: XCUIAccessibilityAuditType) -> ExactException? {
+        guard auditType == .contrast else { return nil }
+        let key = exactException(for: target, message: elementlessContrastMessage)
+        return exactExceptions[key] != nil ? key : nil
+    }
+
+    /// The listed exceptions whose site produced no contrast finding in the run.
+    static func staleExactExceptions(seen: Set<ExactException>) -> [ExactException] {
+        Array(Set(exactExceptions.keys).subtracting(seen))
+    }
+
     /// The UsoolTabBar page shows six tab bars, one per section, and each draws all five labels.
     static let tabBarSections: Set<Int> = [1, 2, 3, 4, 5, 6]
 

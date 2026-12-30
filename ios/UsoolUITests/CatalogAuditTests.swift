@@ -69,6 +69,9 @@ final class CatalogAuditTests: XCTestCase {
             // unless the element is audited wholly on screen in another part (the recorder's uncoveredFindings).
             if self.recorder.setAsideIfOffScreen(issue, target: target, visible: visible, sectionFrame: sectionFrame) {
                 self.add(self.recorder.screenshot(app, "set aside: \(target) \(issue.compactDescription)"))
+                // The site still produces its approved contrast finding, so its exception is not stale.
+                let seen = CatalogAuditApprovals.exceptionSeen(at: target, auditType: issue.auditType)
+                self.seenExactExceptions.formUnion(seen.map { [$0] } ?? [])
                 return true
             }
             let exact = CatalogAuditApprovals.exactException(for: target, message: issue.detailedDescription)
@@ -233,7 +236,7 @@ final class CatalogAuditTests: XCTestCase {
     @MainActor
     private func checkStaleApprovals(size: TextSize, only: [String]?) {
         if size == .accessibility5, only == nil {
-            let staleExact = Set(CatalogAuditApprovals.exactExceptions.keys).subtracting(seenExactExceptions)
+            let staleExact = CatalogAuditApprovals.staleExactExceptions(seen: seenExactExceptions)
                 .map { "\($0.page) [\($0.size)] section \($0.section) part \($0.part): \($0.message)" }
                 .sorted()
             XCTAssertTrue(
