@@ -16,7 +16,6 @@ BUILD := build
 UI_WORKERS ?= 3
 IOS_WORKERS ?= 3
 PARALLEL_UI = -parallel-testing-enabled YES -parallel-testing-worker-count $(UI_WORKERS) -maximum-parallel-testing-workers $(UI_WORKERS)
-PARALLEL_IOS = -parallel-testing-enabled YES -parallel-testing-worker-count $(IOS_WORKERS) -maximum-parallel-testing-workers $(IOS_WORKERS)
 # Every run that boots a simulator makes its own for the run and deletes it afterwards (pass or fail), by UDID, with
 # any clone xcodebuild left. Inside the quoted command, $$USOOL_SIM_UDID is that device.
 WITH_SIM := SIM='$(SIM)' ios/Scripts/with-temp-simulator.sh
@@ -45,10 +44,7 @@ ios: ## Build the app for the iPhone 17 simulator
 	grep -E '^\*\* BUILD SUCCEEDED \*\*' $(BUILD)/ios-build.log
 
 test-ios: ## Unit + snapshot tests for the app and every package (coverage in build/coverage)
-	rm -rf $(BUILD)/TestResults.xcresult
-	$(WITH_SIM) test-ios bash -c 'set -o pipefail; xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool \
-	  -destination "$(TEMP_DEST)" -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/TestResults.xcresult \
-	  -enableCodeCoverage YES $(PARALLEL_IOS) | $(XCPRETTY)'
+	WORKERS=$(IOS_WORKERS) BUILD=$(BUILD) PROJECT=$(PROJECT) SIM='$(SIM)' XCPRETTY='$(XCPRETTY)' ios/Scripts/test-ios.sh
 	mkdir -p $(BUILD)/coverage
 	xcrun xccov view --report --json $(BUILD)/TestResults.xcresult > $(BUILD)/coverage/coverage.json
 
