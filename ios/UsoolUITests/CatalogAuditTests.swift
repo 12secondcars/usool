@@ -3,8 +3,30 @@ import XCTest
 /// Opens the debug component catalog (`-componentCatalog`) and runs the system accessibility audit on every
 /// section of every component page. Only the findings Josh approved, in the sections he approved them for, are
 /// allowed.
-final class CatalogAuditTests: XCTestCase {
+///
+/// This class is a base and runs nothing itself. The audit runs as small subclasses, one for each shard of pages
+/// (`CatalogAuditShards`) and text size (`CatalogAuditShardClasses.swift`), so parallel test workers can share the
+/// work out. Each shard audits only its own pages, and checks only the approvals of those pages for staleness, so
+/// every approval is still checked by exactly one shard.
+class CatalogAuditTests: XCTestCase {
     private typealias TextSize = CatalogAuditTextSize
+
+    /// Which shard of `CatalogAuditShards.shards` this class audits, counted from 0. The base has none.
+    class var shard: Int { -1 }
+
+    /// The text size this class audits at.
+    class var size: CatalogAuditTextSize { .standard }
+
+    /// The pages of this class's shard.
+    class var pages: [String] {
+        CatalogAuditShards.shards.indices.contains(shard) ? CatalogAuditShards.shards[shard] : []
+    }
+
+    /// The base runs no test: only the shard subclasses do.
+    override class var defaultTestSuite: XCTestSuite {
+        guard self != CatalogAuditTests.self else { return XCTestSuite(name: "the base runs nothing") }
+        return super.defaultTestSuite
+    }
 
     private func launchCatalog(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
@@ -153,7 +175,8 @@ final class CatalogAuditTests: XCTestCase {
                 size: size.rawValue
             ))
             if position.isLast { return }
-            waitForPageToSettle(app, "\(page) \(label), after the audit")
+            // No settle here: the audit's own PageStillness check has just compared the section's frame after the
+            // audit, and the next iteration settles the page again before it audits.
             let before = next.value as? String ?? ""
             // A tap on a machine this busy can be lost. Press again if the value has not moved, and then check
             // that the page moved exactly one step, so a double press can never skip a section unseen.
@@ -177,27 +200,14 @@ final class CatalogAuditTests: XCTestCase {
         XCTFail("\(page): the Next section button never reached the last section")
     }
 
-    /// The pages are read from the catalog itself, so a new page is audited with no edit here. This test proves
-    /// the reading works: it finds the catalog's rows and finds no row twice.
     @MainActor
-    func testCatalogListsEveryComponent() {
-        let app = launchCatalog()
-        XCTAssertTrue(app.descendants(matching: .any)["componentCatalog"].waitForExistence(timeout: 10))
-        let pages = catalogPagesFromTopToBottom(app)
-        XCTAssertGreaterThanOrEqual(pages.count, 81, "the catalog list read short: \(pages)")
-        XCTAssertEqual(Set(pages).count, pages.count, "a catalog row was read twice: \(pages)")
-    }
-
-    @MainActor
-    private func auditEveryPage(at size: TextSize) throws {
+    private func auditEveryPage(at size: TextSize, of pages: [String]) throws {
         let app = launchCatalog(extraArguments: ["-catalogAuditLayout"] + size.launchArguments)
         XCTAssertTrue(app.descendants(matching: .any)["componentCatalog"].waitForExistence(timeout: 10))
-        let pages = catalogPagesFromTopToBottom(app)
-        XCTAssertGreaterThanOrEqual(pages.count, 81, "the catalog list read short: \(pages)")
         // TEST_RUNNER_CATALOG_AUDIT_PAGES=UsoolText,Chip narrows a local run to those pages. Unset, every page runs.
         let only = ProcessInfo.processInfo.environment["CATALOG_AUDIT_PAGES"]?.split(separator: ",").map(String.init)
         for page in pages where only?.contains(page) ?? true {
-            let row = catalogRow(app, page)
+            let row = CatalogList.row(app, page)
             guard row.waitForExistence(timeout: 5) else {
                 XCTFail("\(page): the row is not in the list")
                 continue
@@ -228,15 +238,18 @@ final class CatalogAuditTests: XCTestCase {
             }
         }
         attachRunLogs(size: size)
-        checkStaleApprovals(size: size, only: only)
+        checkStaleApprovals(size: size, pages: pages, only: only)
     }
 
-    /// Fails when an approval is no longer reported: exact exceptions at AX5, listed findings at the standard size.
-    /// A run narrowed to some pages (`only`) cannot tell, so it checks nothing.
+    /// Fails when an approval of this shard's pages is no longer reported: exact exceptions at AX5, listed findings
+    /// at the standard size. A run narrowed to some pages (`only`) cannot tell, so it checks nothing. Each page is
+    /// in exactly one shard, so each approval is checked by exactly one shard.
     @MainActor
-    private func checkStaleApprovals(size: TextSize, only: [String]?) {
-        if size == .accessibility5, only == nil {
+    private func checkStaleApprovals(size: TextSize, pages: [String], only: [String]?) {
+        guard only == nil else { return }
+        if size == .accessibility5 {
             let staleExact = CatalogAuditApprovals.staleExactExceptions(seen: seenExactExceptions)
+                .filter { pages.contains($0.page) }
                 .map { "\($0.page) [\($0.size)] section \($0.section) part \($0.part): \($0.message)" }
                 .sorted()
             XCTAssertTrue(
@@ -244,29 +257,21 @@ final class CatalogAuditTests: XCTestCase {
             )
         }
         // The approved findings were approved at the standard size; at larger sizes one may or may not recur.
-        guard size == .standard, only == nil else { return }
+        guard size == .standard else { return }
         let approved = CatalogAuditApprovals.knownFalsePositives.flatMap { finding, approval in
             approval.sections.map { Occurrence(finding: finding, section: $0) }
         }
         let stale = Set(approved).subtracting(seenFalsePositives)
+            .filter { pages.contains($0.finding.page) }
             .map { "\($0.finding.page) section \($0.section) '\($0.finding.label)'" }
             .sorted()
         XCTAssertTrue(stale.isEmpty, "approved false positives no longer reported, remove them: \(stale)")
     }
 
+    /// Audits this shard's pages at this class's text size. The subclasses inherit it; the base never runs it.
     @MainActor
-    func testEveryCatalogPagePassesTheAccessibilityAudit() throws {
-        try auditEveryPage(at: .standard)
-    }
-
-    @MainActor
-    func testEveryCatalogPagePassesTheAccessibilityAuditAtAX3() throws {
-        try auditEveryPage(at: .accessibility3)
-    }
-
-    @MainActor
-    func testEveryCatalogPagePassesTheAccessibilityAuditAtAX5() throws {
-        try auditEveryPage(at: .accessibility5)
+    func testEveryPageOfTheShardPassesTheAccessibilityAudit() throws {
+        try auditEveryPage(at: Self.size, of: Self.pages)
     }
 }
 

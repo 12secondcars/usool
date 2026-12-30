@@ -1,11 +1,11 @@
 import XCTest
 
 /// How the audit reads the catalog list and brings a row into view.
-extension CatalogAuditTests {
+enum CatalogList {
     /// Every row the catalog list shows, in order, read while scrolling from the top until two swipes bring
     /// nothing new.
     @MainActor
-    func catalogPagesFromTopToBottom(_ app: XCUIApplication) -> [String] {
+    static func pagesFromTopToBottom(_ app: XCUIApplication) -> [String] {
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "catalog."))
         var ordered: [String] = []
         var swipesWithNothingNew = 0
@@ -38,7 +38,7 @@ extension CatalogAuditTests {
     /// view with small slow drags: a row that only touches the bottom edge is "hittable" to XCUITest, yet a tap at
     /// its centre lands below the screen and opens nothing (PrayerStructureTable at AX5, y 873.7 of 874).
     @MainActor
-    func catalogRow(_ app: XCUIApplication, _ page: String) -> XCUIElement {
+    static func row(_ app: XCUIApplication, _ page: String) -> XCUIElement {
         let row = app.buttons["catalog.\(page)"]
         var swipes = 0
         while !row.exists && swipes < 60 {
