@@ -38,19 +38,50 @@ public struct UsoolButton: View {
         var textStyle: UsoolFont.Style { (self == .primary || self == .onDark) ? .bodyL : .bodyS }
     }
 
-    private let title: LocalizedStringKey
+    /// How wide the button is, whatever its variant. `automatic` is the variant's own (primary and on-dark fill the
+    /// row, secondary and ghost hug their title); `fill` and `hug` override it.
+    public enum Width: Sendable {
+        case automatic, fill, hug
+
+        func fills(_ variant: Variant) -> Bool {
+            switch self {
+            case .automatic: variant.fillsWidth
+            case .fill: true
+            case .hug: false
+            }
+        }
+    }
+
+    private let title: ButtonText
     private let variant: Variant
+    private let width: Width
+    private let drawsBorder: Bool
     private let isEnabled: Bool
     private let action: () -> Void
 
     public init(
         _ title: LocalizedStringKey,
         variant: Variant = .primary,
+        width: Width = .automatic,
         isEnabled: Bool = true,
         action: @escaping () -> Void
     ) {
-        self.title = title
+        self.init(
+            text: .key(title), variant: variant, width: width, drawsBorder: true, isEnabled: isEnabled,
+            action: action
+        )
+    }
+
+    /// For the state components, whose copy arrives as a `LocalizedStringResource` (a `StateAction`).
+    /// `drawsBorder: false` is for the secondary pill on a black card, which the frame draws without its line.
+    init(
+        text: ButtonText, variant: Variant, width: Width, drawsBorder: Bool, isEnabled: Bool,
+        action: @escaping () -> Void
+    ) {
+        self.title = text
         self.variant = variant
+        self.width = width
+        self.drawsBorder = drawsBorder
         self.isEnabled = isEnabled
         self.action = action
     }
@@ -65,50 +96,67 @@ public struct UsoolButton: View {
         Button(action: trigger) {
             ButtonTitle(title: title, variant: variant)
         }
-        .buttonStyle(UsoolButtonStyle(variant: variant))
+        .buttonStyle(UsoolButtonStyle(variant: variant, width: width, drawsBorder: drawsBorder))
         .disabled(!isEnabled)
     }
+}
+
+/// A button's title: a key from the caller's String Catalog, or a resolved resource.
+enum ButtonText {
+    case key(LocalizedStringKey)
+    case resource(LocalizedStringResource)
 }
 
 /// The pill around a label. Public views build it through `UsoolButtonStyle`; snapshots and previews use
 /// `UsoolButtonBody` to show a fixed pressed or disabled state.
 struct UsoolButtonChrome<Label: View>: View {
     let variant: UsoolButton.Variant
+    var width: UsoolButton.Width = .automatic
+    var drawsBorder = true
     let isPressed: Bool
     let isEnabled: Bool
     @ViewBuilder let label: Label
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isEnabled) private var environmentEnabled
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private static var horizontalPadding: CGFloat { 24 }
+    /// 24 pt at default sizes. At accessibility sizes a long title wraps, so the sides give back 8 pt each to keep
+    /// whole words on a line (the corner curve takes 5 pt at the first line, so 16 stays inside the shape).
+    static func horizontalPadding(isAccessibilitySize: Bool) -> CGFloat {
+        isAccessibilitySize ? UsoolSpace.scale[8] : UsoolSpace.scale[11]
+    }
 
     var body: some View {
+        // An ancestor's `.disabled` counts too, so a fixed-state face drawn inside one shows the disabled look.
+        let isEnabled = UsoolEnabled.combined(isEnabled, environmentEnabled)
+        // The corner radius is half the single-line height at every size, so when the title wraps the corners do
+        // not swallow the first and last lines (a capsule would grow its radius with the height).
+        let shape = RoundedRectangle(cornerRadius: variant.height / 2, style: .continuous)
         label
-            .padding(.horizontal, Self.horizontalPadding)
+            .padding(.horizontal, Self.horizontalPadding(isAccessibilitySize: dynamicTypeSize.isAccessibilitySize))
             .padding(.vertical, UsoolSpace.scale[6])
-            .frame(maxWidth: variant.fillsWidth ? .infinity : nil, minHeight: variant.height)
+            .frame(maxWidth: width.fills(variant) ? .infinity : nil, minHeight: variant.height)
+            .fixedSize(horizontal: false, vertical: true)
             .background {
-                if let fill = variant.fill(isEnabled: isEnabled) { Capsule().fill(fill) }
+                if let fill = variant.fill(isEnabled: isEnabled) { shape.fill(fill) }
             }
             .overlay {
-                if let border = variant.border { Capsule().strokeBorder(border, lineWidth: 1) }
+                if drawsBorder, let border = variant.border { shape.strokeBorder(border, lineWidth: 1) }
             }
-            .contentShape(Capsule())
-            .usoolFocusRing(Capsule())
-            .opacity(UsoolButtonStyle.opacity(isPressed: isPressed, isEnabled: isEnabled))
-            .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
+            .usoolPressable(shape: shape, isPressed: isPressed, isEnabled: isEnabled)
     }
 }
 
 struct UsoolButtonStyle: ButtonStyle {
     let variant: UsoolButton.Variant
+    var width: UsoolButton.Width = .automatic
+    var drawsBorder = true
     @Environment(\.isEnabled) private var isEnabled
 
-    static func opacity(isPressed: Bool, isEnabled: Bool) -> Double {
-        isEnabled && isPressed ? UsoolMotion.pressOpacity : 1
-    }
-
     func makeBody(configuration: Configuration) -> some View {
-        UsoolButtonChrome(variant: variant, isPressed: configuration.isPressed, isEnabled: isEnabled) {
+        UsoolButtonChrome(
+            variant: variant, width: width, drawsBorder: drawsBorder, isPressed: configuration.isPressed,
+            isEnabled: isEnabled
+        ) {
             configuration.label
         }
     }
@@ -116,29 +164,66 @@ struct UsoolButtonStyle: ButtonStyle {
 
 /// A button face in a fixed state (previews and snapshots).
 struct UsoolButtonBody: View {
-    let title: LocalizedStringKey
+    let title: ButtonText
     let variant: UsoolButton.Variant
+    var width: UsoolButton.Width = .automatic
+    var drawsBorder = true
     let isPressed: Bool
     let isEnabled: Bool
 
+    init(
+        title: LocalizedStringKey, variant: UsoolButton.Variant, width: UsoolButton.Width = .automatic,
+        isPressed: Bool, isEnabled: Bool
+    ) {
+        self.init(
+            text: .key(title), variant: variant, width: width, drawsBorder: true, isPressed: isPressed,
+            isEnabled: isEnabled
+        )
+    }
+
+    /// A state action's title, which arrives as a `LocalizedStringResource`.
+    init(resource: LocalizedStringResource, variant: UsoolButton.Variant, isPressed: Bool, isEnabled: Bool) {
+        self.init(text: .resource(resource), variant: variant, isPressed: isPressed, isEnabled: isEnabled)
+    }
+
+    init(
+        text: ButtonText, variant: UsoolButton.Variant, width: UsoolButton.Width = .automatic,
+        drawsBorder: Bool = true, isPressed: Bool, isEnabled: Bool
+    ) {
+        self.title = text
+        self.variant = variant
+        self.width = width
+        self.drawsBorder = drawsBorder
+        self.isPressed = isPressed
+        self.isEnabled = isEnabled
+    }
+
     var body: some View {
-        UsoolButtonChrome(variant: variant, isPressed: isPressed, isEnabled: isEnabled) {
+        UsoolButtonChrome(
+            variant: variant, width: width, drawsBorder: drawsBorder, isPressed: isPressed, isEnabled: isEnabled
+        ) {
             ButtonTitle(title: title, variant: variant, isEnabled: isEnabled)
         }
     }
 }
 
 private struct ButtonTitle: View {
-    let title: LocalizedStringKey
+    let title: ButtonText
     let variant: UsoolButton.Variant
     var isEnabled: Bool?
     @Environment(\.isEnabled) private var environmentEnabled
 
     var body: some View {
-        UsoolText(
-            title, style: variant.textStyle, weight: .bold,
-            color: variant.foreground(isEnabled: isEnabled ?? environmentEnabled), alignment: .center
-        )
+        let color = variant.foreground(isEnabled: UsoolEnabled.combined(isEnabled ?? true, environmentEnabled))
+        switch title {
+        case .key(let key):
+            UsoolText(key, style: variant.textStyle, weight: .bold, color: color, alignment: .center)
+        case .resource(let resource):
+            UsoolText(
+                verbatim: String(localized: resource), style: variant.textStyle, weight: .bold, color: color,
+                alignment: .center
+            )
+        }
     }
 }
 

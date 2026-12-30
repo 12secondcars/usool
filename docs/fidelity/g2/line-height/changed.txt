@@ -1,0 +1,453 @@
+G2-42: every snapshot baseline in the repo against the phase branch as it would be without this branch, with every cause
+Total baselines in the repo: 338; changed: 215; unchanged: 116; new on this branch: 7; removed: 3
+Comparison base. A file that is in the phase head (9079998) as added or re-recorded there (the eight phase-side
+components: ContinueCard, DimensionCard, DhikrCounter, LessonCompleteToast, the Chip and OptionCard groups,
+SegmentedProgress and TextArea) is compared with 9079998. Every other file that existed at 1fccdb4 is compared with 1fccdb4
+(before any line-height work). A file in neither is "new". Changed = the bytes differ from that base.
+Causes. Each cause is a round whose re-record moved the file: line height (G2-26 and G2-26b, rule B: labels keep the font's own
+line, declared prose gets the table's); progress green, tag padding, pressed fade, button shape and padding at accessibility
+sizes (the four G0 fixes, 51beff3); wrapping layout and step title line height (G2-34); tag size (the imam tag, 10 pt at the
+sides) and text cap (NextLessonButton title capped at AX4) (G2-37); and, in G2-42, step card stacking (StepCard header and
+compact layout stacked at accessibility sizes, so no word breaks mid-word) and, for the phase-side components recorded under
+the old line spacing, line height, progress green, tag padding and the one-layer pressed fade. A baseline moved by several
+rounds lists every cause.
+Moved by G2-42 against the merge commit of the phase head (21e78cf), 36 baselines (35 in UsoolUI, 1 in UsoolFeatures):
+ContinueCard 12 (line height, progress green, tag padding; pressed also the pressed fade), DhikrCounter 8 (card: the daily
+remembrance line takes its declared line height; pressed: the one-layer fade), DimensionCard 2 (pressed fade),
+LessonCompleteToast 2 (line height), OptionCard 2 (disabled_by_ancestor_ax3: line height), StepCard 3 and
+lesson_3.3_opening_ax3 (step card stacking), TextArea 6 (line height, against the phase branch's baselines).
+No ArabicTextTests baseline differs from 1fccdb4.
+Moved by G2-47 (against the G2-42 head, 1be3413): usoolbutton_variants_ax3 (the black bands at the top and bottom are gone) and the reflect
+card's unlocked pair, replaced by an empty pair and a filled pair (6 files: 1 changed, 2 removed, 4 new).
+Moved by G2-53 (against the G2-47 head, 4d3d67d): the four reflect card note-field files (reflectcard_empty_default, reflectcard_empty_ax3,
+reflectcard_filled_default, reflectcard_filled_ax3), because the note field is now drawn by a static face with the real field's metrics.
+At 4d3d67d each was the yellow "unavailable" block that ImageRenderer draws for the UIKit-hosted TextField, and the empty and filled files
+were byte-identical (the same blob, 11b8db3 at default and 2ad7d3b at AX3). The other 5 ReflectCardTests baselines were re-run in record mode
+and are byte-identical. Nothing else moved; the totals above are unchanged (the four files were already counted as new).
+
+== ArabicTextTests: 0 changed, 8 unchanged
+  unchanged arabictext_centered_default.png
+  unchanged arabictext_hidden_default.png
+  unchanged arabictext_quran_long_ax3.png
+  unchanged arabictext_quran_long_ax5.png
+  unchanged arabictext_quran_long_ax5_se.png
+  unchanged arabictext_quran_long_default.png
+  unchanged arabictext_styles_ax3.png
+  unchanged arabictext_styles_default.png
+
+== CalloutTests: 3 changed, 0 unchanged
+  changed   callout_variants_ax3.png                             line height
+  changed   callout_variants_ax5.png                             line height
+  changed   callout_variants_default.png                         line height
+
+== CardTests: 3 changed, 0 unchanged
+  changed   card_variants_ax3.png                                line height
+  changed   card_variants_default.png                            line height
+  changed   card_variants_default_se.png                         line height
+
+== ChecklistCardTests: 3 changed, 0 unchanged
+  changed   checklistcard_bullets_ax5.png                        line height
+  changed   checklistcard_variants_ax3.png                       line height
+  changed   checklistcard_variants_default.png                   line height
+
+== ChipTests: 5 changed, 30 unchanged, 1 new
+  changed   chip_long_label_ax5.png                              line height
+  changed   chip_states_ax3.png                                  pressed fade
+  changed   chip_states_ax3_se.png                               pressed fade
+  changed   chip_states_default.png                              pressed fade
+  changed   chip_states_default_se.png                           pressed fade
+  unchanged chipgroup_disabled_by_ancestor_ax3.png
+  unchanged chipgroup_disabled_by_ancestor_ax3_se.png
+  unchanged chipgroup_disabled_by_ancestor_default.png
+  unchanged chipgroup_disabled_by_ancestor_default_se.png
+  unchanged chipgroup_hanafi_ax3.png
+  unchanged chipgroup_hanafi_ax3_se.png
+  unchanged chipgroup_hanafi_default.png
+  unchanged chipgroup_hanafi_default_se.png
+  unchanged chipgroup_hanbali_ax3.png
+  unchanged chipgroup_hanbali_ax3_se.png
+  unchanged chipgroup_hanbali_default.png
+  unchanged chipgroup_hanbali_default_se.png
+  new       chipgroup_long_label_ax5_se.png                      new since 1fccdb4, wrapping layout
+  unchanged chipgroup_maliki_ax3.png
+  unchanged chipgroup_maliki_ax3_se.png
+  unchanged chipgroup_maliki_default.png
+  unchanged chipgroup_maliki_default_se.png
+  unchanged chipgroup_none_ax3.png
+  unchanged chipgroup_none_ax3_se.png
+  unchanged chipgroup_none_default.png
+  unchanged chipgroup_none_default_se.png
+  unchanged chipgroup_shafii_ax3.png
+  unchanged chipgroup_shafii_ax3_se.png
+  unchanged chipgroup_shafii_ax5.png
+  unchanged chipgroup_shafii_ax5_se.png
+  unchanged chipgroup_shafii_default.png
+  unchanged chipgroup_shafii_default_se.png
+  unchanged chipgroup_unsure_ax3.png
+  unchanged chipgroup_unsure_ax3_se.png
+  unchanged chipgroup_unsure_default.png
+  unchanged chipgroup_unsure_default_se.png
+
+== ContinueCardTests: 12 changed, 0 unchanged
+  changed   continuecard_essential_ax3.png                       line height, progress green, tag padding
+  changed   continuecard_essential_ax3_se.png                    line height, progress green, tag padding
+  changed   continuecard_essential_ax5.png                       line height, progress green, tag padding
+  changed   continuecard_essential_ax5_se.png                    line height, progress green, tag padding
+  changed   continuecard_essential_default.png                   line height, progress green, tag padding
+  changed   continuecard_essential_default_se.png                line height, progress green, tag padding
+  changed   continuecard_pressed_default.png                     line height, progress green, tag padding, pressed fade
+  changed   continuecard_pressed_default_se.png                  line height, progress green, tag padding, pressed fade
+  changed   continuecard_variants_ax3.png                        line height, progress green, tag padding
+  changed   continuecard_variants_ax3_se.png                     line height, progress green, tag padding
+  changed   continuecard_variants_default.png                    line height, progress green, tag padding
+  changed   continuecard_variants_default_se.png                 line height, progress green, tag padding
+
+== DataTableTests: 4 changed, 0 unchanged
+  changed   datatable_four_columns_ax3.png                       line height
+  changed   datatable_four_columns_ax5.png                       line height
+  changed   datatable_four_columns_default.png                   line height
+  changed   datatable_two_columns_default_se.png                 line height
+
+== DhikrCounterTests: 8 changed, 6 unchanged
+  changed   dhikrcounter_card_ax3.png                            line height
+  changed   dhikrcounter_card_ax3_se.png                         line height
+  changed   dhikrcounter_card_ax5.png                            line height
+  changed   dhikrcounter_card_ax5_se.png                         line height
+  changed   dhikrcounter_card_default.png                        line height
+  changed   dhikrcounter_card_default_se.png                     line height
+  unchanged dhikrcounter_counts_ax3.png
+  unchanged dhikrcounter_counts_ax3_se.png
+  unchanged dhikrcounter_counts_ax5.png
+  unchanged dhikrcounter_counts_ax5_se.png
+  unchanged dhikrcounter_counts_default.png
+  unchanged dhikrcounter_counts_default_se.png
+  changed   dhikrcounter_pressed_default.png                     pressed fade
+  changed   dhikrcounter_pressed_default_se.png                  pressed fade
+
+== DimensionCardTests: 2 changed, 13 unchanged
+  unchanged dimensioncard_column_ax3.png
+  unchanged dimensioncard_column_ax3_se.png
+  unchanged dimensioncard_column_ax5.png
+  unchanged dimensioncard_column_ax5_se.png
+  unchanged dimensioncard_column_default.png
+  unchanged dimensioncard_column_default_se.png
+  unchanged dimensioncard_extremes_ax3.png
+  unchanged dimensioncard_extremes_ax3_se.png
+  unchanged dimensioncard_extremes_default.png
+  unchanged dimensioncard_extremes_default_se.png
+  changed   dimensioncard_pressed_default.png                    pressed fade
+  changed   dimensioncard_pressed_default_se.png                 pressed fade
+  unchanged dimensioncard_row_default.png
+  unchanged dimensioncard_row_default_se.png
+  unchanged dimensioncard_row_xxxlarge_default_se.png
+
+== IconButtonTests: 1 changed, 2 unchanged
+  changed   iconbutton_pressed_default.png                       pressed fade
+  unchanged iconbutton_styles_ax3.png
+  unchanged iconbutton_styles_default.png
+
+== ImamCardTests: 5 changed, 0 unchanged
+  changed   imam_hanafi_ax3.png                                  line height, tag padding, tag size (imam)
+  changed   imam_hanafi_default.png                              line height, tag padding, tag size (imam)
+  changed   imam_long_ax5.png                                    line height, tag padding, tag size (imam)
+  changed   imam_long_ax5_se.png                                 line height, tag padding, tag size (imam)
+  changed   imam_schools_default.png                             line height, tag padding, tag size (imam)
+
+== KeyPointsTests: 3 changed, 0 unchanged
+  changed   keypoints_three_ax3.png                              line height
+  changed   keypoints_three_ax5.png                              line height
+  changed   keypoints_three_default.png                          line height
+
+== LessonCompleteToastTests: 2 changed, 4 unchanged
+  unchanged lessoncompletetoast_variants_ax3.png
+  unchanged lessoncompletetoast_variants_ax3_se.png
+  changed   lessoncompletetoast_variants_ax5.png                 line height
+  changed   lessoncompletetoast_variants_ax5_se.png              line height
+  unchanged lessoncompletetoast_variants_default.png
+  unchanged lessoncompletetoast_variants_default_se.png
+
+== LessonHeaderTests: 5 changed, 0 unchanged
+  changed   lessonheader_essential_ax3.png                       line height
+  changed   lessonheader_essential_default.png                   line height
+  changed   lessonheader_long_ax3.png                            line height
+  changed   lessonheader_long_ax5.png                            line height
+  changed   lessonheader_plain_default.png                       line height
+
+== LessonSnapshotTests: 47 changed, 0 unchanged
+  changed   lesson_1.1_default.png                               line height
+  changed   lesson_1.2_default.png                               line height
+  changed   lesson_1.3_default.png                               line height
+  changed   lesson_2.1_default.png                               line height
+  changed   lesson_2.2_default.png                               line height
+  changed   lesson_2.3_default.png                               line height
+  changed   lesson_2.4_default.png                               line height
+  changed   lesson_2.5_default.png                               line height
+  changed   lesson_2.6_default.png                               line height
+  changed   lesson_2.7_default.png                               line height
+  changed   lesson_2.8_default.png                               line height
+  changed   lesson_3.10_default.png                              line height
+  changed   lesson_3.11_default.png                              line height
+  changed   lesson_3.12_default.png                              line height
+  changed   lesson_3.13_default.png                              line height
+  changed   lesson_3.1_default.png                               line height
+  changed   lesson_3.2_default.png                               line height
+  changed   lesson_3.3_arabic_hidden_default.png                 line height, tag padding
+  changed   lesson_3.3_default.png                               line height, tag padding
+  changed   lesson_3.3_opening_ax3.png                           line height, tag padding, step card stacking
+  changed   lesson_3.4_default.png                               line height
+  changed   lesson_3.6_default.png                               line height
+  changed   lesson_3.8_default.png                               line height
+  changed   lesson_4.1_default.png                               line height
+  changed   lesson_4.2_default.png                               line height
+  changed   lesson_4.3_default.png                               line height
+  changed   lesson_4.4_default.png                               line height
+  changed   lesson_4.5_default.png                               line height
+  changed   lesson_5.1_default.png                               line height
+  changed   lesson_5.2_default.png                               line height
+  changed   lesson_5.3_default.png                               line height
+  changed   lesson_5.4_default.png                               line height
+  changed   lesson_5.5_default.png                               line height
+  changed   lesson_5.6_default.png                               line height
+  changed   lesson_5.7_default.png                               line height
+  changed   lesson_6.1_default.png                               line height
+  changed   lesson_6.2_default.png                               line height
+  changed   lesson_6.3_default.png                               line height
+  changed   lesson_6.4_default.png                               line height
+  changed   lesson_7.1_default.png                               line height
+  changed   lesson_7.2_default.png                               line height
+  changed   lesson_7.3_default.png                               line height
+  changed   lesson_7.4_default.png                               line height
+  changed   lesson_7.5_default.png                               line height
+  changed   lesson_7.6_default.png                               line height
+  changed   lesson_7.7_default.png                               line height, button shape (G0 fix; against the line-height round only the button differs, 444 px)
+  changed   lesson_7.8_default.png                               line height
+
+== LessonTopBarTests: 0 changed, 4 unchanged
+  unchanged lessontopbar_3_of_4_ax3.png
+  unchanged lessontopbar_3_of_4_default.png
+  unchanged lessontopbar_ends_default.png
+  unchanged lessontopbar_long_ax5_se.png
+
+== NewTemplateSnapshotTests: 4 changed, 0 unchanged
+  changed   lesson_1.4_default.png                               line height, tag padding, tag size (imam)
+  changed   lesson_3.5_default.png                               line height, step title line height
+  changed   lesson_3.7_default.png                               line height
+  changed   lesson_3.9_default.png                               line height
+
+== NextLessonButtonTests: 3 changed, 1 unchanged, 1 new
+  new       nextlessonbutton_check_ax5_se.png                    new since 1fccdb4, text cap
+  changed   nextlessonbutton_long_ax5.png                        line height, button shape and padding at accessibility sizes, text cap
+  changed   nextlessonbutton_long_ax5_se.png                     line height, button shape and padding at accessibility sizes, text cap
+  changed   nextlessonbutton_states_ax3.png                      line height, button shape and padding at accessibility sizes
+  unchanged nextlessonbutton_states_default.png
+
+== NisabCardTests: 2 changed, 2 unchanged
+  changed   nisab_ax5_ax5.png                                    line height
+  changed   nisab_ax5_ax5_se.png                                 line height
+  unchanged nisab_card_ax3.png
+  unchanged nisab_card_default.png
+
+== OptionCardTests: 10 changed, 4 unchanged
+  changed   optioncard_disabled_by_ancestor_ax3.png              line height
+  changed   optioncard_disabled_by_ancestor_ax3_se.png           line height
+  unchanged optioncard_disabled_by_ancestor_default.png
+  unchanged optioncard_disabled_by_ancestor_default_se.png
+  changed   optioncard_pair_ax3.png                              line height
+  changed   optioncard_pair_ax3_se.png                           line height
+  changed   optioncard_pair_ax5.png                              line height
+  changed   optioncard_pair_ax5_se.png                           line height
+  unchanged optioncard_pair_default.png
+  unchanged optioncard_pair_default_se.png
+  changed   optioncard_states_ax3.png                            line height, pressed fade
+  changed   optioncard_states_ax3_se.png                         line height, pressed fade
+  changed   optioncard_states_default.png                        pressed fade
+  changed   optioncard_states_default_se.png                     pressed fade
+
+== PhraseBlockTests: 10 changed, 0 unchanged
+  changed   phraseblock_hidden_ax3.png                           line height
+  changed   phraseblock_hidden_ax5.png                           line height
+  changed   phraseblock_hidden_default.png                       line height
+  changed   phraseblock_revealed_ax3.png                         line height
+  changed   phraseblock_revealed_default.png                     line height
+  changed   phraseblock_short_default.png                        line height
+  changed   phraseblock_shown_ax3.png                            line height
+  changed   phraseblock_shown_ax5.png                            line height
+  changed   phraseblock_shown_ax5_se.png                         line height
+  changed   phraseblock_shown_default.png                        line height
+
+== PrayerStepTests: 7 changed, 0 unchanged
+  changed   prayerstep_arabic_hidden_default.png                 line height, step title line height
+  changed   prayerstep_long_ax5.png                              line height, step title line height
+  changed   prayerstep_long_ax5_se.png                           line height, step title line height
+  changed   prayerstep_prostration_sitting_ax3.png               line height, step title line height
+  changed   prayerstep_prostration_sitting_default.png           line height, step title line height
+  changed   prayerstep_standing_bowing_ax3.png                   line height, step title line height
+  changed   prayerstep_standing_bowing_default.png               line height, step title line height
+
+== PrayerStructureTableTests: 4 changed, 0 unchanged
+  changed   structure_ax5_ax5.png                                line height
+  changed   structure_ax5_ax5_se.png                             line height
+  changed   structure_table_ax3.png                              line height
+  changed   structure_table_default.png                          line height
+
+== ProgressBarTests: 3 changed, 0 unchanged
+  changed   progressbar_clamped_default.png                      progress green
+  changed   progressbar_variants_ax3.png                         progress green
+  changed   progressbar_variants_default.png                     progress green
+
+== QuoteBlockTests: 3 changed, 0 unchanged
+  changed   quoteblock_quran_ax3.png                             line height
+  changed   quoteblock_quran_ax5.png                             line height
+  changed   quoteblock_quran_default.png                         line height
+
+== QuranBlockTests: 7 changed, 0 unchanged
+  changed   quranblock_four_verses_ax3.png                       line height
+  changed   quranblock_four_verses_ax5.png                       line height
+  changed   quranblock_four_verses_default.png                   line height
+  changed   quranblock_hidden_ax3.png                            line height
+  changed   quranblock_hidden_default.png                        line height
+  changed   quranblock_no_translit_default.png                   line height
+  changed   quranblock_seven_verses_default.png                  line height
+
+== RecipientGridTests: 3 changed, 1 unchanged
+  changed   recipients_ax5_ax5.png                               line height, wrapping layout
+  changed   recipients_ax5_ax5_se.png                            line height, wrapping layout
+  changed   recipients_grid_ax3.png                              line height, wrapping layout
+  unchanged recipients_grid_default.png
+
+== ReflectCardTests: 5 changed, 0 unchanged, 4 new, 2 removed
+  changed   reflectcard_locked_ax3.png                           line height, button shape and padding at accessibility sizes
+  changed   reflectcard_locked_ax5_se.png                        line height, button shape and padding at accessibility sizes
+  changed   reflectcard_locked_default.png                       line height
+  changed   reflectcard_prompt_ax3.png                           line height
+  changed   reflectcard_prompt_default.png                       line height
+  removed   reflectcard_unlocked_ax3.png                         G2-47: the test shows one card per snapshot (two stacked cards were one device pixel short at AX3 under ImageRenderer; with the G2-53 static face they are covered, and ReflectCardTests checks it)
+  removed   reflectcard_unlocked_default.png                     G2-47: same
+  new       reflectcard_empty_ax3.png                            G2-47, line height; G2-53: static face for the note field (was the yellow block)
+  new       reflectcard_empty_default.png                        G2-47, line height; G2-53: static face for the note field (was the yellow block)
+  new       reflectcard_filled_ax3.png                           G2-47, line height; G2-53: static face for the note field (was the yellow block)
+  new       reflectcard_filled_default.png                       G2-47, line height; G2-53: static face for the note field (was the yellow block)
+
+== SchoolDiffCardTests: 11 changed, 0 unchanged
+  changed   schooldiff_hanafi_ax3.png                            line height
+  changed   schooldiff_hanafi_default.png                        line height
+  changed   schooldiff_hanbali_default_se.png                    line height
+  changed   schooldiff_maliki_default.png                        line height
+  changed   schooldiff_none_ax3.png                              line height
+  changed   schooldiff_none_default.png                          line height
+  changed   schooldiff_shafii_ax5.png                            line height
+  changed   schooldiff_shafii_default.png                        line height
+  changed   schooldiff_unsure_default.png                        line height
+  changed   schooldiff_untitled_ax3.png                          line height
+  changed   schooldiff_untitled_default.png                      line height
+
+== SchoolFooterTests: 3 changed, 0 unchanged
+  changed   schoolfooter_standard_ax3.png                        line height
+  changed   schoolfooter_standard_ax5_se.png                     line height
+  changed   schoolfooter_standard_default.png                    line height
+
+== ScreenHeaderTests: 3 changed, 2 unchanged
+  changed   screenheader_buttons_ax3.png                         line height
+  changed   screenheader_buttons_ax5.png                         line height
+  unchanged screenheader_buttons_default.png
+  changed   screenheader_long_ax3.png                            line height
+  unchanged screenheader_title_only_default_se.png
+
+== SectionHeadingTests: 3 changed, 1 unchanged
+  changed   sectionheading_long_ax5.png                          line height
+  changed   sectionheading_long_ax5_se.png                       line height
+  changed   sectionheading_variants_ax3.png                      line height
+  unchanged sectionheading_variants_default.png
+
+== SegmentedProgressTests: 0 changed, 6 unchanged
+  unchanged segmentedprogress_states_ax3.png
+  unchanged segmentedprogress_states_ax3_se.png
+  unchanged segmentedprogress_states_ax5.png
+  unchanged segmentedprogress_states_ax5_se.png
+  unchanged segmentedprogress_states_default.png
+  unchanged segmentedprogress_states_default_se.png
+
+== SnapshotHarnessTests: 0 changed, 3 unchanged
+  unchanged harness_sample_ax3.png
+  unchanged harness_sample_default.png
+  unchanged harness_sample_default_se.png
+
+== StepCardTests: 4 changed, 0 unchanged
+  changed   stepcard_long_ax5.png                                line height, tag padding, step card stacking
+  changed   stepcard_long_ax5_se.png                             line height, tag padding, step card stacking
+  changed   stepcard_variants_ax3.png                            line height, tag padding, step card stacking
+  changed   stepcard_variants_default.png                        line height, tag padding
+
+== TagTests: 3 changed, 0 unchanged
+  changed   tag_variants_ax3.png                                 tag padding
+  changed   tag_variants_default.png                             tag padding
+  changed   tag_wrapping_ax5.png                                 line height, tag padding
+
+== TextAreaTests: 6 changed, 4 unchanged
+  changed   textarea_empty_ax3.png                               line height
+  changed   textarea_empty_ax3_se.png                            line height
+  unchanged textarea_empty_default.png
+  unchanged textarea_empty_default_se.png
+  changed   textarea_states_ax3.png                              line height
+  changed   textarea_states_ax3_se.png                           line height
+  changed   textarea_states_ax5.png                              line height
+  changed   textarea_states_ax5_se.png                           line height
+  unchanged textarea_states_default.png
+  unchanged textarea_states_default_se.png
+
+== UsoolButtonTests: 2 changed, 2 unchanged, 1 new, 1 removed
+  unchanged usoolbutton_disabled_default.png
+  removed   usoolbutton_long_title_ax5.png                       test renamed: the long title is now drawn on 375 pt (_se); see G2-29
+  new       usoolbutton_long_title_ax5_se.png                    new since 1fccdb4, button shape and padding at accessibility sizes
+  changed   usoolbutton_pressed_default.png                      pressed fade
+  changed   usoolbutton_variants_ax3.png                         button shape and padding at accessibility sizes; G2-47: the 6 pt black bands at the top and bottom are gone (button height no longer flexible)
+  unchanged usoolbutton_variants_default.png
+
+== UsoolDividerTests: 0 changed, 2 unchanged
+  unchanged usooldivider_between_text_ax3.png
+  unchanged usooldivider_between_text_default.png
+
+== UsoolTabBarTests: 0 changed, 12 unchanged
+  unchanged usooltabbar_heart_ax3.png
+  unchanged usooltabbar_heart_default.png
+  unchanged usooltabbar_path_ax3.png
+  unchanged usooltabbar_path_default.png
+  unchanged usooltabbar_prayer_ax3.png
+  unchanged usooltabbar_prayer_default.png
+  unchanged usooltabbar_today_ax3.png
+  unchanged usooltabbar_today_ax3_se.png
+  unchanged usooltabbar_today_default.png
+  unchanged usooltabbar_today_default_se.png
+  unchanged usooltabbar_words_ax3.png
+  unchanged usooltabbar_words_default.png
+
+== UsoolTextTests: 2 changed, 5 unchanged
+  unchanged usooltext_kicker_ax3.png
+  unchanged usooltext_kicker_default.png
+  changed   usooltext_styles_ax3.png                             line height
+  unchanged usooltext_styles_default.png
+  unchanged usooltext_styles_default_se.png
+  unchanged usooltext_weights_default.png
+  changed   usooltext_wrapping_ax5.png                           line height
+
+== WordLinksTests: 2 changed, 4 unchanged
+  unchanged wordlinks_four_ax3.png
+  changed   wordlinks_four_ax5.png                               line height
+  changed   wordlinks_four_ax5_se.png                            line height, wrapping layout
+  unchanged wordlinks_four_default.png
+  unchanged wordlinks_single_label_ax3.png
+  unchanged wordlinks_single_label_default.png
+
+== ZakatCalculatorTests: 12 changed, 0 unchanged
+  changed   zakat_above_ax3.png                                  line height
+  changed   zakat_above_default.png                              line height
+  changed   zakat_ax5_ax5.png                                    line height
+  changed   zakat_ax5_ax5_se.png                                 line height
+  changed   zakat_below_ax3.png                                  line height
+  changed   zakat_below_default.png                              line height
+  changed   zakat_between_ax3.png                                line height
+  changed   zakat_between_default.png                            line height
+  changed   zakat_error_ax3.png                                  line height
+  changed   zakat_error_ax5_ax5.png                              line height
+  changed   zakat_error_ax5_ax5_se.png                           line height
+  changed   zakat_error_default.png                              line height

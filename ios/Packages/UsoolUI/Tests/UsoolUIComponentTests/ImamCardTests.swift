@@ -51,4 +51,23 @@ struct ImamCardTests {
         #expect(card(.maliki).schoolName == "Maliki")
         #expect(ArabicText.speechLanguage == "ar")
     }
+
+    /// G2-37. The imam tags in Schools.dc.html (lines 45, 52, 59, 66) are `padding: 5px 10px; border-radius: 9px`,
+    /// so the drawn tag is its text plus 20 pt, read from the pixels of the rendered card.
+    @Test func theSchoolTagHasTenPointsOnEachSideOfItsText() throws {
+        let probe = try #require(PixelProbe(card().padding(20)))
+        let fill = PixelProbe.RGB(UsoolColor.School.hanafi.fill)
+        // The Arabic name on the same row antialiases through the fill colour: look only at the tag's end of the row.
+        let all = probe.points(near: fill, tolerance: 2)
+        let minX = try #require(all.map(\.x).min())
+        UsoolFonts.register()
+        let label = UIHostingController(
+            rootView: UsoolText(verbatim: card().schoolName, style: .micro, color: UsoolColor.Text.muted).fixedSize()
+        )
+        let textWidth = label.sizeThatFits(in: CGSize(width: 1000, height: 1000)).width
+        let tag = all.filter { $0.x < minX + textWidth + 40 }
+        let maxX = try #require(tag.map(\.x).max())
+        let drawn = maxX - minX
+        #expect(abs(drawn - (textWidth + 20)) <= 1, "tag drew \(drawn) pt wide, text is \(textWidth) pt")
+    }
 }

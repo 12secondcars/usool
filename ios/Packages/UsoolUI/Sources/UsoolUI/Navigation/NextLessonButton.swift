@@ -13,6 +13,10 @@ public enum NextLessonDestination: Equatable, Sendable {
 
 /// The green button at the foot of a lesson, with an optional "Previous: ..." link under it. The view decides only
 /// the wording; the app decides where each action goes.
+///
+/// The title is one of the two texts that cap their Dynamic Type (03 §8, ADR 025; the other is the tab labels): "Check
+/// your understanding" has a word, "understanding", wider than the button's label at AX5 on a small screen, and a
+/// word must never break. The title stops growing at AX4 and the large content viewer (long press) shows it in full.
 public struct NextLessonButton: View {
     private let destination: NextLessonDestination
     private let previousTitle: String?
@@ -49,6 +53,8 @@ public struct NextLessonButton: View {
     public var body: some View {
         VStack(spacing: UsoolSpace.scale[2]) {
             VerbatimPillButton(title: title, action: continueTapped)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility4)
+                .accessibilityShowsLargeContentViewer { Text(verbatim: title) }
             if let previousText {
                 InlineLinkButton(title: previousText, style: .bodyS, alignment: .center, action: previousTapped)
             }
@@ -73,6 +79,13 @@ public struct NextLessonButton: View {
     NextLessonButton(.endOfPath, previousTitle: "Family, kin and neighbors", onContinue: {}, onPrevious: {})
         .padding(22)
         .background(UsoolColor.Brand.white)
+}
+
+#Preview("Check-in, AX5, capped at AX4") {
+    NextLessonButton(.checkIn, onContinue: {})
+        .padding(22)
+        .background(UsoolColor.Brand.white)
+        .dynamicTypeSize(.accessibility5)
 }
 
 #Preview("Long title, AX5") {

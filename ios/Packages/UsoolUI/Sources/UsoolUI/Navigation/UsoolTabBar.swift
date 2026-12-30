@@ -42,6 +42,9 @@ public struct UsoolTabBar: View {
     static let height: CGFloat = 78
     static let bottomPadding: CGFloat = 14
     static let minimumTabSize = CGSize(width: 64, height: 48)
+    /// The icon's side and the gap between icon and label, shared by every tab face (here and in the tour's strip).
+    static let iconSize: CGFloat = 22
+    static var iconLabelSpacing: CGFloat { UsoolSpace.scale[1] + 1 }
     static let activeColor = UsoolColor.Green.s700
     static let inactiveColor = UsoolColor.Text.muted
 
@@ -76,42 +79,61 @@ public struct UsoolTabBar: View {
     }
 }
 
+/// The face every tab shares: the icon above the label, in green 700 when active and muted otherwise, the active
+/// label bold. No size, no shape: the bar and the tour's strip each add their own around it. The label scales with
+/// Dynamic Type up to AX1 (03 §8); the large content viewer carries the rest (`usoolTabLargeContentViewer`).
+struct UsoolTabFace: View {
+    let tab: UsoolTab
+    let isActive: Bool
+
+    private var color: Color { isActive ? UsoolTabBar.activeColor : UsoolTabBar.inactiveColor }
+
+    var body: some View {
+        VStack(spacing: UsoolTabBar.iconLabelSpacing) {
+            Image(systemName: tab.symbol)
+                .resizable()
+                .scaledToFit()
+                .frame(width: UsoolTabBar.iconSize, height: UsoolTabBar.iconSize)
+                .foregroundStyle(color)
+            UsoolText(
+                verbatim: tab.title, style: .micro, weight: isActive ? .bold : .semibold, color: color,
+                alignment: .center
+            )
+            .lineLimit(1)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)  // 03 §8: labels cap at AX1
+        }
+    }
+}
+
+extension View {
+    /// What the large content viewer shows for a tab when its label is held at AX1.
+    func usoolTabLargeContentViewer(_ tab: UsoolTab) -> some View {
+        accessibilityShowsLargeContentViewer {
+            Label(tab.title, systemImage: tab.symbol)
+        }
+    }
+}
+
 private struct TabBarItem: View {
     let tab: UsoolTab
     let isSelected: Bool
     let onSelect: () -> Void
 
-    private var color: Color { isSelected ? UsoolTabBar.activeColor : UsoolTabBar.inactiveColor }
-
     var body: some View {
         Button(action: onSelect) {
-            VStack(spacing: 3) {
-                Image(systemName: tab.symbol)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 22, height: 22)
-                    .foregroundStyle(color)
-                UsoolText(
-                    verbatim: tab.title, style: .micro, weight: isSelected ? .bold : .semibold, color: color,
-                    alignment: .center
+            UsoolTabFace(tab: tab, isActive: isSelected)
+                .frame(
+                    minWidth: UsoolTabBar.minimumTabSize.width, maxWidth: .infinity,
+                    minHeight: UsoolTabBar.minimumTabSize.height
                 )
-                .lineLimit(1)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)  // 03 §8: labels cap at AX1
-            }
-            .frame(
-                minWidth: UsoolTabBar.minimumTabSize.width, maxWidth: .infinity,
-                minHeight: UsoolTabBar.minimumTabSize.height
-            )
-            .contentShape(Rectangle())
+                .contentShape(Rectangle())
         }
         .buttonStyle(PressOpacityButtonStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(tab.title)
         .accessibilityValue(tab.positionText)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-        .accessibilityShowsLargeContentViewer {
-            Label(tab.title, systemImage: tab.symbol)
-        }
+        .usoolTabLargeContentViewer(tab)
     }
 }
 

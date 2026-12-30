@@ -50,9 +50,23 @@ struct ProgressBarTests {
         #expect(ProgressBar.Thickness.regular.points == 6)
     }
 
-    @Test func fillsUseTheBrandColoursOnTheTrack() {
-        #expect(ProgressBar.Style.green.fill == UsoolColor.Brand.green)
+    @Test func continuousFillsUseGreen700AndGold() {
+        #expect(ProgressBar.Style.green.fill == UsoolColor.Green.s700)
         #expect(ProgressBar.Style.gold.fill == UsoolColor.Brand.gold)
         #expect(ProgressBar.trackColor == UsoolColor.track)
+    }
+
+    /// The prototype draws every continuous bar on a light surface in `#007A00` (Home.dc.html:72); brand green
+    /// `#009000` is for the segmented lesson bars and the Opening bar on black. Read from the rendered pixels.
+    @Test func aRenderedGreenBarIsDrawnInGreen700() throws {
+        let probe = try #require(PixelProbe(ProgressBar(value: 1).padding(20)))
+        let fill = probe.color(x: 100, y: 22.5)
+        #expect(fill == PixelProbe.RGB(UsoolColor.Green.s700), "drew \(fill)")
+        #expect(fill != PixelProbe.RGB(UsoolColor.Brand.green))
+    }
+
+    @Test func aRenderedGoldBarIsDrawnInBrandGold() throws {
+        let probe = try #require(PixelProbe(ProgressBar(value: 1, style: .gold).padding(20)))
+        #expect(probe.color(x: 100, y: 22.5) == PixelProbe.RGB(UsoolColor.Brand.gold))
     }
 }
