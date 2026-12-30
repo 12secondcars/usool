@@ -112,8 +112,14 @@ struct LessonBlockView<Live: View>: View {
         }
     }
 
+    /// The rule that decides which component draws a step: a `PrayerStep` in the prayer treatment when the step has a
+    /// posture and a label, a `StepCard` otherwise. The tests count the pack's steps through this rule.
+    static func drawsPrayerStep(_ step: BlockPresentation.Step, treatment: BlockTreatment) -> Bool {
+        treatment == .prayer && step.posture != nil && step.label != nil
+    }
+
     @ViewBuilder private func stepView(_ step: BlockPresentation.Step) -> some View {
-        if treatment == .prayer, let posture = step.posture, let label = step.label {
+        if Self.drawsPrayerStep(step, treatment: treatment), let posture = step.posture, let label = step.label {
             prayerStep(step, posture: posture, label: label)
         } else {
             plainStep(step)

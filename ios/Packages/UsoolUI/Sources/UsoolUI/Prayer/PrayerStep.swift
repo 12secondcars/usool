@@ -141,7 +141,7 @@ public struct PrayerStep: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
             UsoolText(verbatim: label, style: .micro, color: UsoolColor.Text.muted)
-            UsoolText(verbatim: title, style: .titleS)
+            UsoolText(verbatim: title, style: .titleS, lineHeight: .declared)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityHeading(.h3)
         }

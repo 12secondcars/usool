@@ -53,6 +53,8 @@ public struct ArabicText: View {
 
 extension ArabicText {
     var baseLineSpacing: CGFloat { UsoolFont.arabicLineSpacing(style) }
+    /// The text as given, for tests that read what a view shows in order.
+    var plainText: String { text }
 }
 
 #if DEBUG

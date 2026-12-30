@@ -59,7 +59,10 @@ public struct PrayerStructureTable: View {
     private func columnName(_ index: Int) -> String { columns.indices.contains(index) ? columns[index] : "" }
 
     private func header(_ index: Int, width: CGFloat?, alignment: Alignment) -> some View {
-        UsoolText(verbatim: columnName(index), style: .micro, weight: .semibold, color: UsoolColor.Text.muted)
+        UsoolText(
+            verbatim: columnName(index), style: .micro, weight: .semibold, color: UsoolColor.Text.muted,
+            lineHeight: .declared
+        )
             .frame(width: width, alignment: alignment)
             .frame(maxWidth: width == nil ? .infinity : nil, alignment: alignment)
     }
@@ -68,7 +71,7 @@ public struct PrayerStructureTable: View {
         UsoolText(
             verbatim: text, style: .captionS, weight: bold ? .extrabold : nil,
             color: bold ? UsoolColor.Text.primary : UsoolColor.Text.body,
-            alignment: alignment == .center ? .center : .leading
+            alignment: alignment == .center ? .center : .leading, lineHeight: .declared
         )
         .frame(width: width, alignment: alignment)
         .frame(maxWidth: width == nil ? .infinity : nil, alignment: alignment)
@@ -105,16 +108,18 @@ public struct PrayerStructureTable: View {
             ForEach(Array(rows.enumerated()), id: \.offset) { position, row in
                 if position > 0 { UsoolDivider() }
                 VStack(alignment: .leading, spacing: UsoolSpace.scale[2]) {
-                    UsoolText(verbatim: row.prayer, style: .bodyS, weight: .extrabold)
+                    UsoolText(verbatim: row.prayer, style: .bodyS, weight: .extrabold, lineHeight: .declared)
                     ForEach(Array(Self.cells(row).dropFirst().enumerated()), id: \.offset) { offset, text in
                         VStack(alignment: .leading, spacing: 0) {
                             if !columnName(offset + 1).isEmpty {
                                 UsoolText(
                                     verbatim: columnName(offset + 1), style: .micro, weight: .semibold,
-                                    color: UsoolColor.Text.muted
+                                    color: UsoolColor.Text.muted, lineHeight: .declared
                                 )
                             }
-                            UsoolText(verbatim: text, style: .captionS, color: UsoolColor.Text.body)
+                            UsoolText(
+                                verbatim: text, style: .captionS, color: UsoolColor.Text.body, lineHeight: .declared
+                            )
                         }
                     }
                 }
@@ -133,7 +138,7 @@ public struct PrayerStructureTable: View {
             case .stacked: stackedLayout
             }
             if let note {
-                UsoolText(verbatim: note, style: .captionS, color: UsoolColor.Text.muted)
+                UsoolText(verbatim: note, style: .captionS, color: UsoolColor.Text.muted, lineHeight: .declared)
             }
         }
     }

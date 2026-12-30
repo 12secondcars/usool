@@ -11,6 +11,12 @@ SIM_ID = ${shell xcrun simctl list devices available 2>/dev/null | grep -E '^ +$
 DEST = platform=iOS Simulator,$(if $(SIM_ID),id=$(SIM_ID),name=$(SIM))
 PROJECT := ios/Usool.xcodeproj
 BUILD := build
+# Parallel testing runs the test classes on simulator clones of the same device (so snapshots stay the same).
+# A worker is a simulator, about 1 GB; the catalog audit is split into classes so the workers share it out.
+UI_WORKERS ?= 3
+IOS_WORKERS ?= 3
+PARALLEL_UI = -parallel-testing-enabled YES -parallel-testing-worker-count $(UI_WORKERS) -maximum-parallel-testing-workers $(UI_WORKERS)
+PARALLEL_IOS = -parallel-testing-enabled YES -parallel-testing-worker-count $(IOS_WORKERS) -maximum-parallel-testing-workers $(IOS_WORKERS)
 XCPRETTY := $(shell command -v xcbeautify >/dev/null 2>&1 && echo "xcbeautify --quieter" || echo cat)
 TOOLS := cd tools && uv run --quiet
 
@@ -37,7 +43,7 @@ ios: ## Build the app for the iPhone 17 simulator
 test-ios: ## Unit + snapshot tests for the app and every package (coverage in build/coverage)
 	rm -rf $(BUILD)/TestResults.xcresult
 	set -o pipefail; xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool -destination '$(DEST)' \
-	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/TestResults.xcresult -enableCodeCoverage YES | $(XCPRETTY)
+	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/TestResults.xcresult -enableCodeCoverage YES $(PARALLEL_IOS) | $(XCPRETTY)
 	mkdir -p $(BUILD)/coverage
 	xcrun xccov view --report --json $(BUILD)/TestResults.xcresult > $(BUILD)/coverage/coverage.json
 
@@ -47,7 +53,7 @@ test-domain: ## swift test in UsoolDomain (no simulator)
 test-ui: ## XCUITest journeys
 	rm -rf $(BUILD)/UITestResults.xcresult
 	set -o pipefail; xcodebuild test -project $(PROJECT) -scheme UsoolUITests -testPlan UsoolUITests -destination '$(DEST)' \
-	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/UITestResults.xcresult | $(XCPRETTY)
+	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/UITestResults.xcresult $(PARALLEL_UI) | $(XCPRETTY)
 
 snapshots: ## Snapshot tests; RECORD=1 records new baselines (design-approved only)
 	TEST_RUNNER_SNAPSHOT_RECORD=$(RECORD) xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool \
