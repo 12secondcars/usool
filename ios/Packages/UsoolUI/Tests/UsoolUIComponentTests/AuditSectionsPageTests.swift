@@ -21,6 +21,30 @@ struct AuditSectionsPageTests {
         }
     }
 
+    // MARK: The page's own controls
+
+    /// The iOS 26 glass navigation bar animates for as long as it is on screen, and XCUITest waits for the app to
+    /// idle after each tap on its buttons (about 2 s a tap). So the audit page has no navigation bar, and carries
+    /// its Back and Next section buttons itself, in a thin row above the sections.
+    @Test func theAuditPageHidesTheNavigationBar() {
+        #expect(AuditSectionsPage<EmptyView>.hidesNavigationBar)
+    }
+
+    @Test func theControlRowHoldsLabelledBackAndNextButtonsOfAtLeast44Points() {
+        let row = AuditControlRow(sectionValue: "Section 2 of 5", back: {}, next: {})
+        let nodes = accessibilityNodes(of: row)
+        let back = nodes.first { $0.label == "Back" }
+        let next = nodes.first { $0.label == "Next section" }
+        #expect(back != nil)
+        #expect(next != nil)
+        #expect(next?.value == "Section 2 of 5")
+        for node in [back, next].compactMap({ $0 }) {
+            #expect(node.frame.width >= 44 && node.frame.height >= 44, "\(node.label ?? "?") is \(node.frame)")
+        }
+        #expect(AuditControlRow.backIdentifier == "catalogBack")
+        #expect(AuditControlRow.nextIdentifier == "catalogNextSection")
+    }
+
     // MARK: Where the parts of a tall section start
 
     /// Elements as (top, bottom) in the section's own coordinates.

@@ -7,9 +7,12 @@ import UsoolDesign
 /// it wants an element that is partly hidden, then samples the screenshot at the old position, and it measures an
 /// element under the navigation bar against the bar's pixels. That made the contrast and clipping findings differ
 /// from run to run (frames before and after the audit differed by 10 to 236 pt). So here:
-/// - the page cannot be scrolled by a gesture; only the toolbar's Next section button moves it, with a jump (no
+/// - the page cannot be scrolled by a gesture; only the Next section button moves it, with a jump (no
 ///   animation, no inertia). The audit can still move a scroll view itself, whatever `scrollDisabled` says;
-/// - the scroll view's frame starts below the navigation bar, so the top of the visible area is the bar's edge;
+/// - the navigation bar is hidden and the Back and Next section buttons are in a row of the page's own above the
+///   scroll view (`AuditControlRow`): the glass bar animates without end, and XCUITest waited about 2 s after each
+///   tap on its buttons for the app to idle. The scroll view's frame starts below that row, so the top of the
+///   visible area is the row's bottom edge;
 /// - one blank screen separates the sections, so a section scrolled to the top stands alone, with nothing half
 ///   under the bar or half off the bottom edge;
 /// - a section taller than the visible area (a long verse at AX3 and AX5) is shown in parts, each a jump, the
@@ -47,12 +50,17 @@ struct AuditSectionsPage<Content: View>: View {
     @State private var contentHeight: CGFloat = 0
     /// The room below the last section once the page is planned; until then, one viewport.
     @State private var fixedTrailingRoom: CGFloat?
+    @Environment(\.dismiss) private var dismiss
+
+    /// The page has no navigation bar; see `AuditControlRow`.
+    static var hidesNavigationBar: Bool { true }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // A thin row above the scroll view keeps the scroll view's frame below the navigation bar.
-            Color.clear.frame(height: AuditPartPlan.rowAboveViewport).accessibilityHidden(true)
-            ScrollViewReader { proxy in
+        ScrollViewReader { proxy in
+            VStack(spacing: 0) {
+                AuditControlRow(sectionValue: value, back: { dismiss() }, next: { advance(proxy) })
+                // A thin row above the scroll view keeps the scroll view's frame below the controls.
+                Color.clear.frame(height: AuditPartPlan.rowAboveViewport).accessibilityHidden(true)
                 ScrollView {
                     VStack(alignment: .leading, spacing: UsoolSpace.scale[12]) {
                         sections
@@ -68,22 +76,20 @@ struct AuditSectionsPage<Content: View>: View {
                 .scrollEdgeEffectHidden(true, for: .top)
                 .scrollDisabled(true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
-                .toolbar {
-                    ToolbarItem(placement: .primaryAction) { nextSectionButton(proxy) }
-                }
-                // The page opens at its very top, with the first section lower than the Next section button puts
-                // it. Put it there, then read the tree and plan the parts, before the first audit.
-                .task {
-                    try? await Task.sleep(for: .milliseconds(300))
-                    withAnimation(nil) { proxy.scrollTo(0, anchor: .top) }
-                    try? await Task.sleep(for: .milliseconds(500))
-                    await readPaint()
-                    // As tall as all the content above it, so the offset of any section stays within the content
-                    // however short the content gets.
-                    fixedTrailingRoom = contentHeight
-                    makePlans()
-                    isPlanned = true
-                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            // The page opens at its very top, with the first section lower than the Next section button puts
+            // it. Put it there, then read the tree and plan the parts, before the first audit.
+            .task {
+                try? await Task.sleep(for: .milliseconds(300))
+                withAnimation(nil) { proxy.scrollTo(0, anchor: .top) }
+                try? await Task.sleep(for: .milliseconds(500))
+                await readPaint()
+                // As tall as all the content above it, so the offset of any section stays within the content
+                // however short the content gets.
+                fixedTrailingRoom = contentHeight
+                makePlans()
+                isPlanned = true
             }
         }
     }
@@ -203,24 +209,46 @@ struct AuditSectionsPage<Content: View>: View {
         plans = made
     }
 
-    private func nextSectionButton(_ proxy: ScrollViewProxy) -> some View {
-        Button {
-            guard isPlanned, sectionCount > 0 else { return }
-            if part + 1 < partCount(of: section) {
-                part += 1
-            } else if section + 1 < sectionCount {
-                section += 1
-                part = 0
-            }
-            withAnimation(nil) {
-                proxy.scrollTo(section, anchor: anchor(part: part, of: section))
-            }
-        } label: {
-            Image(systemName: "arrow.down.to.line")
+    private func advance(_ proxy: ScrollViewProxy) {
+        guard isPlanned, sectionCount > 0 else { return }
+        if part + 1 < partCount(of: section) {
+            part += 1
+        } else if section + 1 < sectionCount {
+            section += 1
+            part = 0
         }
-        .accessibilityLabel(Text(verbatim: "Next section"))
-        .accessibilityValue(Text(verbatim: value))
-        .accessibilityIdentifier("catalogNextSection")
+        withAnimation(nil) {
+            proxy.scrollTo(section, anchor: anchor(part: part, of: section))
+        }
+    }
+}
+
+/// The page's Back and Next section buttons, in a row above the sections: plain buttons built from `IconButton`
+/// (44 pt, labelled), with the identifiers the audit test queries. The Next section button's value says where the
+/// page is. The row's own identifier lets a test take the visible area from its bottom edge.
+struct AuditControlRow: View {
+    static let backIdentifier = "catalogBack"
+    static let nextIdentifier = "catalogNextSection"
+    static let rowIdentifier = "catalogControls"
+
+    let sectionValue: String
+    let back: () -> Void
+    let next: () -> Void
+
+    var body: some View {
+        HStack {
+            IconButton(systemName: "chevron.left", accessibilityLabel: "Back", action: back)
+                .accessibilityIdentifier(Self.backIdentifier)
+            Spacer(minLength: 0)
+            IconButton(systemName: "arrow.down.to.line", accessibilityLabel: "Next section", action: next)
+                .accessibilityValue(Text(verbatim: sectionValue))
+                .accessibilityIdentifier(Self.nextIdentifier)
+        }
+        .padding(.horizontal, UsoolSpace.scale[10])
+        .padding(.vertical, UsoolSpace.scale[4])
+        .background(UsoolColor.Surface.canvas)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(Self.rowIdentifier)
     }
 }
 
