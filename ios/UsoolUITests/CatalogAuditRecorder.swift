@@ -43,8 +43,14 @@ final class CatalogAuditRecorder {
 
     /// The visible area on an audit page: below the page's Back and Next section row, to the bottom of the window.
     /// The page hides the navigation bar, so the row is the top edge.
+    ///
+    /// The row's own identifier (`catalogControls`) does not reach the accessibility tree: the page's identifier
+    /// `catalogPage.<name>` replaces it, on the row, the 1 pt strip under it and the scroll view. The row is the
+    /// first of those, an Other element, in tree order. The Back button's frame is inside it.
     func visibleArea(_ app: XCUIApplication) -> CGRect {
-        let controls = app.descendants(matching: .any)["catalogControls"].firstMatch.frame
+        let controls = app.otherElements.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "catalogPage.")
+        ).element(boundBy: 0).frame
         let window = app.windows.firstMatch.frame
         return CGRect(x: window.minX, y: controls.maxY, width: window.width, height: window.maxY - controls.maxY)
     }
