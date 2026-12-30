@@ -24,11 +24,11 @@
 
 | Token | Hex | Name | Use |
 |---|---|---|---|
-| `brand.green` | `#009000` | Akhdar | Icons, progress fills, selected outlines, large Quran text, compass aligned ring |
+| `brand.green` | `#009000` | Akhdar | Icons, segmented lesson progress, the Opening loading bar on black, selected outlines, large Quran text, compass aligned ring. Continuous progress fills use `green.700`. |
 | `brand.white` | `#FFFFFF` | Abyad | Cards, lesson pages, text on green and on black |
 | `brand.black` | `#000000` | Aswad | Headings, the feature cards (Next prayer, Nisab), Opening screen |
 | `brand.blue` | `#1A5F8D` | Azraq | Keyboard focus ring, Hanafi school colour |
-| `brand.gold` | `#AF934C` | Gold | Accents on black, the logo, highlights, next-prayer outline, done-prayer ticks |
+| `brand.gold` | `#AF934C` | Gold | Accents on black, the logo, highlights, done-prayer ticks |
 
 ### 2.2 Accessible shades (use these for text and buttons)
 
@@ -39,7 +39,7 @@
 | `green.700` (action) | `#007A00` | Primary buttons, links, small green text, active tab label |
 | `green.800` (pressed) | `#005C00` | Pressed state |
 | `green.900` | `#003D00` | Text on green tint (success result) |
-| `gold.700` (text) | `#7A6635` | Small gold text: kickers, "Recommended" tag, counts |
+| `gold.700` (text) | `#7A6635` | Small gold text: kickers, "Recommended" tag, counts; the next-prayer card outline (3:1 non-text contrast, PRD §9 row 17) |
 | `gold.900` | `#3B3220` | Text on gold tint |
 
 ### 2.3 Neutrals and surfaces
@@ -114,7 +114,9 @@ Sizes in iOS points. Every style is created with `Font.custom(_:size:relativeTo:
 | `micro` | 12 | 600 to 800 | 1.45 | 0 | `.caption` | Tags, tab labels |
 | `kicker` | 12 | 700 | 1.45 | 0.05 to 0.06em, UPPERCASE | `.caption` | "NEXT PRAYER", "CONTINUE · STAGE 3 WORSHIP", "THE FOUR SCHOOLS" |
 
-Nothing below 12 pt, ever. Line height is applied with `.lineSpacing((lineHeight − 1) × size)`; letter spacing with `.tracking(em × size)`.
+Nothing below 12 pt, ever. The table's line height applies to text the design declares a line height for, on the text itself or on an ancestor it inherits from (table cells and list items inherit theirs from the table or list); everything else keeps the font's own line, as the prototype's CSS `normal` does (kickers, tags, chips, buttons, tab labels, counts, meta lines, screen titles, text fields). Declared text (prose, list items, table cells, quotations, lesson and step titles) uses `lineHeight × size`, the distance between two baselines, set with `.lineHeight(.exact(points:))` (iOS 26) through `UsoolText`'s `lineHeight: .declared`, `RichText` or `SchoolFooter`, the points scaling with Dynamic Type like the font. Never use `.lineSpacing` for Latin text: SwiftUI adds it on top of the font's own line, so it overshoots the prototype's CSS line height. Letter spacing is `em × size`: `.kerning` where it is positive (the kicker), `.tracking` where it is negative or the ligature-free hairline (H-42 i, 28 Dec 2026). The two draw the same; with `.tracking` the catalog audit reported the kickers as clipped and with `.kerning` it does not, for a reason not yet known.
+
+Exception: the Opening dedication uses the frame's 1.5 line height (ADR 025 addendum, 17 Dec 2026).
 
 ### 3.3 Arabic
 
@@ -149,6 +151,8 @@ Rules:
 | `card.pad` | 16 (lists), 18 (feature cards) | Card inner padding |
 | `option.pad` | 12 × 16 | Option buttons, quiz answers |
 
+Note on `card.pad`: at accessibility text sizes a card may opt into 8 pt sides (`scale[4]`) when its running text would otherwise break mid-word; the option belongs to `Card` (ADR 025 addendum).
+
 ### 4.2 Layout
 
 - Design width 390 pt (the prototype's frames). Must also work at 375 pt (iPhone SE) and up to 440 pt (largest current iPhones). Content is a single column, portrait only.
@@ -166,7 +170,7 @@ Rules:
 | `radius.l` | 16 | Option buttons, quiz answers, dimension cards, result boxes |
 | `radius.xl` | 18 to 20 | Standard cards, step cards |
 | `radius.2xl` | 22 | Feature cards (black Next prayer card) |
-| `radius.pill` | height ÷ 2 | Buttons (56 → 28, 44 → 22), icon buttons, chips (44 → 20); `Capsule()` in SwiftUI |
+| `radius.pill` | height ÷ 2 | Buttons (56 → 28, 44 → 22), icon buttons, chips (44 → 20). Icon buttons are `Circle()`. Text buttons are a continuous `RoundedRectangle` whose radius is half the button's standard height (28 or 22) at every text size, so the corners never cut into the first and last lines of a wrapped title; at the standard height it looks like a capsule. Text buttons have 24 pt sides, 16 pt at accessibility sizes (ADR 025). |
 
 Use `RoundedRectangle(cornerRadius:style: .continuous)` for all cards.
 
@@ -194,7 +198,7 @@ Use `RoundedRectangle(cornerRadius:style: .continuous)` for all cards.
 | Rule | Value |
 |---|---|
 | Minimum tap target | 44 × 44 pt (tabs are 64 × 48) |
-| Press feedback | Opacity to 0.82 while pressed (in each `ButtonStyle`) |
+| Press feedback | Opacity to 0.82 while pressed, the whole control faded as one layer (one shared modifier composites it first), and none while disabled, by its own flag or an ancestor's (ADR 025) |
 | Transition, colour and opacity | 120 to 150 ms, ease-out |
 | Compass dial rotation | 220 ms ease-out, always the short way round |
 | Focus ring (Full Keyboard Access, Switch Control) | 3 pt `brand.blue`, 2 pt offset |
@@ -208,7 +212,7 @@ Use `RoundedRectangle(cornerRadius:style: .continuous)` for all cards.
 
 **Quiz feedback:** correct → green tint, 2 pt green border, "That's right." Wrong → `#FDF0E9` fill, 2 pt `#C2410C` border, "Not quite. Here's why:" and the explanation. Always shown; never a buzzer, never a lost life.
 
-**Progress:** green fills on `track`; Today's three-dimension bars use gold. Completed lessons get a green tick; the current lesson a gold ring.
+**Progress:** continuous fills are green (`green.700`) on `track`; Today's three-dimension bars use gold. The stage bars on Path and Tour are gold on their own track until the stage is complete, then `green.700` (`Path.dc.html:52,156`; `TourBody.dc.html:83,334`, where the sample stages are all unfinished). Completed lessons get a green tick; the current lesson a gold ring.
 
 ---
 
@@ -229,7 +233,7 @@ Use `RoundedRectangle(cornerRadius:style: .continuous)` for all cards.
 Target: **WCAG 2.2 AA**, plus Apple's Human Interface Guidelines for accessibility.
 
 - Contrast: 4.5:1 for text under 18 pt (or 14 pt bold); 3:1 for large text and UI boundaries. Use the accessible shades in §2.2. Respect Increase Contrast where it helps (borders darken to `text.muted`).
-- Dynamic Type up to the largest accessibility size (**AX5**) without clipping or overlap; cards grow, rows wrap, nothing truncates mid-word, horizontal layouts switch to vertical at accessibility sizes. Arabic scales too. The tab bar labels cap at AX1 and show the large content viewer on long press (`.accessibilityShowsLargeContentViewer()`).
+- Dynamic Type up to the largest accessibility size (**AX5**) without clipping or overlap; cards grow, rows wrap, nothing truncates mid-word, horizontal layouts switch to vertical at accessibility sizes. Arabic scales too. Two texts cap, and each shows the large content viewer on long press (`.accessibilityShowsLargeContentViewer()`): the tab bar labels cap at AX1, and the title of the lesson's Next lesson button (`NextLessonButton`) caps at AX4, because its word "understanding" in "Check your understanding" is wider than the button's label at AX5 on a small screen (ADR 025). No other text caps.
 - VoiceOver: every icon button has a label ("Replay the app tour", "Your circle", "Count one blessing"). Prayer ticks announce "Fajr, 6:04 AM, prayed". Arabic blocks are read with the Arabic voice and the transliteration and meaning follow.
 - Reading order matches visual order; lesson headings carry the header trait so the rotor's Headings works.
 - Reduce Motion respected (§6). No flashing.

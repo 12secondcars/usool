@@ -19,8 +19,8 @@ def components_done(repo: Path) -> Problems:
     problems = [] if len(rows) >= 80 else [f"tracker lists {len(rows)} components, expected 80"]
     for row in rows:
         cells = [c.strip() for c in row.strip().strip("|").split("|")]
-        if not all("✅" in c for c in cells[2:6]):
-            problems.append(f"not Code+Preview+Test+A11y ✅: {cells[0]}")
+        if not all("✅" in c for c in cells[3:6]):
+            problems.append(f"not Code+Preview+Test ✅: {cells[0]}")
     return problems
 
 

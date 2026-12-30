@@ -26,7 +26,9 @@ enum SnapshotSettings {
 
 @MainActor
 enum SnapshotRenderer {
-    static func render(_ view: some View, textSize: SnapshotTextSize = .standard) -> Data? {
+    static func render(
+        _ view: some View, textSize: SnapshotTextSize = .standard, isOpaque: Bool = true
+    ) -> Data? {
         UsoolFonts.register()
         let framed = view
             .frame(width: SnapshotSettings.width)
@@ -40,7 +42,7 @@ enum SnapshotRenderer {
         let renderer = ImageRenderer(content: framed)
         renderer.scale = SnapshotSettings.scale
         renderer.proposedSize = ProposedViewSize(width: SnapshotSettings.width, height: nil)
-        renderer.isOpaque = true
+        renderer.isOpaque = isOpaque
         return renderer.uiImage?.pngData()
     }
 
@@ -75,6 +77,14 @@ func assertSnapshot(
     guard let png = SnapshotRenderer.render(view(), textSize: size) else {
         Issue.record("\(fileName): the view did not render", sourceLocation: sourceLocation)
         return
+    }
+    // The background must cover the whole image: no uncovered band at an edge (see `FrameCoverage`).
+    let coverage = FrameCoverage.measure(view(), textSize: size, sourceLocation: sourceLocation)
+    if let coverage, !coverage.isCovered {
+        Issue.record(
+            "\(fileName): the background does not cover the rendered image, \(coverage.description)",
+            sourceLocation: sourceLocation
+        )
     }
     let baseline = snapshotBaselineURL(name: fileName, filePath: filePath)
     switch SnapshotComparison.verify(rendered: png, baseline: baseline, record: SnapshotSettings.isRecording) {

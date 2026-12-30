@@ -353,6 +353,7 @@ Recorded in `docs/adr/` (index in `docs/adr/README.md`). 001 to 010 were accepte
 | 018 | Optional account and sync with Clerk (Phase 2, designed, not built) | Proposed |
 | 019 | Lesson finder with the on-device Foundation Models (Phase 2, designed, not built) | Proposed |
 | 020 | Third-party Swift code for G1: Adhan Swift 1.5.0 (`UsoolPlatform`), Swift OpenAPI Generator 1.14.4 (build tool), Runtime 1.13.4 and HTTP Types 1.8.0 (`UsoolAPI`), as vendored local targets | Accepted (2 Dec 2026) |
+| 026 | iOS crash reporting and opt-in analytics: Sentry 9.37.0 through `sentry-apple-binaries` (exact pin, `UsoolPlatform` only, needs an ST-5 amendment), PostHog through a typed client with no SDK; privacy configuration; the `UsoolPlatform` protocols | Proposed |
 
 New decisions follow the template in the `documentation-and-adrs` skill.
 

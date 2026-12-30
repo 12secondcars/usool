@@ -30,7 +30,8 @@ public struct LessonTopBar: View {
 
     var positionText: String { "\(position) / \(count)" }
 
-    var spokenPosition: String { String(localized: "Lesson \(position) of \(count)", bundle: .module) }
+    /// "Lesson 3 of 4": the one catalog key for this sentence, `LessonRow.position` (a row says the same words).
+    var spokenPosition: String { LessonRow.spokenPosition(position, of: count, locale: .current) }
 
     func back() { onBack() }
 

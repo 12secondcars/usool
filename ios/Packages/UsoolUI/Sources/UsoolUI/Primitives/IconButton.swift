@@ -63,7 +63,6 @@ struct IconButtonBody: View {
     let style: IconButton.Style
     let isPressed: Bool
     let isEnabled: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var glyphSize: CGFloat = 20
 
     var body: some View {
@@ -82,10 +81,7 @@ struct IconButtonBody: View {
             }
             .frame(width: IconButton.diameter, height: IconButton.diameter)
             .frame(minWidth: IconButton.hitSize, minHeight: IconButton.hitSize)
-            .contentShape(Circle())
-            .usoolFocusRing(Circle())
-            .opacity(UsoolButtonStyle.opacity(isPressed: isPressed, isEnabled: isEnabled))
-            .animation(reduceMotion ? nil : .easeOut(duration: UsoolMotion.fast), value: isPressed)
+            .usoolPressable(shape: Circle(), isPressed: isPressed, isEnabled: isEnabled)
     }
 }
 
