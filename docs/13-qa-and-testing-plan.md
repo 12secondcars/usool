@@ -255,6 +255,8 @@ Run per release: E2E-1 to E2E-8 on all; manual exploratory 30 min per device; te
 
 **Automated:** `performAccessibilityAudit()` in every XCUITest journey with 0 issues (contrast, element detection, hit region, clipped text, Dynamic Type, traits); accessibility values checked in component tests; snapshots at AX3 and AX5.
 
+**Component catalog audit:** `make test-a11y` runs the system accessibility audit on every section of every catalog page at the default size, AX3 and AX5 (36 shard classes, about 2 hours on one simulator), with only the approved exceptions allowed and a stale exception a failure. It has its own target, test plan (`UsoolA11y`) and result bundle (`build/A11yResults.xcresult`); `make test-ui` runs every other UI test (journeys, harness and pure tests) and `make test-ui` and `make lint` fail if a test class is in neither or in both (`ios/Scripts/check-ui-test-split.py`). The a11y-audit job in `.github/workflows/ios.yml` and `make ci` run it.
+
 **Manual scripts** (in `docs/a11y-scripts.md`, run with VoiceOver on a real iPhone before beta and before launch):
 
 | Script | Pass when a VoiceOver user can… |

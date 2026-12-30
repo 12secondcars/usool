@@ -23,7 +23,7 @@ TEMP_DEST := platform=iOS Simulator,id=$$USOOL_SIM_UDID
 XCPRETTY := $(shell command -v xcbeautify >/dev/null 2>&1 && echo "xcbeautify --quieter" || echo cat)
 TOOLS := cd tools && uv run --quiet
 
-.PHONY: help setup ios test-ios test-domain test-ui snapshots api test-api lint lint-swift lint-python \
+.PHONY: help setup ios test-ios test-domain test-ui test-a11y check-ui-split snapshots api test-api lint lint-swift lint-python \
         content-extract content content-check content-schema openapi secrets-scan \
         ci ci-guardrails ci-gitleaks ci-content ci-api ci-ios \
         verify-g0 verify-g1 verify-g2 verify-g3 verify-g4
@@ -51,11 +51,20 @@ test-ios: ## Unit + snapshot tests for the app and every package (coverage in bu
 test-domain: ## swift test in UsoolDomain (no simulator)
 	cd ios/Packages/UsoolDomain && swift test
 
-test-ui: ## XCUITest journeys
+check-ui-split: # every UsoolUITests class runs in test-ui or test-a11y, never both and never neither
+	python3 ios/Scripts/check-ui-test-split.py
+
+test-ui: check-ui-split ## XCUITest journeys and the other UI tests (everything except the catalog audit)
 	rm -rf $(BUILD)/UITestResults.xcresult
 	$(WITH_SIM) test-ui bash -c 'set -o pipefail; xcodebuild test -project $(PROJECT) -scheme UsoolUITests \
 	  -testPlan UsoolUITests -destination "$(TEMP_DEST)" -derivedDataPath $(BUILD)/DerivedData \
 	  -resultBundlePath $(BUILD)/UITestResults.xcresult $(PARALLEL_UI) | $(XCPRETTY)'
+
+test-a11y: check-ui-split ## Full catalog accessibility audit (36 shard classes, about 2 hours); result in build/A11yResults.xcresult
+	rm -rf $(BUILD)/A11yResults.xcresult
+	$(WITH_SIM) test-a11y bash -c 'set -o pipefail; xcodebuild test -project $(PROJECT) -scheme UsoolUITests \
+	  -testPlan UsoolA11y -destination "$(TEMP_DEST)" -derivedDataPath $(BUILD)/DerivedData \
+	  -resultBundlePath $(BUILD)/A11yResults.xcresult $(PARALLEL_UI) | $(XCPRETTY)'
 
 snapshots: ## Snapshot tests; RECORD=1 records new baselines (design-approved only)
 	$(WITH_SIM) snapshots bash -c 'set -o pipefail; TEST_RUNNER_SNAPSHOT_RECORD=$(RECORD) xcodebuild test \
@@ -70,7 +79,7 @@ test-api: ## pytest for api/ with coverage (needs `supabase start` for the RLS t
 
 lint: lint-swift lint-python ## swiftlint --strict, ruff, mypy --strict
 
-lint-swift:
+lint-swift: check-ui-split
 	swiftlint lint --strict --quiet
 
 lint-python:
@@ -153,6 +162,7 @@ ci-ios: # ios.yml
 	$(MAKE) ios
 	$(MAKE) test-ios
 	$(MAKE) test-ui
+	$(MAKE) test-a11y
 
 verify-g0: ## Phase gate G0 (frozen after g0-complete)
 	$(TOOLS) python -m verify.verify_g0

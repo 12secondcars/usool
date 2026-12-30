@@ -1,0 +1,60 @@
+{
+  "configurations" : [
+    {
+      "id" : "5B0C2D2E-4C61-4F0A-9E57-0A1B2C3D4E03",
+      "name" : "Default",
+      "options" : {}
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : false
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Usool.xcodeproj",
+        "identifier" : "AA0000000000000000000032",
+        "name" : "UsoolUITests"
+      },
+      "selectedTests" : [
+        "CatalogAuditStandardShard1Tests",
+        "CatalogAuditStandardShard2Tests",
+        "CatalogAuditStandardShard3Tests",
+        "CatalogAuditStandardShard4Tests",
+        "CatalogAuditStandardShard5Tests",
+        "CatalogAuditStandardShard6Tests",
+        "CatalogAuditStandardShard7Tests",
+        "CatalogAuditStandardShard8Tests",
+        "CatalogAuditStandardShard9Tests",
+        "CatalogAuditStandardShard10Tests",
+        "CatalogAuditStandardShard11Tests",
+        "CatalogAuditStandardShard12Tests",
+        "CatalogAuditAX3Shard1Tests",
+        "CatalogAuditAX3Shard2Tests",
+        "CatalogAuditAX3Shard3Tests",
+        "CatalogAuditAX3Shard4Tests",
+        "CatalogAuditAX3Shard5Tests",
+        "CatalogAuditAX3Shard6Tests",
+        "CatalogAuditAX3Shard7Tests",
+        "CatalogAuditAX3Shard8Tests",
+        "CatalogAuditAX3Shard9Tests",
+        "CatalogAuditAX3Shard10Tests",
+        "CatalogAuditAX3Shard11Tests",
+        "CatalogAuditAX3Shard12Tests",
+        "CatalogAuditAX5Shard1Tests",
+        "CatalogAuditAX5Shard2Tests",
+        "CatalogAuditAX5Shard3Tests",
+        "CatalogAuditAX5Shard4Tests",
+        "CatalogAuditAX5Shard5Tests",
+        "CatalogAuditAX5Shard6Tests",
+        "CatalogAuditAX5Shard7Tests",
+        "CatalogAuditAX5Shard8Tests",
+        "CatalogAuditAX5Shard9Tests",
+        "CatalogAuditAX5Shard10Tests",
+        "CatalogAuditAX5Shard11Tests",
+        "CatalogAuditAX5Shard12Tests"
+      ]
+    }
+  ],
+  "version" : 1
+}

@@ -36,6 +36,7 @@
 		AA0000000000000000000024 /* UsoolUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UsoolUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000025 /* Usool.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = Usool.xctestplan; sourceTree = "<group>"; };
 		AA0000000000000000000026 /* UsoolUITests.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = UsoolUITests.xctestplan; sourceTree = "<group>"; };
+		AA00000000000000000000F1 /* UsoolA11y.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = UsoolA11y.xctestplan; sourceTree = "<group>"; };
 		AA0000000000000000000055 /* UsoolAPI */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = UsoolAPI; sourceTree = "<group>"; };
 		AA0000000000000000000057 /* UsoolContent */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = UsoolContent; sourceTree = "<group>"; };
 		AA0000000000000000000056 /* UsoolData */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = UsoolData; sourceTree = "<group>"; };
@@ -109,6 +110,7 @@
 			children = (
 				AA0000000000000000000025 /* Usool.xctestplan */,
 				AA0000000000000000000026 /* UsoolUITests.xctestplan */,
+				AA00000000000000000000F1 /* UsoolA11y.xctestplan */,
 				AA0000000000000000000004 /* Config */,
 				AA0000000000000000000005 /* Packages */,
 				AA0000000000000000000010 /* Usool */,

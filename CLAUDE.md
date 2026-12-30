@@ -15,7 +15,8 @@ make setup               # brew bundle (swiftlint, gitleaks, xcbeautify), uv syn
 make ios                 # build the app for the simulator
 make test-ios            # xcodebuild test -scheme Usool -destination 'platform=iOS Simulator,name=iPhone 17'
 make test-domain         # swift test in ios/Packages/UsoolDomain (fast, no simulator)
-make test-ui             # XCUITest journeys E2E-1 to E2E-8
+make test-ui             # XCUITest journeys E2E-1 to E2E-8 and the other UI tests
+make test-a11y           # full catalog accessibility audit (36 shard classes, about 2 hours)
 make snapshots           # snapshot tests; RECORD=1 only when design-approved
 make api                 # uv run uvicorn app.main:app --reload (api/), with mock_upstream
 make test-api            # uv run pytest (api/)
