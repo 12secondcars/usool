@@ -6,7 +6,7 @@ import XCTest
 final class ZakatCalculatorTextSizeTests: XCTestCase {
     private enum Start: String, CaseIterable {
         case standard = "UICTContentSizeCategoryL"
-        case accessibility3 = "UICTContentSizeCategoryAccessibilityL"
+        case accessibility3 = "UICTContentSizeCategoryAccessibilityXL"
         case accessibility5 = "UICTContentSizeCategoryAccessibilityXXXL"
     }
 

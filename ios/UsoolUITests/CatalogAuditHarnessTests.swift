@@ -4,6 +4,14 @@ import XCTest
 final class CatalogAuditHarnessTests: XCTestCase {
     private let visible = CGRect(x: 0, y: 116, width: 402, height: 758)
 
+    func testEachSizeLaunchesAtTheCategoryItIsNamedFor() {
+        // Apple's names: AX1 is AccessibilityM, AX2 is AccessibilityL, AX3 is AccessibilityXL, AX4 is
+        // AccessibilityXXL, AX5 is AccessibilityXXXL. The audit's "accessibility3" run once launched AX2.
+        XCTAssertNil(CatalogAuditTextSize.standard.contentSizeCategory)
+        XCTAssertEqual(CatalogAuditTextSize.accessibility3.contentSizeCategory, "UICTContentSizeCategoryAccessibilityXL")
+        XCTAssertEqual(CatalogAuditTextSize.accessibility5.contentSizeCategory, "UICTContentSizeCategoryAccessibilityXXXL")
+    }
+
     func testARowTouchingTheBottomEdgeNeedsADrag() {
         // catalog.PrayerStructureTable at AX5 in build/g222b-diag.xcresult: y 873.7, height 136, screen 874.
         let row = CGRect(x: 16, y: 873.7, width: 370, height: 136)

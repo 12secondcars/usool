@@ -4,23 +4,7 @@ import XCTest
 /// section of every component page. Only the findings Josh approved, in the sections he approved them for, are
 /// allowed.
 final class CatalogAuditTests: XCTestCase {
-    /// The text sizes G2-22 audits at. Dynamic Type goes in through the launch argument the system reads for an
-    /// app; Reduce Motion is on for all three.
-    private enum TextSize: String, CaseIterable {
-        case standard, accessibility3, accessibility5
-
-        var launchArguments: [String] {
-            let reduceMotion = ["-UIAccessibilityReduceMotionEnabled", "YES"]
-            switch self {
-            case .standard: return reduceMotion
-            case .accessibility3:
-                return ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"] + reduceMotion
-            case .accessibility5:
-                return ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
-                    + reduceMotion
-            }
-        }
-    }
+    private typealias TextSize = CatalogAuditTextSize
 
     private func launchCatalog(extraArguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
