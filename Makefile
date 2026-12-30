@@ -12,9 +12,9 @@ DEST = platform=iOS Simulator,$(if $(SIM_ID),id=$(SIM_ID),name=$(SIM))
 PROJECT := ios/Usool.xcodeproj
 BUILD := build
 # Parallel testing runs the test classes on simulator clones of the same device (so snapshots stay the same).
-# A worker is a simulator, about 1 GB; the catalog audit is split into classes so the workers share it out.
-UI_WORKERS ?= 3
-IOS_WORKERS ?= 3
+# A worker is a simulator, about 1 GB or more. Measured on the 16 GB Mac (see the G2 report): 2 workers already push swap up by 2.5 GB, so the default is 1.
+UI_WORKERS ?= 1
+IOS_WORKERS ?= 1
 PARALLEL_UI = -parallel-testing-enabled YES -parallel-testing-worker-count $(UI_WORKERS) -maximum-parallel-testing-workers $(UI_WORKERS)
 # Every run that boots a simulator makes its own for the run and deletes it afterwards (pass or fail), by UDID, with
 # any clone xcodebuild left. Inside the quoted command, $$USOOL_SIM_UDID is that device.
