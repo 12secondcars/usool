@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-ios = Path(__file__).resolve().parent.parent
+ios = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 sources = sorted((ios / "UsoolUITests").glob("*.swift"))
 decl = re.compile(r"^\s*(?:final\s+)?class\s+(\w+)\s*:\s*(\w+)", re.M)
 parents = {m[1]: m[2] for f in sources for m in decl.finditer(f.read_text(encoding="utf-8"))}
@@ -41,6 +41,19 @@ problems += [f"{c}: skipped by test-ui but not in the audit, so it runs in neith
 shards = {c for c in classes if parents.get(c) == "CatalogAuditTests"}
 problems += [f"{c}: a CatalogAuditTests shard missing from UsoolA11y.xctestplan, so it runs in neither" for c in sorted(shards - audit)]
 problems += [f"{c}: in UsoolA11y.xctestplan but not a CatalogAuditTests shard" for c in sorted(audit - shards)]
+# Two shard classes with the same (size, shard) audit the same pages twice and leave another pair unaudited. Read
+# both overrides from source; a class whose overrides cannot be read this way is reported, not skipped.
+pairs: dict[tuple[str, str], list[str]] = {}
+body = re.compile(r"class\s+(\w+)\s*:\s*CatalogAuditTests\s*\{(.*?)^\}", re.M | re.S)
+for f in sources:
+    for m in body.finditer(f.read_text(encoding="utf-8")):
+        shard = re.search(r"class var shard: Int \{\s*(\d+)\s*\}", m[2])
+        size = re.search(r"class var size: CatalogAuditTextSize \{\s*\.(\w+)\s*\}", m[2])
+        if not (shard and size):
+            problems.append(f"{m[1]}: cannot read its (size, shard) from source; write them as `{{ 3 }}` and `{{ .standard }}`")
+            continue
+        pairs.setdefault((size[1], shard[1]), []).append(m[1])
+problems += [f"{', '.join(v)}: the same (size {k[0]}, shard {k[1]}), so that pair is audited twice" for k, v in sorted(pairs.items()) if len(v) > 1]
 if problems:
     print("UI test split is broken:\n  " + "\n  ".join(problems))
     sys.exit(1)
