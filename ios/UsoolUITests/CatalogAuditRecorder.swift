@@ -41,11 +41,12 @@ final class CatalogAuditRecorder {
         return ([line] + node.children.map { describe($0, origin: origin, depth: depth + 1) }).joined(separator: "\n")
     }
 
-    /// The visible area: below the navigation bar, to the bottom of the window.
+    /// The visible area on an audit page: below the page's Back and Next section row, to the bottom of the window.
+    /// The page hides the navigation bar, so the row is the top edge.
     func visibleArea(_ app: XCUIApplication) -> CGRect {
-        let bar = app.navigationBars.firstMatch.frame
+        let controls = app.descendants(matching: .any)["catalogControls"].firstMatch.frame
         let window = app.windows.firstMatch.frame
-        return CGRect(x: window.minX, y: bar.maxY, width: window.width, height: window.maxY - bar.maxY)
+        return CGRect(x: window.minX, y: controls.maxY, width: window.width, height: window.maxY - controls.maxY)
     }
 
     func screenshot(_ app: XCUIApplication, _ name: String) -> XCTAttachment {

@@ -223,10 +223,7 @@ class CatalogAuditTests: XCTestCase {
                 continue
             }
             try auditEverySection(app, page: page, size: size)
-            // The bar also holds the Next section button, so name the back button by what it is not.
-            let back = app.navigationBars.buttons.matching(
-                NSPredicate(format: "identifier != %@", "catalogNextSection")
-            ).firstMatch
+            let back = app.buttons["catalogBack"]
             XCTAssertTrue(back.waitForExistence(timeout: 5), "\(page): no back button")
             let pageView = app.descendants(matching: .any)["catalogPage.\(page)"]
             for _ in 1...3 where pageView.exists {
@@ -303,7 +300,7 @@ extension CatalogAuditTests {
     }
 
     /// The audit only checks what is on screen. So a section the Next section button did not bring up would go
-    /// unaudited in silence. Fails unless the section is on screen below the navigation bar: wholly, when it fits
+    /// unaudited in silence. Fails unless the section is on screen below the page's control row: wholly, when it fits
     /// the visible area, and otherwise with its visible part filling the area (the page shows a taller section in
     /// parts, see AuditSectionsPage).
     @MainActor
@@ -312,9 +309,7 @@ extension CatalogAuditTests {
         guard element.exists else {
             return XCTFail("\(page) section \(section): the section is not in the accessibility tree")
         }
-        let bar = app.navigationBars.firstMatch.frame
-        let window = app.windows.firstMatch.frame
-        let visible = CGRect(x: window.minX, y: bar.maxY, width: window.width, height: window.maxY - bar.maxY)
+        let visible = recorder.visibleArea(app)
         let area = visible.insetBy(dx: -1, dy: -1)
         let next = app.buttons["catalogNextSection"]
         let position = Position(next.value as? String ?? "")
