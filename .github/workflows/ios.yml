@@ -2,7 +2,7 @@ name: ios
 
 # The repository is public, so GitHub-hosted macOS runners are free and these jobs are not metered. The long
 # simulator suites run here, in parallel jobs, instead of on a 16 GB Mac that crashes under memory pressure:
-#   unit-and-snapshot  SwiftLint, then `make test-ios` (about 2,100 tests, coverage)
+#   unit-and-snapshot  SwiftLint, then `make test-ios` (about 2,100 tests, coverage; 491 s on the Mac, 90 minute limit for the 3 slower cores)
 #   ui-journeys        `make test-ui`
 #   audit-matrix       works out the audit jobs from ios/UsoolA11y.xctestplan (and fails if any class would be dropped)
 #   a11y-audit         the 36 catalog audit classes, one job per size and half, `make test-all SUITES=a11y ONLY=...`
@@ -45,7 +45,7 @@ jobs:
   unit-and-snapshot:
     name: SwiftLint, unit and snapshot tests
     runs-on: macos-26
-    timeout-minutes: 150
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
       - name: Select Xcode
