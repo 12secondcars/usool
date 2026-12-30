@@ -14,10 +14,10 @@
 #
 # Memory guard (this Mac has 16 GB and has crashed under pressure). Free memory comes from `memory_pressure`, or from
 # USOOL_MEM_FREE_CMD (a command that prints a whole percentage; tests feed it low values). Before it starts, below
-# 40 percent free it refuses (exit 75) and lists the 5 processes using the most memory. While the command runs, a
-# watcher checks every USOOL_MEM_INTERVAL seconds (default 15); below 10 percent twice in a row it stops the run:
+# USOOL_MEM_START_MIN percent free (default 40) it refuses (exit 75) and lists the 5 processes using the most memory. While the command runs, a
+# watcher checks every USOOL_MEM_INTERVAL seconds (default 15); below USOOL_MEM_STOP_MIN percent (default 10) twice in a row it stops the run:
 # TERM to the command, KILL after USOOL_MEM_GRACE seconds (default 30), the usual cleanup, a list of the 10 biggest
-# processes, exit 75. USOOL_MEM_GUARD=off turns both checks off. The watcher is stopped on every way out.
+# processes, exit 75. USOOL_MEM_GUARD=off turns both checks off. CI sets lower thresholds (7 GB runners); the defaults are for the 16 GB Mac. The watcher is stopped on every way out.
 #
 # Before it creates a device it deletes usool-test-* devices (and their clones) whose recorded pid, the number at the
 # end of the name, is no longer running: the leftovers of a run killed with SIGKILL or a crash. A device whose pid is
@@ -90,10 +90,12 @@ top_processes() {  # <count>
     ps -Ao rss=,pid=,comm= | sort -rn | head -n "$1" | awk '{ n = split($3, p, "/"); printf "  %6.0f MB  pid %s  %s\n", $1 / 1024, $2, p[n] }'
 }
 guard=${USOOL_MEM_GUARD:-on}
+start_min=${USOOL_MEM_START_MIN:-40}
+stop_min=${USOOL_MEM_STOP_MIN:-10}
 if [ "$guard" != off ]; then
     free=$(free_percent)
-    if [ -n "$free" ] && [ "$free" -lt 40 ]; then
-        echo "with-temp-simulator: only $free% of memory is free (needs 40%), so the run does not start." >&2
+    if [ -n "$free" ] && [ "$free" -lt "$start_min" ]; then
+        echo "with-temp-simulator: only $free% of memory is free (needs $start_min%), so the run does not start." >&2
         echo "Close something and try again, or set USOOL_MEM_GUARD=off. The 5 processes using the most memory:" >&2
         top_processes 5 >&2
         exit 75
@@ -136,7 +138,7 @@ trap cleanup EXIT
 trap 'on_signal 130' INT
 trap 'on_signal 143' TERM
 # The watcher's way of ending the run: the same path as TERM, with the memory report and status 75.
-trap 'echo "with-temp-simulator: free memory stayed below 10% for two checks; stopping the run. Biggest processes:" >&2; top_processes 10 >&2; on_signal 75' USR1
+trap 'echo "with-temp-simulator: free memory stayed below $stop_min% for two checks; stopping the run. Biggest processes:" >&2; top_processes 10 >&2; on_signal 75' USR1
 
 echo "with-temp-simulator: $name $udid"
 export USOOL_SIM_UDID=$udid
@@ -152,7 +154,7 @@ if [ "$guard" != off ]; then
         while kill -0 "$parent" 2>/dev/null; do
             sleep "${USOOL_MEM_INTERVAL:-15}"
             free=$(free_percent)
-            if [ -n "$free" ] && [ "$free" -lt 10 ]; then low=$((low + 1)); else low=0; fi
+            if [ -n "$free" ] && [ "$free" -lt "$stop_min" ]; then low=$((low + 1)); else low=0; fi
             [ "$low" -ge 2 ] && { kill -USR1 "$parent" 2>/dev/null; exit 0; }
         done
     ) &
