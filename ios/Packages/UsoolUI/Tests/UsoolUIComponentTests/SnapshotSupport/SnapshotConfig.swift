@@ -11,12 +11,22 @@ enum SnapshotDevice: String, CaseIterable {
 
 enum SnapshotTextSize: String, CaseIterable {
     case standard = "_default"
+    /// The largest of the standard sizes, where a duʿaʾ row beside its Arabic is at its tightest (G2-61).
+    case xxxLarge = "_xxxl"
+    /// The second accessibility size. The catalog audit's "accessibility3" run used to launch here (G2-77) and now
+    /// runs at true AX3; kept as extra contrast coverage. Measured on its own; no snapshot uses it.
+    case ax2 = "_ax2"
     case ax3 = "_ax3"
     case ax5 = "_ax5"
+
+    /// The sizes the snapshots cover. `ax2` is left out on purpose.
+    static var allCases: [SnapshotTextSize] { [.standard, .xxxLarge, .ax3, .ax5] }
 
     var dynamicType: DynamicTypeSize {
         switch self {
         case .standard: .large
+        case .xxxLarge: .xxxLarge
+        case .ax2: .accessibility2
         case .ax3: .accessibility3
         case .ax5: .accessibility5
         }

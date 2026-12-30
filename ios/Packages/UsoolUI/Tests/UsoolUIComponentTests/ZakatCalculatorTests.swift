@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import Testing
 import UsoolDesign
 @testable import UsoolUI
@@ -34,6 +35,20 @@ struct ZakatCalculatorTests {
         ZakatCalculator(
             texts: Self.texts, currencyCode: "CAD", initialAmount: amount, drawsStaticField: true, result: Self.stub
         )
+    }
+
+    /// The field's input has no tracking in the frame, so the stand-in must be as wide as plain `Text` at 0.
+    @Test func standInFieldHasNoTracking() {
+        UsoolFonts.register()
+        func width(_ view: some View) -> CGFloat {
+            let host = UIHostingController(rootView: view.fixedSize().environment(\.dynamicTypeSize, .large))
+            return host.sizeThatFits(in: CGSize(width: 10_000, height: 10_000)).width
+        }
+        let sample = "20000 Hanafi five fi fl"
+        let plain = width(
+            Text(verbatim: sample).font(UsoolFont.font(.titleS, weight: .bold)).foregroundStyle(UsoolColor.Text.primary)
+        )
+        #expect(abs(width(ZakatCalculator.standIn(sample)) - plain) < 0.05)
     }
 
     @Test func aboveBothResult() {

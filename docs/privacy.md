@@ -1,6 +1,6 @@
 # Privacy notes and App Store privacy label draft · Usool
 
-**Owner:** `code-reviewer` · **Task:** G0-37 · **Written:** 1 Dec 2026 · **Updated:** 3 Dec 2026 (G1 privacy gate, second pass: the API fix round, the Swift API client, the prayer-times repository, location and heading, the notification scheduler, export and reset as merged at `f101610`) · **Status:** draft v1, finalised at G4-07 against observed traffic (SP-2 to SP-5, SP-7)
+**Owner:** `code-reviewer` · **Task:** G0-37 · **Written:** 1 Dec 2026 · **Updated:** 17 Dec 2026 (G2 platform services as merged at `b79af24`: the typed analytics client, the crash scrubber and reporter seam, biometrics; §2 to §5 and §7). Before that, 3 Dec 2026 (G1 privacy gate, second pass: the API fix round, the Swift API client, the prayer-times repository, location and heading, the notification scheduler, export and reset as merged at `f101610`) · **Status:** draft v1, finalised at G4-07 against observed traffic (SP-2 to SP-5, SP-7)
 **Reads with:** PRD §5.2, §5.3, §8 · 10 Onboarding §6 · ARCHITECTURE §7, §9 · `docs/threat-model.md` · 09 Content Spec §7.5
 
 Principles: no account, no user identifiers, precise location never leaves the device, analytics opt-in and anonymous. **Religious affiliation is sensitive personal data.** That a person uses Usool, their school, intention, reflections and prayer log can all reveal it. When unsure, collect nothing.
@@ -89,13 +89,21 @@ Each reminder carries a title, a body and one `userInfo` value: a signature buil
 
 ## 2. PostHog events (opt-in, anonymous)
 
-PostHog starts opted out. The first event is sent only after the user says yes (SP-3). The SDK is never given an identity, creates no person profiles, captures no IP and records no sessions (SP-4). Events are a Swift enum with typed associated values, so a free-text property cannot be added by accident. Source: 10 Onboarding §6.
+As built (G2-24, G2-51, merged at `b79af24`): our own typed client (`PostHogAnalyticsClient`, ADR 026 §3.1), not the PostHog SDK. It builds batch requests for PostHog's `/batch/` route and hands them to a `RequestSending` seam. **There is no live sender yet** (H-41 (12)), so today the app sends no analytics at all; only the tests' recording sender exists. A build without a project token gets `NoOpAnalyticsClient`, which never sends whatever the consent. The region has no default; Josh picks it (H-41 (4)).
+
+The client starts opted out. Until the user says yes no id exists, events are dropped, and nothing is queued or sent (SP-3). Opting out deletes the queue and the id at once. It never identifies anyone: there is no identify, alias, group or register call, and every event carries `$process_person_profile: false` (no person profile) and `$geoip_disable: true` (no place looked up from the IP address) (SP-4). PostHog still sees the phone's IP address when a request arrives; not storing it rests on the project's IP setting (H-41 (4), H-11). The client captures nothing by itself: no screen views, no session recording, no device context, no locale or time zone. Events are a Swift enum built only from flags, numbers, closed enums and a checked lesson id, so a free-text property cannot be added by accident. `app_version` comes from the bundle, not the caller, and is sent as "unknown" unless it is one to four groups of digits.
+
+Events wait in memory only: at most 100 (the oldest go first), sent in batches of at most 20. A failed request is dropped, not retried, and the batches after it in the same flush are dropped too. Nothing is written to disk. Opting out or Reset progress during a send stops the batches not yet handed to the sender; a request already handed over cannot be recalled and may still go out under the old id.
+
+**The anonymous id (H-41 (10), open; default: per launch, as built).** A random UUID held in memory. A new one is made at every opt-in, so at every launch for an opted-in user (ADR 026 §3.1: the app passes the stored consent to the client at launch), and on Reset progress. That is more private, but the onboarding funnel (Welcome to first prayer marked) spans launches and will not join up. ADR 026 §3.1's alternative keeps one id in settings while opted in. Josh decides.
+
+Source for the events: 10 Onboarding §6.
 
 | Event | Properties | Purpose |
 |---|---|---|
 | `app_opened` | `is_first_open`, `app_version` | Activity and version mix |
 | `opening_shown` | `duration_ms` | Startup timing |
-| `welcome_step_completed` | `step` (1 to 3), `start_point`, `school`, `intention_written` (bool only, never the text) | Welcome funnel |
+| `welcome_step_completed` | `step` (1 to 3), `start_point`, `intention_written` (bool only, never the text). `school` is not sent (H-41 (6), default; §4.1) | Welcome funnel |
 | `tour_step_viewed` | `step` (1 to 8), `profile` | Tour funnel |
 | `tour_skipped`, `tour_completed` | `at_step` | Tour funnel |
 | `permission_prompted`, `permission_result` | `type` (location, notifications, face_id), `granted` | Permission copy quality |
@@ -104,29 +112,44 @@ PostHog starts opted out. The first event is sent only after the user says yes (
 | `guide_step_reached` | `guide`, `step` | Guide drop-off |
 | `guide_completed` | `guide` | Activation |
 | `pray_now_bridge_shown`, `pray_now_accepted` | `prayer` | Activation experiment |
-| `prayer_marked` | `prayer`, `minutes_after_start` (bucketed) | Activation |
+| `prayer_marked` | `prayer`, `minutes_after_start` (bucketed `0-14`, `15-29`, `30-59`, `60-119`, `120+`; proposed, H-41 (5)) | Activation; H-41 (11) below |
 | `qiblah_aligned` | `source` | Feature use |
 | `dhikr_completed` | `kind` | Feature use |
-| `heart_state_selected` | `state` | Feature use; a sensitive wellbeing signal, so reviewed again at G4-07 |
+| `heart_state_selected` | `state` | Feature use; a sensitive wellbeing signal, H-41 (11) below |
 | `circle_handoff` | `target_type` | Partner referrals |
+
+**Religious practice in analytics (H-41 (11), open).** `prayer_marked` (which prayer, and how late) and `heart_state_selected` (obey, slip, ease, hardship) describe practice and self-assessment under a pseudonymous id. That contradicts §4.1, which says the prayer log and heart check-ins stay on the device. As built, the client sends both properties. Recommended, following "when unsure, collect nothing": send `heart_state_selected` without its state (or not at all), and `prayer_marked` without the lateness bucket. Default until Josh answers: nothing is sent, because there is no live sender, and the live sender waits on this answer (backlog G2-24).
 
 Never in any event: free text, coordinates, intention text, reflection notes, quiz answers. Retention: 12 months (proposed). The experiment bucket in 10 Onboarding §7 is stored locally and is not an identifier.
 
 ## 3. Sentry fields
 
-`sendDefaultPii = false`. No user object. `beforeSend` removes intention and reflection text and any coordinates (SP-5).
+App as built (G2-24, G2-51, G2-54, G2-58, G2-62, merged at `b79af24`): the `CrashReporter` protocol, the no-op and recording reporters, and the scrubber. There is no Sentry package and no live reporter yet (H-41 (2), H-11), so today the app sends no crash report, and a build without a DSN never creates anything that could send. Whether crash reports need the analytics opt-in is open (H-41 (3)); until Josh answers, they sit behind the same switch (ADR 026 §3.4 (b)).
+
+When the live reporter is built it uses ADR 026 §3.2's options: `sendDefaultPii = false`, no user object, no screenshots or view hierarchy, no tracing. `beforeSend` (`CrashScrubber`, ADR 026 §3.2) keeps only fields whose value has the field's declared shape, then drops any that still look like a coordinate.
 
 | Field | Where | Purpose |
 |---|---|---|
-| Exception type, message (scrubbed), stack trace | App and API | Fix crashes |
-| App version and build, OS version, device model | App | Reproduce bugs |
-| Release and environment | App and API | Group events |
-| Breadcrumbs (screen names, no text input) | App | See what led to a crash |
+| Exception type (no message text), mechanism type and its handled and synthetic flags | App | Fix crashes |
+| Stack frames as addresses with an in-app flag; thread ids and which thread crashed; the debug images those frames point into (UUID, address, size), with the image path cut to `Usool.app/...` or a system library path | App | Symbolicate on the server |
+| App version, build and build type, and whether the app was in the foreground; OS name, version and build; device model and model id, architecture, whether it is a simulator, memory figures, thermal state, low-power mode | App | Reproduce bugs |
+| App start time and event time, in UTC, whole seconds | App | Order events |
+| Event id (random, one per report), level, platform, SDK name and version | App | Sentry's own handling of the report |
+| Release, dist (the build number) and environment | App and API | Group events |
+| For the two diagnostics (store opened read-only, content blocks skipped): a fixed message and tags holding only a step name, an error domain, an error code or a count | App | Find store and content-pack failures that do not crash |
 | Request path and status, without query string | API | Error rate and latency |
-| Parity warning: area key (2 dp), method, device time and API time | App | Detect device versus API drift (ARCHITECTURE §5.1) |
-| Session health (crash-free sessions) | App | Crash-free rate target |
+| Session health (crash-free sessions), if Josh keeps sessions on (ADR 026 §3.4, H-41 (3)). A session carries a random session id and Sentry's random installation id | App | Crash-free rate target |
 
-Not sent: IP address, user id, notes, intention, coordinates, quiz answers. Retention: 90 days (proposed).
+Not sent: IP address, user id, installation id in a crash report, device name, locale, time zone, device app hash, notes, intention, reflection text, coordinates, quiz answers, breadcrumbs, symbol names, file paths outside the app bundle and system libraries. Retention: 90 days (proposed).
+
+**Symbol names (H-41 (15), open; default: not sent, as built).** The scrubber keeps no function, module, file or thread names, to close the last free-text channel. Apple's frames are named from Sentry's built-in iOS symbol source; the app's own frames read as raw addresses until its dSYM files are uploaded for every shipped build, TestFlight included. That upload (with an organisation token in CI secrets) and the project's in-app stack-trace rule are owed before a live reporter ships.
+
+Known residuals, accepted:
+- (a) When a crash happens while accessibility code is on a stack, the debug image for that code is kept, and it shows that an assistive technology was running. Sentry needs it to symbolicate those frames.
+- (b) Some values could in principle carry a coordinate in a shape the check cannot see: degrees-minutes-seconds, scaled integers, a single 2 dp number. These values (the app version, dist, thread ids, memory figures, diagnostic codes) come from the SDK, the system or the build, never from user input.
+- (c) An exception type is an identifier chosen by code, not by the user.
+
+The parity-warning row is removed pending Josh's answer to H-41 (7). Breadcrumbs are off (`maxBreadcrumbs = 0`), and the scrubber drops any that arrive.
 
 API as built (G1-25, sentry-sdk 3.0.2): off unless `SENTRY_DSN` is set. sentry-sdk 3 replaced `send_default_pii` with `data_collection`; ours sets `user_info` false, cookies, request headers, bodies and query parameters off, stack-frame variables off and source context lines 0. Breadcrumbs are off and tracing is off. `before_send` drops `user`, `breadcrumbs` and `server_name`, keeps only the request method and the URL without its query, and removes the key, `lat=`/`lon=`/`key=` parameters, coordinate pairs and IPv4 addresses from messages, exceptions, tags and extras. Upstream failures reach Sentry as an `UpstreamError` with only the endpoint and failure kind, never chained to the httpx error that holds the URL.
 
@@ -145,20 +168,20 @@ Answers use Apple's current categories. Final answers are made at G4-07 after th
 | Precise Location | Yes (conservative reading) | No | No | App Functionality | The phone sends lat and lon rounded to 2 dp (about 1 km) to look up prayer times. Apple's "Coarse" type means about 3 km or worse, so 1 km is finer than coarse. Declare Precise to be safe. It is not stored with an identity: the server holds only the area key in a cache, and logs drop query strings |
 | Coarse Location | No | n/a | n/a | n/a | Covered by the row above |
 | Other User Content | Yes, only when the user submits "Report an issue" | No | No | App Functionality | `content_reports.message` has no user id or IP and is used only to fix content |
-| Product Interaction | Yes, only if the user opts in | No | No | Analytics | PostHog events in §2, never identified, no person profile, no IP |
-| Crash Data | Yes | No | No | App Functionality | Sentry, no user object |
-| Performance Data | Yes | No | No | App Functionality | Sentry timings and session health |
-| Other Diagnostic Data | Yes | No | No | App Functionality | Device model and OS version in Sentry |
+| Product Interaction | Yes, only if the user opts in | No | No | Analytics | PostHog events in §2, never identified, no person profile, no GeoIP; a random id held in memory, new each launch and on reset (H-41 (10)) |
+| Crash Data | Yes; whether only with opt-in is H-41 (3) (default: only with opt-in) | No | No | App Functionality | Sentry, §3. Not linked: the scrubber drops `user` (Sentry's installation id) and the device app hash, and keeps only exception types, stack addresses and the debug images they point into |
+| Performance Data | Only if sessions stay on (H-41 (3)) | No | No | App Functionality | Sentry session health. Tracing is off (ADR 026 §3.2). A session carries Sentry's random installation id; whether that counts as a Device ID is the open question in §4.2 |
+| Other Diagnostic Data | Yes, on the same terms as Crash Data | No | No | App Functionality | Device model, OS, memory and thermal state in a crash report, and the two §3 diagnostics (closed values and integers only). Not linked, for the same reasons as Crash Data |
 | Health & Fitness | No | n/a | n/a | n/a | No HealthKit; prayer and dhikr logs stay on the device |
-| Contact Info, Identifiers (User ID, Device ID), Purchases, Financial Info, Contacts, Browsing History, Search History, Usage Data beyond the above, Sensitive Info, Photos, Audio | No | n/a | n/a | n/a | Not collected. **Sensitive Info** (which includes religious beliefs) is not collected: school, intention, notes, prayer log, heart check-ins and progress never leave the device. The PostHog `school` property on `welcome_step_completed` is a school-of-law choice from an opted-in user. Josh and G4-07 decide whether it must be declared as Sensitive Info or dropped. **Default: drop it** if in doubt |
+| Contact Info, Identifiers (User ID, Device ID), Purchases, Financial Info, Contacts, Browsing History, Search History, Usage Data beyond the above, Sensitive Info, Photos, Audio | No | n/a | n/a | n/a | Not collected. **Sensitive Info** (which includes religious beliefs) is not collected: school, intention, notes, the prayer log and heart check-ins are stored only on the device. As built, the PostHog `school` property on `welcome_step_completed` is not sent (H-41 (6) default; test `noSchool`); Josh and G4-07 decide whether it ever is, and if so whether it must be declared as Sensitive Info. With opt-in, §2's events say which lessons were opened and completed and, as built, which prayer was marked and how late, and which heart state was chosen. Those last two are H-41 (11), open (§2); this row holds only if they are dropped or Josh accepts them |
 
 ### 4.2 "Data not linked to you", line by line
 
 | Line | Why it holds |
 |---|---|
 | No user id, no device id, no account | PRD §2, ADR 006. Nothing is created that could link records to a person |
-| PostHog never identified, no person profile, IP capture off | SP-4. The SDK gets no distinct id beyond its anonymous per-install one; there is no `identify` call (G2-24 to confirm the SDK's anonymous id setting, and reset or disable persistence if it counts as a device identifier) |
-| Sentry has no user object, `sendDefaultPii = false` | SP-5 |
+| PostHog never identified, no person profile, no GeoIP | SP-4. Our own client, no PostHog SDK. The only id is a random UUID held in memory, new at each opt-in (so each launch) and on Reset progress (H-41 (10)); there is no `identify`, alias, group or register call; every event carries `$process_person_profile: false` and `$geoip_disable: true`. The IP address reaches PostHog at the network level; the project is set to discard it (H-41 (4), H-11) |
+| Crash data and diagnostics are not linked: no user object, no installation id in a report | SP-5. The scrubber drops `user`, which Sentry 9.x fills with its random installation id before `beforeSend` runs, and the device app hash; `sendDefaultPii = false` when the live reporter is built. Sessions, if Josh keeps them on, carry the installation id (H-41 (3)). Open for G4-07: whether that id, or the analytics id, counts as Apple's "Device ID" (not linked) |
 | Location is an area, not a person | The server stores an area key in a shared cache; many users share the same key; no record says who asked |
 | Content reports carry no user id, no IP | `content_reports` columns in §1.2 |
 | IP address used only in memory by the rate limiter | PRD §7.1; never logged or stored |
@@ -180,15 +203,15 @@ Final manifest at G4-07 (`ios/Usool/PrivacyInfo.xcprivacy`, swiftui-builder). Ch
 
 | Required-reason category | Likely triggered by | Draft reason | Notes |
 |---|---|---|---|
-| `NSPrivacyAccessedAPICategoryUserDefaults` | `@AppStorage`, UserDefaults, and the PostHog and Sentry SDKs | `CA92.1` (read and write the app's own settings) | Used for the settings in §1.1 |
-| `NSPrivacyAccessedAPICategoryFileTimestamp` | SwiftData and file handling, content pack loader | `C617.1` (files inside the app container) | Confirm against actual calls |
-| `NSPrivacyAccessedAPICategorySystemBootTime` | SDK timing code (Sentry, PostHog) | `35F9.1` (measure elapsed time) | Confirm in the SDKs' manifests |
-| `NSPrivacyAccessedAPICategoryDiskSpace` | SDKs that check free space | `E174.1` (write to disk, check space first) | Include only if an SDK or our code calls it |
+| `NSPrivacyAccessedAPICategoryUserDefaults` | `@AppStorage`, UserDefaults, and the Sentry SDK | `CA92.1` (read and write the app's own settings) | Used for the settings in §1.1; Sentry's manifest declares the same (ADR 026 §4) |
+| `NSPrivacyAccessedAPICategoryFileTimestamp` | SwiftData and file handling, content pack loader, the Sentry SDK | `C617.1` (files inside the app container) | Confirm against actual calls; Sentry's manifest declares it |
+| `NSPrivacyAccessedAPICategorySystemBootTime` | Sentry's timing code | `35F9.1` (measure elapsed time) | Sentry's manifest declares it (ADR 026 §4) |
+| `NSPrivacyAccessedAPICategoryDiskSpace` | Our own code, if it checks free space | `E174.1` (write to disk, check space first) | Sentry's manifest does not declare it; include only if our code calls it (none does as of `b79af24`) |
 
 Other manifest keys:
 - `NSPrivacyTracking`: false. `NSPrivacyTrackingDomains`: empty.
 - `NSPrivacyCollectedDataTypes`: mirror §4.1 (Precise Location, Other User Content, Product Interaction, Crash Data, Performance Data, Other Diagnostic Data), all with linked false and tracking false.
-- Third-party SDKs (PostHog iOS, sentry-cocoa, Adhan Swift) must ship their own privacy manifests; verify at G2-24.
+- Third-party code: sentry-cocoa ships its own privacy manifest (ADR 026 §4); verify it when the package is added, and at G4-07 check with Xcode's privacy report that a manifest inside a static framework is picked up. There is no PostHog SDK (ADR 026 §3.1). Adhan Swift is vendored as source inside `UsoolPlatform` (`Vendor/Adhan`), so the app's own manifest covers it; it calls no required-reason API (searched 17 Dec 2026).
 
 ## 6. Purpose strings (quoted verbatim from 09 §7.5)
 
@@ -213,17 +236,21 @@ The compass needs no separate permission on iOS, so no motion purpose string is 
 ## 7. Open items for Josh and G4-07
 
 1. Confirm the proposed retention periods in §1 to §3 (90 days for reports and Sentry, 12 months for PostHog) and a prune job for the server caches (H-26).
-2. Decide on the PostHog `school` property (see §4.1, H-26).
+2. Decide on the PostHog `school` property (see §4.1, H-26, H-41 (6)). As built it is not sent.
 3. Confirm the Precise Location declaration, or keep area precision below the Apple "coarse" threshold and declare Coarse (H-26).
 4. Check islamicapi.com's terms on shared caching (H-07).
 5. Re-verify all required-reason codes and third-party manifests with the final SDK versions.
 6. Say in Settings → Privacy that notes can appear in the user's own device backups (G3-19).
 7. Export my data leaves out the profile's latitude and longitude (G1-19, H-32). They are 2 dp as built, but that is still a home area of about 1 km in a file shared through the share sheet. Josh decides: keep them out and say so in the Settings copy (recommended), or include them.
 8. Timestamps, as built: `cache_prayer_times.fetched_at`, fasting rows in `cache_api` and `content_reports.created_at` are stored to the UTC day. What is left is row order within a day (§1.2), so the real control is short host log retention (item 10).
-9. Reset progress keeps the analytics choice, as specified. If analytics is on, PostHog's anonymous id should be rotated on reset so new events are not joined to old ones (G2-24, H-32).
+9. Reset progress keeps the analytics choice, as specified. As built (G2-24), `resetAnonymousID()` makes a new id and empties the queue, and `forgetInstallation()` is the crash reporter's hook to delete Sentry's folder with its installation id. The reset flow (G3) must call both (H-32).
 10. At H-06, check what the chosen host's edge logs keep (IP, path, query string, time) and for how long; keep it as short as the host allows. Set the proxy trust so the rate limiter sees the real client (see `docs/threat-model.md` §4).
 11. Upstream budget: the API caps concurrent upstream calls at 8 but not their number (§1.2). How many calls a period may make depends on the islamicapi.com plan (H-07); Josh picks the number, `backend-builder` builds it.
 12. Fasting rows build up on the device, one per area per day (§1.1). Past dates should be deleted, as prayer-times rows already are (`swiftui-builder`).
 13. The reset flow (G3) must also run the scheduler with reminders off. Otherwise reminders already scheduled keep firing for up to 12 days after a reset.
 14. Prayer reminders name the prayer on the lock screen when previews are shown. For someone keeping their practice private, consider a line in the reminders prompt or Settings pointing to iOS's "Show Previews" setting (Josh, copy).
 15. PRD §5.2 and the `Profile` schema comment say the coordinates are full precision; the code keeps 2 dp. Recommended: the PRD says 2 dp, which is what this document now states (orchestrator, `schema-architect`).
+16. H-41 (3), open: crash reports always on, behind the analytics switch, or always on with sessions off. Default until Josh answers: behind the analytics switch (§3, §4.1).
+17. H-41 (10), open: the analytics id per launch (default, as built) or one id kept in settings while opted in (§2).
+18. H-41 (11), open: `prayer_marked` without the lateness bucket and `heart_state_selected` without its state (recommended). Default: nothing is sent, as there is no live sender; the live sender waits on this (§2, §4.1).
+19. H-41 (15), open: symbol names stay out of crash reports (default, as built); the dSYM upload and Sentry's in-app rule are owed before a live reporter ships (§3).

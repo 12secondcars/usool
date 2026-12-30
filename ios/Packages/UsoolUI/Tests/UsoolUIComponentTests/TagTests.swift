@@ -32,6 +32,36 @@ struct TagTests {
         )
     }
 
+    private func hostedSize(of view: some View) -> CGSize {
+        UsoolFonts.register()
+        let host = UIHostingController(rootView: view.fixedSize())
+        return host.sizeThatFits(in: CGSize(width: 1000, height: 1000))
+    }
+
+    /// The frames have `padding: 4px 8px` (Home, Tour, Wudu) and `3px 7px` (Path): 8 at the sides, not 10.
+    @Test func sidePaddingIsEightOnEachSide() {
+        for text in ["Essential", "Recommended", "4 units"] {
+            let tag = hostedSize(of: Tag(verbatim: text, variant: .neutral))
+            let label = hostedSize(of: UsoolText(verbatim: text, style: .micro, color: UsoolColor.Text.muted))
+            #expect(abs(tag.width - (label.width + 16)) <= 1, "\(text): tag \(tag.width), text \(label.width)")
+        }
+    }
+
+    /// The imam tags in Schools.dc.html (lines 45, 52, 59, 66) are `padding: 5px 10px`: 10 at the sides.
+    @Test func theImamSizeHasTenPointsOnEachSide() {
+        for text in ["Hanafi", "Shafiʿi", "Not sure yet"] {
+            let tag = hostedSize(of: Tag(verbatim: text, variant: .neutral, size: .imam))
+            let label = hostedSize(of: UsoolText(verbatim: text, style: .micro, color: UsoolColor.Text.muted))
+            #expect(abs(tag.width - (label.width + 20)) <= 1, "\(text): tag \(tag.width), text \(label.width)")
+        }
+    }
+
+    @Test func theImamSizeIsOnlyWiderAtTheSides() {
+        #expect(Tag.Size.imam.horizontalPadding == 10)
+        #expect(Tag.Size.standard.horizontalPadding == 8)
+        #expect(Tag.Size.imam.verticalPadding == Tag.Size.standard.verticalPadding)
+    }
+
     @Test func variantListCoversEssentialRecommendedFiveSchoolsAndNeutral() {
         #expect(Tag.Variant.all.count == 8)
         #expect(TagSchool.allCases.count == 5)

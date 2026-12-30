@@ -48,7 +48,7 @@ public struct LessonHeader: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {
             UsoolText(verbatim: kicker, style: .kicker, color: UsoolColor.Gold.s700)
-            UsoolText(verbatim: title, style: .titleL)
+            UsoolText(verbatim: title, style: .titleL, lineHeight: .declared)
                 .accessibilityAddTraits(Self.titleTraits)
                 .accessibilityHeading(.h1)
             UsoolText(verbatim: meta, style: .caption, color: UsoolColor.Text.muted)

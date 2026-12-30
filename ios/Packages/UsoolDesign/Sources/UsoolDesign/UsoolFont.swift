@@ -138,8 +138,11 @@ public enum UsoolFont {
 
     // MARK: Spacing helpers (base values at the default text size; views scale them with `@ScaledMetric`)
 
-    /// `(lineHeight − 1) × size`, applied with `.lineSpacing`.
-    public static func lineSpacing(_ style: Style) -> CGFloat { (style.lineHeight - 1) * style.size }
+    /// `lineHeight × size`: the distance between two baselines, applied with `.usoolLineHeight(_:)`, which uses
+    /// iOS 26's `lineHeight(.exact(points:))`. `.lineSpacing` is not used for Latin text: it is added on top of the
+    /// font's own line (about 1.26 em for Plus Jakarta Sans), so it can never reach a line height the font already
+    /// exceeds and it overshoots the rest.
+    public static func lineHeightPoints(_ style: Style) -> CGFloat { style.lineHeight * style.size }
 
     /// `em × size`, applied with `.tracking`.
     public static func tracking(_ style: Style) -> CGFloat { style.trackingEm * style.size }

@@ -47,7 +47,9 @@ struct ArabicTextTests {
         let hidden = ArabicText(PreviewSamples.takbir, style: .m, isHidden: true)
         #expect(!visible.isHidden)
         #expect(hidden.isHidden)
-        assertSnapshot(of: hidden.padding(20), name: "arabictext_hidden", sizes: [.standard])
+        // A hidden ArabicText builds no content, and a modifier on no content is no subview for the renderer's pixel
+        // snapping to measure, so the empty view sits in a ZStack: the same blank canvas, 2 x 20 pt tall.
+        assertSnapshot(of: ZStack { hidden }.padding(20), name: "arabictext_hidden", sizes: [.standard])
     }
 
     @Test func textIsTaggedForTheArabicVoice() throws {
