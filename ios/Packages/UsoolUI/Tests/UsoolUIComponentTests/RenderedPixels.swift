@@ -6,7 +6,12 @@ import UIKit
 struct RenderedPixels {
     let width: Int
     let height: Int
-    private let bytes: [UInt8]
+    let bytes: [UInt8]
+
+    /// A picture from raw RGBA8 bytes (the equivalence tests build synthetic ones).
+    init(width: Int, height: Int, bytes: [UInt8]) {
+        (self.width, self.height, self.bytes) = (width, height, bytes)
+    }
 
     init?(_ png: Data?) {
         guard let png, let image = UIImage(data: png)?.cgImage else { return nil }

@@ -8,6 +8,11 @@ struct SnapshotPixels {
     let height: Int
     let bytes: [UInt8]
 
+    /// A picture from raw RGBA8 bytes (the equivalence tests build synthetic ones).
+    init(width: Int, height: Int, bytes: [UInt8]) {
+        (self.width, self.height, self.bytes) = (width, height, bytes)
+    }
+
     init?(pngData: Data) {
         guard
             let source = CGImageSourceCreateWithData(pngData as CFData, nil),

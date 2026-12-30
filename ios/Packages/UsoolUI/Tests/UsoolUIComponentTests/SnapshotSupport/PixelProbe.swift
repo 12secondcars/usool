@@ -56,6 +56,10 @@ struct PixelProbe {
     let pixels: SnapshotPixels
     let scale: CGFloat
 
+    init(pixels: SnapshotPixels) {
+        (self.pixels, self.scale) = (pixels, SnapshotSettings.scale)
+    }
+
     init?(
         _ view: some View,
         device: SnapshotDevice = .iPhone17,
