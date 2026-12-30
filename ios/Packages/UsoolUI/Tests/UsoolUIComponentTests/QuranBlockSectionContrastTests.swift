@@ -44,8 +44,7 @@ extension AuditSectionContrastTests {
 
     /// Every flat colour inside the translation's own rectangle at AX3 and AX2, with the pixels it
     /// covers. A card edge, a quote mark, a rule or a gradient would show as a colour that is neither the panel nor
-    /// the text. The audit's "accessibility3" run launches `UICTContentSizeCategoryAccessibilityL`, which is AX2, and
-    /// its translation element (302 by 254.3) is the AX2 one here, so both sizes are measured.
+    /// the text. The audit now runs at true AX3; AX2 stays as extra coverage because the audit used to run there.
     @Test(arguments: [SnapshotTextSize.ax3, .ax2])
     func quranBlockTranslationRectangleHoldsOnlyTextOnThePanel(at size: SnapshotTextSize) throws {
         let rendered = try render(section(1, of: QuranBlockCatalogPage()), at: size)
