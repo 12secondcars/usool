@@ -33,6 +33,9 @@ import UsoolDesign
 /// The button's value is "Section s of S" for a section that fits, and "Section s of S, part p of P" for one that
 /// does not. The test presses the button until the value reads the last part of the last section.
 struct AuditSectionsPage<Content: View>: View {
+    /// The page's identifier (`catalogPage.<name>`). It goes on the scroll view only: an identifier set on the whole
+    /// page replaces the identifiers of the control row and its buttons in the accessibility tree.
+    let pageIdentifier: String
     @ViewBuilder let content: Content
     @State private var section = 0
     @State private var part = 0
@@ -75,15 +78,17 @@ struct AuditSectionsPage<Content: View>: View {
                 }
                 .scrollEdgeEffectHidden(true, for: .top)
                 .scrollDisabled(true)
+                .accessibilityIdentifier(pageIdentifier)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
             }
             .toolbar(.hidden, for: .navigationBar)
             // The page opens at its very top, with the first section lower than the Next section button puts
             // it. Put it there, then read the tree and plan the parts, before the first audit.
             .task {
-                try? await Task.sleep(for: .milliseconds(300))
+                // A page that leaves the screen before it is planned stops here instead of reading a tree it left.
+                guard (try? await Task.sleep(for: .milliseconds(300))) != nil else { return }
                 withAnimation(nil) { proxy.scrollTo(0, anchor: .top) }
-                try? await Task.sleep(for: .milliseconds(500))
+                guard (try? await Task.sleep(for: .milliseconds(500))) != nil else { return }
                 await readPaint()
                 // As tall as all the content above it, so the offset of any section stays within the content
                 // however short the content gets.

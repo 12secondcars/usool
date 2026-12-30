@@ -45,6 +45,53 @@ struct AuditSectionsPageTests {
         #expect(AuditControlRow.nextIdentifier == "catalogNextSection")
     }
 
+    /// The identifiers in the hosted accessibility tree, containers included, with their frames. Before the fix the
+    /// page's identifier replaced `catalogControls` (G2 audit harness had to take the first `catalogPage.*` element).
+    @Test func theControlRowAndItsButtonsKeepTheirIdentifiersBesideThePageIdentifier() {
+        let page = AuditSectionsPage(pageIdentifier: "catalogPage.Probe") {
+            Text(verbatim: "One")
+            Text(verbatim: "Two")
+        }
+        let found = AutomationFlag.whileEnabled { () -> [String: CGRect] in
+            let (window, controller) = hostedController(page, width: 375, textSize: .standard)
+            // Taking the page off the screen cancels its planning task, which would otherwise read the tree of
+            // whatever test is running 0.8 s later.
+            defer { window?.isHidden = true; window?.rootViewController = nil }
+            controller.view.layoutIfNeeded()
+            var result: [String: CGRect] = [:]
+            var seen = Set<ObjectIdentifier>()
+            collectIdentifiers(controller.view, into: &result, seen: &seen, depth: 0)
+            return result
+        }
+        for id in ["catalogControls", "catalogBack", "catalogNextSection"] {
+            #expect(found[id] != nil, "\(id) is missing; found \(found.keys.sorted())")
+        }
+        // A UIKit scroll view is not an accessibility element in a hosted view, so the page identifier on it is
+        // checked in the running app's tree (CatalogAuditTests opens the page by it), not here.
+    }
+
+    private func collectIdentifiers(
+        _ object: NSObject, into result: inout [String: CGRect], seen: inout Set<ObjectIdentifier>, depth: Int
+    ) {
+        guard depth < 40, seen.insert(ObjectIdentifier(object)).inserted, seen.count < 3000 else { return }
+        if object.responds(to: Selector(("accessibilityIdentifier"))),
+            let id = object.value(forKey: "accessibilityIdentifier") as? String, !id.isEmpty {
+            let frame = object.accessibilityPath?.bounds ?? object.accessibilityFrame
+            result[id] = result[id] ?? frame
+        }
+        var children: [NSObject] = []
+        if let elements = object.accessibilityElements {
+            children = elements.compactMap { $0 as? NSObject }
+        } else if object.accessibilityElementCount() != NSNotFound, object.accessibilityElementCount() > 0 {
+            children = (0..<object.accessibilityElementCount()).compactMap {
+                object.accessibilityElement(at: $0) as? NSObject
+            }
+        } else if let view = object as? UIView {
+            children = view.subviews
+        }
+        for child in children { collectIdentifiers(child, into: &result, seen: &seen, depth: depth + 1) }
+    }
+
     // MARK: Where the parts of a tall section start
 
     /// Elements as (top, bottom) in the section's own coordinates.

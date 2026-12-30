@@ -122,7 +122,7 @@ private struct CatalogPageView: View {
     var body: some View {
         Group {
             if auditLayout {
-                AuditSectionsPage { content }
+                AuditSectionsPage(pageIdentifier: pageIdentifier) { content }
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: UsoolSpace.scale[12]) {
@@ -134,6 +134,7 @@ private struct CatalogPageView: View {
                 // iOS 26 softens content under the bar; the opaque bar above makes the effect redundant, and it
                 // lowers the measured contrast of whatever sits first on the page.
                 .scrollEdgeEffectHidden(true, for: .top)
+                .accessibilityIdentifier(pageIdentifier)
             }
         }
         .background(UsoolColor.Surface.canvas)
@@ -141,8 +142,11 @@ private struct CatalogPageView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(UsoolColor.Surface.canvas, for: .navigationBar)
         .toolbarBackgroundVisibility(.visible, for: .navigationBar)
-        .accessibilityIdentifier("catalogPage.\(page.rawValue)")
     }
+
+    /// Set on the scrolling content, not on the whole page: on the audit page an identifier on the whole page
+    /// replaces the ones on its control row and buttons.
+    private var pageIdentifier: String { "catalogPage.\(page.rawValue)" }
 
     @ViewBuilder private var content: some View {
         switch page {
