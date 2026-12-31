@@ -26,7 +26,7 @@ final class TodayTests: XCTestCase {
         let wudu = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Wudu")).firstMatch
         XCTAssertTrue(wudu.exists, "Continue starts with wudu for a new Muslim")
         wudu.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["route.lesson(id: \"3.3\")"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["lesson.3.3"].waitForExistence(timeout: 5))
     }
 
     /// Each tap on the counter adds one blessing, and the count is kept for the day.

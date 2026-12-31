@@ -13,6 +13,8 @@ public struct AppSession: Sendable {
     public let profiles: ProfileRepository
     public var profile: ProfileRecord?
     public let progress: LessonProgressRepository
+    /// The private Reflect notes, one per lesson.
+    public let reflections: ReflectionRepository
     public let settings: SettingsRepository
     /// The day's remembrance total, keyed by the local day of `clock`.
     public let dhikr: DhikrRepository
@@ -31,6 +33,7 @@ public struct AppSession: Sendable {
         self.profiles = profiles
         self.profile = profile
         progress = LessonProgressRepository(container: container)
+        reflections = ReflectionRepository(container: container)
         self.settings = settings
         dhikr = DhikrRepository(container: container, clock: clock)
         prayerLog = PrayerLogRepository(container: container, clock: clock)

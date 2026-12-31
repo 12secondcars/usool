@@ -51,6 +51,38 @@ struct AppNavigatorTests {
         #expect(navigator.path(for: .prayer).isEmpty)
     }
 
+    /// G3-07: the next or previous lesson takes the current lesson's place, so back still returns to the Path.
+    @Test func aLessonCanBeReplacedInPlaceAndBackPopsOne() throws {
+        let store = try PackFixture.store()
+        let navigator = AppNavigator()
+        navigator.use(store)
+        navigator.select(.path)
+        navigator.open(.lesson(id: "1.1"))
+        navigator.replaceTop(with: .lesson(id: "1.2"))
+        #expect(navigator.path(for: .path) == [.lesson(id: "1.2")])
+        navigator.open(.checkIn(lessonId: "1.2"))
+        navigator.back()
+        #expect(navigator.path(for: .path) == [.lesson(id: "1.2")])
+        navigator.back()
+        navigator.back()
+        #expect(navigator.path(for: .path).isEmpty, "back on a tab's root does nothing")
+        navigator.replaceTop(with: .lesson(id: "2.1"))
+        #expect(navigator.path(for: .path) == [.lesson(id: "2.1")], "with nothing to replace it is pushed")
+    }
+
+    /// Replacing with the prayer-times lesson goes to the Prayer tab and takes the lesson it replaced off the stack.
+    @Test func replacingWithThePrayerTimesLessonOpensThePrayerTab() throws {
+        let store = try PackFixture.store()
+        let lesson = try #require(store.lessons.first { $0.template == .prayerTimes })
+        let navigator = AppNavigator()
+        navigator.use(store)
+        navigator.select(.path)
+        navigator.open(.lesson(id: "1.1"))
+        navigator.replaceTop(with: .lesson(id: lesson.id))
+        #expect(navigator.selectedTab == .prayer)
+        #expect(navigator.path(for: .path).isEmpty)
+    }
+
     /// Before the pack is loaded no lesson is special.
     @Test func withoutThePackEveryLessonIsPushed() throws {
         let store = try PackFixture.store()

@@ -62,6 +62,6 @@ final class TodayPrayerTests: XCTestCase {
         let walkthrough = app.buttons["Open the prayer walkthrough"]
         XCTAssertTrue(walkthrough.exists)
         walkthrough.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["route.lesson(id: \"3.5\")"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["lesson.3.5"].waitForExistence(timeout: 5))
     }
 }

@@ -1552,7 +1552,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] Order and titles exactly as 09 §1.1; state updates on return from a lesson
 - **Out of scope:** none
 
-#### G3-07 · Lesson screen · ⬜
+#### G3-07 · Lesson screen · 🟡 first slice 31 Dec 2026 (`LessonModelTests`, `AppNavigatorTests`, `NewTemplateSnapshotTests` listening check, UI `LessonTests`): top bar (place in the stage, back to where it was opened), the renderer with the reader's school and Show Arabic, progress started on open and the furthest block saved as blocks scroll into view (not the imams cards or an empty live slot), completion on the final button (check-in pushed; next or previous lesson in place; end of stage back), links and word chips routed, the Reflect note saved a second after typing and on leaving, behind the notes lock (one unlock until the app goes to the background, `LiveBiometrics`). The school footer is part of each lesson's text. Owed: "Report an issue" (sheet and sending; no API host yet, H-44 (b)), Path scroll position on back (UI test), swipe-back with the hidden navigation bar, fidelity and a11y gates
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y, privacy · **Depends:** G1-45, G1-48, G2-20, G2-21, G1-16
 - **Read:** PRD §6.5
 - **Prototype:** `Lesson` and all lesson frames

@@ -34,6 +34,18 @@ public final class AppNavigator {
         stacks[selectedTab].append(route)
     }
 
+    /// Puts `route` in place of the screen on top of the selected tab (the next or previous lesson), so back still
+    /// returns to what was under it. With nothing pushed it is a plain `open`.
+    public func replaceTop(with route: AppRoute) {
+        if !stacks[selectedTab].isEmpty { stacks[selectedTab].removeLast() }
+        open(route)
+    }
+
+    /// Takes the top screen off the selected tab; nothing on a tab's root.
+    public func back() {
+        if !stacks[selectedTab].isEmpty { stacks[selectedTab].removeLast() }
+    }
+
     /// PRD §4.1 and the frames: the bar shows on each tab's first screen and on the 99 Names (the Names frames draw
     /// it); a pushed lesson, check-in, Qiblah, Circle, Schools compared or Settings has no bar.
     public var showsTabBar: Bool {

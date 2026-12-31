@@ -31,6 +31,25 @@ struct NewTemplateSnapshotTests {
         )
     }
 
+    /// G3-07: the lesson screen listens for blocks scrolling into view. Listening must not change the drawing, not
+    /// even around a live slot that draws nothing.
+    @Test(
+        "G3-07 listening for blocks scrolling into view draws the lesson the same",
+        arguments: PackFixture.newTemplateLessonIds + ["1.1", "1.3"]
+    )
+    func listeningDrawsTheSame(lessonId: String) throws {
+        let store = try PackFixture.store()
+        let lesson = try #require(store.lesson(id: lessonId))
+        let context = LessonContext(store: store, lesson: lesson)
+        let quiet = SnapshotRenderer.render(LessonRenderer(lesson: lesson, context: context, settings: .init()))
+        let listening = SnapshotRenderer.render(LessonRenderer(
+            lesson: lesson, context: context, settings: .init(),
+            actions: LessonRenderActions(blockReached: { _ in })
+        ))
+        #expect(quiet != nil)
+        #expect(quiet == listening)
+    }
+
     @Test("RendererAll49 the school comparison highlights the injected school and nothing else")
     func userSchoolIsInjected() throws {
         let store = try PackFixture.store()

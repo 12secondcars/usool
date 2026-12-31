@@ -22,16 +22,25 @@ public struct LessonRenderActions {
     public var openWord: (String) -> Void
     public var continueTapped: () -> Void
     public var previousTapped: () -> Void
+    /// A block's id, when at least half of it scrolls into view. Nil when nobody listens: the blocks are then drawn
+    /// with no visibility tracking at all.
+    public var blockReached: ((String) -> Void)?
+    /// The locked Reflect card's Unlock button.
+    public var unlockNote: () -> Void
 
     public init(
         openLink: @escaping (LessonLink) -> Void = { _ in },
         openWord: @escaping (String) -> Void = { _ in },
         continueTapped: @escaping () -> Void = {},
-        previousTapped: @escaping () -> Void = {}
+        previousTapped: @escaping () -> Void = {},
+        blockReached: ((String) -> Void)? = nil,
+        unlockNote: @escaping () -> Void = {}
     ) {
         self.openLink = openLink
         self.openWord = openWord
         self.continueTapped = continueTapped
         self.previousTapped = previousTapped
+        self.blockReached = blockReached
+        self.unlockNote = unlockNote
     }
 }

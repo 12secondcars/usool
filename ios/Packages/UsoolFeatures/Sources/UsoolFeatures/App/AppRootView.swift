@@ -1,6 +1,7 @@
 import SwiftUI
 import UsoolData
 import UsoolDomain
+import UsoolPlatform
 import UsoolUI
 
 /// The app's root (ARCHITECTURE §4.4): the Opening is drawn on the first frame while startup runs, then Welcome and
@@ -12,6 +13,8 @@ public struct AppRootView: View {
     @State private var navigator = AppNavigator()
     @State private var session: AppSession?
     @State private var readiness = OpeningReadiness.loading
+    @State private var notesUnlock = NotesUnlock()
+    @State private var biometrics = LiveBiometrics()
     @Environment(\.scenePhase) private var scenePhase
 
     public init(startup: AppStartup, copy: AppCopy) {
@@ -36,7 +39,9 @@ public struct AppRootView: View {
         .task { await start() }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
-            case .background: root.didEnterBackground(at: .now)
+            case .background:
+                root.didEnterBackground(at: .now)
+                notesUnlock.lock()
             case .active: root.didBecomeActive(at: .now)
             default: break
             }
@@ -122,6 +127,40 @@ public struct AppRootView: View {
     }
 
     @ViewBuilder
+    private func destination(_ route: AppRoute, session: AppSession) -> some View {
+        if case let .lesson(id) = route, let model = lessonModel(id, session: session) {
+            LessonView(
+                model: model, now: startup.now, biometrics: biometrics,
+                unlockReason: copy("permissions.faceID.reason")
+            ) { exit in
+                switch exit {
+                case let .push(route): navigator.open(route)
+                case let .replace(route): navigator.replaceTop(with: route)
+                case let .tab(tab): navigator.select(tab)
+                case .back: navigator.back()
+                }
+            }
+            // The next lesson replaces this one at the same place in the stack; a new identity gives it its own
+            // state instead of the replaced lesson's.
+            .id(id)
+        } else {
+            PendingScreen(id: "route.\(route)")
+        }
+    }
+
+    private func lessonModel(_ id: String, session: AppSession) -> LessonModel? {
+        LessonModel(
+            lessonId: id, store: session.content,
+            stores: LessonStores(progress: session.progress, notes: session.reflections),
+            preferences: LessonPreferences(
+                showArabic: session.settings.showArabic, school: school(of: session),
+                notesLockEnabled: session.settings.notesLockEnabled
+            ),
+            unlock: notesUnlock
+        )
+    }
+
+    @ViewBuilder
     private func screen(for phase: AppRootModel.Phase, session: AppSession) -> some View {
         switch phase {
         case .welcome:
@@ -142,7 +181,7 @@ public struct AppRootView: View {
             MainTabsView(navigator: navigator) { tab in
                 tabRoot(tab, session: session)
             } destination: { route in
-                PendingScreen(id: "route.\(route)")
+                destination(route, session: session)
             }
         }
     }

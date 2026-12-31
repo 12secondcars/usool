@@ -20,6 +20,7 @@ public struct LessonRenderer<Live: View>: View {
     private let settings: LessonRenderSettings
     private let actions: LessonRenderActions
     private let reflectNote: Binding<String>?
+    private let isNoteLocked: Bool
     private let live: (LessonLiveContent) -> Live
     private let presentations: [BlockPresentation]
 
@@ -29,6 +30,7 @@ public struct LessonRenderer<Live: View>: View {
         settings: LessonRenderSettings,
         actions: LessonRenderActions = LessonRenderActions(),
         reflectNote: Binding<String>? = nil,
+        isNoteLocked: Bool = false,
         @ViewBuilder live: @escaping (LessonLiveContent) -> Live
     ) {
         let signpost = lessonSignposter.beginInterval("lesson.map", id: lessonSignposter.makeSignpostID())
@@ -37,6 +39,7 @@ public struct LessonRenderer<Live: View>: View {
         self.settings = settings
         self.actions = actions
         self.reflectNote = reflectNote
+        self.isNoteLocked = isNoteLocked
         self.live = live
         presentations = lesson.blocks.map(BlockPresentation.init)
         lessonSignposter.endInterval("lesson.map", signpost)
@@ -83,6 +86,7 @@ public struct LessonRenderer<Live: View>: View {
             presentations: presentations, settings: settings, imams: context.imams,
             openLink: actions.openLink, live: live
         )
+        .reporting(ids: lesson.blocks.map(\.id), to: actions.blockReached)
     }
 
     // MARK: End of lesson
@@ -97,7 +101,10 @@ public struct LessonRenderer<Live: View>: View {
             }
         }
         if let prompt = lesson.reflect {
-            ReflectCard(prompt: prompt, note: reflectNote)
+            ReflectCard(
+                prompt: prompt, note: isNoteLocked ? nil : reflectNote, isLocked: isNoteLocked,
+                onUnlock: actions.unlockNote
+            )
         }
         NextLessonButton(
             context.destination, previousTitle: context.previousTitle,
@@ -113,11 +120,12 @@ extension LessonRenderer where Live == EmptyView {
         context: LessonContext,
         settings: LessonRenderSettings,
         actions: LessonRenderActions = LessonRenderActions(),
-        reflectNote: Binding<String>? = nil
+        reflectNote: Binding<String>? = nil,
+        isNoteLocked: Bool = false
     ) {
         self.init(
             lesson: lesson, context: context, settings: settings, actions: actions, reflectNote: reflectNote,
-            live: { _ in EmptyView() }
+            isNoteLocked: isNoteLocked, live: { _ in EmptyView() }
         )
     }
 }
@@ -130,6 +138,10 @@ struct BlockList<Live: View> {
     let imams: [Imam]
     let openLink: (LessonLink) -> Void
     let live: (LessonLiveContent) -> Live
+    /// The block ids, in the same order as `presentations`, and who hears when one scrolls into view (the lesson
+    /// screen saves the furthest one). Nil when nobody listens.
+    private(set) var ids: [String] = []
+    private(set) var reached: ((String) -> Void)?
 
     init(
         presentations: [BlockPresentation],
@@ -153,6 +165,27 @@ struct BlockList<Live: View> {
             presentations: presentations, settings: settings, treatment: treatment, imams: imams,
             openLink: openLink, live: live
         )
+        .reporting(ids: ids, to: reached)
+    }
+
+    /// The block's id when a listener should hear about it scrolling into view. Never for a live slot with no live
+    /// content (a modifier would turn its empty view into one that takes a gap in the list), nor for the imams, which
+    /// draw as several cards that a modifier would reach one by one. The blocks after them still mark the place.
+    func reportedId(at index: Int) -> String? {
+        guard reached != nil, ids.indices.contains(index) else { return nil }
+        switch presentations[index] {
+        case .live: return Live.self == EmptyView.self ? nil : ids[index]
+        case .imams: return nil
+        default: return ids[index]
+        }
+    }
+
+    /// The same list, telling `reached` the id of each block that scrolls into view.
+    func reporting(ids: [String], to reached: ((String) -> Void)?) -> Self {
+        var list = self
+        list.ids = ids
+        list.reached = reached
+        return list
     }
 }
 
@@ -178,10 +211,17 @@ struct SharedBlockList<Live: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[8]) {
             ForEach(blocks.presentations.indices, id: \.self) { index in
-                LessonBlockView(
+                let block = LessonBlockView(
                     blocks.presentations[index], settings: blocks.settings, treatment: blocks.treatment,
                     imams: blocks.imams, openLink: blocks.openLink, live: blocks.live
                 )
+                if let id = blocks.reportedId(at: index), let reached = blocks.reached {
+                    block.onScrollVisibilityChange(threshold: 0.5) { visible in
+                        if visible { reached(id) }
+                    }
+                } else {
+                    block
+                }
             }
         }
     }
