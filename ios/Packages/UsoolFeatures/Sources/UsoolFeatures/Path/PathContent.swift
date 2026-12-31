@@ -4,7 +4,7 @@ import UsoolDomain
 /// (docs/09 §7.11).
 struct PathContent: Equatable {
     struct Filter: Equatable, Identifiable {
-        let id: PathView.Filter
+        let id: PathLayout.Filter
         let label: String
     }
 
@@ -25,7 +25,7 @@ struct PathContent: Equatable {
     }
 
     var filters: [Filter] {
-        PathView.Filter.allCases.map { filter in
+        PathLayout.Filter.allCases.map { filter in
             switch filter {
             case .all: Filter(id: filter, label: filterAll)
             case .essentials: Filter(id: filter, label: filterEssentials)

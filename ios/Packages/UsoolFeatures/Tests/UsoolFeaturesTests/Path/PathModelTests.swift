@@ -19,7 +19,7 @@ struct PathModelTests {
     @Test func theStagesAndLessonsAreThePacksInPathOrder() throws {
         let store = try PackFixture.store()
         let settings = settings()
-        settings.pathFilter = PathView.Filter.all.rawValue
+        settings.pathFilter = PathLayout.Filter.all.rawValue
         let model = PathModel(store: store, settings: settings)
         #expect(model.view.sections.map(\.stageId) == store.stages.map(\.id))
         #expect(model.view.total == store.lessons.count)
@@ -31,7 +31,7 @@ struct PathModelTests {
     @Test func essentialsFirstShowsOnlyEssentialLessons() throws {
         let store = try PackFixture.store()
         let settings = settings()
-        settings.pathFilter = PathView.Filter.essentials.rawValue
+        settings.pathFilter = PathLayout.Filter.essentials.rawValue
         let model = PathModel(store: store, settings: settings)
         let shown = model.view.sections.flatMap(\.rows).map(\.lessonId)
         #expect(shown == store.lessons.filter(\.essential).map(\.id).filter(Set(shown).contains))
@@ -40,18 +40,18 @@ struct PathModelTests {
 
     @Test func choosingAFilterIsSaved() throws {
         let settings = settings()
-        settings.pathFilter = PathView.Filter.all.rawValue
+        settings.pathFilter = PathLayout.Filter.all.rawValue
         let model = PathModel(store: try PackFixture.store(), settings: settings)
         model.select(.essentials)
         #expect(model.filter == .essentials)
-        #expect(settings.pathFilter == PathView.Filter.essentials.rawValue)
+        #expect(settings.pathFilter == PathLayout.Filter.essentials.rawValue)
         #expect(PathModel(store: try PackFixture.store(), settings: settings).filter == .essentials)
     }
 
     @Test func progressMarksRowsAndCountsThem() async throws {
         let store = try PackFixture.store()
         let settings = settings()
-        settings.pathFilter = PathView.Filter.all.rawValue
+        settings.pathFilter = PathLayout.Filter.all.rawValue
         let repository = LessonProgressRepository(container: try UsoolModelContainer.inMemory())
         let first = try #require(store.lessons.first)
         let second = try #require(store.lessons.dropFirst().first)
@@ -109,6 +109,6 @@ struct PathContentTests {
 
     @Test func theFilterLabelsFollowTheDomainsOrder() throws {
         let content = PathContent(copy: try CatalogFixture.copy())
-        #expect(content.filters.map(\.id) == PathView.Filter.allCases)
+        #expect(content.filters.map(\.id) == PathLayout.Filter.allCases)
     }
 }

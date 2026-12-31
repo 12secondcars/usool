@@ -66,7 +66,7 @@ public struct AppRootView: View {
     private func tabRoot(_ tab: UsoolTab, session: AppSession) -> some View {
         switch tab {
         case .path:
-            PathScreen(
+            PathView(
                 content: PathContent(copy: copy), store: session.content, settings: session.settings,
                 progress: session.progress
             ) { navigator.open(.lesson(id: $0)) }

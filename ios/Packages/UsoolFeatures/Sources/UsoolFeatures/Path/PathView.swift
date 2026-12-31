@@ -7,7 +7,7 @@ import UsoolUI
 /// The Path tab (PRD §6.4, frame `Path`): the progress line and title, the intro, the two filters, then the seven
 /// stages from the pack with their lesson rows. A row opens its lesson through `onOpen`. Progress is read again each
 /// time the tab shows, so coming back from a lesson updates the ticks.
-struct PathScreen: View {
+struct PathView: View {
     private let content: PathContent
     private let store: ContentStore
     private let progress: LessonProgressRepository
@@ -33,7 +33,7 @@ struct PathScreen: View {
                 UsoolText(verbatim: content.intro, style: .bodyS, color: UsoolColor.Text.secondary)
                 SegmentedFilter(
                     options: content.filters.map {
-                        SegmentedFilter<PathView.Filter>.Option(id: $0.id, label: $0.label)
+                        SegmentedFilter<PathLayout.Filter>.Option(id: $0.id, label: $0.label)
                     },
                     selection: model.filter, accessibilityLabel: content.title, onSelect: model.select
                 )
@@ -48,7 +48,7 @@ struct PathScreen: View {
         .onAppear { Task { await model.reload(from: progress) } }
     }
 
-    @ViewBuilder private func stage(_ section: PathView.Section) -> some View {
+    @ViewBuilder private func stage(_ section: PathLayout.Section) -> some View {
         if let stage = store.stage(id: section.stageId) {
             StageAccordion(
                 number: stage.num, badge: section.badge.stageBadge, dimensionLabel: stage.dimLabel, title: stage.title,
@@ -60,7 +60,7 @@ struct PathScreen: View {
         }
     }
 
-    private func rows(_ section: PathView.Section) -> some View {
+    private func rows(_ section: PathLayout.Section) -> some View {
         ForEach(section.rows, id: \.lessonId) { row in
             if let lesson = store.lesson(id: row.lessonId) {
                 LessonRow(
@@ -73,7 +73,7 @@ struct PathScreen: View {
     }
 }
 
-extension PathView.Badge {
+extension PathLayout.Badge {
     var stageBadge: StageBadge {
         switch self {
         case .none: .none
@@ -83,7 +83,7 @@ extension PathView.Badge {
     }
 }
 
-extension PathView.RowMark {
+extension PathLayout.RowMark {
     var rowState: LessonRow.State {
         switch self {
         case .notStarted: .notStarted

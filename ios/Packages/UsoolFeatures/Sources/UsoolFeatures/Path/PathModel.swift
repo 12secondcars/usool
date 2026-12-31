@@ -11,7 +11,7 @@ import UsoolDomain
 final class PathModel {
     private let stages: [PathProgress.Stage]
     private let settings: SettingsRepository
-    private(set) var filter: PathView.Filter
+    private(set) var filter: PathLayout.Filter
     private(set) var progress: [String: PathProgress.LessonStatus] = [:]
     private var closed: Set<String> = []
 
@@ -25,12 +25,12 @@ final class PathModel {
             )
         }
         self.settings = settings
-        filter = PathView.Filter(rawValue: settings.pathFilter) ?? .all
+        filter = PathLayout.Filter(rawValue: settings.pathFilter) ?? .all
     }
 
-    var view: PathView.Model { PathView.build(stages: stages, progress: progress, filter: filter) }
+    var view: PathLayout.Model { PathLayout.build(stages: stages, progress: progress, filter: filter) }
 
-    func select(_ filter: PathView.Filter) {
+    func select(_ filter: PathLayout.Filter) {
         self.filter = filter
         settings.pathFilter = filter.rawValue
     }
@@ -50,3 +50,6 @@ final class PathModel {
         if expanded { closed.remove(stageId) } else { closed.insert(stageId) }
     }
 }
+
+/// The domain's Path layout (`UsoolDomain.PathView`), named apart from the Path screen, `PathView`.
+typealias PathLayout = UsoolDomain.PathView

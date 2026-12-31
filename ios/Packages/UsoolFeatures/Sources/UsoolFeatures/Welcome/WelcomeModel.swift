@@ -29,7 +29,7 @@ final class WelcomeModel {
     }
 
     /// The Path's first filter for the chosen starting point (PRD §6.4); saved when Welcome finishes.
-    var pathFilter: PathView.Filter { PathView.defaultFilter(for: startPoint) }
+    var pathFilter: PathLayout.Filter { PathLayout.defaultFilter(for: startPoint) }
 
     var showsBack: Bool { step > 1 }
     var isLastStep: Bool { step == Self.stepCount }

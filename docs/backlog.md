@@ -1542,7 +1542,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] Renders in ≤ 300 ms from cache (signpost)
 - **Out of scope:** "pray now" bridge (G3-10)
 
-#### G3-06 · The Path · 🟡 built 31 Dec 2026 (`PathModelTests`, `PathContentTests`, UI `PathTests`); words keyed in 09 §7.11 under H-43 (c); Welcome saves the first filter for the starting point; rows push `.lesson(id:)` (a stand-in until G3-07); the filter's VoiceOver group name reuses "Your path" (the frame has none); fidelity and a11y gates owed
+#### G3-06 · The Path · 🟡 built 31 Dec 2026 (`PathModelTests`, `PathContentTests`, UI `PathTests`); words keyed in 09 §7.11 under H-43 (c); Welcome saves the first filter for the starting point; the screen type is `PathView` (the gate names it; the domain type is aliased `PathLayout`); rows push `.lesson(id:)` (a stand-in until G3-07); the filter's VoiceOver group name reuses "Your path" (the frame has none); fidelity and a11y gates owed
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-01, G2-06, G1-13
 - **Read:** PRD §6.4; 09 §1.1
 - **Prototype:** `Path`
