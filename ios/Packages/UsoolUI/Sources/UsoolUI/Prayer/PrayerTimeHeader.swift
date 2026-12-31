@@ -54,9 +54,12 @@ struct PrayerTimeHeader: View {
         )
     }
 
-    var arabic: some View {
-        ArabicText(arabicName, style: .s, color: UsoolColor.Green.s700)
-            .fixedSize(horizontal: true, vertical: false)
+    /// The Arabic name, or nothing while there is no reviewed one (H-44): an empty name draws no Arabic run.
+    @ViewBuilder var arabic: some View {
+        if !arabicName.isEmpty {
+            ArabicText(arabicName, style: .s, color: UsoolColor.Green.s700)
+                .fixedSize(horizontal: true, vertical: false)
+        }
     }
 
     var timeText: some View {

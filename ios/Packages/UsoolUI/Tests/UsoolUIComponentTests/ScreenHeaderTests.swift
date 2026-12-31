@@ -42,6 +42,27 @@ struct ScreenHeaderTests {
         assertSnapshot(of: view, name: "screenheader_long", sizes: [.ax3])
     }
 
+    /// The Prayer tab (frame 07): the place and date above the title, the Hijri date below it in gold, and the
+    /// "How to pray" pill to the right.
+    private var withSubtitle: some View {
+        ScreenHeader(greeting: "Toronto · Sun 29 Nov 2026", title: "Prayer", subtitle: "19 Jumada al-Thani 1448 AH") {
+            PillLink("How to pray", action: {})
+        }
+        .padding(20)
+    }
+
+    @Test func subtitleAndPillAtDefaultAndAX3() {
+        assertSnapshot(of: withSubtitle, name: "screenheader_subtitle")
+    }
+
+    @Test func subtitleAtAX5OnTheSmallPhone() {
+        assertSnapshot(of: withSubtitle, name: "screenheader_subtitle", sizes: [.ax5], devices: [.iPhoneSE])
+    }
+
+    @Test func theSubtitleIsSmallGoldText() {
+        #expect(ScreenHeader<EmptyView>.subtitleColor == UsoolColor.Gold.s700)
+    }
+
     @Test func theTitleIsAHeading() {
         #expect(ScreenHeader<EmptyView>.titleTraits.contains(.isHeader))
     }

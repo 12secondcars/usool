@@ -41,6 +41,15 @@ struct PrayerTimeCardTests {
         )
     }
 
+    /// H-44: until the Arabic names have a reviewed source the Prayer tab passes none, and the card draws no Arabic.
+    @Test func withNoArabicNameTheCardDrawsNone() {
+        let card = PrayerTimeCard(
+            name: Samples.prayerNames[2], englishName: Samples.prayerEnglish[2], arabicName: "",
+            time: Samples.prayerTimes[2], window: Samples.prayerWindows[2], units: 4, firstTwoAloud: false
+        )
+        assertSnapshot(of: card.padding(20), name: "prayertimecard_no_arabic", sizes: [.standard, .ax3])
+    }
+
     @Test("G2-09 the next prayer is the gold outlined card, the others are standard")
     func variants() {
         #expect(card(2, isNext: true).variant == .outlinedGold)

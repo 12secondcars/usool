@@ -1,19 +1,26 @@
 import SwiftUI
 import UsoolDesign
 
-/// The top of a tab screen: a greeting line (for example the Hijri date), the screen title and trailing icon
-/// buttons. Everything shown comes in as a parameter. At accessibility sizes the buttons move under the title.
+/// The top of a tab screen: a greeting line (for example the Hijri date), the screen title, an optional gold line
+/// under it (the Prayer tab's Hijri date) and trailing buttons. Everything shown comes in as a parameter. At
+/// accessibility sizes the buttons move under the title.
 public struct ScreenHeader<Trailing: View>: View {
     static var titleTraits: AccessibilityTraits { .isHeader }
+    /// Small gold text is `Gold.s700` (CLAUDE.md rule 4, contrast).
+    static var subtitleColor: Color { UsoolColor.Gold.s700 }
 
     private let greeting: String?
     private let title: String
+    private let subtitle: String?
     private let trailing: Trailing
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    public init(greeting: String? = nil, title: String, @ViewBuilder trailing: () -> Trailing) {
+    public init(
+        greeting: String? = nil, title: String, subtitle: String? = nil, @ViewBuilder trailing: () -> Trailing
+    ) {
         self.greeting = greeting
         self.title = title
+        self.subtitle = subtitle
         self.trailing = trailing()
     }
 
@@ -25,6 +32,9 @@ public struct ScreenHeader<Trailing: View>: View {
             UsoolText(verbatim: title, style: .titleL)
                 .accessibilityAddTraits(Self.titleTraits)
                 .accessibilityHeading(.h1)
+            if let subtitle {
+                UsoolText(verbatim: subtitle, style: .captionS, weight: .semibold, color: Self.subtitleColor)
+            }
         }
     }
 
@@ -53,8 +63,8 @@ public struct ScreenHeader<Trailing: View>: View {
 }
 
 extension ScreenHeader where Trailing == EmptyView {
-    public init(greeting: String? = nil, title: String) {
-        self.init(greeting: greeting, title: title, trailing: { EmptyView() })
+    public init(greeting: String? = nil, title: String, subtitle: String? = nil) {
+        self.init(greeting: greeting, title: title, subtitle: subtitle, trailing: { EmptyView() })
     }
 }
 
@@ -62,6 +72,14 @@ extension ScreenHeader where Trailing == EmptyView {
     ScreenHeader(greeting: "Assalamu alaykum · 19 Jumada al-Thani", title: "Today") {
         IconButton(systemName: "questionmark.circle", accessibilityLabel: "Replay the app tour", action: {})
         IconButton(systemName: "person.2", accessibilityLabel: "Your circle", action: {})
+    }
+    .padding(20)
+    .background(UsoolColor.Surface.canvas)
+}
+
+#Preview("Prayer") {
+    ScreenHeader(greeting: "Toronto · Sun 29 Nov 2026", title: "Prayer", subtitle: "19 Jumada al-Thani 1448 AH") {
+        PillLink("How to pray", action: {})
     }
     .padding(20)
     .background(UsoolColor.Surface.canvas)
