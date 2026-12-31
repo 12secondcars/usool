@@ -42,7 +42,8 @@ devices_matching() {
         sc "$set" list -j devices | python3 -I -c '
 import json, re, sys
 pattern, set_name = re.compile(sys.argv[1]), sys.argv[2]
-for devices in json.load(sys.stdin)["devices"].values():
+listing = sys.stdin.read().strip()  # empty when the device set does not exist yet, as on a fresh CI runner
+for devices in (json.loads(listing)["devices"].values() if listing else []):
     for d in devices:
         if pattern.search(d["name"]):
             print(set_name, d["udid"], d["name"])' "$1" "$set"
