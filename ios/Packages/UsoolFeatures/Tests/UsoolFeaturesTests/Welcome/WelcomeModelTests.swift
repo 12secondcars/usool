@@ -100,7 +100,8 @@ struct WelcomeModelTests {
         try await profiles.save(WelcomeModel().profile(updating: nil, at: Self.date))
         let session = AppSession(
             content: try PackFixture.store(), container: container, profiles: profiles,
-            profile: await profiles.profile()
+            profile: await profiles.profile(),
+            settings: SettingsRepository(defaults: UserDefaults(suiteName: "usool.test.\(UUID().uuidString)")!)
         )
         #expect(!session.isFirstLaunch)
     }

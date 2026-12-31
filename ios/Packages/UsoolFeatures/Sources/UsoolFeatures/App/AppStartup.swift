@@ -10,6 +10,20 @@ public struct AppSession: Sendable {
     public let container: ModelContainer
     public let profiles: ProfileRepository
     public var profile: ProfileRecord?
+    public let progress: LessonProgressRepository
+    public let settings: SettingsRepository
+
+    public init(
+        content: ContentStore, container: ModelContainer, profiles: ProfileRepository, profile: ProfileRecord?,
+        settings: SettingsRepository
+    ) {
+        self.content = content
+        self.container = container
+        self.profiles = profiles
+        self.profile = profile
+        progress = LessonProgressRepository(container: container)
+        self.settings = settings
+    }
 
     /// No profile, or one that has not finished Welcome.
     public var isFirstLaunch: Bool { profile?.welcomeCompletedAt == nil }
@@ -55,7 +69,10 @@ public struct AppStartup: Sendable {
             try await profiles.save(Self.profile(for: seed, at: now()))
         }
         let profile = await profiles.profile()
-        return AppSession(content: try await content, container: container, profiles: profiles, profile: profile)
+        return AppSession(
+            content: try await content, container: container, profiles: profiles, profile: profile,
+            settings: SettingsRepository(defaults: settingsDefaults())
+        )
     }
 
     /// A seed only goes into a throwaway store, never into someone's real data.
@@ -65,6 +82,12 @@ public struct AppStartup: Sendable {
 
     private func loadContent() throws -> ContentStore {
         try ContentLoader.load(bundled: contentFiles(), appVersion: appVersion).store
+    }
+
+    /// A throwaway store gets throwaway settings too, so a test run never touches someone's choices.
+    private func settingsDefaults() -> UserDefaults {
+        guard options.storeInMemory else { return .standard }
+        return UserDefaults(suiteName: "usool.in-memory.\(UUID().uuidString)") ?? .standard
     }
 
     private func openStore() throws -> ModelContainer {

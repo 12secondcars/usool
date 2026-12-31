@@ -57,8 +57,22 @@ public struct AppRootView: View {
     private func finishWelcome(_ model: WelcomeModel, session: AppSession) async {
         let record = model.profile(updating: session.profile, at: startup.now())
         try? await session.profiles.save(record)
+        session.settings.pathFilter = model.pathFilter.rawValue
         self.session?.profile = record
         root.welcomeFinished(startPoint: model.startPoint)
+    }
+
+    @ViewBuilder
+    private func tabRoot(_ tab: UsoolTab, session: AppSession) -> some View {
+        switch tab {
+        case .path:
+            PathScreen(
+                content: PathContent(copy: copy), store: session.content, settings: session.settings,
+                progress: session.progress
+            ) { navigator.open(.lesson(id: $0)) }
+        default:
+            PendingScreen(id: "tab.\(tab.rawValue)")
+        }
     }
 
     @ViewBuilder
@@ -75,7 +89,7 @@ public struct AppRootView: View {
             PendingScreen(id: "tour")
         case .tabs:
             MainTabsView(navigator: navigator) { tab in
-                PendingScreen(id: "tab.\(tab.rawValue)")
+                tabRoot(tab, session: session)
             } destination: { route in
                 PendingScreen(id: "route.\(route)")
             }
