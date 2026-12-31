@@ -42,12 +42,17 @@ class CatalogAuditTests: XCTestCase {
     /// attempt; a site over its cap in `CatalogAuditApprovals.maxFindings` fails the run.
     private var exactFindingCounts: [ExactException: Int] = [:]
 
+    /// The most findings one audit reported at each exact exception's site over the run, kept with the run's logs so
+    /// a cap can be checked against real data.
+    private var peakExactFindings: [ExactException: Int] = [:]
+
     /// Whether the audit in progress has already kept the element tree for an unapproved finding.
     private var keptTreeForThisAudit = false
 
     /// Counts one more finding at an exact exception's site, and fails when the site is over its cap.
     private func countExactFinding(_ exact: ExactException) {
         exactFindingCounts[exact, default: 0] += 1
+        peakExactFindings[exact] = max(peakExactFindings[exact] ?? 0, exactFindingCounts[exact] ?? 0)
         if let message = CatalogAuditApprovals.capExceededMessage(site: exact, count: exactFindingCounts[exact] ?? 0) {
             XCTFail(message)
         }
@@ -347,6 +352,12 @@ extension CatalogAuditTests {
             .sorted().joined(separator: "\n")
         let exact = "APPROVED EXACT EXCEPTIONS SEEN [\(size.rawValue)]\n" + seenExactExceptions
             .map { "\($0.page) [\($0.size)] section \($0.section) part \($0.part): \($0.message)" }
+            .sorted().joined(separator: "\n")
+            + "\nMOST FINDINGS IN ONE AUDIT, WITH THE CAP\n" + peakExactFindings
+            .map { site, peak in
+                "\(site.page) [\(site.size)] section \(site.section) part \(site.part): \(peak) "
+                    + "(cap \(CatalogAuditApprovals.maxFindings[site] ?? 0))"
+            }
             .sorted().joined(separator: "\n")
         let all = "ALL AUDIT FINDINGS [\(size.rawValue)]: \(findingLog.count)\n"
             + findingLog.sorted().joined(separator: "\n")

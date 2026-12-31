@@ -128,8 +128,8 @@ enum CatalogAuditApprovals {
     /// runs) and XCUITest attributes the same finding to an element on some runs and to none on others. Elementless
     /// findings and set-aside findings on a recorded element both count. A run that reports more fails. This caps
     /// what was approved; it does not widen it. TourOverlay: twice in each of parts 2 and 3 (H-42 l). The other sites:
-    /// the most the recorded runs showed at the site, which is one (the run log keeps one line per distinct finding, so
-    /// a repeat would show up in the attached counts, see `exactFindingCounts`).
+    /// the most a real run showed at the site, which is one (the run attaches the most in one audit, so
+    /// a repeat shows up in the "APPROVED EXACT EXCEPTIONS SEEN" attachment).
     static let maxFindings: [ExactException: Int] = [
         ExactException(
             page: "DataTable", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
