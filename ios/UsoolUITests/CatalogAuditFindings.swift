@@ -86,10 +86,10 @@ enum CatalogAuditApprovals {
             page: "DataTable", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
         ): sectionContrastReason,
         ExactException(
-            page: "PrayerTimeCard", size: "accessibility5", section: 3, part: 2, message: elementlessContrastMessage
+            page: "StageAccordion", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
         ): sectionContrastReason,
         ExactException(
-            page: "StageAccordion", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
+            page: "StageAccordion", size: "accessibility5", section: 2, part: 2, message: elementlessContrastMessage
         ): sectionContrastReason,
         ExactException(
             page: "TourOverlay", size: "accessibility5", section: 4, part: 2, message: elementlessContrastMessage
@@ -115,6 +115,9 @@ enum CatalogAuditApprovals {
         ExactException(
             page: "StageAccordion", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
         ): [RecordedElement(.staticText, label: "4 of 4 done")],
+        ExactException(
+            page: "StageAccordion", size: "accessibility5", section: 2, part: 2, message: elementlessContrastMessage
+        ): [RecordedElement(.staticText, label: "2 of 13 done")],
         ExactException(
             page: "TourOverlay", size: "accessibility5", section: 4, part: 3, message: elementlessContrastMessage
         ): [RecordedElement(.staticText, label: "Short surahs for your prayer")],
@@ -177,7 +180,7 @@ enum CatalogAuditApprovals {
     static let disabledMiniReason =
         "H-42 (a): the disabled Qiblah mini card; WCAG exempts inactive controls"
     static let skeletonReason =
-        "H-42 (a): the Skeleton placeholder is hidden from VoiceOver"
+        "H-42 (a): low contrast and clipping on the Skeleton placeholder, which is hidden from VoiceOver"
     static let titlesReason =
         "H-42 (b): the title keeps the prototype's line height; the snapshots show every glyph "
             + "drawn in full at AX5"
