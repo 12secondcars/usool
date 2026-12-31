@@ -40,6 +40,13 @@ enum AuditPartPlan {
     /// element is cut by the top edge; where there is no such gap (an element taller than the viewport) it advances by
     /// a fixed stride instead. The last part ends at or past the last element, and no part starts below `height -
     /// viewport`, so each fills the viewport with the section.
+    ///
+    /// A part that starts within `longestAdvance` of the viewport overlaps the one before. When no gap lies within
+    /// that advance, a part may start at a later gap, as far down as the previous part's bottom edge, and then the
+    /// two parts do not overlap at all. Nothing is lost: an overlap only helps an element that lies across a part's
+    /// top edge, and no element lies across a gap. What starts between the previous part's top and the gap ends at
+    /// or above the gap, so it is whole in the previous part, and what starts below the gap begins in the new part.
+    /// (ViceCard at AX3: rows of 595 to 639 pt in a 717 pt viewport leave no gap within the longest advance.)
     static func tops(elements: [Span], height: CGFloat, viewport: CGFloat) -> [CGFloat] {
         guard height > viewport, viewport > 0 else { return [0] }
         let maxTop = height - viewport
