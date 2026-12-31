@@ -71,7 +71,7 @@ struct PrayerTickTests {
         #expect(notStartedTaps == 0)
     }
 
-    @Test("G2-03 a not-started tick is not disabled: the view applies no `.disabled`, so it still takes the tap")
+    @Test("G2-03 a not-started tick is not disabled: the view applies no disabled modifier, so it still takes the tap")
     func notStartedIsNotDisabled() {
         // Positive control: the same reader finds a `.disabled` put on this very tick.
         #expect(ViewProbe(tick(.notStarted).disabled(true)).disabledModifierCount > 0)
