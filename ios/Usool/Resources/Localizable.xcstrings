@@ -496,6 +496,83 @@
         }
       }
     },
+    "largeSteps.bridge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's {prayer} time now. Ready to pray it? Keep this guide open on the floor beside you, or switch on Large steps."
+          }
+        }
+      }
+    },
+    "largeSteps.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close large steps"
+          }
+        }
+      }
+    },
+    "largeSteps.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap anywhere for the next step"
+          }
+        }
+      }
+    },
+    "largeSteps.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        }
+      }
+    },
+    "largeSteps.markPrayed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mark {prayer} as prayed"
+          }
+        }
+      }
+    },
+    "largeSteps.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Large steps"
+          }
+        }
+      }
+    },
+    "largeSteps.prayWithGuide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pray with the guide"
+          }
+        }
+      }
+    },
     "notifications.friday.body": {
       "extractionState": "manual",
       "localizations": {

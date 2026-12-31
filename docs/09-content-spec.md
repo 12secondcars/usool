@@ -597,6 +597,14 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 - `finish` (the last step's button): Done
 - `close` (VoiceOver label of the close button): Close step by step
 
+### 7.15 Large steps and the "pray now" bridge (`largeSteps.*`), new screens with no frame (PRD 6.8, 10 Onboarding §3.1)
+- `open` (PRD 6.8's name for the mode, the button on the prayer walkthrough): Large steps
+- `bridge` (10 Onboarding §3.1; {prayer} is the prayer whose time is in progress): It's {prayer} time now. Ready to pray it? Keep this guide open on the floor beside you, or switch on Large steps.
+- `prayWithGuide` (10 Onboarding §3.1): Pray with the guide · `later` (10 Onboarding §3.1): Later
+- `hint` (proposed, open for Josh, H-47; PRD 6.8 "tap anywhere to advance"): Tap anywhere for the next step
+- `close` (proposed, open for Josh, H-47; VoiceOver label of the close button): Close large steps
+- `markPrayed` (PRD 6.8, offered on Today after Large steps): Mark {prayer} as prayed
+
 ## 8. Live data display rules
 
 | Field | Source | Display | Fallback |

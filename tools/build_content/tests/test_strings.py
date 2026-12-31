@@ -33,6 +33,7 @@ PREFIX = {
     "7.12": "tour",
     "7.13": "checkin",
     "7.14": "guide",
+    "7.15": "largeSteps",
 }
 PLIST_KEYS = {"NSLocationWhenInUseUsageDescription", "NSFaceIDUsageDescription"}
 CUTS = (" · (", " · Buttons:", " · row:")
@@ -261,6 +262,16 @@ def test_checkin_frame_words_are_in_the_catalog() -> None:
     assert catalog["checkin.hint"] == "Choose an answer. There's no penalty for getting it wrong."
     for key in ("close", "done", "nextQuestion", "seeResults", "tryAgain", "lowScore", "next"):
         assert f"checkin.{key}" in catalog
+
+
+def test_large_steps_words_are_in_the_catalog() -> None:
+    """PRD 6.8 and 10 Onboarding §3.1: the bridge and Large steps."""
+    catalog = load(RES / "Localizable.xcstrings")
+    assert catalog["largeSteps.bridge"].startswith("It's {prayer} time now. Ready to pray it?")
+    assert catalog["largeSteps.prayWithGuide"] == "Pray with the guide"
+    assert catalog["largeSteps.markPrayed"] == "Mark {prayer} as prayed"
+    for key in ("open", "later", "hint", "close"):
+        assert f"largeSteps.{key}" in catalog
 
 
 def test_guide_mode_words_are_in_the_catalog() -> None:
