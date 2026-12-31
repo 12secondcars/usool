@@ -1057,6 +1057,61 @@
         }
       }
     },
+    "today.prayer.asr": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ʿAsr"
+          }
+        }
+      }
+    },
+    "today.prayer.fajr": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fajr"
+          }
+        }
+      }
+    },
+    "today.prayer.isha": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ʿIshaʾ"
+          }
+        }
+      }
+    },
+    "today.prayer.maghrib": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maghrib"
+          }
+        }
+      }
+    },
+    "today.prayer.zuhr": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuhr"
+          }
+        }
+      }
+    },
     "today.prayerDesc.asr": {
       "extractionState": "manual",
       "localizations": {

@@ -480,6 +480,7 @@ Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one
   - `asrHanafi`: 4 prayer-units, recited silently. In the Hanafi school its time begins when a shadow is twice its object's length (other schools: {standardAsr}).
   - `maghrib`: 3 prayer-units, the first two aloud. Pray it soon after sunset.
   - `isha`: 4 prayer-units, the first two aloud. Its time begins when the red twilight fades.
+- `prayer.fajr` (prototype/Home.dc.html line 110, the names list in the frame's script, H-43, 31 Dec 2026): Fajr · `prayer.zuhr`: Zuhr · `prayer.asr`: ʿAsr · `prayer.maghrib`: Maghrib · `prayer.isha`: ʿIshaʾ
 - `notStartedToast`: {prayer} starts at {time}.
 - `markedA11y`: {prayer}, {time}, prayed · `unmarkedA11y`: {prayer}, {time}, not marked yet. Double-tap to mark as prayed.
 - `firstPrayerLine`: May God accept it from you.
