@@ -17,8 +17,10 @@ enum AuditPaintScan {
     /// would make a gap inside a card look like ink. It reaches past the border of a card nested in a component's
     /// own padding (TourOverlay's preview card: the page's 20 pt and the overlay's 20 pt), which at 30 pt made the
     /// start list one band with no gap; its section was then cut inside a lesson button and the audit never
-    /// finished that part.
-    static let sideMargin: CGFloat = UsoolSpace.scale[10] + UsoolSpace.scale[10] + UsoolSpace.scale[2]
+    /// finished that part. Built from those two paddings, and 4 pt more, so it follows them if either changes.
+    @MainActor static var sideMargin: CGFloat {
+        AuditSectionsPage<EmptyView>.contentPadding + TourOverlay<EmptyView>.horizontalPadding + UsoolSpace.scale[2]
+    }
     /// Blank rows narrower than this do not split a band: the leading between lines of one paragraph.
     static let joinGap: CGFloat = 2
     /// How far a channel may differ from the row's first pixel and still be the same flat colour.

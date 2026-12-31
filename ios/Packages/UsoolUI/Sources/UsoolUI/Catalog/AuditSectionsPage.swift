@@ -61,6 +61,9 @@ struct AuditSectionsPage<Content: View>: View {
     /// The page has no navigation bar; see `AuditControlRow`.
     static var hidesNavigationBar: Bool { true }
 
+    /// The padding round the sections. `AuditPaintScan.sideMargin` reaches past it.
+    static var contentPadding: CGFloat { UsoolSpace.scale[10] }
+
     var body: some View {
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
@@ -74,7 +77,7 @@ struct AuditSectionsPage<Content: View>: View {
                         // audit lays the page out at other text sizes (see above).
                         trailingRoom
                     }
-                    .padding(UsoolSpace.scale[10])
+                    .padding(Self.contentPadding)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .coordinateSpace(.named(auditContentSpace))
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
