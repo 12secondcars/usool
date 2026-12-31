@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import UsoolDomain
+import UsoolContent
 import UsoolUI
 @testable import UsoolFeatures
 
@@ -37,14 +38,45 @@ struct AppNavigatorTests {
         #expect(navigator.path(for: .words) == [.names])
     }
 
-    /// PRD §4.2: `.lesson("3.7")` opens the Prayer tab with the lesson footer, not a pushed lesson.
-    @Test func lessonThreeSevenOpensThePrayerTab() {
+    /// PRD §4.2: the `prayerTimes` lesson (3.7) opens the Prayer tab with the lesson footer, not a pushed lesson.
+    @Test func thePrayerTimesLessonOpensThePrayerTab() throws {
+        let store = try PackFixture.store()
+        let lesson = try #require(store.lessons.first { $0.template == .prayerTimes })
         let navigator = AppNavigator()
+        navigator.use(store)
         navigator.select(.path)
-        navigator.open(.lesson(id: "3.7"))
+        navigator.open(.lesson(id: lesson.id))
         #expect(navigator.selectedTab == .prayer)
         #expect(navigator.path(for: .path).isEmpty)
         #expect(navigator.path(for: .prayer).isEmpty)
+    }
+
+    /// Before the pack is loaded no lesson is special.
+    @Test func withoutThePackEveryLessonIsPushed() throws {
+        let store = try PackFixture.store()
+        let lesson = try #require(store.lessons.first { $0.template == .prayerTimes })
+        let navigator = AppNavigator()
+        navigator.open(.lesson(id: lesson.id))
+        #expect(navigator.path(for: .today) == [.lesson(id: lesson.id)])
+    }
+
+    @Test func theTabBarShowsOnTabRootsAndTheNamesOnly() {
+        let navigator = AppNavigator()
+        #expect(navigator.showsTabBar)
+        navigator.select(.words)
+        navigator.open(.names)
+        #expect(navigator.showsTabBar)
+        navigator.open(.lesson(id: "2.1"))
+        #expect(!navigator.showsTabBar)
+        navigator.select(.heart)
+        #expect(navigator.showsTabBar)
+        let barless: [AppRoute] = [
+            .qiblah, .circle, .checkIn(lessonId: "1.3"), .schoolsCompare(part: 1), .settings(section: nil),
+        ]
+        for route in barless {
+            navigator.setPath([route], for: .heart)
+            #expect(!navigator.showsTabBar, "\(route)")
+        }
     }
 
     @Test func largeStepsIsAFullScreenCoverNotAPush() {
@@ -159,13 +191,16 @@ struct LaunchOptionsTests {
         #expect(!options.storeInMemory)
         #expect(options.seed == nil)
         #expect(options.fixedNow == nil)
+        #expect(!options.holdsOpening)
     }
 
     @Test func readsTheUITestSwitches() throws {
         let options = LaunchOptions(arguments: [
             "Usool", "-usool-in-memory-store", "-usool-seed", "returning", "-usool-now", "2026-11-29T15:00:00-05:00",
+            "-usool-opening-hold",
         ])
         #expect(options.storeInMemory)
+        #expect(options.holdsOpening)
         #expect(options.seed == .returning)
         let expected = try Date("2026-11-29T20:00:00Z", strategy: .iso8601)
         #expect(options.fixedNow == expected)

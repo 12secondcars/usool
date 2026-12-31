@@ -1,18 +1,19 @@
 import SwiftUI
+import UsoolFeatures
 
-/// The app's root. A blank black screen for now; routing (Opening, Welcome, tabs) comes later.
+/// The app's root: the feature root with the launch options for this build. Routing lives in `AppRootView`.
 struct RootView: View {
     static let accessibilityIdentifier = "root"
 
+    let options: LaunchOptions
+
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(Self.accessibilityIdentifier)
+        AppRootView(startup: .live(options: options), copy: .main)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(Self.accessibilityIdentifier)
     }
 }
 
 #Preview {
-    RootView()
+    RootView(options: LaunchOptions())
 }

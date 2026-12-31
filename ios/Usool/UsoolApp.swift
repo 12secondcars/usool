@@ -19,10 +19,11 @@ struct UsoolApp: App {
         if DebugLaunch.showsComponentCatalog {
             DebugCatalogRoot()
         } else {
-            RootView()
+            RootView(options: LaunchOptions(arguments: CommandLine.arguments))
         }
         #else
-        RootView()
+        // A release build ignores launch arguments: no test switch can reach a user's data.
+        RootView(options: LaunchOptions())
         #endif
     }
 }

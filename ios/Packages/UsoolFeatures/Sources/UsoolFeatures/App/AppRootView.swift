@@ -1,0 +1,70 @@
+import SwiftUI
+import UsoolUI
+
+/// The app's root (ARCHITECTURE §4.4): the Opening is drawn on the first frame while startup runs, then Welcome and
+/// the tour on a first launch, else the tabs. The Opening comes back over the same screen after 30 minutes away.
+public struct AppRootView: View {
+    private let startup: AppStartup
+    private let copy: AppCopy
+    @State private var root = AppRootModel()
+    @State private var navigator = AppNavigator()
+    @State private var session: AppSession?
+    @State private var readiness = OpeningReadiness.loading
+    @Environment(\.scenePhase) private var scenePhase
+
+    public init(startup: AppStartup, copy: AppCopy) {
+        self.startup = startup
+        self.copy = copy
+    }
+
+    public var body: some View {
+        ZStack {
+            if let phase = root.phase, let session {
+                screen(for: phase, session: session)
+            }
+            if root.isShowingOpening {
+                OpeningView(
+                    content: OpeningContent(copy: copy), readiness: readiness,
+                    autoAdvance: !startup.options.holdsOpening
+                ) {
+                    root.openingFinished(firstLaunch: $0)
+                }
+            }
+        }
+        .task { await start() }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background: root.didEnterBackground(at: .now)
+            case .active: root.didBecomeActive(at: .now)
+            default: break
+            }
+        }
+    }
+
+    private func start() async {
+        do {
+            let opened = try await startup.run()
+            navigator.use(opened.content)
+            session = opened
+            readiness = .ready(firstLaunch: opened.isFirstLaunch)
+        } catch {
+            readiness = .failed
+        }
+    }
+
+    @ViewBuilder
+    private func screen(for phase: AppRootModel.Phase, session: AppSession) -> some View {
+        switch phase {
+        case .welcome:
+            PendingScreen(id: "welcome")
+        case .tour:
+            PendingScreen(id: "tour")
+        case .tabs:
+            MainTabsView(navigator: navigator) { tab in
+                PendingScreen(id: "tab.\(tab.rawValue)")
+            } destination: { route in
+                PendingScreen(id: "route.\(route)")
+            }
+        }
+    }
+}
