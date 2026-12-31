@@ -1444,6 +1444,42 @@ Every screen in PRD §6 as a feature module with an `@Observable` view model and
 
 A task below that lists its own Skills, Tests or Write replaces these defaults.
 
+### G3 execution plan (31 Dec 2026)
+
+**The gate.** `make verify-g3` (`tools/verify/verify_g3.py`, frozen) has 10 checks. At `2db2503` it reports `GATE G3: FAIL (2/10)`:
+
+| # | Check | State at `2db2503` | What makes it pass | Tasks |
+|---|---|---|---|---|
+| 1 | `earlier-gates` | PASS | `verify_g2` still passes (it runs G0 and G1 too) | every slice keeps it |
+| 2 | `frozen-gates` | PASS | `tools/verify/**` and `CONSTRAINTS.md` unchanged since `g0-complete` | never edit them |
+| 3 | `screens` | FAIL: none of the 19 types | a type named `OpeningView`, `WelcomeView`, `TourView`, `TodayView`, `PathView`, `LessonView`, `CheckInView`, `WuduGuideView`, `HowToPrayView`, `PrayerReferenceView`, `PrayerView`, `QiblahView`, `ZakahView`, `SchoolsCompareView`, `WordsView`, `NamesView`, `HeartView`, `CircleView`, `SettingsView` in `UsoolFeatures/Sources` | G3-02 to G3-19 |
+| 4 | `e2e-journeys` | FAIL: no test names E2E-1 to E2E-8 | a UI test naming each id | G3-22 to G3-25 |
+| 5 | `e2e-iphone-17` | FAIL in the full run | `make test-ui` green | every slice |
+| 6 | `e2e-iphone-se` | FAIL in the full run | `make test-ui SIM="iPhone SE (3rd generation)"` green | every slice; layouts checked at 375 pt |
+| 7 | `ios-tests` | FAIL in the full run | `make test-ios` green | every slice |
+| 8 | `app-coverage` | FAIL: no report | `build/coverage/coverage.json` (from `make test-ios`) at ≥ 70 % lines overall | view-model tests in every slice |
+| 9 | `fidelity-baselines` | FAIL: no `docs/fidelity/approved.md` | the orchestrator's side-by-side approval of every screen baseline | G3-26 |
+| 10 | `testflight` | FAIL: no `ios/fastlane/Fastfile` | the fastlane lanes | G3-27 (H-05, H-10) |
+
+**Order.** Thin vertical slices, each one screen or one piece of wiring, test first, one commit per logical change, in the order the journeys reach them (E2E-1 first run, then E2E-7, E2E-2 and E2E-3, then E2E-4 to E2E-6, E2E-8 last):
+
+| Slice | Task | Why here | Blocked by |
+|---|---|---|---|
+| S1 | G3-01 shell: typed routes, root phases, tab view with `UsoolTabBar`, one `NavigationStack` per tab, dependency container, launch arguments (fixed clock, fresh in-memory store, seeded returning profile); the other mocks come with the screen that needs them | everything routes through it | nothing |
+| S2 | G3-02 Opening: startup, routing, the 30-minute resume rule, tap to advance, launch signpost | first screen of every journey | nothing (every string has a key) |
+| S3 | G3-03 Welcome | E2E-1 step 2 | H-40 (p): no keys for Continue and Back on steps 1 and 2 |
+| S4 | G3-04 Tour | E2E-1 step 3 | H-40 (p), (q), H-41 (14) |
+| S5 | G3-06 Path | E2E-1 ends on the Path; no copy gaps | nothing |
+| S6 | G3-05 Today (without the "pray now" bridge) | E2E-1, E2E-7 | H-40 (g) default stands |
+| S7 | G3-22 E2E-1 and E2E-7 | first journeys green on both simulators | S1 to S6 |
+| S8 | G3-07 Lesson, G3-08 Check-in, G3-09 Wudu guide mode, G3-10 How to pray and Large steps, the 3.6 reference | E2E-2, E2E-3 | H-40 (b), (c) for the report sheet |
+| S9 | G3-11 Prayer tab, G3-12 Qiblah | E2E-4, E2E-5 | H-40 (a) for the fasting card and avoid times, (d) for city search |
+| S10 | G3-13 Zakah, G3-14 Schools, G3-15 Words and Names, G3-16 Heart | no journey of their own; the screens check | H-40 (j), (k), (m) |
+| S11 | G3-17 Circle, G3-18 and G3-19 Settings, G3-20 notifications, G3-21 deep links | E2E-6, E2E-8 | H-12, H-13, H-40 (e), (i), H-41 |
+| S12 | G3-23 to G3-25, G3-26 baselines, G3-27 fastlane | checks 4, 9 and 10 | H-05, H-10; Josh approves the baselines |
+
+**Rules for every slice.** Screens compose `UsoolUI` components only; copy comes from the app catalog (`ios/Usool/Resources/Localizable.xcstrings`) through `AppCopy`, and tests read the same catalog file, so no screen string is typed twice; a string with no key is a copy gap for Josh (H-40), never invented. View models are `@MainActor @Observable` and take repositories, the clock and platform services as inputs; their tests use fixed dates (Toronto, 29 Nov 2026). The long simulator suites run on GitHub (`gh workflow run ios --ref <branch>`); the Mac runs one simulator target at a time. Xcode 26.6 on CI is stricter than 27.3 about main-actor isolation in `Sendable` closures, so each slice is built on CI before the next starts.
+
 #### G3-01 · App shell: tab view, custom tab bar, navigation and mock injection · ⬜
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-23, G1-36
 - **Skills:** frontend-ui-engineering, test-driven-development, source-driven-development
