@@ -206,7 +206,6 @@ def test_every_string_in_section_7_is_in_the_catalog_or_the_report() -> None:
 def test_the_report_names_the_strings_the_review_found_dropped() -> None:
     report = REPORT.read_text(encoding="utf-8")
     for needle in (
-        "`unsure`",  # welcome school notes
         "Sections and labels",  # every 7.9 label
         "Lock my notes with Touch ID",
         "Lock my notes with your passcode",
@@ -216,11 +215,21 @@ def test_the_report_names_the_strings_the_review_found_dropped() -> None:
         "`today.greeting`",
     ):
         assert needle in report, needle
-    for number in (
-        next(n for n, line in section7()["7.2"] if line.startswith("- School notes")),
-        next(n for n, line in section7()["7.9"] if line.startswith("Sections and labels")),
-    ):
+    for number in (next(n for n, line in section7()["7.9"] if line.startswith("Sections and labels")),):
         assert f"## docs/09 line {number}\n" in report
+
+
+def test_welcome_school_notes_and_step_buttons_are_in_the_catalog() -> None:
+    """H-43 (c), 31 Dec 2026: 09 now names keys for the school notes, chips, start options and step buttons."""
+    catalog = load(RES / "Localizable.xcstrings")
+    for school in ("unsure", "maliki", "other"):
+        assert f"welcome.schoolNote.{school}" in catalog
+    for school in ("hanafi", "maliki", "shafii", "hanbali", "unsure"):
+        assert f"welcome.school.{school}" in catalog
+    for start in ("new", "months", "refresh"):
+        assert {f"welcome.startQuestion.{start}.label", f"welcome.startQuestion.{start}.sub"} <= set(catalog)
+    assert catalog["welcome.next"] == "Next"
+    assert catalog["welcome.back"] == "Back"
 
 
 def test_report_is_the_scripts_output_and_has_no_em_dash() -> None:

@@ -54,24 +54,17 @@ struct OnboardingSamplesTests {
         #expect(Samples.welcomeStepLabel(2) == "Step 2 of 3")
     }
 
-    // Welcome: docs/09 section 7.2
+    // Welcome: the app catalog's starting points and school notes (docs/09 section 7.2 names their keys)
 
-    @Test func theStartingPointsAndSchoolNotesAreThoseOfTheContentSpec() throws {
-        let spec = try String(
-            contentsOf: Self.repositoryRoot().appendingPathComponent("docs/09-content-spec.md"), encoding: .utf8
-        )
-        let afterHeading = try #require(spec.components(separatedBy: "### 7.2 Welcome").last)
-        let section = try #require(afterHeading.components(separatedBy: "### 7.3 Tour").first)
-        let lines = section.components(separatedBy: "\n")
-        func line(_ key: String) throws -> String {
-            let prefix = "  - `\(key)`: "
-            return try #require(lines.first { $0.hasPrefix(prefix) }).dropFirst(prefix.count).description
-        }
+    @Test func theStartingPointsAndSchoolNotesAreThoseOfTheAppCatalog() throws {
+        let catalog = try CatalogReader.strings(at: CatalogReader.app)
+        func value(_ key: String) throws -> String { try #require(CatalogReader.value(for: key, in: catalog)) }
         for (key, option) in zip(["new", "months", "refresh"], Samples.startOptions) {
-            same("\(option.label) · \(option.sub)", try line(key), key)
+            same(option.label, try value("welcome.startQuestion.\(key).label"), key)
+            same(option.sub, try value("welcome.startQuestion.\(key).sub"), key)
         }
-        same(Samples.schoolNoteUnsure, try line("unsure"), "unsure")
-        same(Samples.schoolNoteMaliki, try line("maliki"), "maliki")
+        same(Samples.schoolNoteUnsure, try value("welcome.schoolNote.unsure"), "unsure")
+        same(Samples.schoolNoteMaliki, try value("welcome.schoolNote.maliki"), "maliki")
         #expect(Samples.startOptions.count == 3)
     }
 

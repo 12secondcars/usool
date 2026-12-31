@@ -450,18 +450,20 @@ All UI strings live in `ios/Usool/Resources/Localizable.xcstrings` (a String Cat
 - `title`: Welcome. We'll take this one step at a time.
 - `body`: You're in this for the long run. Learn at a pace that suits you, keep God at the center, and don't try to change everything at once.
 - `startQuestion`: Where are you starting from?
-  - `new`: I just took my shahadah · Start with the essentials: wudu and prayer
-  - `months`: I've been Muslim a few months · Fill gaps in belief and worship
-  - `refresh`: I want to rebuild my basics · Work through every stage in order
+  - `new.label`: I just took my shahadah · `new.sub`: Start with the essentials: wudu and prayer
+  - `months.label`: I've been Muslim a few months · `months.sub`: Fill gaps in belief and worship
+  - `refresh.label`: I want to rebuild my basics · `refresh.sub`: Work through every stage in order
 - `schoolQuestion`: Which school of law do you follow? · `whatsThis`: What's this?
-- School notes:
+- `school.hanafi`: Hanafi · `school.maliki`: Maliki · `school.shafii`: Shafiʿi · `school.hanbali`: Hanbali · `school.unsure`: Not sure yet
+- School notes (`welcome.schoolNote.*`):
   - `unsure`: That's fine. Guides follow the Maliki school, as Being Muslim does, and show all four wherever they differ. A teacher can help you choose.
   - `maliki`: Guides follow the Maliki school, as Being Muslim does. Where the others differ, you'll see them too.
-  - `hanafi` / `shafii` / `hanbali`: Wherever the schools differ, lessons will point you to the {School} ruling, alongside the others.
+  - `other` (Hanafi, Shafiʿi, Hanbali; {School} is the chip's name): Wherever the schools differ, lessons will point you to the {School} ruling, alongside the others.
 - `intention`: Before you begin, set your intention. The Prophet ﷺ taught that actions are judged by their intentions. Why are you learning this?
 - `intentionPlaceholder`: For example: to pray with confidence, and to grow closer to God.
 - `intentionPrivacy`: Only you can see this. It stays on your phone.
 - `cta`: Begin the path
+- `next` (step buttons, from prototype/txt/TourBody.txt line 23, approved under H-43 on 31 Dec 2026): Next · `back` (TourBody.txt line 58): Back
 
 ### 7.3 Tour (`tour.*`)
 Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one change: stop "path" body becomes **"Seven stages and {lessonCount} lessons, in the order of Being Muslim: A Practical Guide."** where `{lessonCount}` is derived (49). Add one line to the finish stop's tips: **"Settings has prayer reminders, your school of law and privacy options."** Drop three tips (decision log 1 Dec 2026): the Circle stop's "Message or meet up with your mentor" and "Ask a teacher about what is allowed. Answers follow your school of law", and the finish stop's "Not sure about something? Ask a teacher from your circle". Lesson 3.13 also loses its "Ask a teacher" link button; its prose stays.
