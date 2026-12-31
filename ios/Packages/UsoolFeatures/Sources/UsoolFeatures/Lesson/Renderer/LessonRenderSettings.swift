@@ -27,8 +27,32 @@ public struct LessonRenderActions {
     public var blockReached: ((String) -> Void)?
     /// The locked Reflect card's Unlock button.
     public var unlockNote: () -> Void
-    /// "Step through it" on a guide lesson (G3-09): its title and what it opens. Nil draws no button.
+    /// "Step through it" on a guide lesson (G3-09), "Large steps" on the prayer walkthrough (G3-10): its title and
+    /// what it opens. Nil draws no button.
     public var stepThrough: (title: String, action: () -> Void)?
+    /// The "pray now" bridge at the end of the prayer walkthrough (G3-10, 10 Onboarding §3.1), while a prayer's time
+    /// is in progress. Nil draws nothing.
+    public var prayNow: PrayNow?
+
+    /// The bridge's words and buttons.
+    public struct PrayNow {
+        public var message: String
+        public var start: String
+        public var later: String
+        public var onStart: () -> Void
+        public var onLater: () -> Void
+
+        public init(
+            message: String, start: String, later: String, onStart: @escaping () -> Void,
+            onLater: @escaping () -> Void
+        ) {
+            self.message = message
+            self.start = start
+            self.later = later
+            self.onStart = onStart
+            self.onLater = onLater
+        }
+    }
 
     public init(
         openLink: @escaping (LessonLink) -> Void = { _ in },
@@ -37,7 +61,8 @@ public struct LessonRenderActions {
         previousTapped: @escaping () -> Void = {},
         blockReached: ((String) -> Void)? = nil,
         unlockNote: @escaping () -> Void = {},
-        stepThrough: (title: String, action: () -> Void)? = nil
+        stepThrough: (title: String, action: () -> Void)? = nil,
+        prayNow: PrayNow? = nil
     ) {
         self.openLink = openLink
         self.openWord = openWord
@@ -46,5 +71,6 @@ public struct LessonRenderActions {
         self.blockReached = blockReached
         self.unlockNote = unlockNote
         self.stepThrough = stepThrough
+        self.prayNow = prayNow
     }
 }

@@ -1,6 +1,26 @@
 import SwiftUI
+import UsoolDomain
 import UsoolPlatform
 import UsoolUI
+
+/// The prayer whose time is in progress, and its name as the reader sees it ("ʿAsr").
+struct PrayerNow: Equatable {
+    let name: PrayerName
+    let title: String
+}
+
+/// What the lesson shows over everything: guide mode or Large steps.
+private enum LessonCover: Identifiable {
+    case guide(GuideModel<GuideStep>)
+    case largeSteps(GuideModel<LargeStep>)
+
+    var id: String {
+        switch self {
+        case .guide: "guide"
+        case .largeSteps: "largeSteps"
+        }
+    }
+}
 
 /// A lesson (G3-07, PRD §6.5, frame `Lesson` and the lesson frames): the top bar with the lesson's place in its
 /// stage, then `LessonRenderer` (header, blocks, key points, words, Reflect, the final button). The school footer is
@@ -8,27 +28,34 @@ import UsoolUI
 /// note is saved a second after typing stops and when the lesson closes. Under the lesson, "Report an issue with
 /// this lesson" opens `ReportIssueSheet`; a sent report closes it and thanks the reader, one that could not be sent
 /// keeps the sheet and the text and says so. A guide lesson (wudu, ghusl) has "Step through it" above its blocks,
-/// which opens guide mode over the lesson.
+/// which opens guide mode over the lesson. The prayer walkthrough has "Large steps" above its steps and, while a
+/// prayer's time is in progress, the "pray now" bridge after them; finishing Large steps goes to Today, which offers to
+/// mark that prayer.
 struct LessonView: View {
     @State private var model: LessonModel
     @State private var isReporting = false
     @State private var showsThanks = false
-    @State private var guide: GuideModel?
+    @State private var cover: LessonCover?
+    @State private var prayerNow: PrayerNow?
+    @State private var bridgeDismissed = false
     private let content: LessonContent
     private let now: () -> Date
     private let biometrics: any Biometrics
     private let idleTimer: any IdleTimerControlling
+    private let currentPrayer: () async -> PrayerNow?
     private let onExit: (LessonExit) -> Void
 
     init(
         model: LessonModel, content: LessonContent, now: @escaping () -> Date, biometrics: any Biometrics,
-        idleTimer: any IdleTimerControlling, onExit: @escaping (LessonExit) -> Void
+        idleTimer: any IdleTimerControlling, currentPrayer: @escaping () async -> PrayerNow? = { nil },
+        onExit: @escaping (LessonExit) -> Void
     ) {
         _model = State(initialValue: model)
         self.content = content
         self.now = now
         self.biometrics = biometrics
         self.idleTimer = idleTimer
+        self.currentPrayer = currentPrayer
         self.onExit = onExit
     }
 
@@ -62,10 +89,21 @@ struct LessonView: View {
         }
         .onDisappear { Task { await model.saveNote(at: now()) } }
         .sheet(isPresented: $isReporting) { reportSheet }
-        .fullScreenCover(isPresented: Binding(get: { guide != nil }, set: { if !$0 { closeGuide() } })) {
-            if let guide {
-                GuideModeView(model: guide, content: content.guide, onClose: closeGuide)
+        .fullScreenCover(item: $cover) { cover in
+            switch cover {
+            case let .guide(model):
+                GuideModeView(model: model, content: content.guide) { self.cover = nil }
+            case let .largeSteps(model):
+                LargeStepsView(
+                    model: model, content: content.largeSteps, guide: content.guide,
+                    showArabic: self.model.settings.showArabic, onClose: { self.cover = nil },
+                    onFinish: finishLargeSteps
+                )
             }
+        }
+        .task {
+            guard !LargeStep.steps(of: model.lesson).isEmpty else { return }
+            prayerNow = await currentPrayer()
         }
         .onChange(of: model.reportState) { _, state in
             switch state {
@@ -106,16 +144,33 @@ struct LessonView: View {
         }
     }
 
-    private func closeGuide() {
-        guide?.end()
-        guide = nil
+    private func openLargeSteps() {
+        cover = .largeSteps(GuideModel(steps: LargeStep.steps(of: model.lesson), timer: idleTimer, holder: .largeSteps))
     }
 
-    /// "Step through it", when the lesson has guide steps.
+    /// Done on the last step: Today, offering to mark the prayer whose time is in progress now.
+    private func finishLargeSteps() {
+        cover = nil
+        Task { onExit(.today(offerMark: await currentPrayer()?.name)) }
+    }
+
+    /// "Step through it" on a guide lesson, "Large steps" on the prayer walkthrough.
     private var stepThrough: (title: String, action: () -> Void)? {
-        let steps = GuideStep.steps(of: model.lesson)
-        guard !steps.isEmpty else { return nil }
-        return (content.guide.start, { guide = GuideModel(steps: steps, timer: idleTimer) })
+        let guideSteps = GuideStep.steps(of: model.lesson)
+        if !guideSteps.isEmpty {
+            return (content.guide.start, { cover = .guide(GuideModel(steps: guideSteps, timer: idleTimer)) })
+        }
+        guard !LargeStep.steps(of: model.lesson).isEmpty else { return nil }
+        return (content.largeSteps.open, openLargeSteps)
+    }
+
+    /// The bridge, while a prayer's time is in progress and until the reader says Later.
+    private var prayNow: LessonRenderActions.PrayNow? {
+        guard let prayerNow, !bridgeDismissed else { return nil }
+        return LessonRenderActions.PrayNow(
+            message: content.largeSteps.bridge(prayer: prayerNow.title), start: content.largeSteps.prayWithGuide,
+            later: content.largeSteps.later, onStart: openLargeSteps, onLater: { bridgeDismissed = true }
+        )
     }
 
     private var actions: LessonRenderActions {
@@ -126,7 +181,8 @@ struct LessonView: View {
             previousTapped: { model.previousExit.map(onExit) },
             blockReached: { id in Task { await model.reached(id) } },
             unlockNote: { Task { await model.unlock(with: biometrics, reason: content.unlockReason) } },
-            stepThrough: stepThrough
+            stepThrough: stepThrough,
+            prayNow: prayNow
         )
     }
 }

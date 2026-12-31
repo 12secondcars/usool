@@ -83,6 +83,20 @@ public struct PrayerSchedule: Hashable, Sendable {
             .filter { $0.time > now }
             .min { $0.time < $1.time }
     }
+
+    /// The prayer of today (the civil day containing `now`) whose time is in progress, for the "pray now" bridge
+    /// (10 Onboarding §3.1). Fajr runs until sunrise; Zuhr, ʿAsr (the school's) and Maghrib until the next prayer
+    /// begins; ʿIshaʾ until local midnight, when the ticks move to the new day, so nothing is offered after midnight.
+    /// Nil between sunrise and Zuhr, before Fajr, and when the day is not in the schedule.
+    public func inProgress(at now: Date, school: SchoolOfLaw) -> ScheduledPrayer? {
+        guard let day = day(for: CivilDate.containing(now, in: calendar)) else { return nil }
+        let prayers = day.prayers(for: school)
+        // Each prayer's time ends where the next begins; Fajr's at sunrise, ʿIshaʾ's at midnight (the day's end).
+        let ends: [Date?] = [day.sunrise] + prayers.dropFirst(2).map(\.time) + [nil]
+        return zip(prayers, ends).first { prayer, end in
+            prayer.time <= now && end.map { now < $0 } ?? true
+        }?.0
+    }
 }
 
 private extension PrayerDay {

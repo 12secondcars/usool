@@ -1585,7 +1585,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] Idle timer restored on exit
 - **Out of scope:** none
 
-#### G3-10 · How to pray, Large steps and the "pray now" bridge · ⬜
+#### G3-10 · How to pray, Large steps and the "pray now" bridge · 🟡 built 31 Dec 2026 (`InProgressTests` in UsoolDomain, `LargeStepsTests`, `LargeStepPageTests`, UI `LargeStepsTests` covering E2E-2 with an accessibility audit): the walkthrough's twelve steps from the pack one per screen (al-Fatihah and al-Ikhlas unchanged), tap anywhere or Next to advance, screen held awake under `.largeSteps` and put back on exit; the bridge while a prayer's time is in progress (`PrayerSchedule.inProgress`); Done goes to Today, which offers "Mark {prayer} as prayed" and answers "May God accept it from you." Words docs/09 §7.15, layout PRD §9 #19, open questions H-47. Owed: fidelity gate, VoiceOver pass, the school notes are not shown in Large steps
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-07, G3-05, G2-23
 - **Read:** PRD §6.8; 10 Onboarding §3.1
 - **Prototype:** `Prayer`

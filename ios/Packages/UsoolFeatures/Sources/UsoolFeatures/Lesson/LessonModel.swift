@@ -39,6 +39,8 @@ enum LessonExit: Equatable {
     case tab(UsoolTab)
     /// Back to where the lesson was opened from (the last lesson of a stage).
     case back
+    /// Large steps finished (G3-10, PRD 6.8): back to Today, offering to mark the prayer whose time is in progress.
+    case today(offerMark: PrayerName?)
 }
 
 /// Whether the private notes are open, for the whole app: one unlock opens every note until the app goes to the

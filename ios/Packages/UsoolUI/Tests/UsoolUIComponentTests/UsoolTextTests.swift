@@ -6,7 +6,7 @@ import UsoolDesign
 @MainActor
 @Suite("UsoolText")
 struct UsoolTextTests {
-    /// Every one of the 13 styles, one line each, labelled by its own name.
+    /// Every one of the 14 styles, one line each, labelled by its own name.
     private var gallery: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(UsoolFont.Style.allCases, id: \.self) { style in
@@ -16,7 +16,7 @@ struct UsoolTextTests {
         .padding(20)
     }
 
-    @Test func allThirteenStylesAtDefaultAndAX3() {
+    @Test func allStylesAtDefaultAndAX3() {
         assertSnapshot(of: gallery, name: "usooltext_styles")
     }
 

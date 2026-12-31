@@ -13,6 +13,8 @@ public enum UsoolFont {
         case display, titleL, titleM, titleS, headline
         case bodyL, body, bodyS, bodyXS
         case caption, captionS, micro, kicker
+        /// Transliteration in Large steps, read from the floor during prayer (PRD 6.8: 24 pt).
+        case transliterationL
 
         public var size: CGFloat {
             switch self {
@@ -28,6 +30,7 @@ public enum UsoolFont {
             case .caption: 13
             case .captionS: 12.5
             case .micro, .kicker: 12
+            case .transliterationL: 24
             }
         }
 
@@ -40,6 +43,7 @@ public enum UsoolFont {
             case .body, .bodyS: 1.55
             case .bodyXS, .caption: 1.5
             case .captionS, .micro, .kicker: 1.45
+            case .transliterationL: 1.35
             }
         }
 
@@ -61,6 +65,7 @@ public enum UsoolFont {
             case .display, .titleL, .titleM, .titleS, .headline: .extrabold
             case .bodyL, .body, .bodyS, .bodyXS, .caption, .captionS: .regular
             case .micro, .kicker: .bold
+            case .transliterationL: .semibold
             }
         }
 
@@ -77,6 +82,7 @@ public enum UsoolFont {
             case .bodyXS: .subheadline
             case .caption: .footnote
             case .captionS, .micro, .kicker: .caption
+            case .transliterationL: .title2
             }
         }
     }

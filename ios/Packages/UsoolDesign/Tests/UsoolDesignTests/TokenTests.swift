@@ -84,7 +84,8 @@ struct TokenTests {
     }
 
     @Test func typeScaleMatchesSection32() {
-        #expect(UsoolFont.Style.allCases.count == 13)
+        #expect(UsoolFont.Style.allCases.count == 14)
+        #expect(UsoolFont.Style.transliterationL.size == 24)
         #expect(UsoolFont.Style.display.size == 30)
         #expect(UsoolFont.Style.titleL.size == 26)
         #expect(UsoolFont.Style.bodyXS.size == 13.5)

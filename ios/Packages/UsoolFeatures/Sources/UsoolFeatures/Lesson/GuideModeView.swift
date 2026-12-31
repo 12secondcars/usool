@@ -6,12 +6,12 @@ import UsoolUI
 /// can also be swiped; "Next step" ("Done" on the last step) and "Previous step" below. A new screen with no frame,
 /// laid out as Josh approved on 31 Dec 2026 (PRD §9).
 struct GuideModeView: View {
-    @State private var model: GuideModel
+    @State private var model: GuideModel<GuideStep>
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let content: GuideContent
     private let onClose: () -> Void
 
-    init(model: GuideModel, content: GuideContent, onClose: @escaping () -> Void) {
+    init(model: GuideModel<GuideStep>, content: GuideContent, onClose: @escaping () -> Void) {
         _model = State(initialValue: model)
         self.content = content
         self.onClose = onClose

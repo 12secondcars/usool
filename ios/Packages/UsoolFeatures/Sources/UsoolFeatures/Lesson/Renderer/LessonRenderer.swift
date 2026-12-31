@@ -71,7 +71,7 @@ public struct LessonRenderer<Live: View>: View {
         case .guide:
             GuideTemplate(blocks: blockList, stepThrough: actions.stepThrough)
         case .prayerSteps:
-            PrayerStepsTemplate(blocks: blockList)
+            PrayerStepsTemplate(blocks: blockList, stepThrough: actions.stepThrough, prayNow: actions.prayNow)
         case .schools:
             SchoolsTemplate(blocks: blockList)
         case .prayerTimes:
@@ -255,8 +255,27 @@ struct GuideTemplate<Live: View>: View {
 /// "Step n of 12 · Posture", phrases), and a four-column table draws as `PrayerStructureTable`.
 struct PrayerStepsTemplate<Live: View>: View {
     let blocks: BlockList<Live>
+    /// "Large steps" (G3-10), above the blocks. Nil draws nothing.
+    var stepThrough: (title: String, action: () -> Void)?
+    /// The "pray now" bridge, after the blocks. Nil draws nothing.
+    var prayNow: LessonRenderActions.PrayNow?
 
-    var body: some View { SharedBlockList(blocks: blocks.treated(.prayer)) }
+    var body: some View {
+        VStack(alignment: .leading, spacing: UsoolSpace.scale[8]) {
+            if let stepThrough {
+                UsoolButton("\(stepThrough.title)", variant: .secondary, width: .fill, action: stepThrough.action)
+            }
+            SharedBlockList(blocks: blocks.treated(.prayer))
+            if let prayNow {
+                Card(.tintGreen) {
+                    RichText(prayNow.message, style: .bodyL, weight: .semibold, color: UsoolColor.Text.primary)
+                    UsoolButton("\(prayNow.start)", width: .fill, action: prayNow.onStart)
+                    UsoolButton("\(prayNow.later)", variant: .ghost, width: .fill, action: prayNow.onLater)
+                }
+                .accessibilityIdentifier("prayNow")
+            }
+        }
+    }
 }
 
 /// `schools`: the four schools. The `imams` block draws one `ImamCard` per imam from the pack's list, and school

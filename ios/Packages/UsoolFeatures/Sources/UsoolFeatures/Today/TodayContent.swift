@@ -20,6 +20,9 @@ struct TodayContent {
     let dhikrKicker: String
     let dhikrSalawat: String
     let essential: String
+    /// After Large steps (G3-10): "Later" on the offer to mark, and the line once it is marked.
+    let later: String
+    let firstPrayerLine: String
     private let copy: AppCopy
     private let locale: Locale
 
@@ -38,6 +41,8 @@ struct TodayContent {
         dimensionsTitle = copy("today.dimensionsTitle")
         dhikrKicker = copy("today.dhikrKicker")
         dhikrSalawat = copy("today.dhikrSalawat")
+        later = copy("largeSteps.later")
+        firstPrayerLine = copy("today.firstPrayerLine")
         essential = copy("path.essential")
     }
 
@@ -81,6 +86,9 @@ struct TodayContent {
     }
 
     func name(of prayer: PrayerName) -> String { copy("today.prayer.\(prayer.rawValue)") }
+
+    /// "Mark ʿAsr as prayed" (PRD 6.8).
+    func markPrayed(_ prayer: PrayerName) -> String { copy("largeSteps.markPrayed", ["prayer": name(of: prayer)]) }
 
     /// "2:24 PM", on the place's clock.
     func time(_ date: Date, in timeZone: TimeZone) -> String {

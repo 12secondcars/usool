@@ -16,6 +16,8 @@ public struct AppRootView: View {
     @State private var notesUnlock = NotesUnlock()
     @State private var biometrics = LiveBiometrics()
     @State private var idleTimer = IdleTimerController()
+    /// The prayer Today offers to mark after Large steps (PRD 6.8).
+    @State private var markOffer: PrayerName?
     @Environment(\.scenePhase) private var scenePhase
 
     public init(startup: AppStartup, copy: AppCopy) {
@@ -115,7 +117,9 @@ public struct AppRootView: View {
                     replayTour: { root.replayTour(startPoint: startPoint(of: session) ?? .new) },
                     openCircle: { navigator.open(.circle) },
                     setLocation: { navigator.open(.settings(section: .prayerTimes)) }
-                )
+                ),
+                offer: markOffer,
+                onOfferDone: { markOffer = nil }
             )
         case .path:
             PathView(
@@ -132,15 +136,8 @@ public struct AppRootView: View {
         if case let .lesson(id) = route, let model = lessonModel(id, session: session) {
             LessonView(
                 model: model, content: LessonContent(copy: copy), now: startup.now, biometrics: biometrics,
-                idleTimer: idleTimer
-            ) { exit in
-                switch exit {
-                case let .push(route): navigator.open(route)
-                case let .replace(route): navigator.replaceTop(with: route)
-                case let .tab(tab): navigator.select(tab)
-                case .back: navigator.back()
-                }
-            }
+                idleTimer: idleTimer, currentPrayer: { await prayerNow(session: session) }, onExit: follow
+            )
             // The next lesson replaces this one at the same place in the stack; a new identity gives it its own
             // state instead of the replaced lesson's.
             .id(id)
@@ -148,21 +145,45 @@ public struct AppRootView: View {
             lessonId: lessonId, store: session.content, attempts: session.checkins, progress: session.progress,
             startPoint: startPoint(of: session) ?? .new
         ) {
-            CheckinView(model: model, content: CheckinContent(copy: copy), now: startup.now) { exit in
-                switch exit {
-                case .close: navigator.back()
-                case let .lesson(id):
-                    navigator.back()
-                    navigator.replaceTop(with: .lesson(id: id))
-                case .today:
-                    navigator.setPath([], for: navigator.selectedTab)
-                    navigator.select(.today)
-                }
-            }
+            CheckinView(model: model, content: CheckinContent(copy: copy), now: startup.now, onExit: follow)
             .id(lessonId)
         } else {
             PendingScreen(id: "route.\(route)")
         }
+    }
+
+    private func follow(_ exit: LessonExit) {
+        switch exit {
+        case let .push(route): navigator.open(route)
+        case let .replace(route): navigator.replaceTop(with: route)
+        case let .tab(tab): navigator.select(tab)
+        case .back: navigator.back()
+        case let .today(offer):
+            for tab in UsoolTab.allCases { navigator.setPath([], for: tab) }
+            navigator.select(.today)
+            markOffer = offer
+        }
+    }
+
+    private func follow(_ exit: CheckinExit) {
+        switch exit {
+        case .close: navigator.back()
+        case let .lesson(id):
+            navigator.back()
+            navigator.replaceTop(with: .lesson(id: id))
+        case .today:
+            navigator.setPath([], for: navigator.selectedTab)
+            navigator.select(.today)
+        }
+    }
+
+    /// The prayer whose time is in progress now, for the "pray now" bridge; nil with no place set.
+    private func prayerNow(session: AppSession) async -> PrayerNow? {
+        guard let settings = profile(of: session).flatMap(PrayerSettings.init(profile:)) else { return nil }
+        let now = startup.now()
+        let schedule = await session.prayerTimes.schedule(for: settings, now: now)
+        guard let prayer = schedule.inProgress(at: now, school: school(of: session)) else { return nil }
+        return PrayerNow(name: prayer.name, title: TodayContent(copy: copy).name(of: prayer.name))
     }
 
     private func lessonModel(_ id: String, session: AppSession) -> LessonModel? {

@@ -6,7 +6,8 @@ import UsoolUI
 
 /// Today (PRD §6.3, frame `Home`): the header with the Hijri date, "?" and Circle; the Next prayer card with today's
 /// ticks (or its no-location state); Continue; the three dimensions; the daily remembrance. A tick shows Undo for 5 s;
-/// a prayer that has not begun says when it starts.
+/// a prayer that has not begun says when it starts. After Large steps, Today offers to mark the prayer whose time is
+/// in progress (PRD 6.8); marking it says "May God accept it from you."
 ///
 /// Owed: the Arabic prayer names (no reviewed source yet, so the card draws none), the Settings gear (the frame has no
 /// word for its label), the welcome-back line and the first-Friday card.
@@ -17,6 +18,8 @@ struct TodayView: View {
     private let prayer: PrayerSources?
     private let now: () -> Date
     private let actions: Actions
+    private let offer: PrayerName?
+    private let onOfferDone: () -> Void
     @State private var model: TodayModel
     @State private var toast: TodayToast?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -32,6 +35,7 @@ struct TodayView: View {
     enum TodayToast: Equatable {
         case undo(PrayerName)
         case notStarted(PrayerName, Date)
+        case accepted
     }
 
     /// Where the screen's buttons lead; the root wires them to the navigator.
@@ -44,7 +48,8 @@ struct TodayView: View {
 
     init(
         content: TodayContent, model: TodayModel, progress: LessonProgressRepository, dhikr: DhikrRepository,
-        prayer: PrayerSources?, now: @escaping () -> Date, actions: Actions
+        prayer: PrayerSources?, now: @escaping () -> Date, actions: Actions, offer: PrayerName? = nil,
+        onOfferDone: @escaping () -> Void = {}
     ) {
         self.content = content
         self.progress = progress
@@ -52,6 +57,8 @@ struct TodayView: View {
         self.prayer = prayer
         self.now = now
         self.actions = actions
+        self.offer = offer
+        self.onOfferDone = onOfferDone
         _model = State(initialValue: model)
     }
 
@@ -59,6 +66,7 @@ struct TodayView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: UsoolSpace.scale[8]) {
                 header
+                markOffer
                 prayerCard
                 if let lesson = model.continueLesson {
                     ContinueCard(
@@ -157,6 +165,23 @@ struct TodayView: View {
         }
     }
 
+    /// "Mark ʿAsr as prayed", after Large steps.
+    @ViewBuilder private var markOffer: some View {
+        if let offer, let prayer {
+            Card(.tintGreen) {
+                UsoolButton("\(content.markPrayed(offer))", width: .fill) {
+                    Task {
+                        await model.setPrayed(offer, true, in: prayer.log)
+                        show(.accepted)
+                        onOfferDone()
+                    }
+                }
+                UsoolButton("\(content.later)", variant: .ghost, width: .fill, action: onOfferDone)
+            }
+            .accessibilityIdentifier("markOffer")
+        }
+    }
+
     private func toggle(_ id: String, to value: Bool, log: PrayerLogRepository) {
         guard let name = PrayerName(rawValue: id) else { return }
         Task {
@@ -192,6 +217,8 @@ struct TodayView: View {
                 case let .notStarted(name, time):
                     let words = content.spoken(name, time: time, state: .notStarted, in: prayer.settings.timeZone)
                     Toast(variant: .info, message: "\(words)", onDismiss: dismissToast)
+                case .accepted:
+                    Toast(variant: .success, message: "\(content.firstPrayerLine)", onDismiss: dismissToast)
                 }
             }
             .padding(.horizontal, UsoolSpace.scale[10])

@@ -28,19 +28,22 @@ struct GuideStep: Equatable {
     }
 }
 
-/// Guide mode (G3-09, PRD 6.7, "Step through it"): a guide lesson's steps one per screen, for use at the sink. The
-/// screen stays awake from `begin()` until `end()` or until the model goes, and is then put back as it was.
+/// Steps one per screen: guide mode (G3-09, PRD 6.7, "Step through it", at the sink) and Large steps (G3-10, PRD
+/// 6.8, on the floor). The screen stays awake under `holder` from `begin()` until `end()` or until the model goes,
+/// and is then put back as it was.
 @MainActor
 @Observable
-final class GuideModel {
-    let steps: [GuideStep]
+final class GuideModel<Step: Equatable> {
+    let steps: [Step]
     private(set) var index = 0
     @ObservationIgnored private let timer: any IdleTimerControlling
+    @ObservationIgnored private let holder: IdleTimerHolder
     @ObservationIgnored private var hold: IdleTimerHold?
 
-    init(steps: [GuideStep], timer: any IdleTimerControlling) {
+    init(steps: [Step], timer: any IdleTimerControlling, holder: IdleTimerHolder = .guideMode) {
         self.steps = steps
         self.timer = timer
+        self.holder = holder
     }
 
     var isFirst: Bool { index == 0 }
@@ -59,13 +62,58 @@ final class GuideModel {
 
     func begin() {
         guard hold == nil else { return }
-        hold = timer.holding(.guideMode)
+        hold = timer.holding(holder)
     }
 
     func end() {
         hold?.end()
         hold = nil
     }
+}
+
+/// One step of the prayer in Large steps (G3-10), from the pack: the walkthrough's steps that carry a label.
+struct LargeStep: Equatable {
+    let label: String
+    let title: String
+    let text: String
+    let phrases: [PrayerStep.Phrase]
+
+    /// The steps of a `prayerSteps` lesson (3.5), in order.
+    static func steps(of lesson: Lesson) -> [LargeStep] {
+        guard lesson.template == .prayerSteps else { return [] }
+        return lesson.blocks.flatMap { block -> [LargeStep] in
+            guard case let .steps(steps) = block else { return [] }
+            return steps.steps.compactMap { step in
+                guard let label = step.label else { return nil }
+                let phrases = ([step.phrase].compactMap { $0 } + (step.phrases ?? [])).map {
+                    PrayerStep.Phrase(arabic: $0.arabic, transliteration: $0.translit, english: $0.english)
+                }
+                return LargeStep(label: label, title: step.title, text: step.body, phrases: phrases)
+            }
+        }
+    }
+}
+
+/// Large steps' and the "pray now" bridge's words (Content Spec 7.15).
+struct LargeStepsContent {
+    let open: String
+    let prayWithGuide: String
+    let later: String
+    let hint: String
+    let close: String
+    private let copy: AppCopy
+
+    init(copy: AppCopy) {
+        self.copy = copy
+        open = copy("largeSteps.open")
+        prayWithGuide = copy("largeSteps.prayWithGuide")
+        later = copy("largeSteps.later")
+        hint = copy("largeSteps.hint")
+        close = copy("largeSteps.close")
+    }
+
+    func bridge(prayer: String) -> String { copy("largeSteps.bridge", ["prayer": prayer]) }
+    func markPrayed(prayer: String) -> String { copy("largeSteps.markPrayed", ["prayer": prayer]) }
 }
 
 /// Guide mode's words (Content Spec 7.14).
