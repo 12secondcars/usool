@@ -78,6 +78,14 @@ for ((k = 0; k < WORKERS; k++)); do
 done
 bundles=(); for ((k = 0; k < WORKERS; k++)); do [ -d "$BUILD/test-ios/shard$k.xcresult" ] && bundles+=("$BUILD/test-ios/shard$k.xcresult"); done
 if [ "${#bundles[@]}" -ne "$WORKERS" ]; then echo "test-ios: a shard left no result bundle"; exit 1; fi
+# Each shard ran the suites it was given (and the first shard none of the others'): the counts below cannot tell.
+if [ "$WORKERS" -gt 1 ]; then
+    for ((k = 0; k < WORKERS; k++)); do
+        xcrun xcresulttool get test-results tests --path "$BUILD/test-ios/shard$k.xcresult" > "$BUILD/test-ios/shard$k.tests.json" || exit 1
+        if [ "$k" = 0 ]; then mode=absent; list="$BUILD/test-ios/shard0.suites.all"; else mode=present; list="$BUILD/test-ios/shard$k.suites"; fi
+        python3 -I "$here/check-shard-suites.py" "$mode" "$list" "$BUILD/test-ios/shard$k.tests.json" || { echo "test-ios: shard $k ran the wrong suites"; exit 1; }
+    done
+fi
 if [ "$WORKERS" -eq 1 ]; then mv "${bundles[0]}" "$BUILD/TestResults.xcresult"
 else xcrun xcresulttool merge "${bundles[@]}" --output-path "$BUILD/TestResults.xcresult" || exit 1; fi
 python3 -I - "$BUILD" "$WORKERS" <<'PY'
