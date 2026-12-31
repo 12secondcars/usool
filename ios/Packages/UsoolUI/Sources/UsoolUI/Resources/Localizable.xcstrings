@@ -10,9 +10,154 @@
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld min read · Essential" } } }
     },
+    "%lld of %lld" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld" } } }
+    },
     "%lld percent" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld percent" } } }
+    },
+    "DhikrCounter.value" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld" } } }
+    },
+    "Compass. The qiblah is %@ degrees from north. %@" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Compass. The qiblah is %@ degrees from north. %@" } } }
+    },
+    "Compass is off." : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Compass is off." } } }
+    },
+    "qiblah from north" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "qiblah from north" } } }
+    },
+    "to the qiblah" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "to the qiblah" } } }
+    },
+    "on the qiblah" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "on the qiblah" } } }
+    },
+    "Qiblah" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Qiblah" } } }
+    },
+    "Makkah" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Makkah" } } }
+    },
+    "From" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "From" } } }
+    },
+    "from north" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "from north" } } }
+    },
+    "away" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "away" } } }
+    },
+    "north" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "north" } } }
+    },
+    "north-east" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "north-east" } } }
+    },
+    "east" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "east" } } }
+    },
+    "south-east" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "south-east" } } }
+    },
+    "south" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "south" } } }
+    },
+    "south-west" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "south-west" } } }
+    },
+    "west" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "west" } } }
+    },
+    "north-west" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "north-west" } } }
+    },
+    "Qiblah, %@ degrees from north, %@" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Qiblah, %@ degrees from north, %@" } } }
+    },
+    "QiblahMiniCard.spoken" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@. %@" } } }
+    },
+    "%lld words" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld\u00a0word" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld\u00a0words" } }
+            }
+          }
+        }
+      }
+    },
+    "Name %lld" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Name %lld" } } }
+    },
+    "WordSetHeader.detail" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@\u00a0· %@" } } }
+    },
+    "WordSetHeader.spokenDetail" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@, %@" } } }
+    },
+    "WordCard.spokenTitle" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%@, %@" } } }
+    },
+    "Makkah, %@ away" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Makkah, %@ away" } } }
+    },
+    "From %@, %@" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "From %@, %@" } } }
+    },
+    "from north, %@" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "from north, %@" } } }
+    },
+    "The Kaʿbah is %@ away" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "The Kaʿbah is %@ away" } } }
+    },
+    "Open the compass" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Open the compass" } } }
+    },
+    "No compass here? Turn the dial to try it" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "No compass here? Turn the dial to try it" } } }
+    },
+    "Facing %@ degrees" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Facing %@ degrees" } } }
     },
     "Back to the path" : {
       "extractionState" : "manual",
@@ -29,10 +174,6 @@
     "Heart" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Heart" } } }
-    },
-    "Lesson %lld of %lld" : {
-      "extractionState" : "manual",
-      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Lesson %lld of %lld" } } }
     },
     "Maliki" : {
       "extractionState" : "manual",
@@ -57,6 +198,23 @@
     "Progress" : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Progress" } } }
+    },
+    "Question %lld of %lld" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Question %1$lld of %2$lld" } } }
+    },
+    "All %lld questions answered" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld question answered" } },
+              "other" : { "stringUnit" : { "state" : "translated", "value" : "All %lld questions answered" } }
+            }
+          }
+        }
+      }
     },
     "Reflect" : {
       "extractionState" : "manual",
@@ -185,6 +343,122 @@
     "Enter your savings as a number to see the result." : {
       "extractionState" : "manual",
       "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter your savings as a number to see the result." } } }
+    },
+    "%lld units" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld unit"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld units"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "all silent" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "all silent" } } }
+    },
+    "first two aloud" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "first two aloud" } } }
+    },
+    "Quran aloud" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Quran aloud" } } }
+    },
+    "Quran silent" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Quran silent" } } }
+    },
+    "One block = one prayer-unit" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "One block = one prayer-unit" } } }
+    },
+    "Next prayer: %@" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Next prayer: %@" } } }
+    },
+    "nearYou.row.detail" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@ · %2$@" } } }
+    },
+    "nearYou.row.spoken" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@, %2$@, %3$@" } } }
+    },
+    "LessonRow.state.done" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Completed" } } }
+    },
+    "LessonRow.state.current" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Current lesson" } } }
+    },
+    "LessonRow.state.notStarted" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Not started" } } }
+    },
+    "LessonRow.position" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Lesson %1$lld of %2$lld" } } }
+    },
+    "ResultCard.score" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld" } } }
+    },
+    "StageAccordion.done" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld done" } } }
+    },
+    "StageAccordion.stage" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Stage %lld" } } }
+    },
+    "StageAccordion.badge.complete" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Complete" } } }
+    },
+    "StageAccordion.badge.partial" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "In progress" } } }
+    },
+    "StageAccordion.badge.none" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Not started" } } }
+    },
+    "StageAccordion.expanded" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Expanded" } } }
+    },
+    "StageAccordion.collapsed" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Collapsed" } } }
+    },
+    "AnswerOption.correct" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Correct" } } }
+    },
+    "AnswerOption.notQuite" : {
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Not quite" } } }
+    },
+    "onboarding.step.position" : {
+      "comment" : "Spoken form of a step indicator in onboarding (Welcome and the tour): the step number, then how many steps there are.",
+      "extractionState" : "manual",
+      "localizations" : { "en" : { "stringUnit" : { "state" : "translated", "value" : "Step %1$lld of %2$lld" } } }
     }
   },
   "version" : "1.0"

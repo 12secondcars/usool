@@ -1,29 +1,61 @@
 name: ios
 
-# Runs on demand only: `gh workflow run ios --ref <branch>`, or Run workflow in the Actions tab.
-# GitHub-hosted macOS minutes are metered for a private repository, and one run of this job takes about 20
-# minutes. Until 13 Dec 2026 it ran on every pull request and every push to main that touched ios/: 21 runs and
-# about 195 macOS minutes in two weeks, after which GitHub stopped starting jobs for the account with a billing
-# message. `make ci-ios` runs the same steps on a Mac.
+# The repository is public, so GitHub-hosted macOS runners are free and these jobs are not metered. The long
+# simulator suites run here, in parallel jobs, instead of on a 16 GB Mac that crashes under memory pressure:
+#   unit-and-snapshot  SwiftLint, then `make test-ios` (about 2,100 tests, coverage; 491 s on the Mac, 90 minute limit for the 3 slower cores)
+#   ui-journeys        `make test-ui`
+#   audit-matrix       works out the audit jobs from ios/UsoolA11y.xctestplan (and fails if any class would be dropped)
+#   a11y-audit         the 36 catalog audit classes, one job per size and half, `make test-all SUITES=a11y ONLY=...`
+# Runs on demand (`gh workflow run ios --ref <branch>`), on pull requests, and on pushes to main and the phase branches.
+# `make ci-ios` runs the same steps on a Mac.
+#
+# Simulator: the snapshot baselines are recorded on iOS 26.5 (H-34). The macos-26 image has the iOS 26.5 simulator
+# runtime (with Xcode 26.5 and 26.6) and an "iPhone 17" device type. The Makefile pins SIM_RUNTIME to it and
+# with-temp-simulator.sh fails if it is missing; each job prints what the image has first.
+#
+# Memory: runners have about 7 GB. The simulator memory guard (with-temp-simulator.sh) stays on, with lower thresholds
+# than the Mac's 40 percent start and 10 percent stop, set through USOOL_MEM_START_MIN and USOOL_MEM_STOP_MIN.
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "ios/**"
+      - "Makefile"
+      - ".swiftlint.yml"
+      - ".github/workflows/ios.yml"
+  push:
+    branches:
+      - main
+      - "claude/usool-phase-*"
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  XCODE_APP: /Applications/Xcode_26.6.app
+  USOOL_MEM_START_MIN: "15"
+  USOOL_MEM_STOP_MIN: "4"
+  USOOL_MEM_INTERVAL: "30"
+
 jobs:
-  build-and-test:
-    name: SwiftLint, build, test
+  unit-and-snapshot:
+    name: SwiftLint, unit and snapshot tests
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
-      - name: Select Xcode 26
-        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+      - name: Select Xcode
+        run: sudo xcode-select -s "$XCODE_APP"
+      - name: Show Xcode, runtimes and memory
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes | grep -i "iPhone 17"
+          memory_pressure | tail -3
       - name: Install tools
         run: brew install swiftlint xcbeautify uv
       - name: SwiftLint (token and string rules)
@@ -31,15 +63,100 @@ jobs:
       - name: SwiftLint rule fixtures fire
         working-directory: tools
         run: uv sync --locked && uv run pytest verify/tests/test_swiftlint_rules.py --no-cov
-      - name: Build
-        run: make ios
       - name: Unit and snapshot tests
         run: make test-ios
-      - name: UI journeys
-        run: make test-ui
-      - name: Upload coverage
+      - name: Test counts
+        if: always()
+        run: xcrun xcresulttool get test-results summary --path build/TestResults.xcresult || true
+      - name: Upload results
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: coverage
-          path: build/coverage/
+          name: unit-and-snapshot
+          if-no-files-found: warn
+          path: |
+            build/TestResults.xcresult
+            build/coverage/coverage.json
+            build/test-ios/*.log
+            build/test-ios/*.xcresult
+
+  ui-journeys:
+    name: UI journeys
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Xcode
+        run: sudo xcode-select -s "$XCODE_APP"
+      - name: Show Xcode, runtimes and memory
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+          memory_pressure | tail -3
+      - name: Install tools
+        run: brew install xcbeautify
+      - name: UI journeys
+        run: make test-ui
+      - name: Test counts
+        if: always()
+        run: xcrun xcresulttool get test-results summary --path build/UITestResults.xcresult || true
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-journeys
+          if-no-files-found: warn
+          path: build/UITestResults.xcresult
+
+  # The one source of truth for the audit split is ios/UsoolA11y.xctestplan. This job turns it into the matrix and
+  # fails unless the jobs hold every class exactly once and there are exactly 36 classes.
+  audit-matrix:
+    name: Audit matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: matrix
+        run: |
+          matrix=$(python3 -I ios/Scripts/ci-audit-matrix.py --check-count 36)
+          echo "$matrix" | python3 -m json.tool
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  a11y-audit:
+    name: Audit ${{ matrix.name }}
+    needs: audit-matrix
+    runs-on: macos-26
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.audit-matrix.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Xcode
+        run: sudo xcode-select -s "$XCODE_APP"
+      - name: Show Xcode, runtimes and memory
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+          memory_pressure | tail -3
+      - name: Install tools
+        run: brew install xcbeautify
+      - name: Catalog accessibility audit
+        env:
+          ONLY: ${{ matrix.only }}
+        run: make test-all SUITES=a11y ONLY="$ONLY"
+      - name: Test counts
+        if: always()
+        run: xcrun xcresulttool get test-results summary --path build/A11yResults.xcresult || true
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: a11y-audit-${{ strategy.job-index }}
+          if-no-files-found: warn
+          path: |
+            build/A11yResults.xcresult
+            build/test-all-summary.txt
+            build/test-all/*.log

@@ -29,7 +29,7 @@ public struct ImamCard: View {
     public var body: some View {
         Card {
             HStack(alignment: .center, spacing: UsoolSpace.scale[5]) {
-                Tag(verbatim: schoolName, variant: .school(school))
+                Tag(verbatim: schoolName, variant: .school(school), size: .imam)
                 ArabicText(arabicName, style: .s, color: school.colors.solid)
             }
             VStack(alignment: .leading, spacing: UsoolSpace.scale[4]) {

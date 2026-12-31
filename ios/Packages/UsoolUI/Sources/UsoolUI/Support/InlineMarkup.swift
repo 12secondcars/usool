@@ -81,7 +81,6 @@ public struct RichText: View {
     private let style: UsoolFont.Style
     private let weight: UsoolFonts.SansWeight?
     private let color: Color
-    @ScaledMetric private var lineSpacing: CGFloat
 
     public init(
         _ source: String,
@@ -93,13 +92,12 @@ public struct RichText: View {
         self.style = style
         self.weight = weight
         self.color = color
-        _lineSpacing = ScaledMetric(wrappedValue: UsoolFont.lineSpacing(style), relativeTo: style.relativeTo)
     }
 
     public var body: some View {
         Text(InlineMarkup.attributed(source, style: style, weight: weight))
-            .tracking(UsoolFont.ligatureFreeTracking)
-            .lineSpacing(lineSpacing)
+            .usoolTracking(style)
+            .usoolLineHeight(style)
             .foregroundStyle(color)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -159,7 +157,12 @@ struct FlowLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let arrangement = arrange(width: bounds.width, subviews: subviews)
         for (subview, origin) in zip(subviews, arrangement.origins) {
-            subview.place(at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y), proposal: .unspecified)
+            // The same proposal the subview was measured with in `arrange`, so a label wider than the row wraps
+            // inside its chip instead of being drawn on one line past the edge.
+            subview.place(
+                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
+                proposal: ProposedViewSize(width: bounds.width, height: nil)
+            )
         }
     }
 

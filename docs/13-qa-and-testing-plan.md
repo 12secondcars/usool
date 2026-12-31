@@ -233,7 +233,7 @@ Every journey calls `XCUIApplication().performAccessibilityAudit()` on each new 
 ### 4.9 Snapshot regression (every PR)
 - Every `UsoolUI` component variant and every screen state, on iPhone 17 (402 pt) and iPhone SE 3rd generation (375 pt), at default text and AX3; screens also at AX5 from G4.
 - **Prototype fidelity baselines:** for each screen, a reference image exported from the prototype frame. The first app snapshot is compared side by side by the orchestrator and approved as the baseline; after that, any pixel diff above the tolerance (0.1%) fails CI until a design-approved re-record.
-- Snapshots are recorded on one pinned simulator runtime in CI so fonts and rendering don't drift between machines.
+- Snapshots are recorded on one pinned simulator runtime in CI so fonts and rendering don't drift between machines. Locally the runtime is the Makefile's `SIM_RUNTIME` (iOS 26.5); every simulator target (`make test-ios`, `test-ui`, `test-a11y`, `snapshots`) runs on a temporary simulator made for that run and deleted afterwards, takes a lock so two runs never share `build/`, and refuses to start when memory is short. `IOS_WORKERS` and `UI_WORKERS` (simulators at once) both default to 1; on the 16 GB Mac a second simulator thrashes. The Xcode differs between the two: this Mac has Xcode 27.3 (27C47), CI has Xcode 26.6, both with the same iOS 26.5 runtime, so only a CI run proves Xcode 26.6.
 
 ---
 
@@ -254,6 +254,10 @@ Run per release: E2E-1 to E2E-8 on all; manual exploratory 30 min per device; te
 ## 6. Accessibility testing
 
 **Automated:** `performAccessibilityAudit()` in every XCUITest journey with 0 issues (contrast, element detection, hit region, clipped text, Dynamic Type, traits); accessibility values checked in component tests; snapshots at AX3 and AX5.
+
+**Component catalog audit:** `make test-a11y` runs the system accessibility audit on every section of every catalog page at the default size, AX3 and AX5 (36 shard classes, about 2 hours on one simulator), with only the approved exceptions allowed and a stale exception a failure. It has its own target, test plan (`UsoolA11y`) and result bundle (`build/A11yResults.xcresult`); `make test-ui` runs every other UI test (journeys, harness and pure tests) and `make test-ui` and `make lint` fail if a test class is in neither or in both (`ios/Scripts/check-ui-test-split.py`). The a11y-audit job in `.github/workflows/ios.yml` and `make ci` run it.
+
+**One build, every suite:** `make test-all` takes the run lock and one temporary simulator, builds once (`build-for-testing`), then runs the `Usool`, `UsoolUITests` and `UsoolA11y` plans on that build one after the other, keeps going after a failing suite, and prints one summary (also `build/test-all-summary.txt`): per suite the wall time and counts, every failing test with its message, every audit finding (class, page, size, section, part, message). It writes the same result bundles and `build/coverage/coverage.json` as the single targets, which stay as they are for the gates. `SUITES="ios ui a11y"` picks suites; `ONLY="ClassA,ClassB"` reruns just those classes (a suite name in `ONLY` selects the whole suite). Scripts: `ios/Scripts/test-all.sh`, `test-all-plan.py`, `test-all-summary.py`.
 
 **Manual scripts** (in `docs/a11y-scripts.md`, run with VoiceOver on a real iPhone before beta and before launch):
 
@@ -276,13 +280,13 @@ Plus: AX5 text on every screen (no truncation, no overlap, no horizontal scroll)
 |---|---|---|
 | `SP-1` | No secrets in the `.ipa` | Unzip release builds; scan the binary strings and resources |
 | `SP-2` | Network traffic contains only rounded coordinates (2 dp) to `/prayer-times` and `/fasting`, no device IDs, no intention or reflection text; `/directory` gets no location | Run all journeys through a TLS-intercepting proxy on a test device; inspect every request |
-| `SP-3` | Analytics off by default; nothing sent to PostHog before opt-in | Proxy log on fresh install |
-| `SP-4` | After opt-in, events match the schema in 10 Onboarding §6 exactly; no IP, no person profile, no `identify` call | PostHog live events view + proxy |
-| `SP-5` | Sentry events contain no intention, reflection or coordinates | Trigger a test crash on a screen with notes |
+| `SP-3` | Analytics off by default; nothing sent to PostHog before opt-in, and nothing queued is sent after opt-out | Automated: `UsoolPlatformTests` `AnalyticsConsentTests` (the client against `RecordingRequestSender`; a build without a project token gets a client that never sends). Manual, once a live sender exists (H-41 (12)): proxy log on fresh install |
+| `SP-4` | After opt-in, events match the schema in 10 Onboarding §6 exactly (`school` not sent, H-41 (6)); no IP property, GeoIP off, no person profile, no `identify` call; one random id, replaced on reset | Automated: `UsoolPlatformTests` `AnalyticsEventSchemaTests`, and `AnalyticsBatchTests` (including `optOutDuringFlush`, `resetDuringFlush`, `failureDropsRestOfFlush`, `versionPattern`). Manual, once a live sender exists: PostHog live events view + proxy, and the project's IP setting set to discard (H-41 (4), H-11) |
+| `SP-5` | Sentry events contain no intention, reflection text, coordinates, time zone, installation id or device name; only declared-shape fields leave the phone (ADR 026 §3.2) | Automated: `UsoolPlatformTests` Crash suites (`CrashScrubberTests`, `CrashScrubberShapeTests`, `CrashScrubberLocationTests`, `CrashScrubberImageTests`, `CrashScrubberBackstopTests`: planted text and coordinates in every field, a near miss in every registered context key, backstop and registry mutations turn tests red). Manual, once a live reporter exists (H-41 (2), (3)): trigger a test crash on a screen with notes, then inspect the event JSON in Sentry and the proxy log |
 | `SP-6` | API abuse: fuzz inputs, oversize bodies, rate limit | Automated (API suite + Schemathesis against openapi.json) + manual |
 | `SP-7` | Store declarations match observed behaviour | Compare SP-2 to SP-5 with the privacy label and `PrivacyInfo.xcprivacy` |
 | `SP-8` | Location permission is When In Use only; no background modes for location; purpose strings match Content Spec §7.5 | Inspect Info.plist and entitlements |
-| `SP-9` | Notes lock: notes are not readable in the app switcher snapshot or by VoiceOver while locked; the store file uses complete file protection | Manual on device + unit test of the gate |
+| `SP-9` | Notes lock: notes are not readable in the app switcher snapshot or by VoiceOver while locked; the store file uses complete file protection | Platform part, automated: `UsoolPlatformTests` `BiometricsTests` (only a successful evaluation unlocks: `successOnly`, `cancellation`, `failuresAndUnavailable`, `noErrorUnlocks`; `emptyReason`, `otherPreflightFailure`). Gate and snapshot: unit test of `NotesLockGate` (G2-21, not built yet). File protection: `UsoolDataTests` `FileProtectionTests` (`realFileSystem` on a device, H-32). Manual on device |
 
 ---
 

@@ -5,16 +5,29 @@ SHELL := /bin/bash
 export PATH := /opt/homebrew/bin:$(HOME)/.local/bin:$(PATH)
 
 SIM ?= iPhone 17
-# Pin the first available simulator named $(SIM) by UDID: xcodebuild refuses a name that matches two devices.
-SIM_ID = ${shell xcrun simctl list devices available 2>/dev/null | grep -E '^ +$(SIM) [(]' | head -1 \
-  | grep -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}'}
-DEST = platform=iOS Simulator,$(if $(SIM_ID),id=$(SIM_ID),name=$(SIM))
+SUITES ?= ios ui a11y
+ONLY ?=
+# The exact runtime the snapshot baselines are recorded on (iOS 26.5, build 23F77; H-34). This Mac has Xcode 27.3
+# (27C47) and CI has Xcode 26.6, both with this runtime; only CI proves Xcode 26.6. The simulator scripts fail with a
+# clear message if it is not installed. Change it only together with re-recorded baselines.
+SIM_RUNTIME ?= com.apple.CoreSimulator.SimRuntime.iOS-26-5
 PROJECT := ios/Usool.xcodeproj
 BUILD := build
+# Parallel testing runs the test classes on simulator clones of the same device (so snapshots stay the same).
+# A worker is a simulator, about 1 GB or more. Measured on the 16 GB Mac (see the G2 report): 2 workers already push swap up by 2.5 GB, so the default is 1.
+UI_WORKERS ?= 1
+IOS_WORKERS ?= 1
+PARALLEL_UI = -parallel-testing-enabled YES -parallel-testing-worker-count $(UI_WORKERS) -maximum-parallel-testing-workers $(UI_WORKERS)
+# Every run that boots a simulator makes its own for the run and deletes it afterwards (pass or fail), by UDID, with
+# any clone xcodebuild left. Inside the quoted command, $$USOOL_SIM_UDID is that device.
+WITH_SIM := env SIM='$(SIM)' SIM_RUNTIME='$(SIM_RUNTIME)' ios/Scripts/with-temp-simulator.sh
+# One simulator run at a time per checkout (they share build/DerivedData and build/test-ios): a second fails fast, exit 73.
+LOCK := BUILD='$(BUILD)' ios/Scripts/sim-lock.sh
+TEMP_DEST := platform=iOS Simulator,id=$$USOOL_SIM_UDID
 XCPRETTY := $(shell command -v xcbeautify >/dev/null 2>&1 && echo "xcbeautify --quieter" || echo cat)
 TOOLS := cd tools && uv run --quiet
 
-.PHONY: help setup ios test-ios test-domain test-ui snapshots api test-api lint lint-swift lint-python \
+.PHONY: help setup ios test-ios test-all test-domain test-ui test-a11y check-ui-split test-scripts snapshots api test-api lint lint-swift lint-python \
         content-extract content content-check content-schema openapi secrets-scan \
         ci ci-guardrails ci-gitleaks ci-content ci-api ci-ios \
         verify-g0 verify-g1 verify-g2 verify-g3 verify-g4
@@ -30,28 +43,43 @@ setup: ## brew bundle, uv sync (api/ and tools/), supabase start
 
 ios: ## Build the app for the iPhone 17 simulator
 	mkdir -p $(BUILD)
-	xcodebuild build -project $(PROJECT) -scheme Usool -destination '$(DEST)' -derivedDataPath $(BUILD)/DerivedData \
-	  > $(BUILD)/ios-build.log 2>&1 || { tail -50 $(BUILD)/ios-build.log; exit 1; }
+	$(LOCK) ios bash -c "xcodebuild build -project $(PROJECT) -scheme Usool -destination 'generic/platform=iOS Simulator' \
+	  -derivedDataPath $(BUILD)/DerivedData > $(BUILD)/ios-build.log 2>&1 || { tail -50 $(BUILD)/ios-build.log; exit 1; }"
 	grep -E '^\*\* BUILD SUCCEEDED \*\*' $(BUILD)/ios-build.log
 
 test-ios: ## Unit + snapshot tests for the app and every package (coverage in build/coverage)
-	rm -rf $(BUILD)/TestResults.xcresult
-	set -o pipefail; xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool -destination '$(DEST)' \
-	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/TestResults.xcresult -enableCodeCoverage YES | $(XCPRETTY)
-	mkdir -p $(BUILD)/coverage
-	xcrun xccov view --report --json $(BUILD)/TestResults.xcresult > $(BUILD)/coverage/coverage.json
+	$(LOCK) test-ios bash -c "WORKERS=$(IOS_WORKERS) BUILD=$(BUILD) PROJECT=$(PROJECT) SIM='$(SIM)' SIM_RUNTIME='$(SIM_RUNTIME)' \
+	  XCPRETTY='$(XCPRETTY)' ios/Scripts/test-ios.sh && mkdir -p $(BUILD)/coverage \
+	  && xcrun xccov view --report --json $(BUILD)/TestResults.xcresult > $(BUILD)/coverage/coverage.json"
+
+test-all: check-ui-split ## Build once, run SUITES (default "ios ui a11y") on one temporary simulator, one summary; ONLY="<classes>" reruns just those
+	$(LOCK) test-all $(WITH_SIM) test-all env BUILD='$(BUILD)' PROJECT='$(PROJECT)' SUITES='$(SUITES)' ONLY='$(ONLY)' \
+	  IOS_WORKERS=$(IOS_WORKERS) UI_WORKERS=$(UI_WORKERS) XCPRETTY='$(XCPRETTY)' ios/Scripts/test-all.sh
 
 test-domain: ## swift test in UsoolDomain (no simulator)
 	cd ios/Packages/UsoolDomain && swift test
 
-test-ui: ## XCUITest journeys
-	rm -rf $(BUILD)/UITestResults.xcresult
-	set -o pipefail; xcodebuild test -project $(PROJECT) -scheme UsoolUITests -testPlan UsoolUITests -destination '$(DEST)' \
-	  -derivedDataPath $(BUILD)/DerivedData -resultBundlePath $(BUILD)/UITestResults.xcresult | $(XCPRETTY)
+check-ui-split: # every UsoolUITests class runs in test-ui or test-a11y, never both and never neither
+	python3 ios/Scripts/check-ui-test-split.py
+
+test-scripts: # shell tests of ios/Scripts (sim-lock.sh, test-all.sh), with fakes, no simulator
+	ios/Scripts/tests/test-sim-lock.sh
+	ios/Scripts/tests/test-test-all.sh
+
+test-ui: check-ui-split ## XCUITest journeys and the other UI tests (everything except the catalog audit)
+	$(LOCK) test-ui $(WITH_SIM) test-ui bash -c 'set -o pipefail; rm -rf $(BUILD)/UITestResults.xcresult; xcodebuild test -project $(PROJECT) -scheme UsoolUITests \
+	  -testPlan UsoolUITests -destination "$(TEMP_DEST)" -derivedDataPath $(BUILD)/DerivedData \
+	  -resultBundlePath $(BUILD)/UITestResults.xcresult $(PARALLEL_UI) | $(XCPRETTY)'
+
+test-a11y: check-ui-split ## Full catalog accessibility audit (36 shard classes, about 2 hours); result in build/A11yResults.xcresult
+	$(LOCK) test-a11y $(WITH_SIM) test-a11y bash -c 'set -o pipefail; rm -rf $(BUILD)/A11yResults.xcresult; xcodebuild test -project $(PROJECT) -scheme UsoolUITests \
+	  -testPlan UsoolA11y -destination "$(TEMP_DEST)" -derivedDataPath $(BUILD)/DerivedData \
+	  -resultBundlePath $(BUILD)/A11yResults.xcresult $(PARALLEL_UI) | $(XCPRETTY)'
 
 snapshots: ## Snapshot tests; RECORD=1 records new baselines (design-approved only)
-	TEST_RUNNER_SNAPSHOT_RECORD=$(RECORD) xcodebuild test -project $(PROJECT) -scheme Usool -testPlan Usool \
-	  -destination '$(DEST)' -derivedDataPath $(BUILD)/DerivedData -only-testing:UsoolUIComponentTests | $(XCPRETTY)
+	$(LOCK) snapshots $(WITH_SIM) snapshots bash -c 'set -o pipefail; TEST_RUNNER_SNAPSHOT_RECORD=$(RECORD) xcodebuild test \
+	  -project $(PROJECT) -scheme Usool -testPlan Usool -destination "$(TEMP_DEST)" -derivedDataPath $(BUILD)/DerivedData \
+	  -only-testing:UsoolUIComponentTests | $(XCPRETTY)'
 
 api: ## Run the API locally with reload (mock upstream)
 	cd api && USOOL_UPSTREAM=mock uv run uvicorn app.main:app --reload
@@ -61,7 +89,7 @@ test-api: ## pytest for api/ with coverage (needs `supabase start` for the RLS t
 
 lint: lint-swift lint-python ## swiftlint --strict, ruff, mypy --strict
 
-lint-swift:
+lint-swift: check-ui-split test-scripts
 	swiftlint lint --strict --quiet
 
 lint-python:
@@ -144,6 +172,7 @@ ci-ios: # ios.yml
 	$(MAKE) ios
 	$(MAKE) test-ios
 	$(MAKE) test-ui
+	$(MAKE) test-a11y
 
 verify-g0: ## Phase gate G0 (frozen after g0-complete)
 	$(TOOLS) python -m verify.verify_g0

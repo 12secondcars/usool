@@ -148,17 +148,26 @@ public struct ZakatCalculator: View {
         }
     }
 
+    /// The snapshot stand-in for the field's text. Same font and colour as the real `TextField` (one shared modifier),
+    /// and no tracking, because the frame's input has none (`Zakat.dc.html:58`).
+    static func standIn(_ text: String) -> some View {
+        Text(verbatim: text).fieldTextStyle()
+    }
+
     private func field(isInvalid: Bool) -> some View {
         Group {
             if drawsStaticField {
-                UsoolText(verbatim: text, style: .titleS, weight: .bold)
+                Self.standIn(text)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 TextField(text: $text, axis: .vertical) { Text(verbatim: texts.title) }
                     .lineLimit(1...4)
+                    // A vertical-axis field keeps the height it measured at the previous text size when the size
+                    // changes back (62 pt for 24 pt, found by the audit's Dynamic Type check, G2-77). A new identity
+                    // per size makes it measure again. A plain single-line field is flagged "Text clipped" instead.
+                    .id(dynamicTypeSize)
                     .keyboardType(Self.keyboard)
-                    .font(UsoolFont.font(.titleS, weight: .bold))
-                    .foregroundStyle(UsoolColor.Text.primary)
+                    .fieldTextStyle()
                     .focused($isFocused)
                     .onChange(of: text) { _, new in
                         let cleaned = ZakatInput.sanitised(new, locale: locale)
@@ -195,7 +204,7 @@ public struct ZakatCalculator: View {
                 .accessibilityHidden(true)
             UsoolText(
                 "Enter your savings as a number to see the result.", style: .captionS, weight: .semibold,
-                color: UsoolColor.Text.primary
+                color: UsoolColor.Text.primary, lineHeight: .declared
             )
         }
         .padding(UsoolSpace.scale[7])
@@ -212,7 +221,8 @@ public struct ZakatCalculator: View {
             UsoolText(verbatim: outcome.headline, style: .caption, weight: .extrabold, color: Self.ink(outcome.state))
             UsoolText(verbatim: due, style: .titleL, color: Self.ink(outcome.state))
             UsoolText(
-                verbatim: outcome.note, style: .captionS, weight: .regular, color: Self.ink(outcome.state)
+                verbatim: outcome.note, style: .captionS, weight: .regular, color: Self.ink(outcome.state),
+                lineHeight: .declared
             )
         }
         .padding(UsoolSpace.scale[7])
@@ -227,7 +237,7 @@ public struct ZakatCalculator: View {
         Card {
             UsoolText(verbatim: texts.title, style: .body, weight: .extrabold)
                 .accessibilityHidden(!drawsStaticField)
-            UsoolText(verbatim: texts.hint, style: .captionS, color: UsoolColor.Text.muted)
+            UsoolText(verbatim: texts.hint, style: .captionS, color: UsoolColor.Text.muted, lineHeight: .declared)
                 .accessibilityHidden(!drawsStaticField)
             field(isInvalid: current == .invalid)
             switch current {
@@ -295,3 +305,11 @@ private let previewTexts = ZakatCalculator.Texts(title: PreviewSamples.zakatTitl
     .dynamicTypeSize(.accessibility5)
 }
 #endif
+
+private extension View {
+    /// The amount field's text: `titleS` bold, primary ink, no tracking. Used by the real `TextField` and by its
+    /// snapshot stand-in so the two cannot drift apart.
+    func fieldTextStyle() -> some View {
+        font(UsoolFont.font(.titleS, weight: .bold)).foregroundStyle(UsoolColor.Text.primary)
+    }
+}

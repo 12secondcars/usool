@@ -13,9 +13,12 @@ Usool ("roots") is a free, ad-free, offline-first iPhone app (SwiftUI, iOS 26+) 
 ```bash
 make setup               # brew bundle (swiftlint, gitleaks, xcbeautify), uv sync, supabase start
 make ios                 # build the app for the simulator
-make test-ios            # xcodebuild test -scheme Usool -destination 'platform=iOS Simulator,name=iPhone 17'
+make test-ios            # unit + snapshot tests on a temporary iPhone 17 simulator, deleted afterwards (every simulator target works this way)
 make test-domain         # swift test in ios/Packages/UsoolDomain (fast, no simulator)
-make test-ui             # XCUITest journeys E2E-1 to E2E-8
+make test-ui             # XCUITest journeys E2E-1 to E2E-8 and the other UI tests
+make test-a11y           # full catalog accessibility audit (36 shard classes, about 2 hours)
+#   IOS_WORKERS and UI_WORKERS (simulators at once) both default to 1: on the 16 GB Mac a second one thrashes.
+#   One simulator run per checkout at a time (second fails fast, exit 73); runs refuse to start below 40% free memory.
 make snapshots           # snapshot tests; RECORD=1 only when design-approved
 make api                 # uv run uvicorn app.main:app --reload (api/), with mock_upstream
 make test-api            # uv run pytest (api/)
