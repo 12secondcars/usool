@@ -561,6 +561,14 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 - `filter.all` (Path.dc.html line 143): All lessons · `filter.essentials` (Path.dc.html line 143): Essentials first
 - `essential` (the tag on a lesson row, Path.txt line 13): Essential
 
+### 7.12 Tour controls (`tour.*`), verbatim from prototype/TourBody.dc.html (H-43, 31 Dec 2026; stops and tips stay in the pack, 7.3)
+- `title` (line 23, before the position): Quick tour
+- `position` (line 327; {n} is the stop, {count} the number of stops): {n} of {count}
+- `skip` (line 25): Skip tour
+- `start` (line 339, Next on the first stop): Start the tour
+- `next` (line 339): Next · `back` (TourBody.txt line 58): Back
+- `finish` (line 215, the last stop's button): Go to Today
+
 ## 8. Live data display rules
 
 | Field | Source | Display | Fallback |

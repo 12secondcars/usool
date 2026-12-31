@@ -41,6 +41,7 @@ PREFIX = {
     "7.9": "settings",
     "7.10": "report",
     "7.11": "path",
+    "7.12": "tour",
 }
 _KEY = re.compile(r"(?:^|\s·\s)`(?P<key>[A-Za-z][\w.]*)`(?: \([^)]*\))?: ")
 _GROUP = re.compile(r"\(`(?P<prefix>[\w.]+)\.\*`\):$")
