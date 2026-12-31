@@ -42,6 +42,12 @@ record() {  # <suite> <status> <seconds> <bundle>
 failed=0
 has() { case " $run_suites " in *" $1 "*) return 0 ;; esac; return 1; }
 
+# Old results of the suites about to run go first, so a build that fails cannot leave a bundle (or a coverage report
+# made from it) that looks like this run's.
+has ios && rm -rf "$BUILD/TestResults.xcresult" "$BUILD/coverage/coverage.json"
+has ui && rm -rf "$BUILD/UITestResults.xcresult"
+has a11y && rm -rf "$BUILD/A11yResults.xcresult"
+
 # 1. Build once per scheme the selected suites need.
 build_ok=()
 build() {  # <name> <scheme> <plan> [extra args]
@@ -80,7 +86,7 @@ run() {  # <name> <scheme> <plan> <bundle> <parallel workers> [extra args]
 }
 run ios Usool Usool "$BUILD/TestResults.xcresult" "$IOS_WORKERS"
 # Coverage: produced the way make test-ios does, from the merged bundle, for tools/verify/coverage.py.
-if has ios && [ -d "$BUILD/TestResults.xcresult" ]; then
+if has ios && built ios && [ -d "$BUILD/TestResults.xcresult" ]; then
     xcrun xccov view --report --json "$BUILD/TestResults.xcresult" > "$BUILD/coverage/coverage.json" \
         && echo "test-all: wrote $BUILD/coverage/coverage.json" || { echo "test-all: coverage report failed"; failed=1; }
 fi

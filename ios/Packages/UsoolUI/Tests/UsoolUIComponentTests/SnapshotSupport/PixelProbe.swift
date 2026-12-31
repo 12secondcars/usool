@@ -174,13 +174,13 @@ struct PixelProbe {
         return bands
     }
 
-    /// How many pixels in the four corner squares (`cornerSize` points a side) are covered in one picture and bare in
-    /// the other, against black. Two shapes with the same corners differ by a few anti-aliased pixels at most.
     /// The largest channel of the pixel at `index`: its distance from black.
     private static func brightest(_ bytes: UnsafeBufferPointer<UInt8>, at index: Int) -> Int {
         max(Int(bytes[index]), Int(bytes[index + 1]), Int(bytes[index + 2]))
     }
 
+    /// How many pixels in the four corner squares (`cornerSize` points a side) are covered in one picture and bare in
+    /// the other, against black. Two shapes with the same corners differ by a few anti-aliased pixels at most.
     func cornerDifference(from other: PixelProbe, cornerSize: CGFloat) -> Int {
         let threshold = 8
         let side = Int(cornerSize * scale)

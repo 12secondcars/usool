@@ -126,4 +126,43 @@ final class CatalogAuditExactExceptionTests: XCTestCase {
             XCTAssertNotNil(CatalogAuditApprovals.exactExceptions[key], "\(key) has elements but no exception")
         }
     }
+
+    // MARK: Caps. An exact exception approves a site, not an unlimited number of findings at it.
+
+    func testEveryExactExceptionHasACapOfAtLeastOneAndNothingElseHasOne() {
+        let sites = Set(CatalogAuditApprovals.exactExceptions.keys)
+        XCTAssertEqual(Set(CatalogAuditApprovals.maxFindings.keys), sites)
+        for (site, cap) in CatalogAuditApprovals.maxFindings {
+            XCTAssertGreaterThanOrEqual(cap, 1, "\(site) has a cap below one")
+        }
+    }
+
+    func testTheTourOverlayCapsAreTheTwoTheFullRunReportedInEachPart() {
+        // H-42 (l): twice in each of parts 2 and 3.
+        for part in [2, 3] {
+            let site = AuditTarget(
+                page: "TourOverlay", section: 4, part: part, sections: 4, size: "accessibility5")
+            let key = CatalogAuditApprovals.exactException(
+                for: site, message: CatalogAuditApprovals.elementlessContrastMessage)
+            XCTAssertEqual(CatalogAuditApprovals.maxFindings[key], 2)
+        }
+    }
+
+    func testARunAtOrUnderTheCapPassesAndOneOverItFailsNamingTheSite() {
+        let key = tourException
+        let cap = CatalogAuditApprovals.maxFindings[key] ?? 0
+        XCTAssertNil(CatalogAuditApprovals.capExceededMessage(site: key, count: cap))
+        let message = CatalogAuditApprovals.capExceededMessage(site: key, count: cap + 1)
+        XCTAssertNotNil(message)
+        XCTAssertTrue(message?.contains("TourOverlay") == true)
+        XCTAssertTrue(message?.contains("section 4 part 3") == true)
+        XCTAssertTrue(message?.contains("\(cap + 1)") == true)
+        XCTAssertTrue(message?.contains("at most \(cap)") == true)
+    }
+
+    func testAnUnlistedSiteHasACapOfZero() {
+        let key = CatalogAuditApprovals.exactException(
+            for: nameCard(part: 2, size: "standard"), message: CatalogAuditApprovals.elementlessTextClippedMessage)
+        XCTAssertNotNil(CatalogAuditApprovals.capExceededMessage(site: key, count: 1))
+    }
 }

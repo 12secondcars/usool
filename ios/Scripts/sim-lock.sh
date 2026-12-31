@@ -21,8 +21,16 @@ take() {
     echo $$ > "$lock/pid"; started $$ > "$lock/started"; echo "$label" > "$lock/label"
 }
 
+# A lock directory with no pid yet is one another run has just made with mkdir and not yet filled in (take() is two
+# steps). It is held, not stale, while it is younger than a few seconds.
+is_fresh() { [ $(( $(date +%s) - $(stat -f %m "$lock" 2>/dev/null || echo 0) )) -lt 10 ]; }
+
 if ! take; then
     owner=$(cat "$lock/pid" 2>/dev/null)
+    if [ -z "$owner" ] && [ -d "$lock" ] && is_fresh; then
+        echo "sim-lock: another run is taking the lock just now; '$label' did not start." >&2
+        exit 73
+    fi
     if [ -n "$owner" ] && kill -0 "$owner" 2>/dev/null && [ "$(started "$owner")" = "$(cat "$lock/started" 2>/dev/null)" ]; then
         echo "sim-lock: '$(cat "$lock/label" 2>/dev/null)' (pid $owner) is already running a simulator job on $build/." >&2
         echo "Wait for it to finish, or stop it. This run ('$label') did not start." >&2
