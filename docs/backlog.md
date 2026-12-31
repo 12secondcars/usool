@@ -1480,7 +1480,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
 
 **Rules for every slice.** Screens compose `UsoolUI` components only; copy comes from the app catalog (`ios/Usool/Resources/Localizable.xcstrings`) through `AppCopy`, and tests read the same catalog file, so no screen string is typed twice; a string with no key is a copy gap for Josh (H-40), never invented. View models are `@MainActor @Observable` and take repositories, the clock and platform services as inputs; their tests use fixed dates (Toronto, 29 Nov 2026). The long simulator suites run on GitHub (`gh workflow run ios --ref <branch>`); the Mac runs one simulator target at a time. Xcode 26.6 on CI is stricter than 27.3 about main-actor isolation in `Sendable` closures, so each slice is built on CI before the next starts.
 
-#### G3-01 · App shell: tab view, custom tab bar, navigation and mock injection · ⬜
+#### G3-01 · App shell: tab view, custom tab bar, navigation and mock injection · 🟡 shell, typed routes, navigator, root phases, startup and the first launch arguments (in-memory store, returning seed, fixed clock, Opening hold) built 31 Dec 2026 with Swift Testing and `AppShellTests`; mock location, heading, notification centre, authenticator and local API come with the screens that use them; fidelity and a11y gates owed
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G0-23, G1-36
 - **Skills:** frontend-ui-engineering, test-driven-development, source-driven-development
 - **Read:** ARCHITECTURE §4.1 (navigation), §4.4; PRD §4; QA §4.8 (launch arguments)
@@ -1494,7 +1494,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
 - **Out of scope:** individual screens
 - **Write:** `ios/Usool/**`, `ios/Packages/UsoolFeatures/Sources/App/**`
 
-#### G3-02 · Opening · ⬜
+#### G3-02 · Opening · 🟡 model, words and screen built 31 Dec 2026 (`OpeningModelTests`, `OpeningContentTests`, `AppShellTests`); prayer-times readiness joins with G3-05; fidelity, a11y and founder gates owed
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y, founder · **Depends:** G3-01, G2-15, G1-14
 - **Read:** PRD §6.0; ARCHITECTURE §4.4; QA OP-1, OP-2
 - **Prototype:** `Splash`
