@@ -254,6 +254,17 @@
         }
       }
     },
+    "error.startupFailed.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
     "error.timesFailed.action": {
       "extractionState": "manual",
       "localizations": {

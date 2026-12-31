@@ -1,4 +1,5 @@
 import Foundation
+import os
 import SwiftData
 import UsoolContent
 import UsoolData
@@ -53,9 +54,13 @@ public struct AppStartup: Sendable {
     public static func live(options: LaunchOptions, bundle: Bundle = .main) -> AppStartup {
         let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
         let fixed = options.fixedNow
+        let failFirst = OneShot(armed: options.failsFirstStartup)
         return AppStartup(
             options: options,
-            contentFiles: { try ContentLoader.bundledFiles(in: .main) },
+            contentFiles: {
+                if failFirst.fire() { throw StartupError.simulatedFailure }
+                return try ContentLoader.bundledFiles(in: .main)
+            },
             appVersion: version,
             now: { fixed ?? Date() }
         )
@@ -105,6 +110,27 @@ public struct AppStartup: Sendable {
                 startPoint: PathProgress.StartPoint.new.rawValue, school: "unsure", welcomeCompletedAt: date,
                 tourCompletedAt: date, locationMode: "none", createdAt: date
             )
+        }
+    }
+}
+
+enum StartupError: Error {
+    /// `-usool-fail-first-startup` (debug builds and UI tests only).
+    case simulatedFailure
+}
+
+/// True the first time `fire()` is called when armed, false ever after.
+final class OneShot: Sendable {
+    private let state: OSAllocatedUnfairLock<Bool>
+
+    init(armed: Bool) {
+        state = OSAllocatedUnfairLock(initialState: armed)
+    }
+
+    func fire() -> Bool {
+        state.withLock { armed in
+            defer { armed = false }
+            return armed
         }
     }
 }

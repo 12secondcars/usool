@@ -1494,7 +1494,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
 - **Out of scope:** individual screens
 - **Write:** `ios/Usool/**`, `ios/Packages/UsoolFeatures/Sources/App/**`
 
-#### G3-02 · Opening · 🟡 model, words and screen built 31 Dec 2026 (`OpeningModelTests`, `OpeningContentTests`, `AppShellTests`); prayer-times readiness joins with G3-05; fidelity, a11y and founder gates owed
+#### G3-02 · Opening · 🟡 model, words and screen built 31 Dec 2026 (`OpeningModelTests`, `OpeningContentTests`, `AppShellTests`); a failed startup offers Try again (H-43 (a), 31 Dec 2026; UI `testAFailedStartupOffersTryAgainWhichRecovers`); prayer-times readiness joins with G3-05; fidelity, a11y and founder gates owed
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y, founder · **Depends:** G3-01, G2-15, G1-14
 - **Read:** PRD §6.0; ARCHITECTURE §4.4; QA OP-1, OP-2
 - **Prototype:** `Splash`

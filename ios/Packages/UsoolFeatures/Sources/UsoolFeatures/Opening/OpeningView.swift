@@ -12,6 +12,8 @@ struct OpeningContent: Equatable {
     let loadingLabel: String
     let begin: String
     let firstTime: String
+    /// The begin button's words after a failed startup (09 §7.7 `error.startupFailed`).
+    let tryAgain: String
 
     init(copy: AppCopy) {
         bismillah = copy("opening.bismillah")
@@ -21,6 +23,7 @@ struct OpeningContent: Equatable {
         loadingLabel = copy("opening.loadingLabel")
         begin = copy("opening.begin")
         firstTime = copy("opening.firstTime")
+        tryAgain = copy("error.startupFailed.action")
     }
 
     /// The app's name, the same in every language.
@@ -40,14 +43,17 @@ struct OpeningView: View {
     private let content: OpeningContent
     private let readiness: OpeningReadiness
     private let onFinish: (Bool) -> Void
+    private let onRetry: () -> Void
     @State private var model: OpeningModel
     /// The first frame: everything is timed from here, on a clock the device time cannot move.
     @State private var start = ContinuousClock.now
 
     init(
         content: OpeningContent, readiness: OpeningReadiness, autoAdvance: Bool = true,
+        onRetry: @escaping () -> Void = {},
         onFinish: @escaping (_ firstLaunch: Bool) -> Void
     ) {
+        self.onRetry = onRetry
         self.content = content
         _model = State(initialValue: OpeningModel(autoAdvance: autoAdvance))
         self.readiness = readiness
@@ -60,7 +66,9 @@ struct OpeningView: View {
         SplashDedication(
             bismillah: content.bismillah, wordmark: content.wordmark, dedication: content.dedication,
             sadaqahJariyah: content.sadaqahJariyah, loadingLabel: content.loadingLabel,
-            begin: SplashAction(title: content.begin) { model.tap(at: elapsed) },
+            begin: model.showsRetry
+                ? SplashAction(title: content.tryAgain) { retry() }
+                : SplashAction(title: content.begin) { model.tap(at: elapsed) },
             firstTime: model.showsWelcomeLink ? SplashAction(title: content.firstTime) { model.tap(at: elapsed) } : nil
         )
         .contentShape(Rectangle())
@@ -73,6 +81,11 @@ struct OpeningView: View {
             onFinish(result.firstLaunch)
         }
         .task { await checkAtTheRouteTimes() }
+    }
+
+    private func retry() {
+        model.retry()
+        onRetry()
     }
 
     private func report(_ readiness: OpeningReadiness) {

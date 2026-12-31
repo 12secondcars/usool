@@ -25,10 +25,10 @@ public struct AppRootView: View {
             if root.isShowingOpening {
                 OpeningView(
                     content: OpeningContent(copy: copy), readiness: readiness,
-                    autoAdvance: !startup.options.holdsOpening
-                ) {
-                    root.openingFinished(firstLaunch: $0)
-                }
+                    autoAdvance: !startup.options.holdsOpening,
+                    onRetry: { Task { await start() } },
+                    onFinish: { root.openingFinished(firstLaunch: $0) }
+                )
             }
         }
         .task { await start() }
@@ -41,7 +41,9 @@ public struct AppRootView: View {
         }
     }
 
+    /// Runs on the first frame and again on Try again after a failure (H-43 (a)).
     private func start() async {
+        readiness = .loading
         do {
             let opened = try await startup.run()
             navigator.use(opened.content)

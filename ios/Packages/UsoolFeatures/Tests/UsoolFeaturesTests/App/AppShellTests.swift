@@ -196,6 +196,13 @@ struct AppRootModelTests {
 
 @Suite("LaunchOptions")
 struct LaunchOptionsTests {
+    @Test func aOneShotFiresOnceWhenArmedAndNeverWhenNot() {
+        let armed = OneShot(armed: true)
+        #expect(armed.fire())
+        #expect(!armed.fire())
+        #expect(!OneShot(armed: false).fire())
+    }
+
     @Test func noArgumentsMeansTheRealApp() {
         let options = LaunchOptions(arguments: ["Usool"])
         #expect(options == LaunchOptions())
@@ -203,15 +210,17 @@ struct LaunchOptionsTests {
         #expect(options.seed == nil)
         #expect(options.fixedNow == nil)
         #expect(!options.holdsOpening)
+        #expect(!options.failsFirstStartup)
     }
 
     @Test func readsTheUITestSwitches() throws {
         let options = LaunchOptions(arguments: [
             "Usool", "-usool-in-memory-store", "-usool-seed", "returning", "-usool-now", "2026-11-29T15:00:00-05:00",
-            "-usool-opening-hold",
+            "-usool-opening-hold", "-usool-fail-first-startup",
         ])
         #expect(options.storeInMemory)
         #expect(options.holdsOpening)
+        #expect(options.failsFirstStartup)
         #expect(options.seed == .returning)
         let expected = try Date("2026-11-29T20:00:00Z", strategy: .iso8601)
         #expect(options.fixedNow == expected)

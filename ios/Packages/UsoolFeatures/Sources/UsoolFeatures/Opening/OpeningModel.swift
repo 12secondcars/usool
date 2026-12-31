@@ -27,7 +27,10 @@ final class OpeningModel {
         self.autoAdvance = autoAdvance
     }
 
-    var showsWelcomeLink: Bool { firstLaunch == true }
+    var showsWelcomeLink: Bool { firstLaunch == true && !didFail }
+
+    /// After a failed startup the begin button says Try again (H-43 (a)); the dedication stays as it is.
+    var showsRetry: Bool { didFail }
 
     /// When the screen should next call `tick`: the route time for what is known so far.
     var nextCheck: Duration { Opening.routeTime(readyAt: readyAt) }
@@ -40,6 +43,12 @@ final class OpeningModel {
     }
 
     func failed() { didFail = true }
+
+    /// Try again was pressed: back to loading until the startup reports again. Past 2.0 s, a success routes at once.
+    func retry() {
+        didFail = false
+        tapped = false
+    }
 
     func tick(_ elapsed: Duration) {
         if tapped || (autoAdvance && Opening.shouldRoute(elapsed: elapsed, ready: readyAt != nil)) {

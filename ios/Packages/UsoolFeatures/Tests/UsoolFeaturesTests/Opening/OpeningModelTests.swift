@@ -90,4 +90,35 @@ struct OpeningModelTests {
         #expect(model.result == nil)
         #expect(model.didFail)
     }
+
+    // H-43 (a), 31 Dec 2026: a failed startup offers Try again instead of begin.
+
+    @Test func aFailedStartupShowsTryAgainAndHidesTheWelcomeLink() {
+        let model = OpeningModel()
+        #expect(!model.showsRetry)
+        model.failed()
+        #expect(model.showsRetry)
+        #expect(!model.showsWelcomeLink)
+    }
+
+    @Test func tryAgainGoesBackToLoadingAndRoutesWhenTheRetrySucceeds() {
+        let model = OpeningModel()
+        model.failed()
+        model.retry()
+        #expect(!model.showsRetry)
+        #expect(!model.didFail)
+        model.tick(.seconds(4))
+        #expect(model.result == nil, "no route until the retry has read the profile")
+        model.ready(at: .seconds(5), firstLaunch: true)
+        #expect(model.result == .init(firstLaunch: true), "past 2.0 s, a successful retry routes at once")
+    }
+
+    @Test func aRetryThatFailsAgainShowsTryAgainAgain() {
+        let model = OpeningModel()
+        model.failed()
+        model.retry()
+        model.failed()
+        #expect(model.showsRetry)
+        #expect(model.result == nil)
+    }
 }

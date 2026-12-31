@@ -527,6 +527,7 @@ The compass on iOS needs no separate permission, so v1.0's motion purpose string
 | `error.compassMagnetic` | n/a (inline) | Location is off, so the compass is using magnetic north, which can be a few degrees off. Turn on location for true north. | Open Settings |
 | `error.compassUnavailable` | (prototype) | This iPhone can't read a compass heading right now. Use the dial below and the bearing in degrees. | n/a |
 | `banner.offline` | n/a | You're offline. Lessons and guides still work. | n/a |
+| `error.startupFailed` | n/a (the Opening stays; its begin button becomes the action, H-43 (a), 31 Dec 2026) | n/a | Try again |
 
 v1.0's `error.compassDenied` (motion access turned off) doesn't happen on iOS and is replaced by `error.compassMagnetic`.
 

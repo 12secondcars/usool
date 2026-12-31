@@ -12,6 +12,7 @@ struct OpeningContentTests {
             (content.bismillah, "opening.bismillah"), (content.dedication, "opening.dedication"),
             (content.sadaqahJariyah, "opening.sadaqahJariyah"), (content.loadingLabel, "opening.loadingLabel"),
             (content.begin, "opening.begin"), (content.firstTime, "opening.firstTime"),
+            (content.tryAgain, "error.startupFailed.action"),
         ]
         for (value, key) in pairs {
             #expect(value == CatalogFixture.value(of: key), "\(key)")

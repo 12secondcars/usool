@@ -67,4 +67,17 @@ final class AppShellTests: XCTestCase {
         XCTAssertTrue(tab("Today", in: app).waitForExistence(timeout: 15), "The Opening should move on without a tap")
         XCTAssertFalse(app.buttons["Bismillah, let's begin"].exists)
     }
+
+    /// H-43 (a): when startup fails, the Opening stays and its button says Try again; pressing it runs startup
+    /// again, and the app moves on as usual.
+    @MainActor
+    func testAFailedStartupOffersTryAgainWhichRecovers() {
+        // No hold: a failed Opening never moves on, and after a good retry it moves on by itself.
+        let app = launch(["-usool-seed", "returning", "-usool-fail-first-startup"])
+        let tryAgain = app.buttons["Try again"]
+        XCTAssertTrue(tryAgain.waitForExistence(timeout: 10), "A failed startup shows Try again")
+        XCTAssertFalse(app.buttons["Bismillah, let's begin"].exists)
+        tryAgain.tap()
+        XCTAssertTrue(tab("Today", in: app).waitForExistence(timeout: 10), "A successful retry moves on to Today")
+    }
 }
