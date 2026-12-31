@@ -576,6 +576,19 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 - `next` (line 339): Next · `back` (TourBody.txt line 58): Back
 - `finish` (line 215, the last stop's button): Go to Today
 
+### 7.13 Check-in (`checkin.*`), verbatim from prototype/Quiz.dc.html (H-43, 31 Dec 2026; questions, whys and pass messages stay in the pack, section 5)
+- `close` (line 24, the top bar's close button): Close check-in
+- `counter` (line 104; {n} is the question, {total} the number of questions): {n} / {total}
+- `done` (line 104, the counter on the results): Done
+- `correct` (line 106): That’s right.
+- `wrong` (line 106): Not quite. Here’s why:
+- `nextQuestion` (line 107): Next question
+- `seeResults` (line 107, on the last question): See results
+- `hint` (line 65, before an answer): Choose an answer. There's no penalty for getting it wrong.
+- `tryAgain` (line 77): Try again
+- `lowScore` (section 5, the message for 0 or 1 right): Good start. Read the lesson once more when you're ready; it'll stick.
+- `next` (PRD 6.5, the results button when a next lesson is waiting; {title} is its title): Next: {title}
+
 ## 8. Live data display rules
 
 | Field | Source | Display | Fallback |
