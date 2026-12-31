@@ -3,6 +3,7 @@
 
 The audit is the classes in UsoolA11y.xctestplan `selectedTests`. UsoolUITests.xctestplan skips exactly those, so
 every other class runs under `make test-ui`. This check keeps the two lists equal and says which classes are where.
+It also checks that the audit plan gives each test a time limit (see below).
 """
 import json
 import re
@@ -23,8 +24,12 @@ def is_test(name: str) -> bool:
     return name == "XCTestCase"
 
 
+def plan(name: str) -> dict:
+    return json.loads((ios / f"{name}.xctestplan").read_text(encoding="utf-8"))
+
+
 def plan_target(name: str) -> dict:
-    return json.loads((ios / f"{name}.xctestplan").read_text(encoding="utf-8"))["testTargets"][0]
+    return plan(name)["testTargets"][0]
 
 
 classes = {c for c in parents if is_test(c)}
@@ -54,6 +59,15 @@ for f in sources:
             continue
         pairs.setdefault((size[1], shard[1]), []).append(m[1])
 problems += [f"{', '.join(v)}: the same (size {k[0]}, shard {k[1]}), so that pair is audited twice" for k, v in sorted(pairs.items()) if len(v) > 1]
+# Each audit class is one test of up to about 13 minutes on the GitHub runners. A stuck app launch held one for the
+# whole 150 minute job (run 52915853200); with a time limit Xcode fails that test and goes on with the next. XCTest
+# rounds the limit up to whole minutes, so it is written as one.
+options = plan("UsoolA11y").get("defaultOptions", {})
+allowance = options.get("defaultTestExecutionTimeAllowance")
+if options.get("testTimeoutsEnabled") is not True:
+    problems.append("UsoolA11y.xctestplan: testTimeoutsEnabled must be true, so a stuck audit test fails")
+if not isinstance(allowance, int) or allowance <= 0 or allowance % 60:
+    problems.append(f"UsoolA11y.xctestplan: defaultTestExecutionTimeAllowance must be whole minutes in seconds, not {allowance!r}")
 if problems:
     print("UI test split is broken:\n  " + "\n  ".join(problems))
     sys.exit(1)
