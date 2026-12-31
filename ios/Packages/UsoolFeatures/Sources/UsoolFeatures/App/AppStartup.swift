@@ -1,0 +1,87 @@
+import Foundation
+import SwiftData
+import UsoolContent
+import UsoolData
+import UsoolDomain
+
+/// What the app holds once startup is done: the content index, the store and the profile read at launch.
+public struct AppSession: Sendable {
+    public let content: ContentStore
+    public let container: ModelContainer
+    public let profiles: ProfileRepository
+    public let profile: ProfileRecord?
+
+    /// No profile, or one that has not finished Welcome.
+    public var isFirstLaunch: Bool { profile?.welcomeCompletedAt == nil }
+}
+
+/// The startup work the Opening waits for (ARCHITECTURE §4.4 steps 1 to 3): open the store, load and verify the
+/// content pack, read the profile. Prayer times (steps 3 and 4) and notifications (step 5) join with Today.
+public struct AppStartup: Sendable {
+    let options: LaunchOptions
+    let contentFiles: @Sendable () throws -> ContentPackFiles
+    let appVersion: String
+    let now: @Sendable () -> Date
+
+    public init(
+        options: LaunchOptions,
+        contentFiles: @escaping @Sendable () throws -> ContentPackFiles,
+        appVersion: String,
+        now: @escaping @Sendable () -> Date
+    ) {
+        self.options = options
+        self.contentFiles = contentFiles
+        self.appVersion = appVersion
+        self.now = now
+    }
+
+    /// The bundled pack, the app's version and the clock (fixed when the UI tests ask for it).
+    public static func live(options: LaunchOptions, bundle: Bundle = .main) -> AppStartup {
+        let version = bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        let fixed = options.fixedNow
+        return AppStartup(
+            options: options,
+            contentFiles: { try ContentLoader.bundledFiles(in: .main) },
+            appVersion: version,
+            now: { fixed ?? Date() }
+        )
+    }
+
+    public func run() async throws -> AppSession {
+        async let content = loadContent()
+        let container = try openStore()
+        let profiles = ProfileRepository(container: container)
+        if let seed = Self.effectiveSeed(for: options) {
+            try await profiles.save(Self.profile(for: seed, at: now()))
+        }
+        let profile = await profiles.profile()
+        return AppSession(content: try await content, container: container, profiles: profiles, profile: profile)
+    }
+
+    /// A seed only goes into a throwaway store, never into someone's real data.
+    static func effectiveSeed(for options: LaunchOptions) -> LaunchOptions.Seed? {
+        options.storeInMemory ? options.seed : nil
+    }
+
+    private func loadContent() throws -> ContentStore {
+        try ContentLoader.load(bundled: contentFiles(), appVersion: appVersion).store
+    }
+
+    private func openStore() throws -> ModelContainer {
+        if options.storeInMemory {
+            return try UsoolModelContainer.inMemory()
+        }
+        return try UsoolStoreOpener.open(at: UsoolModelContainer.defaultStoreURL()).container
+    }
+
+    /// A user who has finished Welcome and the tour with the defaults, and has no place yet.
+    private static func profile(for seed: LaunchOptions.Seed, at date: Date) -> ProfileRecord {
+        switch seed {
+        case .returning:
+            ProfileRecord(
+                startPoint: PathProgress.StartPoint.new.rawValue, school: "unsure", welcomeCompletedAt: date,
+                tourCompletedAt: date, locationMode: "none", createdAt: date
+            )
+        }
+    }
+}

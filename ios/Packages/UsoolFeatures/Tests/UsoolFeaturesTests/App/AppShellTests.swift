@@ -1,0 +1,206 @@
+import Foundation
+import Testing
+import UsoolDomain
+import UsoolUI
+@testable import UsoolFeatures
+
+// G3-01: typed routes, the root phases, the launch arguments and the copy lookup.
+
+@MainActor
+@Suite("AppNavigator")
+struct AppNavigatorTests {
+    @Test func startsOnTodayWithEmptyStacks() {
+        let navigator = AppNavigator()
+        #expect(navigator.selectedTab == .today)
+        for tab in UsoolTab.allCases {
+            #expect(navigator.path(for: tab).isEmpty)
+        }
+        #expect(navigator.cover == nil)
+    }
+
+    @Test func openPushesOntoTheSelectedTabOnly() {
+        let navigator = AppNavigator()
+        navigator.select(.path)
+        navigator.open(.lesson(id: "3.3"))
+        navigator.open(.checkIn(lessonId: "3.3"))
+        #expect(navigator.path(for: .path) == [.lesson(id: "3.3"), .checkIn(lessonId: "3.3")])
+        #expect(navigator.path(for: .today).isEmpty)
+    }
+
+    @Test func switchingTabsKeepsEachStack() {
+        let navigator = AppNavigator()
+        navigator.open(.circle)
+        navigator.select(.words)
+        navigator.open(.names)
+        navigator.select(.today)
+        #expect(navigator.path(for: .today) == [.circle])
+        #expect(navigator.path(for: .words) == [.names])
+    }
+
+    /// PRD §4.2: `.lesson("3.7")` opens the Prayer tab with the lesson footer, not a pushed lesson.
+    @Test func lessonThreeSevenOpensThePrayerTab() {
+        let navigator = AppNavigator()
+        navigator.select(.path)
+        navigator.open(.lesson(id: "3.7"))
+        #expect(navigator.selectedTab == .prayer)
+        #expect(navigator.path(for: .path).isEmpty)
+        #expect(navigator.path(for: .prayer).isEmpty)
+    }
+
+    @Test func largeStepsIsAFullScreenCoverNotAPush() {
+        let navigator = AppNavigator()
+        navigator.present(.largeSteps)
+        #expect(navigator.cover == .largeSteps)
+        #expect(navigator.path(for: .today).isEmpty)
+        navigator.dismissCover()
+        #expect(navigator.cover == nil)
+    }
+
+    @Test func settingThePathReplacesTheStack() {
+        let navigator = AppNavigator()
+        navigator.open(.circle)
+        navigator.setPath([], for: .today)
+        #expect(navigator.path(for: .today).isEmpty)
+    }
+}
+
+/// Every PRD §4.2 destination is a typed route or cover; none is a string.
+@Suite("AppRoute")
+struct AppRouteTests {
+    @Test func everyPushedDestinationOfPRDSection42() {
+        let routes: [AppRoute] = [
+            .lesson(id: "1.3"), .checkIn(lessonId: "1.3"), .qiblah, .names, .word(setId: "belief", wordId: "iman"),
+            .schoolsCompare(part: 1), .schoolsCompare(part: 2), .circle, .settings(section: nil),
+            .settings(section: .privacy),
+        ]
+        #expect(Set(routes).count == routes.count)
+    }
+
+    @Test func settingsSectionsFollowPRDSection617() {
+        #expect(SettingsSection.allCases == [.prayerTimes, .learning, .zakah, .privacy, .about])
+    }
+
+    @Test func toursForEveryStartPoint() {
+        let phases = PathProgress.StartPoint.allCases.map(AppRootModel.Phase.tour)
+        #expect(Set(phases.map(String.init(describing:))).count == 3)
+    }
+}
+
+@MainActor
+@Suite("AppRootModel")
+struct AppRootModelTests {
+    private let start = ContinuousClock.now
+
+    @Test func coldLaunchShowsTheOpeningOverNothing() {
+        let model = AppRootModel()
+        #expect(model.isShowingOpening)
+        #expect(model.phase == nil)
+    }
+
+    @Test func firstLaunchGoesToWelcomeThenTourThenTabs() {
+        let model = AppRootModel()
+        model.openingFinished(firstLaunch: true)
+        #expect(!model.isShowingOpening)
+        #expect(model.phase == .welcome)
+        model.welcomeFinished(startPoint: .months)
+        #expect(model.phase == .tour(.months))
+        model.tourFinished()
+        #expect(model.phase == .tabs)
+    }
+
+    @Test func laterLaunchGoesStraightToTabs() {
+        let model = AppRootModel()
+        model.openingFinished(firstLaunch: false)
+        #expect(model.phase == .tabs)
+    }
+
+    @Test func resumeAfterThirtyMinutesShowsTheOpeningAgainOverTheSameScreen() {
+        let model = AppRootModel()
+        model.openingFinished(firstLaunch: false)
+        model.didEnterBackground(at: start)
+        model.didBecomeActive(at: start + .seconds(30 * 60))
+        #expect(model.isShowingOpening)
+        model.openingFinished(firstLaunch: false)
+        #expect(model.phase == .tabs)
+        #expect(!model.isShowingOpening)
+    }
+
+    @Test func resumeWithinThirtyMinutesDoesNotShowItTwice() {
+        let model = AppRootModel()
+        model.openingFinished(firstLaunch: false)
+        model.didEnterBackground(at: start)
+        model.didBecomeActive(at: start + .seconds(30 * 60 - 1))
+        #expect(!model.isShowingOpening)
+    }
+
+    /// An Opening shown again in the middle of Welcome returns to Welcome, answers and all.
+    @Test func resumeDuringWelcomeKeepsWelcome() {
+        let model = AppRootModel()
+        model.openingFinished(firstLaunch: true)
+        model.didEnterBackground(at: start)
+        model.didBecomeActive(at: start + .seconds(31 * 60))
+        model.openingFinished(firstLaunch: true)
+        #expect(model.phase == .welcome)
+    }
+
+    @Test func becomingActiveWithoutABackgroundTimeChangesNothing() {
+        let model = AppRootModel()
+        model.openingFinished(firstLaunch: false)
+        model.didBecomeActive(at: start)
+        #expect(!model.isShowingOpening)
+    }
+}
+
+@Suite("LaunchOptions")
+struct LaunchOptionsTests {
+    @Test func noArgumentsMeansTheRealApp() {
+        let options = LaunchOptions(arguments: ["Usool"])
+        #expect(options == LaunchOptions())
+        #expect(!options.storeInMemory)
+        #expect(options.seed == nil)
+        #expect(options.fixedNow == nil)
+    }
+
+    @Test func readsTheUITestSwitches() throws {
+        let options = LaunchOptions(arguments: [
+            "Usool", "-usool-in-memory-store", "-usool-seed", "returning", "-usool-now", "2026-11-29T15:00:00-05:00",
+        ])
+        #expect(options.storeInMemory)
+        #expect(options.seed == .returning)
+        let expected = try Date("2026-11-29T20:00:00Z", strategy: .iso8601)
+        #expect(options.fixedNow == expected)
+    }
+
+    @Test func ignoresAnUnknownSeedOrABadDate() {
+        let options = LaunchOptions(arguments: ["Usool", "-usool-seed", "nobody", "-usool-now", "soon"])
+        #expect(options.seed == nil)
+        #expect(options.fixedNow == nil)
+    }
+
+    @Test func aSwitchWithNoValueIsIgnored() {
+        #expect(LaunchOptions(arguments: ["Usool", "-usool-seed"]).seed == nil)
+    }
+}
+
+@Suite("AppCopy")
+struct AppCopyTests {
+    @Test func readsTheAppCatalog() throws {
+        let copy = try CatalogFixture.copy()
+        #expect(copy.has("opening.begin"))
+        #expect(copy("opening.begin") == CatalogFixture.value(of: "opening.begin"))
+    }
+
+    @Test func fillsNamedPlaceholders() throws {
+        let copy = try CatalogFixture.copy()
+        let template = try #require(CatalogFixture.value(of: "welcome.stepLabel"))
+        #expect(template.contains("{n}"))
+        #expect(copy("welcome.stepLabel", ["n": "2"]) == template.replacingOccurrences(of: "{n}", with: "2"))
+    }
+
+    /// A missing key shows the key, so a gap is visible in a test or a snapshot, never silently blank.
+    @Test func aMissingKeyReturnsTheKey() throws {
+        let copy = try CatalogFixture.copy()
+        #expect(!copy.has("nothing.here"))
+        #expect(copy("nothing.here") == "nothing.here")
+    }
+}

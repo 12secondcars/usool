@@ -26,6 +26,8 @@ let package = Package(
             dependencies: [
                 "UsoolFeatures",
                 .product(name: "UsoolContent", package: "UsoolContent"),
+                .product(name: "UsoolData", package: "UsoolData"),
+                .product(name: "UsoolDomain", package: "UsoolDomain"),
                 .product(name: "UsoolUI", package: "UsoolUI"),
             ]
         ),
