@@ -29,6 +29,7 @@ PREFIX = {
     "7.8": "circle",
     "7.9": "settings",
     "7.10": "report",
+    "7.11": "path",
 }
 PLIST_KEYS = {"NSLocationWhenInUseUsageDescription", "NSFaceIDUsageDescription"}
 CUTS = (" · (", " · Buttons:", " · row:")

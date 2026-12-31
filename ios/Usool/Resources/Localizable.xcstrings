@@ -419,6 +419,72 @@
         }
       }
     },
+    "path.essential": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essential"
+          }
+        }
+      }
+    },
+    "path.filter.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All lessons"
+          }
+        }
+      }
+    },
+    "path.filter.essentials": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essentials first"
+          }
+        }
+      }
+    },
+    "path.intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seven stages, in the order of Being Muslim: A Practical Guide. Essential lessons come first so you can pray within your first weeks."
+          }
+        }
+      }
+    },
+    "path.progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{done} of {total} lessons complete"
+          }
+        }
+      }
+    },
+    "path.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your path"
+          }
+        }
+      }
+    },
     "permissions.compass.body": {
       "extractionState": "manual",
       "localizations": {

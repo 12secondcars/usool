@@ -553,6 +553,13 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 
 ---
 
+### 7.11 Path (`path.*`), verbatim from prototype (H-43, 31 Dec 2026)
+- `progress` (prototype/txt/Path.txt line 2; {done} and {total} are counted from the pack and the progress store): {done} of {total} lessons complete
+- `title` (Path.txt line 3): Your path
+- `intro` (Path.txt line 4): Seven stages, in the order of Being Muslim: A Practical Guide. Essential lessons come first so you can pray within your first weeks.
+- `filter.all` (Path.dc.html line 143): All lessons · `filter.essentials` (Path.dc.html line 143): Essentials first
+- `essential` (the tag on a lesson row, Path.txt line 13): Essential
+
 ## 8. Live data display rules
 
 | Field | Source | Display | Fallback |
