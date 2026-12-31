@@ -23,16 +23,28 @@ struct MainTabsView<Root: View, Destination: View>: View {
             ForEach(UsoolTab.allCases) { tab in
                 Tab(value: tab) {
                     NavigationStack(path: $navigator.stacks[tab]) {
-                        root(tab).navigationDestination(for: AppRoute.self, destination: destination)
+                        withTabBar(root(tab))
+                            .navigationDestination(for: AppRoute.self) { route in
+                                if route == .names {
+                                    withTabBar(destination(route))
+                                } else {
+                                    destination(route)
+                                }
+                            }
                     }
                     .toolbarVisibility(.hidden, for: .tabBar)
                 }
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if navigator.showsTabBar {
-                UsoolTabBar(selection: navigator.selectedTab) { navigator.select($0) }
-            }
+    }
+
+    /// The bar on the screens that show it (`AppNavigator.showsTabBar`: each tab's first screen and the 99 Names),
+    /// attached to the screen itself. A SwiftUI inset does not reach into the screens the tab view and the navigation
+    /// stack host, so a bar added outside them left the screen's safe area running under it, and a toast's button
+    /// sat under the bar where it could not be tapped.
+    private func withTabBar(_ screen: some View) -> some View {
+        screen.safeAreaInset(edge: .bottom, spacing: 0) {
+            UsoolTabBar(selection: navigator.selectedTab) { navigator.select($0) }
         }
     }
 }
