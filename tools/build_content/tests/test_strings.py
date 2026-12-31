@@ -243,6 +243,13 @@ def test_today_frame_words_are_in_the_catalog() -> None:
         assert {f"today.{dimension}.name", f"today.{dimension}.sub"} <= set(catalog)
 
 
+def test_report_sheet_has_cancel_and_the_failure_line() -> None:
+    """Josh, 31 Dec 2026: the sheet's Cancel button and the line shown when a report could not be sent."""
+    catalog = load(RES / "Localizable.xcstrings")
+    assert catalog["report.cancel"] == "Cancel"
+    assert catalog["report.failed"] == "Couldn't send your report. Check your connection and try again."
+
+
 def test_report_is_the_scripts_output_and_has_no_em_dash() -> None:
     assert REPORT.read_text(encoding="utf-8") == strings_import.report_text()
     assert EM_DASH not in REPORT.read_text(encoding="utf-8")

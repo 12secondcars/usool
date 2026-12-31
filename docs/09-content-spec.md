@@ -556,6 +556,8 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 - `placeholder`: What did you notice?
 - `send`: Send · `sent`: Thank you. JazakAllahu khayran.
 - `privacy`: We only receive the lesson and what you write here.
+- `cancel` (the approved Cancel button of the 7.9 reset confirm line; keyed 31 Dec 2026, Josh): Cancel
+- `failed` (under Send when a report could not be sent, sheet kept open with the text; approved 31 Dec 2026, Josh): Couldn't send your report. Check your connection and try again.
 
 ---
 

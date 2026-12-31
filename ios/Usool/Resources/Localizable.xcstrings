@@ -661,6 +661,28 @@
         }
       }
     },
+    "report.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        }
+      }
+    },
+    "report.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't send your report. Check your connection and try again."
+          }
+        }
+      }
+    },
     "report.placeholder": {
       "extractionState": "manual",
       "localizations": {
