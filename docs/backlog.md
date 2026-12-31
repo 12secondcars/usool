@@ -1596,7 +1596,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] Screen stays awake in Large steps and restores the setting on exit
 - **Out of scope:** none
 
-#### G3-11 · Prayer tab (lesson 3.7) · ⬜
+#### G3-11 · Prayer tab (lesson 3.7) · 🟡 built 31 Dec 2026 (`PrayerTabTests` unit and UI, with an accessibility audit at the top, the bottom and with no place): header with place, date, Hijri date and "How to pray"; five `PrayerTimeCard`s with the next outlined; device-calculated note; legend; `QiblahMiniCard` and `FastingCard`; `AvoidTimesList`; lesson 3.7's checklist; method footnote; "Mark this lesson as learned" (completes 3.7, opens its check-in); placeholders while loading; no-location state. Words docs/09 §7.16; PRD §9 #20; H-48 open. Journey audits allow only the two caps CatalogAuditFindings records (`UsoolUITests/JourneyAudit.swift`). Owed: the exact-snapshot AC needs the API mock (offline the times are the device's, within ±2 min), fidelity gate, VoiceOver pass, catalog page for PillLink
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-09, G2-11, G2-12, G1-06, G1-18
 - **Read:** PRD §6.10
 - **Prototype:** `Times`

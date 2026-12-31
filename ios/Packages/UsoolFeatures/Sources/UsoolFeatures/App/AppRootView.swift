@@ -126,6 +126,25 @@ public struct AppRootView: View {
                 content: PathContent(copy: copy), store: session.content, settings: session.settings,
                 progress: session.progress
             ) { navigator.open(.lesson(id: $0)) }
+        case .prayer:
+            PrayerTabView(
+                content: PrayerTabContent(copy: copy),
+                model: PrayerTabModel(store: session.content, school: school(of: session)),
+                progress: session.progress,
+                prayer: profile(of: session).flatMap { profile in
+                    PrayerSettings(profile: profile).map {
+                        PrayerTabView.PrayerSources(
+                            settings: $0, loader: session.prayerTimes, placeName: profile.placeName
+                        )
+                    }
+                },
+                settings: LessonRenderSettings(showArabic: session.settings.showArabic),
+                now: startup.now,
+                actions: PrayerTabView.Actions(
+                    open: { navigator.open($0) },
+                    setLocation: { navigator.open(.settings(section: .prayerTimes)) }
+                )
+            )
         default:
             PendingScreen(id: "tab.\(tab.rawValue)")
         }
