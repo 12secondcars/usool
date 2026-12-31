@@ -70,6 +70,42 @@ struct AuditSectionsPageTests {
         // checked in the running app's tree (CatalogAuditTests opens the page by it), not here.
     }
 
+    // MARK: What the page reads from its own tree
+
+    /// The ViceCard rows the plan keeps whole (G2 audit, AX3) reach `groupSpans` only if the reader reports each row
+    /// marked `.contain` as one group, with the frame of everything in it, and does not count the section itself.
+    @Test func theTreeReaderReportsARowMarkedContainAsOneGroupOfItsSection() {
+        let section = 1
+        let probe = VStack(alignment: .leading, spacing: 20) {
+            HStack(spacing: 12) {
+                Text(verbatim: "Left")
+                Text(verbatim: "Right")
+            }
+            .accessibilityElement(children: .contain)
+            Text(verbatim: "Below")
+        }
+        .padding(16)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("catalogSection.\(section)")
+        let reading = AutomationFlag.whileEnabled { () -> AuditTreeReader.Reading in
+            let (window, controller) = hostedController(probe, width: 375, textSize: .standard)
+            defer { window?.isHidden = true; window?.rootViewController = nil }
+            controller.view.layoutIfNeeded()
+            // From the hosted view: read from the app's windows, the package test host showed no section at all.
+            return AuditTreeReader.read(from: [controller.view])
+        }
+        let leaves = reading.leaves[section, default: []]
+        let groups = reading.groups[section, default: []]
+        #expect(reading.containers[section] != nil, "the section's container was not read")
+        #expect(leaves.count == 3, "leaves: \(leaves)")
+        #expect(groups.count == 1, "groups: \(groups)")
+        guard let group = groups.first, leaves.count == 3 else { return }
+        // The group is the row: it holds the two leaves side by side, and not the one below them.
+        let row = leaves.filter { group.insetBy(dx: -0.5, dy: -0.5).contains($0) }
+        #expect(row.count == 2, "the group \(group) holds \(row) of \(leaves)")
+        #expect(row.allSatisfy { abs($0.midY - group.midY) < 1 }, "the group \(group) is not the row \(row)")
+    }
+
     private func collectIdentifiers(
         _ object: NSObject, into result: inout [String: CGRect], seen: inout Set<ObjectIdentifier>, depth: Int
     ) {
