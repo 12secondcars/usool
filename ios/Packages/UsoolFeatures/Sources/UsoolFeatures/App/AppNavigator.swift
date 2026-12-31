@@ -7,9 +7,9 @@ import UsoolUI
 @MainActor
 @Observable
 public final class AppNavigator {
-    public private(set) var selectedTab: UsoolTab = .today
+    public var selectedTab: UsoolTab = .today
     public private(set) var cover: AppCover?
-    private var paths: [UsoolTab: [AppRoute]] = [:]
+    public var stacks = TabStacks()
     /// The lesson that is the Prayer tab (PRD §4.2, §6.10), found by its template once the pack is loaded.
     private var prayerTabLessonId: String?
 
@@ -19,9 +19,9 @@ public final class AppNavigator {
         prayerTabLessonId = content.lessons.first { $0.template == .prayerTimes }?.id
     }
 
-    public func path(for tab: UsoolTab) -> [AppRoute] { paths[tab] ?? [] }
+    public func path(for tab: UsoolTab) -> [AppRoute] { stacks[tab] }
 
-    public func setPath(_ path: [AppRoute], for tab: UsoolTab) { paths[tab] = path }
+    public func setPath(_ path: [AppRoute], for tab: UsoolTab) { stacks[tab] = path }
 
     public func select(_ tab: UsoolTab) { selectedTab = tab }
 
@@ -31,7 +31,7 @@ public final class AppNavigator {
             select(.prayer)
             return
         }
-        paths[selectedTab, default: []].append(route)
+        stacks[selectedTab].append(route)
     }
 
     /// PRD §4.1 and the frames: the bar shows on each tab's first screen and on the 99 Names (the Names frames draw
@@ -44,4 +44,16 @@ public final class AppNavigator {
     public func present(_ cover: AppCover) { self.cover = cover }
 
     public func dismissCover() { cover = nil }
+}
+
+/// One navigation path per tab, addressable by key path (`\.stacks[.path]`) for `NavigationStack(path:)`.
+public struct TabStacks: Equatable, Sendable {
+    private var routes: [UsoolTab: [AppRoute]] = [:]
+
+    public init() {}
+
+    public subscript(tab: UsoolTab) -> [AppRoute] {
+        get { routes[tab] ?? [] }
+        set { routes[tab] = newValue }
+    }
 }

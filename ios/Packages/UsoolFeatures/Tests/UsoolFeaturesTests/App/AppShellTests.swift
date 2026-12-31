@@ -88,6 +88,17 @@ struct AppNavigatorTests {
         #expect(navigator.cover == nil)
     }
 
+    /// The views bind by key path (`$navigator.selectedTab`, `$navigator.stacks[tab]`), not with closures, so no
+    /// main-actor state is read from a `Sendable` closure (Xcode 26.6 rejects that).
+    @Test func tabAndStacksAreWritableByKeyPath() {
+        let navigator = AppNavigator()
+        navigator[keyPath: \.selectedTab] = .heart
+        navigator[keyPath: \.stacks[.heart]] = [.circle]
+        #expect(navigator.selectedTab == .heart)
+        #expect(navigator.path(for: .heart) == [.circle])
+        #expect(navigator.stacks[.today].isEmpty)
+    }
+
     @Test func settingThePathReplacesTheStack() {
         let navigator = AppNavigator()
         navigator.open(.circle)

@@ -19,10 +19,10 @@ struct MainTabsView<Root: View, Destination: View>: View {
     }
 
     var body: some View {
-        TabView(selection: Binding(get: { navigator.selectedTab }, set: { navigator.select($0) })) {
+        TabView(selection: $navigator.selectedTab) {
             ForEach(UsoolTab.allCases) { tab in
                 Tab(value: tab) {
-                    NavigationStack(path: path(for: tab)) {
+                    NavigationStack(path: $navigator.stacks[tab]) {
                         root(tab).navigationDestination(for: AppRoute.self, destination: destination)
                     }
                     .toolbarVisibility(.hidden, for: .tabBar)
@@ -34,10 +34,6 @@ struct MainTabsView<Root: View, Destination: View>: View {
                 UsoolTabBar(selection: navigator.selectedTab) { navigator.select($0) }
             }
         }
-    }
-
-    private func path(for tab: UsoolTab) -> Binding<[AppRoute]> {
-        Binding(get: { navigator.path(for: tab) }, set: { navigator.setPath($0, for: tab) })
     }
 }
 
