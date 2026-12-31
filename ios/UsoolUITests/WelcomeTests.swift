@@ -47,7 +47,7 @@ final class WelcomeTests: XCTestCase {
         let begin = app.buttons["Begin the path"]
         XCTAssertTrue(begin.exists, "The last step's button is Begin the path")
         begin.tap()
-        let tour = app.descendants(matching: .any)["tour"]
+        let tour = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Quick tour")).firstMatch
         XCTAssertTrue(tour.waitForExistence(timeout: 5), "Welcome hands on to the tour")
     }
 

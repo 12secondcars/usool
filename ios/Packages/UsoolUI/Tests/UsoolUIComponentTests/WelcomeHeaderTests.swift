@@ -27,8 +27,8 @@ struct WelcomeHeaderTests {
 
     /// The frame's sizes: a 28 pt logo, the wordmark as a small title, the meaning in the gold capitals of a kicker.
     @Test func theStylesAreTheFramesOwn() {
-        #expect(WelcomeHeader.logoSize == 28)
-        #expect(WelcomeHeader.wordmarkStyle == .titleS)
+        #expect(WelcomeHeader.wordmarkSize.logo == 28)
+        #expect(WelcomeHeader.wordmarkSize.style == .titleS)
         #expect(WelcomeHeader.meaningStyle == .kicker)
         #expect(WelcomeHeader.meaningStyle.isUppercase)
         #expect(WelcomeHeader.arabicStyle == .l)

@@ -64,6 +64,18 @@ public struct AppRootView: View {
         root.welcomeFinished(startPoint: model.startPoint)
     }
 
+    /// Skip, Go to Today or a start lesson: the tour is marked done, Today is selected, and a picked lesson opens.
+    private func finishTour(openingLesson lessonId: String?, session: AppSession) async {
+        if let profile = self.session?.profile ?? session.profile {
+            let record = TourModel.finished(profile, at: startup.now())
+            try? await session.profiles.save(record)
+            self.session?.profile = record
+        }
+        navigator.select(.today)
+        root.tourFinished()
+        if let lessonId { navigator.open(.lesson(id: lessonId)) }
+    }
+
     @ViewBuilder
     private func tabRoot(_ tab: UsoolTab, session: AppSession) -> some View {
         switch tab {
@@ -87,8 +99,13 @@ public struct AppRootView: View {
             ) { model in
                 Task { await finishWelcome(model, session: session) }
             }
-        case .tour:
-            PendingScreen(id: "tour")
+        case let .tour(startPoint):
+            TourView(
+                content: TourContent(copy: copy), pathContent: PathContent(copy: copy),
+                model: TourModel(store: session.content, startPoint: startPoint)
+            ) { lessonId in
+                Task { await finishTour(openingLesson: lessonId, session: session) }
+            }
         case .tabs:
             MainTabsView(navigator: navigator) { tab in
                 tabRoot(tab, session: session)

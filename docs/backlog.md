@@ -1468,7 +1468,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
 | S1 | G3-01 shell: typed routes, root phases, tab view with `UsoolTabBar`, one `NavigationStack` per tab, dependency container, launch arguments (fixed clock, fresh in-memory store, seeded returning profile); the other mocks come with the screen that needs them | everything routes through it | nothing |
 | S2 | G3-02 Opening: startup, routing, the 30-minute resume rule, tap to advance, launch signpost | first screen of every journey | nothing (every string has a key) |
 | S3 | G3-03 Welcome | E2E-1 step 2 | ~~H-40 (p)~~ settled by H-43 (c), 31 Dec 2026: Next and Back from `TourBody` |
-| S4 | G3-04 Tour | E2E-1 step 3 | H-40 (p), (q), H-41 (14) |
+| S4 | G3-04 Tour | E2E-1 step 3 | built 31 Dec 2026; H-40 (q) open (start-lesson titles) |
 | S5 | G3-06 Path | E2E-1 ends on the Path; no copy gaps | nothing |
 | S6 | G3-05 Today (without the "pray now" bridge) | E2E-1, E2E-7 | H-40 (g) default stands |
 | S7 | G3-22 E2E-1 and E2E-7 | first journeys green on both simulators | S1 to S6 |
@@ -1518,7 +1518,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] The screen draws the wordmark and the Bismillah header above `WelcomeStep` (`Main.dc.html:22-31`); the component does not
 - **Out of scope:** tour
 
-#### G3-04 · Quick tour · ⬜
+#### G3-04 · Quick tour · 🟡 built 31 Dec 2026 (`TourModelTests`, `TourContentTests`, `TourPreviewsTests`, UI `TourTests`); controls keyed in 09 §7.12 under H-43 (c); stops and profiles from the pack with the lesson count derived; Skip, Go to Today and a start lesson set `tourCompletedAt` and go to Today (a start lesson also opens). Previews drawn: intro, Continue (Today), Path, start list; the Prayer, Words, Heart and Circle mock-ups are owed (their sample times, Arabic and mentor placeholder have no source). Start lessons show the lessons' own titles (H-40 (q) still open). Replay from "?" waits for Today (G3-05). Fidelity and a11y gates owed
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-03, G2-16
 - **Read:** PRD §6.2; 09 §7.3
 - **Prototype:** `Tour`, `TourBody`, `TourMonths`, `TourRefresh`
