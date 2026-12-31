@@ -32,9 +32,13 @@ final class TodayModel {
     private(set) var statuses: [String: PathProgress.LessonStatus] = [:]
     private var lastBlocks: [String: String] = [:]
     private var dhikrTotal = 0
+    private let school: SchoolOfLaw
+    private(set) var schedule: PrayerSchedule?
+    private var prayed: Set<PrayerName> = []
 
-    init(store: ContentStore, startPoint: PathProgress.StartPoint?) {
+    init(store: ContentStore, startPoint: PathProgress.StartPoint?, school: SchoolOfLaw = .unsure) {
         self.store = store
+        self.school = school
         self.startPoint = startPoint ?? .new
         stages = store.stages.map { stage in
             PathProgress.Stage(
@@ -56,6 +60,9 @@ final class TodayModel {
     }
 
     var dimensions: [PathProgress.DimensionScore] { PathProgress.dimensions(snapshot) }
+
+    /// The prayer walkthrough the Next prayer card opens: the pack's lesson with the prayer-steps template.
+    var walkthroughLessonId: String? { store.lessons.first { $0.template == .prayerSteps }?.id }
 
     var dhikrCount: Int { Dhikr.display(total: dhikrTotal) }
 
@@ -79,6 +86,31 @@ final class TodayModel {
         if let total = try? await repository.increment() {
             dhikrTotal = total
         }
+    }
+
+    // MARK: Prayer times
+
+    /// The next prayer and today's ticks at `now`; nil until a schedule has been shown (no place yet).
+    func prayers(now: Date) -> TodayPrayers? {
+        schedule.map { TodayPrayers.build(schedule: $0, school: school, prayed: prayed, now: now) }
+    }
+
+    func show(_ schedule: PrayerSchedule) {
+        self.schedule = schedule
+    }
+
+    func reload(prayers log: PrayerLogRepository) async {
+        prayed = Set(await log.prayedToday().compactMap { PrayerName(rawValue: $0.rawValue) })
+    }
+
+    /// Marks or unmarks a prayer for today (a tick, or Undo), then reads the day's ticks back from the log.
+    func setPrayed(_ prayer: PrayerName, _ value: Bool, in log: PrayerLogRepository) async {
+        guard let logged = LoggedPrayer(rawValue: prayer.rawValue) else { return }
+        let isMarked = await log.prayedToday().contains(logged)
+        if isMarked != value {
+            _ = try? await log.toggle(logged)
+        }
+        await reload(prayers: log)
     }
 }
 

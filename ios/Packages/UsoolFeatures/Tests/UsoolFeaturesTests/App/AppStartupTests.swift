@@ -39,6 +39,20 @@ struct AppStartupTests {
         #expect(profile.longitude == nil)
     }
 
+    /// G3-05: the same user with Toronto chosen as their city (a chosen city, never a device location), so Today has
+    /// prayer times in a UI test.
+    @Test func theTorontoSeedHasChosenACity() async throws {
+        let session = try await startup(["-usool-in-memory-store", "-usool-seed", "returning-toronto"]).run()
+        let profile = try #require(session.profile)
+        #expect(profile.tourCompletedAt == now)
+        #expect(profile.locationMode == "city")
+        #expect(profile.latitude == 43.65)
+        #expect(profile.longitude == -79.38)
+        #expect(profile.timeZoneId == "America/Toronto")
+        let settings = try #require(PrayerSettings(profile: profile))
+        #expect(settings.method == .isna)
+    }
+
     /// A seed only ever goes into a throwaway store.
     @Test func aSeedWithoutTheInMemoryStoreIsIgnored() {
         let options = LaunchOptions(arguments: ["Usool", "-usool-seed", "returning"])

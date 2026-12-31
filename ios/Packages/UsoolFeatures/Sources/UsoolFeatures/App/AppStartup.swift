@@ -1,6 +1,7 @@
 import Foundation
 import os
 import SwiftData
+import UsoolAPI
 import UsoolContent
 import UsoolData
 import UsoolDomain
@@ -15,10 +16,15 @@ public struct AppSession: Sendable {
     public let settings: SettingsRepository
     /// The day's remembrance total, keyed by the local day of `clock`.
     public let dhikr: DhikrRepository
+    /// Today's prayer ticks, keyed by the local day of `clock`.
+    public let prayerLog: PrayerLogRepository
+    /// The shared 30-day schedule (cache, API, device).
+    let prayerTimes: PrayerScheduleLoader
 
+    /// - Parameter remote: the API's prayer times; nil when the build names no server, so times are the device's.
     public init(
         content: ContentStore, container: ModelContainer, profiles: ProfileRepository, profile: ProfileRecord?,
-        settings: SettingsRepository, clock: LocalClock = .live
+        settings: SettingsRepository, clock: LocalClock = .live, remote: (any PrayerTimesRemote)? = nil
     ) {
         self.content = content
         self.container = container
@@ -27,6 +33,13 @@ public struct AppSession: Sendable {
         progress = LessonProgressRepository(container: container)
         self.settings = settings
         dhikr = DhikrRepository(container: container, clock: clock)
+        prayerLog = PrayerLogRepository(container: container, clock: clock)
+        prayerTimes = PrayerScheduleLoader(
+            repository: PrayerTimesRepository(
+                container: container, remote: remote ?? UnavailablePrayerTimesRemote(), clock: clock
+            ),
+            device: AdhanDeviceCalculator()
+        )
     }
 
     /// No profile, or one that has not finished Welcome.
@@ -80,8 +93,19 @@ public struct AppStartup: Sendable {
         return AppSession(
             content: try await content, container: container, profiles: profiles, profile: profile,
             settings: SettingsRepository(defaults: settingsDefaults()),
-            clock: LocalClock(now: now, calendar: .current, timeZone: .current)
+            clock: LocalClock(now: now, calendar: .current, timeZone: .current),
+            remote: Self.apiRemote(storeInMemory: options.storeInMemory)
         )
+    }
+
+    /// The API's prayer times when the build names a server (`UsoolAPIBaseURL` in Info.plist). A throwaway store (UI
+    /// tests) never uses the network, so its times are the device's and the same on every run.
+    static func apiRemote(storeInMemory: Bool, bundle: Bundle = .main) -> (any PrayerTimesRemote)? {
+        guard !storeInMemory,
+              let text = bundle.object(forInfoDictionaryKey: "UsoolAPIBaseURL") as? String, !text.isEmpty,
+              let url = URL(string: text)
+        else { return nil }
+        return APIPrayerTimesRemote(client: UsoolAPIClient(baseURL: url))
     }
 
     /// A seed only goes into a throwaway store, never into someone's real data.
@@ -106,13 +130,20 @@ public struct AppStartup: Sendable {
         return try UsoolStoreOpener.open(at: UsoolModelContainer.defaultStoreURL()).container
     }
 
-    /// A user who has finished Welcome and the tour with the defaults, and has no place yet.
+    /// A user who has finished Welcome and the tour with the defaults, with no place yet or with Toronto chosen.
     private static func profile(for seed: LaunchOptions.Seed, at date: Date) -> ProfileRecord {
         switch seed {
         case .returning:
             ProfileRecord(
                 startPoint: PathProgress.StartPoint.new.rawValue, school: "unsure", welcomeCompletedAt: date,
                 tourCompletedAt: date, locationMode: "none", createdAt: date
+            )
+        case .returningToronto:
+            // A chosen city at the 2 dp the API is sent, never a device location.
+            ProfileRecord(
+                startPoint: PathProgress.StartPoint.new.rawValue, school: "unsure", welcomeCompletedAt: date,
+                tourCompletedAt: date, locationMode: "city", placeName: "Toronto", latitude: 43.65, longitude: -79.38,
+                timeZoneId: "America/Toronto", calcMethod: PrayerCalculationMethod.isna.rawValue, createdAt: date
             )
         }
     }

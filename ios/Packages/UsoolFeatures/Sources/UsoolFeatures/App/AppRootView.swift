@@ -1,4 +1,5 @@
 import SwiftUI
+import UsoolData
 import UsoolDomain
 import UsoolUI
 
@@ -77,8 +78,16 @@ public struct AppRootView: View {
         if let lessonId { navigator.open(.lesson(id: lessonId)) }
     }
 
+    private func profile(of session: AppSession) -> ProfileRecord? {
+        self.session?.profile ?? session.profile
+    }
+
     private func startPoint(of session: AppSession) -> PathProgress.StartPoint? {
-        (self.session?.profile ?? session.profile)?.startPoint.flatMap(PathProgress.StartPoint.init(rawValue:))
+        profile(of: session)?.startPoint.flatMap(PathProgress.StartPoint.init(rawValue:))
+    }
+
+    private func school(of session: AppSession) -> SchoolOfLaw {
+        profile(of: session).flatMap { SchoolOfLaw(rawValue: $0.school) } ?? .unsure
     }
 
     @ViewBuilder
@@ -87,8 +96,14 @@ public struct AppRootView: View {
         case .today:
             TodayView(
                 content: TodayContent(copy: copy),
-                model: TodayModel(store: session.content, startPoint: startPoint(of: session)),
+                model: TodayModel(
+                    store: session.content, startPoint: startPoint(of: session), school: school(of: session)
+                ),
                 progress: session.progress, dhikr: session.dhikr,
+                prayer: profile(of: session).flatMap(PrayerSettings.init(profile:)).map {
+                    TodayView.PrayerSources(settings: $0, loader: session.prayerTimes, log: session.prayerLog)
+                },
+                now: startup.now,
                 actions: TodayView.Actions(
                     openLesson: { navigator.open(.lesson(id: $0)) },
                     replayTour: { root.replayTour(startPoint: startPoint(of: session) ?? .new) },

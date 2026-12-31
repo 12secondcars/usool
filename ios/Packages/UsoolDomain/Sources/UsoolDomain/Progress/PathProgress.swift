@@ -115,6 +115,9 @@ public enum PathProgress {
         return listed + otherEssentials + path.filter { !essential.contains($0) }
     }
 
+    /// The lesson Today's three dimension cards open (PRD §6.3, "tap → lesson 1.3": the three dimensions of Islam).
+    public static let dimensionsLessonId = "1.3"
+
     /// "Essentials order" for people who just took their shahadah: Onboarding plan §5.1 (wudu, the prayer and short
     /// surahs first, as §3.1's Continue card and the `new` tour profile's first three lessons show). Lesson ids only.
     public static let essentialsOrder = [

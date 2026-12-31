@@ -64,7 +64,7 @@ public struct NextPrayerCard: View {
     /// - Parameters:
     ///   - kicker: "Next prayer".
     ///   - name: the next prayer's name; `time` its time (the Hanafi ʿAsr time for a Hanafi user).
-    ///   - arabicName: from reviewed content.
+    ///   - arabicName: from reviewed content; empty draws no Arabic line.
     ///   - description: the line under the name, from the content (the card does not compose it).
     ///   - prayers: the day's five prayers, in order.
     ///   - ctaTitle: the button's title.
@@ -157,8 +157,10 @@ public struct NextPrayerCard: View {
                     .accessibilityLabel(Text(verbatim: "\(name), \(time)"))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            ArabicText(arabicName, style: .l, color: UsoolColor.Brand.gold)
-                .fixedSize(horizontal: true, vertical: false)
+            if !arabicName.isEmpty {
+                ArabicText(arabicName, style: .l, color: UsoolColor.Brand.gold)
+                    .fixedSize(horizontal: true, vertical: false)
+            }
         }
     }
 

@@ -4,7 +4,8 @@ import Foundation
 /// process arguments only in debug builds, so a release build always runs as `LaunchOptions()`.
 ///
 /// - `-usool-in-memory-store`: a fresh, throwaway SwiftData store (a first launch).
-/// - `-usool-seed returning`: that store starts with a profile that has finished Welcome and the tour.
+/// - `-usool-seed returning`: that store starts with a profile that has finished Welcome and the tour;
+///   `returning-toronto` adds Toronto as the chosen city.
 /// - `-usool-now <ISO 8601>`: the wall clock is fixed at that instant.
 /// - `-usool-opening-hold`: the Opening waits for a tap instead of moving on by itself, so a test can read it (a
 ///   launch under XCUITest returns only once the app is idle, often after the 2.0 s the Opening is shown for).
@@ -16,6 +17,8 @@ import Foundation
 public struct LaunchOptions: Equatable, Sendable {
     public enum Seed: String, Sendable {
         case returning
+        /// The same, with Toronto chosen as the city (ISNA), so Today and the Prayer tab have times.
+        case returningToronto = "returning-toronto"
     }
 
     public var storeInMemory = false

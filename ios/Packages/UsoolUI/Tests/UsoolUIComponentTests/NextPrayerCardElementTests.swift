@@ -33,6 +33,22 @@ struct NextPrayerCardElementTests {
         }
     }
 
+    /// G3-05: the app has no reviewed Arabic for the prayer names yet, so it passes none and the card draws no
+    /// Arabic line (no empty element, nothing spoken in Arabic).
+    @Test func withNoArabicNameTheCardDrawsNoArabicLine() throws {
+        let withArabic = accessibilityNodes(of: card.padding(20))
+        try #require(withArabic.contains { $0.label == Samples.prayerArabic[2] }, "positive control")
+        let without = NextPrayerCard(
+            kicker: "Next prayer", name: Samples.prayerNames[2], time: Samples.prayerTimes[2],
+            arabicName: "", description: Samples.nextPrayerDescription,
+            prayers: Samples.nextCardPrayers(), ctaTitle: "Open the prayer walkthrough",
+            onToggle: { _, _ in }, onNotStartedTap: { _ in }, onOpenWalkthrough: {}
+        )
+        let nodes = accessibilityNodes(of: without.padding(20))
+        #expect(nodes.count == withArabic.count - 1)
+        #expect(!nodes.contains { ($0.label ?? "").isEmpty })
+    }
+
     @Test func theWordsUnderATickAreNotElementsOfTheirOwn() {
         let nodes = accessibilityNodes(of: card.padding(20))
         for prayer in Samples.nextCardPrayers() {

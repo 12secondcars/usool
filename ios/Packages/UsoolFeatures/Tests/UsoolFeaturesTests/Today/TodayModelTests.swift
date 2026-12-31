@@ -91,6 +91,15 @@ struct TodayModelTests {
         #expect(ihsan.total == store.lessons(inStage: "4").count)
     }
 
+    @Test func theCardsOpenThePacksDimensionsLessonAndPrayerWalkthrough() throws {
+        let store = try PackFixture.store()
+        let dimensions = try #require(store.lesson(id: PathProgress.dimensionsLessonId))
+        #expect(dimensions.wordChips?.compactMap(\.wordId).contains("ihsan") == true)
+        let model = TodayModel(store: store, startPoint: .new)
+        let walkthrough = try #require(model.walkthroughLessonId.flatMap(store.lesson(id:)))
+        #expect(walkthrough.template == .prayerSteps)
+    }
+
     @Test func theCounterShowsTheDaysTotalAndWrapsAfterTen() async throws {
         let container = try UsoolModelContainer.inMemory()
         let clock = LocalClock(now: { Self.date }, calendar: .current, timeZone: .current)
