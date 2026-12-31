@@ -4,12 +4,12 @@ import XCTest
 /// the elements recorded for that site. Nothing else at the site counts, and nothing else on NameCard is approved.
 final class CatalogAuditExactExceptionTests: XCTestCase {
 
-    private let tourSite = AuditTarget(
-        page: "TourOverlay", section: 4, part: 3, sections: 4, size: "accessibility5")
+    private let stageOneSite = AuditTarget(
+        page: "StageAccordion", section: 1, part: 2, sections: 3, size: "accessibility5")
 
-    private var tourException: ExactException {
+    private var stageOneException: ExactException {
         CatalogAuditApprovals.exactException(
-            for: tourSite, message: CatalogAuditApprovals.elementlessContrastMessage)
+            for: stageOneSite, message: CatalogAuditApprovals.elementlessContrastMessage)
     }
 
     private func nameCard(part: Int, size: String) -> AuditTarget {
@@ -17,44 +17,44 @@ final class CatalogAuditExactExceptionTests: XCTestCase {
     }
 
     func testTheElementlessFindingAtTheSiteCountsTheExceptionAsSeen() {
-        let seen = CatalogAuditApprovals.exceptionSeen(at: tourSite, auditType: .contrast, element: nil)
-        XCTAssertEqual(seen, tourException)
+        let seen = CatalogAuditApprovals.exceptionSeen(at: stageOneSite, auditType: .contrast, element: nil)
+        XCTAssertEqual(seen, stageOneException)
     }
 
     func testASetAsideContrastFindingOnARecordedElementCountsTheExceptionAsSeen() {
         // XCUITest attributes the same finding to an element on some runs and to none on others.
-        let recorded = CatalogAuditApprovals.exceptionElements[tourException] ?? []
+        let recorded = CatalogAuditApprovals.exceptionElements[stageOneException] ?? []
         XCTAssertFalse(recorded.isEmpty, "the site has no recorded element")
         let seen = CatalogAuditApprovals.exceptionSeen(
-            at: tourSite, auditType: .contrast, element: recorded.first)
-        XCTAssertEqual(seen, tourException)
+            at: stageOneSite, auditType: .contrast, element: recorded.first)
+        XCTAssertEqual(seen, stageOneException)
     }
 
     func testASetAsideContrastFindingOnAnUnrecordedElementAtTheSiteDoesNotCountAsSeen() {
         let other = RecordedElement(.staticText, label: "Some other text in the part")
-        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: tourSite, auditType: .contrast, element: other))
-        let wrongType = RecordedElement(.button, label: "Short surahs for your prayer")
-        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: tourSite, auditType: .contrast, element: wrongType))
+        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: stageOneSite, auditType: .contrast, element: other))
+        let wrongType = RecordedElement(.button, label: "4 of 4 done")
+        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: stageOneSite, auditType: .contrast, element: wrongType))
     }
 
     func testARecordedElementOfAnotherSiteDoesNotCountHere() {
-        let element = RecordedElement(.staticText, label: "4 of 4 done")
-        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: tourSite, auditType: .contrast, element: element))
+        let element = RecordedElement(.staticText, label: "Cell text")
+        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: stageOneSite, auditType: .contrast, element: element))
     }
 
     func testASiteThatProducedNoContrastFindingLeavesItsExceptionStale() {
-        let seen = CatalogAuditApprovals.exceptionSeen(at: tourSite, auditType: .contrast, element: nil)
+        let seen = CatalogAuditApprovals.exceptionSeen(at: stageOneSite, auditType: .contrast, element: nil)
         let stale = CatalogAuditApprovals.staleExactExceptions(seen: Set([seen].compactMap { $0 }))
-        XCTAssertFalse(stale.contains { $0.page == "TourOverlay" && $0.part == 3 })
-        XCTAssertTrue(stale.contains { $0.page == "TourOverlay" && $0.part == 2 })
+        XCTAssertFalse(stale.contains { $0.page == "StageAccordion" && $0.section == 1 })
+        XCTAssertTrue(stale.contains { $0.page == "StageAccordion" && $0.section == 2 })
         XCTAssertEqual(CatalogAuditApprovals.staleExactExceptions(seen: []).count,
                        CatalogAuditApprovals.exactExceptions.count)
     }
 
     func testASetAsideFindingOfAnotherAuditTypeDoesNotCountAndNeitherDoesAnotherSite() {
-        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: tourSite, auditType: .dynamicType, element: nil))
-        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: tourSite, auditType: .textClipped, element: nil))
-        let otherPart = AuditTarget(page: "TourOverlay", section: 4, part: 1, sections: 4, size: "accessibility5")
+        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: stageOneSite, auditType: .dynamicType, element: nil))
+        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: stageOneSite, auditType: .textClipped, element: nil))
+        let otherPart = AuditTarget(page: "StageAccordion", section: 1, part: 1, sections: 3, size: "accessibility5")
         XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: otherPart, auditType: .contrast, element: nil))
     }
 
@@ -137,25 +137,27 @@ final class CatalogAuditExactExceptionTests: XCTestCase {
         }
     }
 
-    func testTheTourOverlayCapsAreTheTwoTheFullRunReportedInEachPart() {
-        // H-42 (l): twice in each of parts 2 and 3.
-        for part in [2, 3] {
+    /// 30 Dec 2026: with the audit page planning TourOverlay section 4 in the gaps (AuditPaintScan.sideMargin), no
+    /// part cuts a card and the four H-42 (l) findings no longer appear, so Josh removed both exceptions.
+    func testTourOverlaySectionFourIsNoLongerApproved() {
+        for part in 1...5 {
             let site = AuditTarget(
                 page: "TourOverlay", section: 4, part: part, sections: 4, size: "accessibility5")
-            let key = CatalogAuditApprovals.exactException(
-                for: site, message: CatalogAuditApprovals.elementlessContrastMessage)
-            XCTAssertEqual(CatalogAuditApprovals.maxFindings[key], 2)
+            XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: site, auditType: .contrast, element: nil))
         }
+        XCTAssertFalse(CatalogAuditApprovals.exactExceptions.keys.contains { $0.page == "TourOverlay" })
+        XCTAssertFalse(CatalogAuditApprovals.exceptionElements.keys.contains { $0.page == "TourOverlay" })
+        XCTAssertFalse(CatalogAuditApprovals.maxFindings.keys.contains { $0.page == "TourOverlay" })
     }
 
     func testARunAtOrUnderTheCapPassesAndOneOverItFailsNamingTheSite() {
-        let key = tourException
+        let key = stageOneException
         let cap = CatalogAuditApprovals.maxFindings[key] ?? 0
         XCTAssertNil(CatalogAuditApprovals.capExceededMessage(site: key, count: cap))
         let message = CatalogAuditApprovals.capExceededMessage(site: key, count: cap + 1)
         XCTAssertNotNil(message)
-        XCTAssertTrue(message?.contains("TourOverlay") == true)
-        XCTAssertTrue(message?.contains("section 4 part 3") == true)
+        XCTAssertTrue(message?.contains("StageAccordion") == true)
+        XCTAssertTrue(message?.contains("section 1 part 2") == true)
         XCTAssertTrue(message?.contains("\(cap + 1)") == true)
         XCTAssertTrue(message?.contains("at most \(cap)") == true)
     }
