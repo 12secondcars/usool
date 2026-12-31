@@ -471,6 +471,7 @@ Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one
 ### 7.4 Today (`today.*`)
 - `greeting` (prototype/Home.dc.html line 26, H-43, 31 Dec 2026; the Hijri date follows after a middle dot): Assalamu alaykum · `hijri` (line 26): {day} {month} · `title` (line 27): Today
 - `replayTour` (line 30, the question-mark button): Replay the app tour · `circle` (line 33, the people button): Your circle
+- `noLocation.useLocation` (the two actions of the empty.noLocation row in 7.7, on the Next prayer card): Use my location · `noLocation.chooseCity`: Choose a city
 - `nextPrayerKicker`: Next prayer · `openWalkthrough`: Open the prayer walkthrough
 - Prayer descriptions (`today.prayerDesc.*`):
   - `fajr`: 2 prayer-units, the Quran recited aloud. Its time ends at sunrise ({sunrise}).

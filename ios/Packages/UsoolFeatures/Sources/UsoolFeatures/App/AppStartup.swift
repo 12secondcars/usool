@@ -13,10 +13,12 @@ public struct AppSession: Sendable {
     public var profile: ProfileRecord?
     public let progress: LessonProgressRepository
     public let settings: SettingsRepository
+    /// The day's remembrance total, keyed by the local day of `clock`.
+    public let dhikr: DhikrRepository
 
     public init(
         content: ContentStore, container: ModelContainer, profiles: ProfileRepository, profile: ProfileRecord?,
-        settings: SettingsRepository
+        settings: SettingsRepository, clock: LocalClock = .live
     ) {
         self.content = content
         self.container = container
@@ -24,6 +26,7 @@ public struct AppSession: Sendable {
         self.profile = profile
         progress = LessonProgressRepository(container: container)
         self.settings = settings
+        dhikr = DhikrRepository(container: container, clock: clock)
     }
 
     /// No profile, or one that has not finished Welcome.
@@ -76,7 +79,8 @@ public struct AppStartup: Sendable {
         let profile = await profiles.profile()
         return AppSession(
             content: try await content, container: container, profiles: profiles, profile: profile,
-            settings: SettingsRepository(defaults: settingsDefaults())
+            settings: SettingsRepository(defaults: settingsDefaults()),
+            clock: LocalClock(now: now, calendar: .current, timeZone: .current)
         )
     }
 

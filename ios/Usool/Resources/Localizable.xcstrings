@@ -1013,6 +1013,28 @@
         }
       }
     },
+    "today.noLocation.chooseCity": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a city"
+          }
+        }
+      }
+    },
+    "today.noLocation.useLocation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use my location"
+          }
+        }
+      }
+    },
     "today.notStartedToast": {
       "extractionState": "manual",
       "localizations": {

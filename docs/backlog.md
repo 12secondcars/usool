@@ -1518,7 +1518,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] The screen draws the wordmark and the Bismillah header above `WelcomeStep` (`Main.dc.html:22-31`); the component does not
 - **Out of scope:** tour
 
-#### G3-04 · Quick tour · 🟡 built 31 Dec 2026 (`TourModelTests`, `TourContentTests`, `TourPreviewsTests`, UI `TourTests`); controls keyed in 09 §7.12 under H-43 (c); stops and profiles from the pack with the lesson count derived; Skip, Go to Today and a start lesson set `tourCompletedAt` and go to Today (a start lesson also opens). Previews drawn: intro, Continue (Today), Path, start list; the Prayer, Words, Heart and Circle mock-ups are owed (their sample times, Arabic and mentor placeholder have no source). Start lessons show the lessons' own titles (H-40 (q) still open). Replay from "?" waits for Today (G3-05). Fidelity and a11y gates owed
+#### G3-04 · Quick tour · 🟡 built 31 Dec 2026 (`TourModelTests`, `TourContentTests`, `TourPreviewsTests`, UI `TourTests`); controls keyed in 09 §7.12 under H-43 (c); stops and profiles from the pack with the lesson count derived; Skip, Go to Today and a start lesson set `tourCompletedAt` and go to Today (a start lesson also opens). Previews drawn: intro, Continue (Today), Path, start list; the Prayer, Words, Heart and Circle mock-ups are owed (their sample times, Arabic and mentor placeholder have no source). Start lessons show the lessons' own titles (H-40 (q) still open). Replay from "?" on Today starts at stop 1 (built with G3-05). Fidelity and a11y gates owed
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-03, G2-16
 - **Read:** PRD §6.2; 09 §7.3
 - **Prototype:** `Tour`, `TourBody`, `TourMonths`, `TourRefresh`
@@ -1531,7 +1531,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] Uses `TourOverlay`'s defaults for Reduce Motion and the step announcement (the system setting and VoiceOver); both, and the tour tabs' large content viewer, are checked by hand in the H-37 VoiceOver pass
 - **Out of scope:** none
 
-#### G3-05 · Today · ⬜
+#### G3-05 · Today · 🟡 first slice built 31 Dec 2026 (`TodayModelTests`, `TodayContentTests`, `DailyRemembranceCardTests`, UI `TodayTests`): header with "?" (replays the tour from stop 1) and Circle, the Next prayer card's no-location state (both actions open `.settings(section: .prayerTimes)` until the location flow exists), Continue from `PathProgress.continueLesson` with the saved scroll position as its bar, the three dimensions (open 1.3) and the daily remembrance (`DhikrRepository`, wraps after 10). Words keyed in 09 §7.4 under H-43 (c), split at the frame's middle dots. Owed: the prayer-times slice (schedule from cache, API and the device calculator; times, ticks, toast, undo; the Hijri date after the greeting), the Settings gear (no frame word for its label), the welcome-back line, the first-Friday card, the 300 ms signpost; fidelity and a11y gates
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-01, G2-03, G2-04, G2-05, G1-01, G1-02, G1-13, G1-17, G1-18
 - **Read:** PRD §6.3; 10 Onboarding §4, §5.3
 - **Prototype:** `Home`

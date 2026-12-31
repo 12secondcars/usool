@@ -31,6 +31,9 @@ public final class AppRootModel {
 
     public func tourFinished() { phase = .tabs }
 
+    /// "?" on Today: the tour again from its first stop, for the profile's starting point.
+    public func replayTour(startPoint: PathProgress.StartPoint) { phase = .tour(startPoint) }
+
     public func didEnterBackground(at instant: ContinuousClock.Instant) { backgroundedAt = instant }
 
     /// OP-1: back after 30 minutes or more shows the Opening again; sooner, it does not.

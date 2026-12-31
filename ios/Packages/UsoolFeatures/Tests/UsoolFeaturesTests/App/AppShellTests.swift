@@ -151,6 +151,16 @@ struct AppRootModelTests {
         #expect(model.phase == .tabs)
     }
 
+    /// G3-04: "?" on Today replays the tour from its first stop, then lands on the tabs again.
+    @Test func theTourCanBeReplayedFromTheTabs() {
+        let model = AppRootModel()
+        model.openingFinished(firstLaunch: false)
+        model.replayTour(startPoint: .refresh)
+        #expect(model.phase == .tour(.refresh))
+        model.tourFinished()
+        #expect(model.phase == .tabs)
+    }
+
     @Test func laterLaunchGoesStraightToTabs() {
         let model = AppRootModel()
         model.openingFinished(firstLaunch: false)

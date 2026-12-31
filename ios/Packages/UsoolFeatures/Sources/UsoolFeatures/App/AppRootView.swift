@@ -1,4 +1,5 @@
 import SwiftUI
+import UsoolDomain
 import UsoolUI
 
 /// The app's root (ARCHITECTURE §4.4): the Opening is drawn on the first frame while startup runs, then Welcome and
@@ -76,9 +77,25 @@ public struct AppRootView: View {
         if let lessonId { navigator.open(.lesson(id: lessonId)) }
     }
 
+    private func startPoint(of session: AppSession) -> PathProgress.StartPoint? {
+        (self.session?.profile ?? session.profile)?.startPoint.flatMap(PathProgress.StartPoint.init(rawValue:))
+    }
+
     @ViewBuilder
     private func tabRoot(_ tab: UsoolTab, session: AppSession) -> some View {
         switch tab {
+        case .today:
+            TodayView(
+                content: TodayContent(copy: copy),
+                model: TodayModel(store: session.content, startPoint: startPoint(of: session)),
+                progress: session.progress, dhikr: session.dhikr,
+                actions: TodayView.Actions(
+                    openLesson: { navigator.open(.lesson(id: $0)) },
+                    replayTour: { root.replayTour(startPoint: startPoint(of: session) ?? .new) },
+                    openCircle: { navigator.open(.circle) },
+                    setLocation: { navigator.open(.settings(section: .prayerTimes)) }
+                )
+            )
         case .path:
             PathView(
                 content: PathContent(copy: copy), store: session.content, settings: session.settings,
