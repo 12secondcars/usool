@@ -32,6 +32,7 @@ PREFIX = {
     "7.11": "path",
     "7.12": "tour",
     "7.13": "checkin",
+    "7.14": "guide",
 }
 PLIST_KEYS = {"NSLocationWhenInUseUsageDescription", "NSFaceIDUsageDescription"}
 CUTS = (" · (", " · Buttons:", " · row:")
@@ -260,6 +261,16 @@ def test_checkin_frame_words_are_in_the_catalog() -> None:
     assert catalog["checkin.hint"] == "Choose an answer. There's no penalty for getting it wrong."
     for key in ("close", "done", "nextQuestion", "seeResults", "tryAgain", "lowScore", "next"):
         assert f"checkin.{key}" in catalog
+
+
+def test_guide_mode_words_are_in_the_catalog() -> None:
+    """Josh, 31 Dec 2026: the words of guide mode, a new screen with no frame (PRD 6.7)."""
+    catalog = load(RES / "Localizable.xcstrings")
+    assert catalog["guide.start"] == "Step through it"
+    assert catalog["guide.position"] == "Step {n} of {count}"
+    assert catalog["guide.close"] == "Close step by step"
+    for key in ("next", "previous", "finish"):
+        assert f"guide.{key}" in catalog
 
 
 def test_report_is_the_scripts_output_and_has_no_em_dash() -> None:

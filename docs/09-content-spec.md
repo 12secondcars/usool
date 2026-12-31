@@ -589,6 +589,14 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 - `lowScore` (section 5, the message for 0 or 1 right): Good start. Read the lesson once more when you're ready; it'll stick.
 - `next` (PRD 6.5, the results button when a next lesson is waiting; {title} is its title): Next: {title}
 
+### 7.14 Guide mode (`guide.*`), new screen with no frame (PRD 6.7; approved by Josh, 31 Dec 2026)
+- `start` (PRD 6.7, the button on a guide lesson): Step through it
+- `position` ({n} is the step, {count} the number of steps): Step {n} of {count}
+- `next`: Next step
+- `previous`: Previous step
+- `finish` (the last step's button): Done
+- `close` (VoiceOver label of the close button): Close step by step
+
 ## 8. Live data display rules
 
 | Field | Source | Display | Fallback |
