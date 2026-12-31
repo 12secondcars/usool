@@ -61,6 +61,9 @@ struct AuditSectionsPage<Content: View>: View {
     /// The page has no navigation bar; see `AuditControlRow`.
     static var hidesNavigationBar: Bool { true }
 
+    /// The padding round the sections. `AuditPaintScan.sideMargin` reaches past it.
+    static var contentPadding: CGFloat { UsoolSpace.scale[10] }
+
     var body: some View {
         ScrollViewReader { proxy in
             VStack(spacing: 0) {
@@ -74,7 +77,7 @@ struct AuditSectionsPage<Content: View>: View {
                         // audit lays the page out at other text sizes (see above).
                         trailingRoom
                     }
-                    .padding(UsoolSpace.scale[10])
+                    .padding(Self.contentPadding)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .coordinateSpace(.named(auditContentSpace))
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
@@ -277,9 +280,15 @@ enum AuditTreeReader {
         var groups: [Int: [CGRect]] = [:]
     }
 
-    /// SwiftUI builds its accessibility tree only while the automation flag is on. The flag is a private symbol of
-    /// `libAccessibility`, looked up at run time; this file is DEBUG only. It is put back as it was found.
+    /// The tree of every window of the app's scenes.
     static func read() -> Reading {
+        read(from: UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows))
+    }
+
+    /// The tree below `roots`. SwiftUI builds its accessibility tree only while the automation flag is on. The flag
+    /// is a private symbol of `libAccessibility`, looked up at run time; this file is DEBUG only. It is put back as
+    /// it was found.
+    static func read(from roots: [NSObject]) -> Reading {
         typealias Setter = @convention(c) (Int32) -> Void
         typealias Getter = @convention(c) () -> UInt8
         let handle = dlopen("/usr/lib/libAccessibility.dylib", RTLD_NOW)
@@ -288,13 +297,8 @@ enum AuditTreeReader {
         let before: Int32 = (getter?() ?? 0) != 0 ? 1 : 0
         setter?(1)
         defer { setter?(before) }
-        return readTree()
-    }
-
-    private static func readTree() -> Reading {
         var reading = Reading()
-        let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-        for window in windows { visit(window, section: nil, into: &reading, depth: 0) }
+        for root in roots { visit(root, section: nil, into: &reading, depth: 0) }
         return reading
     }
 

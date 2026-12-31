@@ -73,7 +73,7 @@ struct AuditPaintScanTests {
         // overlay, which is 20 pt inside the page. That border is painted on every row of the list, so a margin
         // narrower than 40 pt read the whole list as one band with no gap, and part 2 began in the middle of the
         // first lesson's 248 pt button. The audit never finished that part ("Audit failed to complete in time").
-        let borderX = UsoolSpace.scale[10] + TourOverlay<EmptyView>.horizontalPadding
+        let borderX = AuditSectionsPage<EmptyView>.contentPadding + TourOverlay<EmptyView>.horizontalPadding
         #expect(AuditPaintScan.sideMargin > borderX)
     }
 }
