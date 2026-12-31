@@ -78,8 +78,9 @@ class CatalogAuditTests: XCTestCase {
 
     /// What approved this finding, if anything, and notes it as seen: an exact exception or a known false positive.
     private func approvedOutcome(_ issue: XCUIAccessibilityAuditIssue, _ target: AuditTarget) -> String? {
-        let exact = CatalogAuditApprovals.exactException(for: target, message: issue.detailedDescription)
-        if issue.element == nil, CatalogAuditApprovals.exactExceptions[exact] != nil {
+        if let exact = CatalogAuditApprovals.approvedExactException(
+            for: target, message: issue.detailedDescription, hasElement: issue.element != nil
+        ) {
             seenExactExceptions.insert(exact)
             return "approved exact exception"
         }
@@ -120,9 +121,13 @@ class CatalogAuditTests: XCTestCase {
             // unless the element is audited wholly on screen in another part (the recorder's uncoveredFindings).
             if self.recorder.setAsideIfOffScreen(issue, target: target, visible: visible, sectionFrame: sectionFrame) {
                 self.log(issue, target, "set aside")
+                let element = issue.element.map {
+                    RecordedElement($0.elementType, identifier: $0.identifier, label: $0.label)
+                }
                 self.add(self.recorder.screenshot(app, "set aside: \(target) \(issue.compactDescription)"))
-                // The site still produces its approved contrast finding, so its exception is not stale.
-                let seen = CatalogAuditApprovals.exceptionSeen(at: target, auditType: issue.auditType)
+                // The site still produces its approved contrast finding, on an element recorded for it.
+                let seen = CatalogAuditApprovals.exceptionSeen(
+                    at: target, auditType: issue.auditType, element: element)
                 self.seenExactExceptions.formUnion(seen.map { [$0] } ?? [])
                 return true
             }
@@ -269,9 +274,9 @@ class CatalogAuditTests: XCTestCase {
     @MainActor
     private func checkStaleApprovals(size: TextSize, pages: [String], only: [String]?) {
         guard only == nil else { return }
-        if size == .accessibility5 {
+        do {
             let staleExact = CatalogAuditApprovals.staleExactExceptions(seen: seenExactExceptions)
-                .filter { pages.contains($0.page) }
+                .filter { pages.contains($0.page) && $0.size == size.rawValue }
                 .map { "\($0.page) [\($0.size)] section \($0.section) part \($0.part): \($0.message)" }
                 .sorted()
             XCTAssertTrue(

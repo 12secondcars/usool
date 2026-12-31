@@ -48,8 +48,29 @@ struct ExactException: Hashable {
     let message: String
 }
 
+/// An element the audit has been seen to attribute an approved finding to. Identified by its identifier when it has
+/// one, and otherwise by its type and label.
+struct RecordedElement: Hashable {
+    let type: XCUIElement.ElementType
+    let identifier: String
+    let label: String
+
+    init(_ type: XCUIElement.ElementType, identifier: String = "", label: String) {
+        self.type = type
+        self.identifier = identifier
+        self.label = label
+    }
+
+    /// Whether the audit's element is this one.
+    func matches(_ other: RecordedElement) -> Bool {
+        if !identifier.isEmpty { return identifier == other.identifier }
+        return type == other.type && label == other.label
+    }
+}
+
 enum CatalogAuditApprovals {
     static let elementlessContrastMessage = "Contrast failed for SwiftUI.AccessibilityNode"
+    static let elementlessTextClippedMessage = "Text of this element may be clipped at larger Dynamic Type sizes."
 
     static let sectionContrastReason =
         "H-42 (j): the audit names no element; AuditSectionContrastTests measured every text and mark in the section "
@@ -59,7 +80,7 @@ enum CatalogAuditApprovals {
         "H-42 (l): the audit names no element; AuditSectionContrastTests tourOverlaySectionFourTextsAndMarksAtAX5 "
             + "(4f26434) measured all 20 texts and every mark in the section at AX5, the lowest 5.23:1"
 
-    /// Checked only in the AX5 run, where they are reported; the run fails if one is no longer reported.
+    /// Each is checked in the run of its own size, where it is reported; the run fails if one is no longer reported.
     static let exactExceptions: [ExactException: String] = [
         ExactException(
             page: "DataTable", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
@@ -76,6 +97,27 @@ enum CatalogAuditApprovals {
         ExactException(
             page: "TourOverlay", size: "accessibility5", section: 4, part: 3, message: elementlessContrastMessage
         ): tourOverlayContrastReason,
+        // H-42 (g): the audit reports the NameCard Arabic clip with no element. Exact to the one site and message
+        // where real runs report it (27 Dec 2026): the standard size, section 1, part 1. Nothing else on NameCard.
+        ExactException(
+            page: "NameCard", size: "standard", section: 1, part: 1, message: elementlessTextClippedMessage
+        ): nameCardReason,
+    ]
+
+    /// The elements the audit attributed the approved finding to in real runs on this Mac (27 Dec 2026 and after,
+    /// build/approval-sites.txt), each wholly above or straddling the visible area and so set aside (H-42 e and h).
+    /// A set-aside finding counts the exception as seen only on one of these. A site with none listed counts only
+    /// the elementless finding.
+    static let exceptionElements: [ExactException: Set<RecordedElement>] = [
+        ExactException(
+            page: "DataTable", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
+        ): [RecordedElement(.staticText, label: "Cell text")],
+        ExactException(
+            page: "StageAccordion", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
+        ): [RecordedElement(.staticText, label: "4 of 4 done")],
+        ExactException(
+            page: "TourOverlay", size: "accessibility5", section: 4, part: 3, message: elementlessContrastMessage
+        ): [RecordedElement(.staticText, label: "Short surahs for your prayer")],
     ]
 
     /// The key an elementless finding is looked up by. The message is the issue's `detailedDescription`, the only
@@ -87,14 +129,26 @@ enum CatalogAuditApprovals {
         )
     }
 
-    /// The listed exception a finding of this type at this site belongs to, if any.
-    /// XCUITest attributes the same contrast finding to an element on some runs and to none on others, so a site
-    /// is not stale while it still produces a contrast finding, whichever way it is reported. All listed
-    /// exceptions are contrast findings; any other audit type never counts.
-    static func exceptionSeen(at target: AuditTarget, auditType: XCUIAccessibilityAuditType) -> ExactException? {
+    /// The listed exception a contrast finding at this site counts as seen, if any. XCUITest attributes the same
+    /// finding to an element on some runs and to none on others, so the site's exception is seen when the finding
+    /// is the elementless message (`element` nil) or sits on one of the elements recorded for that site. A finding
+    /// on any other element at the same site, or of any other audit type, counts nothing.
+    static func exceptionSeen(
+        at target: AuditTarget, auditType: XCUIAccessibilityAuditType, element: RecordedElement?
+    ) -> ExactException? {
         guard auditType == .contrast else { return nil }
         let key = exactException(for: target, message: elementlessContrastMessage)
-        return exactExceptions[key] != nil ? key : nil
+        guard exactExceptions[key] != nil else { return nil }
+        guard let element else { return key }
+        let recorded = exceptionElements[key] ?? []
+        return recorded.contains { $0.matches(element) } ? key : nil
+    }
+
+    /// The approved exact exception a finding at this site is, if any: every field of the site and the message must
+    /// match, and the finding must name no element.
+    static func approvedExactException(for target: AuditTarget, message: String, hasElement: Bool) -> ExactException? {
+        let exact = exactException(for: target, message: message)
+        return !hasElement && exactExceptions[exact] != nil ? exact : nil
     }
 
     /// The listed exceptions whose site produced no contrast finding in the run.
@@ -129,7 +183,8 @@ enum CatalogAuditApprovals {
             + "drawn in full at AX5"
     static let nameCardReason =
         "H-42 (g): the NameCard Arabic row, the Amiri overhang of H-34; NameCardArabicInkTests (0da1fb6) shows every "
-            + "glyph inside the row at default, AX3 and AX5. The audit reports no element, so the label is empty"
+            + "glyph inside the row at default, AX3 and AX5. The audit reports no element; approved only at the "
+            + "standard size, section 1, part 1, with this exact message"
     static let permissionReason =
         "H-42 (d): 'Choose a city instead' is whole at every size; PermissionPromptWrapTests checks"
             + " the text frame and the last glyph's ink"
@@ -240,10 +295,6 @@ enum CatalogAuditApprovals {
             page: "QuizQuestion", type: .textClipped,
             label: "Which dimension is \"to worship God as though you see Him\"?"):
             Approval(sections: [1, 2, 3], titlesReason),
-
-        // nameCard: reported with no element, so the label is empty
-        KnownFalsePositive(page: "NameCard", type: .textClipped, label: ""):
-            Approval(sections: [1], nameCardReason),
 
         // permission
         KnownFalsePositive(page: "PermissionPrompt", type: .textClipped, label: "Choose a city instead"):
