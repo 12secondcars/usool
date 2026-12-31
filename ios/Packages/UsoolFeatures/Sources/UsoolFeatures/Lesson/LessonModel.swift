@@ -6,10 +6,19 @@ import UsoolDomain
 import UsoolPlatform
 import UsoolUI
 
-/// The two stores a lesson writes to.
+/// Where a lesson writes: its progress, its private note, and content reports (with the app version they carry).
 struct LessonStores {
     let progress: LessonProgressRepository
     let notes: ReflectionRepository
+    let reports: any ContentReportSender
+    let appVersion: String
+}
+
+/// Where "Report an issue" stands.
+enum LessonReportState: Equatable {
+    case idle, sending, failed
+    /// Sent: the sheet closes and the lesson thanks the reader.
+    case sent
 }
 
 /// The reader's settings a lesson reads when it opens (PRD §6.5): Show Arabic, their school, and whether the private
@@ -60,6 +69,9 @@ final class LessonModel {
     private var isUnlocking = false
     private var furthestBlock: Int?
     private var draft = ""
+    /// What the reader has typed into the report sheet; kept if sending fails or the sheet is closed.
+    var reportText = ""
+    private(set) var reportState = LessonReportState.idle
 
     init?(
         lessonId: String, store: ContentStore, stores: LessonStores, preferences: LessonPreferences,
@@ -125,6 +137,33 @@ final class LessonModel {
 
     func exit(forWord id: String) -> LessonExit? {
         store.word(id: id).map { .push(.word(setId: $0.set.rawValue, wordId: $0.id)) }
+    }
+
+    // MARK: Report an issue
+
+    /// The sheet opens (again): a failure line from an earlier try is cleared; the text is kept.
+    func openReport() {
+        reportState = .idle
+    }
+
+    /// Sends the trimmed text with the lesson id, the block the reader had reached (the first block before any
+    /// scrolling), the content version and the app version. Nothing else leaves the phone.
+    func sendReport() async {
+        let message = reportText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !message.isEmpty, reportState != .sending,
+              let blockId = furthestBlock.map({ lesson.blocks[$0].id }) ?? lesson.blocks.first?.id else { return }
+        reportState = .sending
+        let report = ContentReport(
+            lessonId: lesson.id, blockId: blockId, contentVersion: lesson.contentVersion,
+            appVersion: stores.appVersion, message: message
+        )
+        do {
+            try await stores.reports.send(report)
+            reportText = ""
+            reportState = .sent
+        } catch {
+            reportState = .failed
+        }
     }
 
     // MARK: The private note

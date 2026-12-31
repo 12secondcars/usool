@@ -68,4 +68,29 @@ final class LessonTests: XCTestCase {
             app.descendants(matching: .any)["route.checkIn(lessonId: \"1.3\")"].waitForExistence(timeout: 5)
         )
     }
+
+    /// "Report an issue" opens the sheet. UI tests never reach a server, so Send keeps the sheet and the text and
+    /// says the report could not be sent; Cancel closes it.
+    @MainActor
+    func testAReportThatCannotBeSentKeepsTheSheetAndSaysSo() {
+        let app = openFromPath("Advice for the journey")
+        let report = app.buttons["Report an issue with this lesson"]
+        XCTAssertTrue(report.waitForExistence(timeout: 5))
+        scroll(to: report, in: app)
+        report.tap()
+        let field = app.textViews.firstMatch.exists ? app.textViews.firstMatch : app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        let send = app.buttons["Send"]
+        XCTAssertFalse(send.isEnabled, "Send waits for some text")
+        field.tap()
+        field.typeText("The second line is wrong.")
+        send.tap()
+        let failed = app.staticTexts["Couldn't send your report. Check your connection and try again."]
+        XCTAssertTrue(failed.waitForExistence(timeout: 5))
+        XCTAssertTrue(send.isEnabled, "Send is ready to try again")
+        XCTAssertEqual(field.value as? String, "The second line is wrong.")
+        app.buttons["Cancel"].tap()
+        XCTAssertFalse(failed.waitForExistence(timeout: 2))
+        XCTAssertTrue(report.exists, "Back on the lesson")
+    }
 }

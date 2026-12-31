@@ -21,14 +21,17 @@ struct LessonModelTests {
         let store: ContentStore
         let stores: LessonStores
         let unlock: NotesUnlock
+        let reports: RecordingReports
 
         init() throws {
             unlock = NotesUnlock()
             store = try PackFixture.store()
+            reports = RecordingReports(fails: false)
             let container = try UsoolModelContainer.inMemory()
             stores = LessonStores(
                 progress: LessonProgressRepository(container: container),
-                notes: ReflectionRepository(container: container)
+                notes: ReflectionRepository(container: container),
+                reports: reports, appVersion: "1.0"
             )
         }
 
@@ -178,5 +181,105 @@ struct LessonModelTests {
         fixture.unlock.lock()
         #expect(model.noteLock == .locked)
         #expect(model.note.isEmpty, "locking again drops the note from the screen")
+    }
+}
+
+/// Keeps every report it is given; fails each one while `fails` is on.
+actor RecordingReports: ContentReportSender {
+    private(set) var sent: [ContentReport] = []
+    private var fails: Bool
+
+    init(fails: Bool) { self.fails = fails }
+
+    func setFails(_ value: Bool) { fails = value }
+
+    func send(_ report: ContentReport) async throws {
+        if fails { throw URLError(.notConnectedToInternet) }
+        sent.append(report)
+    }
+}
+
+// G3-07: "Report an issue with this lesson" (PRD §6.5, ARCHITECTURE §5.6). Exactly five fields leave the phone: the
+// lesson id, the block the reader had reached, the content version, the app version and the trimmed message.
+
+@MainActor
+@Suite("Lesson report")
+struct LessonReportTests {
+    private nonisolated static let date = Date(timeIntervalSince1970: 1_796_000_000)
+
+    private func model(_ id: String, reports: RecordingReports) throws -> LessonModel {
+        let container = try UsoolModelContainer.inMemory()
+        let stores = LessonStores(
+            progress: LessonProgressRepository(container: container),
+            notes: ReflectionRepository(container: container),
+            reports: reports, appVersion: "1.0"
+        )
+        let preferences = LessonPreferences(showArabic: true, school: .unsure, notesLockEnabled: false)
+        return try #require(LessonModel(
+            lessonId: id, store: try PackFixture.store(), stores: stores, preferences: preferences,
+            unlock: NotesUnlock()
+        ))
+    }
+
+    @Test func aReportCarriesTheFiveFieldsAndTheBlockTheReaderReached() async throws {
+        let reports = RecordingReports(fails: false)
+        let model = try model("1.1", reports: reports)
+        let ids = model.lesson.blocks.map(\.id)
+        try #require(ids.count > 2)
+        await model.open(at: Self.date)
+        await model.reached(ids[2])
+        model.reportText = "  The second line is wrong. \n"
+        await model.sendReport()
+        let expected = ContentReport(
+            lessonId: "1.1", blockId: ids[2], contentVersion: model.lesson.contentVersion, appVersion: "1.0",
+            message: "The second line is wrong."
+        )
+        #expect(await reports.sent == [expected])
+        #expect(model.reportState == .sent)
+        #expect(model.reportText.isEmpty, "a sent report is not kept")
+    }
+
+    @Test func beforeAnyScrollingTheFirstBlockIsNamed() async throws {
+        let reports = RecordingReports(fails: false)
+        let model = try model("1.1", reports: reports)
+        model.reportText = "Typo"
+        await model.sendReport()
+        #expect(await reports.sent.map(\.blockId) == [model.lesson.blocks.first?.id])
+    }
+
+    @Test func aReportThatFailsKeepsTheTextAndCanBeSentAgain() async throws {
+        let reports = RecordingReports(fails: true)
+        let model = try model("1.1", reports: reports)
+        model.reportText = "Typo"
+        await model.sendReport()
+        #expect(model.reportState == .failed)
+        #expect(model.reportText == "Typo")
+        #expect(await reports.sent.isEmpty)
+        await reports.setFails(false)
+        await model.sendReport()
+        #expect(model.reportState == .sent)
+        #expect(await reports.sent.map(\.message) == ["Typo"])
+    }
+
+    @Test func emptyTextSendsNothingAndOpeningTheSheetAgainClearsAFailure() async throws {
+        let reports = RecordingReports(fails: true)
+        let model = try model("1.1", reports: reports)
+        model.reportText = "  "
+        await model.sendReport()
+        #expect(model.reportState == .idle)
+        model.reportText = "Typo"
+        await model.sendReport()
+        #expect(model.reportState == .failed)
+        model.openReport()
+        #expect(model.reportState == .idle)
+        #expect(model.reportText == "Typo", "what was typed is still there")
+    }
+
+    @Test func withoutAServerEveryReportFails() async throws {
+        await #expect(throws: (any Error).self) {
+            try await UnavailableContentReports().send(ContentReport(
+                lessonId: "1.1", blockId: "b1", contentVersion: "1", appVersion: "1.0", message: "x"
+            ))
+        }
     }
 }

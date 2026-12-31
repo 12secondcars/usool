@@ -16,6 +16,7 @@ enum ReportIssueSheetMetrics {
 struct ReportIssueLayout<Field: View, Actions: View>: View {
     let lessonTitle: String
     let copy: ReportIssueSheet.Copy
+    var notice: LocalizedStringResource?
     @ViewBuilder let field: Field
     @ViewBuilder let actions: Actions
 
@@ -40,6 +41,12 @@ struct ReportIssueLayout<Field: View, Actions: View>: View {
                 verbatim: String(localized: copy.privacyNote), style: .captionS,
                 color: ReportIssueSheetMetrics.noteColor, lineHeight: .declared
             )
+            if let notice {
+                UsoolText(
+                    verbatim: String(localized: notice), style: .bodyS, weight: .semibold,
+                    color: ReportIssueSheetMetrics.titleColor, lineHeight: .declared
+                )
+            }
             VStack(spacing: ReportIssueSheetMetrics.actionSpacing) {
                 actions
             }
@@ -56,7 +63,8 @@ struct ReportIssueLayout<Field: View, Actions: View>: View {
 /// What leaves it is one `String`: the trimmed text, through `onSend`. The lesson id, block id, content version and
 /// app version belong to the screen and are added where the report is sent; this view never sees them, and it has no
 /// name, email, device or user identifier, and no second field. Send is disabled while the text is empty or only
-/// spaces. It keeps no state: the text lives in the caller's binding. All copy comes from the caller
+/// spaces, and while `isSending`. A `notice` (the caller's "could not be sent" line, `report.failed`) shows above the
+/// buttons. It keeps no state: the text lives in the caller's binding. All copy comes from the caller
 /// (Content Spec 7.10).
 public struct ReportIssueSheet: View {
     public struct Copy {
@@ -90,6 +98,8 @@ public struct ReportIssueSheet: View {
     private let lessonTitle: String
     private let copy: Copy
     @Binding private var text: String
+    private let isSending: Bool
+    private let notice: LocalizedStringResource?
     private let onSend: (String) -> Void
     private let onCancel: () -> Void
 
@@ -97,18 +107,22 @@ public struct ReportIssueSheet: View {
         lessonTitle: String,
         copy: Copy,
         text: Binding<String>,
+        isSending: Bool = false,
+        notice: LocalizedStringResource? = nil,
         onSend: @escaping (String) -> Void,
         onCancel: @escaping () -> Void
     ) {
         self.lessonTitle = lessonTitle
         self.copy = copy
         self._text = text
+        self.isSending = isSending
+        self.notice = notice
         self.onSend = onSend
         self.onCancel = onCancel
     }
 
     private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
-    var canSend: Bool { !trimmed.isEmpty }
+    var canSend: Bool { !trimmed.isEmpty && !isSending }
 
     func triggerSend() {
         guard canSend else { return }
@@ -118,7 +132,7 @@ public struct ReportIssueSheet: View {
     func triggerCancel() { onCancel() }
 
     public var body: some View {
-        ReportIssueLayout(lessonTitle: lessonTitle, copy: copy) {
+        ReportIssueLayout(lessonTitle: lessonTitle, copy: copy, notice: notice) {
             TextArea(label: String(localized: copy.fieldLabel), placeholder: "", text: $text)
         } actions: {
             StateActionButton(

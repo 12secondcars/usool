@@ -52,8 +52,10 @@ extension PreviewSamples {
     static let confirmResetDestructive = "Reset everything"
     /// docs/09 section 7.9 `privacy.reset.confirm`, second button (no catalog key yet)
     static let confirmCancel = "Cancel"
-    /// docs/09 section 7.9, the nearest approved Cancel (report.* has no cancel key)
+    /// app catalog key `report.cancel`
     static let reportCancel = "Cancel"
+    /// app catalog key `report.failed`
+    static let reportFailed = "Couldn't send your report. Check your connection and try again."
     /// docs/09 section 7.9, Settings > Privacy, the Reset progress row (the button that opens the confirmation)
     static let settingsResetProgress = "Reset progress"
 

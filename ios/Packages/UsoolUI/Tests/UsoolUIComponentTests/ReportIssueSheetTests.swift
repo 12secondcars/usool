@@ -18,11 +18,12 @@ struct ReportIssueSheetTests {
     }
 
     private func sheet(
-        text: String = "", onSend: @escaping (String) -> Void = { _ in }, onCancel: @escaping () -> Void = {}
+        text: String = "", isSending: Bool = false, notice: LocalizedStringResource? = nil,
+        onSend: @escaping (String) -> Void = { _ in }, onCancel: @escaping () -> Void = {}
     ) -> ReportIssueSheet {
         ReportIssueSheet(
-            lessonTitle: Samples.syntheticLessonTitle, copy: Self.copy, text: .constant(text), onSend: onSend,
-            onCancel: onCancel
+            lessonTitle: Samples.syntheticLessonTitle, copy: Self.copy, text: .constant(text), isSending: isSending,
+            notice: notice, onSend: onSend, onCancel: onCancel
         )
     }
 
@@ -151,6 +152,25 @@ struct ReportIssueSheetTests {
         #expect(empty.button(titled: Samples.reportCancel)?.isDisabled == false)
         let filled = ViewProbe(sheet(text: "Something looks wrong."))
         #expect(filled.button(titled: Samples.reportSend)?.isDisabled == false)
+    }
+
+    // G3-07: sending, and a report that could not be sent
+
+    @Test func whileSendingSendIsDisabledAndDoesNothing() {
+        var sent = 0
+        let view = sheet(text: "Something looks wrong.", isSending: true, onSend: { _ in sent += 1 })
+        #expect(!view.canSend)
+        view.triggerSend()
+        #expect(sent == 0)
+        #expect(ViewProbe(view).button(titled: Samples.reportSend)?.isDisabled == true)
+        #expect(ViewProbe(view).button(titled: Samples.reportCancel)?.isDisabled == false)
+    }
+
+    @Test func aNoticeShowsAboveTheButtonsOnlyWhenGiven() {
+        #expect(!ViewProbe(sheet(text: "x")).texts.contains(Samples.reportFailed))
+        let failed = sheet(text: "x", notice: Samples.resource(Samples.reportFailed))
+        #expect(ViewProbe(failed).texts.contains(Samples.reportFailed))
+        #expect(failed.canSend, "Send is ready again after a failure")
     }
 
     @Test func cancelRunsOnlyItsClosure() {

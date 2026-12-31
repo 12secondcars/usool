@@ -130,8 +130,7 @@ public struct AppRootView: View {
     private func destination(_ route: AppRoute, session: AppSession) -> some View {
         if case let .lesson(id) = route, let model = lessonModel(id, session: session) {
             LessonView(
-                model: model, now: startup.now, biometrics: biometrics,
-                unlockReason: copy("permissions.faceID.reason")
+                model: model, content: LessonContent(copy: copy), now: startup.now, biometrics: biometrics
             ) { exit in
                 switch exit {
                 case let .push(route): navigator.open(route)
@@ -151,7 +150,10 @@ public struct AppRootView: View {
     private func lessonModel(_ id: String, session: AppSession) -> LessonModel? {
         LessonModel(
             lessonId: id, store: session.content,
-            stores: LessonStores(progress: session.progress, notes: session.reflections),
+            stores: LessonStores(
+                progress: session.progress, notes: session.reflections, reports: session.reports,
+                appVersion: session.appVersion
+            ),
             preferences: LessonPreferences(
                 showArabic: session.settings.showArabic, school: school(of: session),
                 notesLockEnabled: session.settings.notesLockEnabled

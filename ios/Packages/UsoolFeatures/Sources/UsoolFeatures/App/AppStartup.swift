@@ -22,11 +22,18 @@ public struct AppSession: Sendable {
     public let prayerLog: PrayerLogRepository
     /// The shared 30-day schedule (cache, API, device).
     let prayerTimes: PrayerScheduleLoader
+    /// "Report an issue": the API, or a sender that always fails when the build names no server.
+    let reports: any ContentReportSender
+    /// The app's version, sent with a content report.
+    let appVersion: String
 
-    /// - Parameter remote: the API's prayer times; nil when the build names no server, so times are the device's.
+    /// - Parameters:
+    ///   - remote: the API's prayer times; nil when the build names no server, so times are the device's.
+    ///   - api: the API client for content reports; nil when the build names no server.
     public init(
         content: ContentStore, container: ModelContainer, profiles: ProfileRepository, profile: ProfileRecord?,
-        settings: SettingsRepository, clock: LocalClock = .live, remote: (any PrayerTimesRemote)? = nil
+        settings: SettingsRepository, clock: LocalClock = .live, remote: (any PrayerTimesRemote)? = nil,
+        api: UsoolAPIClient? = nil, appVersion: String = "0"
     ) {
         self.content = content
         self.container = container
@@ -43,6 +50,8 @@ public struct AppSession: Sendable {
             ),
             device: AdhanDeviceCalculator()
         )
+        reports = api.map { APIContentReports(client: $0) as any ContentReportSender } ?? UnavailableContentReports()
+        self.appVersion = appVersion
     }
 
     /// No profile, or one that has not finished Welcome.
@@ -97,18 +106,24 @@ public struct AppStartup: Sendable {
             content: try await content, container: container, profiles: profiles, profile: profile,
             settings: SettingsRepository(defaults: settingsDefaults()),
             clock: LocalClock(now: now, calendar: .current, timeZone: .current),
-            remote: Self.apiRemote(storeInMemory: options.storeInMemory)
+            remote: Self.apiRemote(storeInMemory: options.storeInMemory),
+            api: Self.apiClient(storeInMemory: options.storeInMemory), appVersion: appVersion
         )
     }
 
     /// The API's prayer times when the build names a server (`UsoolAPIBaseURL` in Info.plist). A throwaway store (UI
     /// tests) never uses the network, so its times are the device's and the same on every run.
     static func apiRemote(storeInMemory: Bool, bundle: Bundle = .main) -> (any PrayerTimesRemote)? {
+        apiClient(storeInMemory: storeInMemory, bundle: bundle).map(APIPrayerTimesRemote.init)
+    }
+
+    /// The API client when the build names a server and the store is a real one; nil otherwise.
+    static func apiClient(storeInMemory: Bool, bundle: Bundle = .main) -> UsoolAPIClient? {
         guard !storeInMemory,
               let text = bundle.object(forInfoDictionaryKey: "UsoolAPIBaseURL") as? String, !text.isEmpty,
               let url = URL(string: text)
         else { return nil }
-        return APIPrayerTimesRemote(client: UsoolAPIClient(baseURL: url))
+        return UsoolAPIClient(baseURL: url)
     }
 
     /// A seed only goes into a throwaway store, never into someone's real data.
