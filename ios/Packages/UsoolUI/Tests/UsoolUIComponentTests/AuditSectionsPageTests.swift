@@ -125,6 +125,27 @@ struct AuditSectionsPageTests {
         #expect(cutElements(elements, tops: plan).isEmpty)
     }
 
+    /// ViceCard at AX3 (G2 audit): three rows, each a group of 595 to 639 pt that XCUITest lists as an element, with
+    /// a 393 pt paragraph and a rule inside. The first gap between rows is 687 pt below the top, past the 0.9 of a
+    /// 717 pt viewport the plan allows an advance, and none lies inside it, so part 2 fell back to a fixed stride
+    /// (430 pt) through the first row; the audit then never finished part 3 ("Audit failed to complete in time",
+    /// code -56, on this Mac and on GitHub CI). A gap between rows is a fine place to start when the part still holds
+    /// everything above it.
+    @Test func aPartStartsInTheGapBetweenTwoRowsEvenWhenThatIsPastTheLongestAdvance() {
+        let rows = spans([(36, 675), (700, 1295), (1320, 1783)])
+        let inside = spans([
+            (46, 80.5), (86, 480), (486, 486.5), (494, 667), (709.5, 788.5), (794, 1056), (1070, 1287),
+            (1329.5, 1408.5), (1414, 1545), (1559, 1776),
+        ])
+        let viewport: CGFloat = 717
+        let plan = AuditPartPlan.tops(elements: rows + inside, height: 1796 + viewport * 0.5, viewport: viewport)
+        #expect(plan.count > 1)
+        #expect(cutElements(rows, tops: plan).isEmpty, "a part starts inside a row: \(plan)")
+        for row in rows {
+            #expect(plan.contains { row.top >= $0 && row.bottom <= $0 + viewport }, "\(row) is whole in no part")
+        }
+    }
+
     @Test func everyElementIsWholeInSomePartAndPartsAdvance() {
         var pairs: [(CGFloat, CGFloat)] = []
         var edge: CGFloat = 44
