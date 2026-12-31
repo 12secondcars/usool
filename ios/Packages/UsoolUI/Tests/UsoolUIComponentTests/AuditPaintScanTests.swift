@@ -1,5 +1,6 @@
 import SwiftUI
 import Testing
+import UsoolDesign
 @testable import UsoolUI
 
 /// G2-78. The page's accessibility tree does not hold everything that is drawn: a hairline divider and a progress
@@ -65,5 +66,14 @@ struct AuditPaintScanTests {
         for top in plan.dropFirst() {
             #expect(bands.allSatisfy { !($0.top - 0.5 < top && top < $0.bottom + 0.5) })
         }
+    }
+
+    @Test func theSideMarginClearsTheBorderOfTheCardInsideTourOverlay() {
+        // TourOverlay at AX5, section 4: the finish stop's start list sits in a bordered card 20 pt inside the
+        // overlay, which is 20 pt inside the page. That border is painted on every row of the list, so a margin
+        // narrower than 40 pt read the whole list as one band with no gap, and part 2 began in the middle of the
+        // first lesson's 248 pt button. The audit never finished that part ("Audit failed to complete in time").
+        let borderX = UsoolSpace.scale[10] + TourOverlay<EmptyView>.horizontalPadding
+        #expect(AuditPaintScan.sideMargin > borderX)
     }
 }
