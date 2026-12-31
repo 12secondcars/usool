@@ -68,7 +68,7 @@ struct AuditPaintScanTests {
         }
     }
 
-    @Test func theSideMarginClearsTheBorderOfTheCardInsideTourOverlay() {
+    @Test @MainActor func theSideMarginClearsTheBorderOfTheCardInsideTourOverlay() {
         // TourOverlay at AX5, section 4: the finish stop's start list sits in a bordered card 20 pt inside the
         // overlay, which is 20 pt inside the page. That border is painted on every row of the list, so a margin
         // narrower than 40 pt read the whole list as one band with no gap, and part 2 began in the middle of the
