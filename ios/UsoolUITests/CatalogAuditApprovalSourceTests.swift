@@ -25,4 +25,21 @@ final class CatalogAuditApprovalSourceTests: XCTestCase {
         XCTAssertEqual(labels.count, 1)
         XCTAssertEqual(scalars(labels.first ?? ""), scalars(approved))
     }
+
+    /// The `takbir` the audit matches by label is the one the component catalog draws: `PreviewSamples.takbir` in
+    /// UsoolUI. Read from that source file's literal, not typed, so the two cannot drift apart.
+    func testTheTakbirApprovalIsThePreviewSamplesTakbir() throws {
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Packages")
+        let url = root.appendingPathComponent("UsoolUI/Sources/UsoolUI/Previews/PreviewSamples.swift")
+        let source = try String(contentsOf: url, encoding: .utf8)
+        let line = try XCTUnwrap(
+            source.split(separator: "\n").first { $0.contains("static let takbir =") },
+            "PreviewSamples.takbir is not in \(url.path)")
+        let parts = line.split(separator: "\"", omittingEmptySubsequences: false)
+        XCTAssertEqual(parts.count, 3, "expected one string literal on the line: \(line)")
+        let literal = String(parts.count == 3 ? parts[1] : "")
+        XCTAssertFalse(literal.isEmpty)
+        XCTAssertEqual(scalars(CatalogAuditApprovals.takbir), scalars(literal))
+    }
 }
