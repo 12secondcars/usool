@@ -146,6 +146,11 @@ struct AuditSectionsPageTests {
         }
     }
 
+    @Test func onlyGroupsThatFitTheViewportAreKeptAsElements() {
+        let groups = spans([(36, 675), (0, 2000), (700, 1417)])
+        #expect(AuditPartPlan.groupSpans(groups, viewport: 717) == spans([(36, 675), (700, 1417)]))
+    }
+
     @Test func everyElementIsWholeInSomePartAndPartsAdvance() {
         var pairs: [(CGFloat, CGFloat)] = []
         var edge: CGFloat = 44

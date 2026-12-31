@@ -206,6 +206,12 @@ struct AuditSectionsPage<Content: View>: View {
             // What is painted is not all in the tree (a divider), and what is in the tree is more than what is painted
             // (the leading between the lines of one text): a gap is outside both.
             elements += bands[index] ?? []
+            elements += AuditPartPlan.groupSpans(
+                reading.groups[index + 1, default: []].map {
+                    AuditPartPlan.Span(top: $0.minY - top, bottom: $0.maxY - top)
+                },
+                viewport: viewportHeight
+            )
             // Nothing read: the section counts as one element, so its parts are evenly spaced.
             if elements.isEmpty { elements = [AuditPartPlan.Span(top: 0, bottom: height)] }
             made[index] = AuditPartPlan.tops(
@@ -258,71 +264,6 @@ struct AuditControlRow: View {
     }
 }
 
-/// Where the parts of a section taller than the viewport start. Pure, so `AuditSectionsPageTests` can check it.
-enum AuditPartPlan {
-    /// An element's extent in the section's own coordinates.
-    struct Span: Equatable {
-        let top: CGFloat
-        let bottom: CGFloat
-    }
-
-    /// The most a part may advance past the one before: the rest overlaps, so an element is whole in at least one
-    /// part when it is shorter than the overlap.
-    static let longestAdvance: CGFloat = 0.9
-    /// The least a part is worth advancing; a gap closer than this is passed over.
-    static let shortestAdvance: CGFloat = 0.3
-    /// The advance when no gap is to be had (an element taller than the area).
-    static let fallbackAdvance: CGFloat = 0.6
-    /// The most room left above the element a part starts at, so it is not flush with the top edge.
-    static let breathing: CGFloat = UsoolSpace.scale[11]
-
-    /// The height of the thin row above the scroll view that keeps its frame below the navigation bar. The scroll
-    /// view's top, where an offset puts the section's point, is this far below the top of the visible area.
-    static let rowAboveViewport: CGFloat = 1
-
-    /// The scroll offset that puts the point `top` of a section (as planned by `tops`) on the top edge of the
-    /// visible area, not of the scroll view: the part's boundary lies on the edge, so the element above it is wholly
-    /// above the area. Without the row's height the element above it kept its last point inside the area and the
-    /// audit failed contrast on it with no element named (StageAccordion, G2-78). The first part is not moved, and no
-    /// offset goes past the section's end.
-    static func offset(forTop top: CGFloat, height: CGFloat, viewport: CGFloat) -> CGFloat {
-        guard top > 0 else { return 0 }
-        return min(top + rowAboveViewport, max(0, height - viewport))
-    }
-
-    /// The top of each part, in the section's coordinates, for a section of `height` shown in a viewport of
-    /// `viewport`, where `height` includes the blank room the page adds below a section shown in parts. The first
-    /// is 0. Every other lies in a gap between elements, as late as the advance allows, so no
-    /// element is cut by the top edge; where there is no such gap (an element taller than the viewport) it advances by
-    /// a fixed stride instead. The last part ends at or past the last element, and no part starts below `height -
-    /// viewport`, so each fills the viewport with the section.
-    static func tops(elements: [Span], height: CGFloat, viewport: CGFloat) -> [CGFloat] {
-        guard height > viewport, viewport > 0 else { return [0] }
-        let maxTop = height - viewport
-        let end = elements.map(\.bottom).max() ?? height
-        let starts = elements.map(\.top).sorted()
-        var tops: [CGFloat] = [0]
-        while let current = tops.last, current + viewport < end - 0.5, current < maxTop - 0.5 {
-            let limit = min(current + viewport * longestAdvance, maxTop)
-            let candidate = starts.reversed().lazy
-                .compactMap { gapStart(above: $0, in: elements) }
-                .first { $0 <= limit && $0 >= current + viewport * shortestAdvance }
-            tops.append(candidate ?? min(current + viewport * fallbackAdvance, maxTop))
-        }
-        return tops
-    }
-
-    /// Where a part may start to begin at the element that starts at `top`: in the gap above it, `breathing` above
-    /// it or halfway up the gap when that is less. `nil` when another element is across `top`.
-    private static func gapStart(above top: CGFloat, in elements: [Span]) -> CGFloat? {
-        if elements.contains(where: { $0.top < top - 0.5 && $0.bottom > top + 0.5 }) { return nil }
-        let previousBottom = elements.map(\.bottom).filter { $0 <= top + 0.5 }.max() ?? 0
-        let gap = max(0, top - previousBottom)
-        let start = top - min(breathing, gap / 2)
-        return elements.contains(where: { $0.top < start - 0.5 && $0.bottom > start + 0.5 }) ? nil : start
-    }
-}
-
 /// What the page's accessibility tree holds, read from inside the app: the frame of each `catalogSection.N`
 /// container and of the elements below it, on screen. XCUITest turns the tree on in the app it drives; without it
 /// the reading is empty and every section is planned with the fixed stride.
@@ -331,6 +272,9 @@ enum AuditTreeReader {
     struct Reading {
         var containers: [Int: CGRect] = [:]
         var leaves: [Int: [CGRect]] = [:]
+        /// The groups that are not elements themselves (a row marked `.contain`): XCUITest lists each as an element
+        /// of its own, with the frame of everything in it.
+        var groups: [Int: [CGRect]] = [:]
     }
 
     /// SwiftUI builds its accessibility tree only while the automation flag is on. The flag is a private symbol of
@@ -354,6 +298,8 @@ enum AuditTreeReader {
         return reading
     }
 
+    private static let sectionPrefix = "catalogSection."
+
     private static func identifier(of object: NSObject) -> String? {
         guard object.responds(to: Selector(("accessibilityIdentifier"))) else { return nil }
         return object.value(forKey: "accessibilityIdentifier") as? String
@@ -368,7 +314,7 @@ enum AuditTreeReader {
         guard depth < 60 else { return }
         var section = section
         if let identifier = identifier(of: object),
-            identifier.hasPrefix("catalogSection."), let number = Int(identifier.dropFirst("catalogSection.".count)) {
+            identifier.hasPrefix(sectionPrefix), let number = Int(identifier.dropFirst(sectionPrefix.count)) {
             section = number
             reading.containers[number] = frame(of: object)
         }
@@ -376,7 +322,11 @@ enum AuditTreeReader {
             if let section { reading.leaves[section, default: []].append(frame(of: object)) }
             return
         }
-        for child in children(of: object) { visit(child, section: section, into: &reading, depth: depth + 1) }
+        let kids = children(of: object)
+        if let section, !kids.isEmpty, !(object is UIView), identifier(of: object)?.hasPrefix(sectionPrefix) != true {
+            reading.groups[section, default: []].append(frame(of: object))
+        }
+        for child in kids { visit(child, section: section, into: &reading, depth: depth + 1) }
     }
 
     /// What a node holds: the elements it lists, else its indexed elements, else its subviews.
