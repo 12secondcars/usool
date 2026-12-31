@@ -214,7 +214,6 @@ def test_the_report_names_the_strings_the_review_found_dropped() -> None:
         "(if no intention)",
         "Reset everything",
         "row: {name} · {time}",
-        "`today.greeting`",
     ):
         assert needle in report, needle
     for number in (next(n for n, line in section7()["7.9"] if line.startswith("Sections and labels")),):
@@ -232,6 +231,16 @@ def test_welcome_school_notes_and_step_buttons_are_in_the_catalog() -> None:
         assert {f"welcome.startQuestion.{start}.label", f"welcome.startQuestion.{start}.sub"} <= set(catalog)
     assert catalog["welcome.next"] == "Next"
     assert catalog["welcome.back"] == "Back"
+
+
+def test_today_frame_words_are_in_the_catalog() -> None:
+    """H-43 (c), 31 Dec 2026: the greeting, Continue line and dimensions are split into keys at the middle dots."""
+    catalog = load(RES / "Localizable.xcstrings")
+    assert catalog["today.greeting"] == "Assalamu alaykum"
+    assert catalog["today.title"] == "Today"
+    assert catalog["today.continue"] == "Continue"
+    for dimension in ("islam", "iman", "ihsan"):
+        assert {f"today.{dimension}.name", f"today.{dimension}.sub"} <= set(catalog)
 
 
 def test_report_is_the_scripts_output_and_has_no_em_dash() -> None:

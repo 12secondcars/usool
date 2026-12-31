@@ -760,6 +760,39 @@
         }
       }
     },
+    "today.circle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your circle"
+          }
+        }
+      }
+    },
+    "today.continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        }
+      }
+    },
+    "today.continueStage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage {n} {stageTitle}"
+          }
+        }
+      }
+    },
     "today.dhikrA11y": {
       "extractionState": "manual",
       "localizations": {
@@ -848,6 +881,105 @@
         }
       }
     },
+    "today.greeting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assalamu alaykum"
+          }
+        }
+      }
+    },
+    "today.hijri": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{day} {month}"
+          }
+        }
+      }
+    },
+    "today.ihsan.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihsan"
+          }
+        }
+      }
+    },
+    "today.ihsan.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refinement"
+          }
+        }
+      }
+    },
+    "today.iman.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iman"
+          }
+        }
+      }
+    },
+    "today.iman.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faith"
+          }
+        }
+      }
+    },
+    "today.islam.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Islam"
+          }
+        }
+      }
+    },
+    "today.islam.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practice"
+          }
+        }
+      }
+    },
+    "today.lessonPosition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lesson {n} of {count}"
+          }
+        }
+      }
+    },
     "today.markedA11y": {
       "extractionState": "manual",
       "localizations": {
@@ -855,6 +987,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "{prayer}, {time}, prayed"
+          }
+        }
+      }
+    },
+    "today.minutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "about {minutes} min"
           }
         }
       }
@@ -954,6 +1097,39 @@
           "stringUnit": {
             "state": "translated",
             "value": "4 prayer-units, recited silently. Its time begins just after the sun passes its highest point."
+          }
+        }
+      }
+    },
+    "today.replayTour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replay the app tour"
+          }
+        }
+      }
+    },
+    "today.steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} steps"
+          }
+        }
+      }
+    },
+    "today.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
           }
         }
       }

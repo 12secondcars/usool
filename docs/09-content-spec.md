@@ -469,7 +469,8 @@ All UI strings live in `ios/Usool/Resources/Localizable.xcstrings` (a String Cat
 Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one change: stop "path" body becomes **"Seven stages and {lessonCount} lessons, in the order of Being Muslim: A Practical Guide."** where `{lessonCount}` is derived (49). Add one line to the finish stop's tips: **"Settings has prayer reminders, your school of law and privacy options."** Drop three tips (decision log 1 Dec 2026): the Circle stop's "Message or meet up with your mentor" and "Ask a teacher about what is allowed. Answers follow your school of law", and the finish stop's "Not sure about something? Ask a teacher from your circle". Lesson 3.13 also loses its "Ask a teacher" link button; its prose stays.
 
 ### 7.4 Today (`today.*`)
-- `greeting`: Assalamu alaykum · {hijriDay} {hijriMonth}
+- `greeting` (prototype/Home.dc.html line 26, H-43, 31 Dec 2026; the Hijri date follows after a middle dot): Assalamu alaykum · `hijri` (line 26): {day} {month} · `title` (line 27): Today
+- `replayTour` (line 30, the question-mark button): Replay the app tour · `circle` (line 33, the people button): Your circle
 - `nextPrayerKicker`: Next prayer · `openWalkthrough`: Open the prayer walkthrough
 - Prayer descriptions (`today.prayerDesc.*`):
   - `fajr`: 2 prayer-units, the Quran recited aloud. Its time ends at sunrise ({sunrise}).
@@ -482,8 +483,10 @@ Use the prototype's `PROFILES` and stop text verbatim (Tour component), with one
 - `markedA11y`: {prayer}, {time}, prayed · `unmarkedA11y`: {prayer}, {time}, not marked yet. Double-tap to mark as prayed.
 - `firstPrayerLine`: May God accept it from you.
 - `undo`: Marked {prayer} as prayed. **Undo**
-- `continueKicker`: Continue · Stage {n} {stageTitle}
-- `dimensionsTitle`: The three dimensions · `islam`: Islam · Practice · `iman`: Iman · Faith · `ihsan`: Ihsan · Refinement
+- `continue` (line 67, before the stage after a middle dot): Continue · `continueStage` (line 67): Stage {n} {stageTitle}
+- `lessonPosition` (line 71; the parts are joined by middle dots): Lesson {n} of {count} · `steps` (line 71, guide lessons only): {count} steps · `minutes` (line 71): about {minutes} min
+- `dimensionsTitle`: The three dimensions
+- `islam.name` (the frame's script, name above sub): Islam · `islam.sub`: Practice · `iman.name`: Iman · `iman.sub`: Faith · `ihsan.name`: Ihsan · `ihsan.sub`: Refinement
 - `dhikrKicker`: Daily remembrance · `dhikrSalawat`: Send blessings on the Prophet ﷺ, ten times · `dhikrA11y`: Count one blessing. {count} of 10.
 - `welcomeBack`: Welcome back. Pick up where you left off, or start the day with the prayer.
 - `fridayCard`: It's Jumuʿah. Read about the Friday prayer before you go.
