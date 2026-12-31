@@ -3,6 +3,9 @@ import SwiftUI
 import UIKit
 import UsoolDesign
 
+/// The page content's coordinate space. A plain constant, so the Sendable geometry closures can read it.
+private let auditContentSpace = "auditContent"
+
 /// The catalog page as `CatalogAuditTests` audits it. `performAccessibilityAudit` scrolls a scroll view itself when
 /// it wants an element that is partly hidden, then samples the screenshot at the old position, and it measures an
 /// element under the navigation bar against the bar's pixels. That made the contrast and clipping findings differ
@@ -73,7 +76,7 @@ struct AuditSectionsPage<Content: View>: View {
                     }
                     .padding(UsoolSpace.scale[10])
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .coordinateSpace(.named(Self.contentSpace))
+                    .coordinateSpace(.named(auditContentSpace))
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
                 }
                 .scrollEdgeEffectHidden(true, for: .top)
@@ -129,7 +132,7 @@ struct AuditSectionsPage<Content: View>: View {
                     .accessibilityHidden(isPlanned && Self.isHiddenFromAccessibility(index: index, current: section))
                     .id(index)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[index] = $0 }
-                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.contentSpace)).minY } action: {
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(auditContentSpace)).minY } action: {
                         sectionTops[index] = $0
                     }
 
@@ -142,8 +145,6 @@ struct AuditSectionsPage<Content: View>: View {
             }
         }
     }
-
-    private static var contentSpace: String { "auditContent" }
 
     /// Reads the painted bands of every section taller than the visible area, then puts the page back at its top.
     private func readPaint() async {
