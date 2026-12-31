@@ -142,6 +142,22 @@ public struct AppRootView: View {
             // The next lesson replaces this one at the same place in the stack; a new identity gives it its own
             // state instead of the replaced lesson's.
             .id(id)
+        } else if case let .checkIn(lessonId) = route, let model = CheckinModel(
+            lessonId: lessonId, store: session.content, attempts: session.checkins, progress: session.progress,
+            startPoint: startPoint(of: session) ?? .new
+        ) {
+            CheckinView(model: model, content: CheckinContent(copy: copy), now: startup.now) { exit in
+                switch exit {
+                case .close: navigator.back()
+                case let .lesson(id):
+                    navigator.back()
+                    navigator.replaceTop(with: .lesson(id: id))
+                case .today:
+                    navigator.setPath([], for: navigator.selectedTab)
+                    navigator.select(.today)
+                }
+            }
+            .id(lessonId)
         } else {
             PendingScreen(id: "route.\(route)")
         }

@@ -65,7 +65,7 @@ final class LessonTests: XCTestCase {
         scroll(to: check, in: app)
         check.tap()
         XCTAssertTrue(
-            app.descendants(matching: .any)["route.checkIn(lessonId: \"1.3\")"].waitForExistence(timeout: 5)
+            app.descendants(matching: .any)["checkIn.1.3"].waitForExistence(timeout: 5)
         )
     }
 

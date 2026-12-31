@@ -1564,7 +1564,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] Report sends only lesson id, block id, content version, message, app version
 - **Out of scope:** check-in (G3-08)
 
-#### G3-08 · Check-in · ⬜
+#### G3-08 · Check-in · 🟡 built 31 Dec 2026 (`CheckinModelTests`, `CheckinContentTests`, UI `CheckinTests` covering E2E-3 and CI-1, CI-3, CI-4; CI-2 in the unit tests): close, segmented progress and "1 / 3" ("Done" on the results) on top; `QuizQuestion` driven by `Checkin.reduce`, the verdict and why after a choice, "Next question" or "See results", the no-penalty line before answering; `ResultCard` with the score, the pass message on 2 or 3 right and the gentle one on 0 or 1, the reader's next lesson (as Today's Continue picks it, opened in place of the lesson, so back goes to the Path; "Back to Today" once everything is complete) and Try again. Each finished attempt is saved with its answers. Frame words keyed as docs/09 §7.13 (H-43 (c)). Owed: fidelity and a11y gates
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-07, G1-12, G1-16
 - **Read:** PRD §6.6; QA CI-1 to CI-4
 - **Prototype:** `Quiz`
