@@ -605,6 +605,24 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 - `close` (proposed, open for Josh, H-47; VoiceOver label of the close button): Close large steps
 - `markPrayed` (PRD 6.8, offered on Today after Large steps): Mark {prayer} as prayed
 
+### 7.16 Prayer tab (`prayerTab.*`), verbatim from prototype/Times.dc.html unless marked (H-43, 31 Dec 2026; the checklist stays in lesson 3.7, the Qiblah card's words in UsoolUI)
+- `title` (line 27; above it, line 26 is the place, a middle dot, then the weekday, day, month and year): Prayer · `hijri` (line 28): {day} {month} {year} AH
+- `howToPray` (line 30): How to pray
+- `en.fajr` (the frame's script, after the name and a middle dot): Dawn · `en.zuhr`: Midday · `en.asr`: Afternoon · `en.maghrib`: Sunset · `en.isha`: Night
+- Windows, from the frame's script (`prayerTab.window.*`):
+  - `fajr`: From first light on the eastern horizon until sunrise ({sunrise}).
+  - `zuhr`: From when the sun passes its highest point until ʿAsr begins.
+  - `asr`: From when a shadow equals its object’s length until the sun touches the horizon. Hanafi ʿAsr begins at twice the length: {hanafiAsr} today.
+  - `asrHanafi` (proposed, open for Josh, H-48; for Hanafi readers, who see the Hanafi time as the main one): From when a shadow is twice its object’s length until the sun touches the horizon. The other schools begin it at one length: {standardAsr} today.
+  - `maghrib`: Once the sun has fully set. Pray it soon after its time begins.
+  - `isha`: From when the red twilight fades until first light.
+- `fasting.title` (line 70): If fasting today · `fasting.suhurEnds` (line 71): Suhur ends · `fasting.iftar` (line 72): Iftar · `fasting.length` (line 73): Length · `fasting.note` (line 74): Mondays and Thursdays are blessed days to fast.
+- `avoid.title` (line 79): Times to avoid voluntary prayer · `avoid.sunrise` (the frame's script): Sunrise · `avoid.beforeNoon`: Before noon · `avoid.sunset`: Sunset
+- `footnote` (line 99; {method} is one of the method names below): Times: {method} method. ʿAsr at one shadow-length (Maliki, Shafiʿi, Hanbali); Hanafi ʿAsr {hanafiAsr}.
+- `footnoteHanafi` (proposed, open for Josh, H-48): Times: {method} method. ʿAsr at twice the shadow-length (Hanafi); the other schools' ʿAsr {standardAsr}.
+- `method.isna` (line 99, the method's name in the footnote): ISNA · `method.karachi` (proposed, H-48): Karachi · `method.muslimWorldLeague` (proposed, H-48): Muslim World League · `method.ummAlQura` (proposed, H-48): Umm al-Qura · `method.egyptian` (proposed, H-48): Egyptian
+- `markLearned` (PRD 6.10, the lesson footer; completes lesson 3.7): Mark this lesson as learned
+
 ## 8. Live data display rules
 
 | Field | Source | Display | Fallback |

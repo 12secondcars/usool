@@ -34,6 +34,7 @@ PREFIX = {
     "7.13": "checkin",
     "7.14": "guide",
     "7.15": "largeSteps",
+    "7.16": "prayerTab",
 }
 PLIST_KEYS = {"NSLocationWhenInUseUsageDescription", "NSFaceIDUsageDescription"}
 CUTS = (" · (", " · Buttons:", " · row:")
@@ -272,6 +273,19 @@ def test_large_steps_words_are_in_the_catalog() -> None:
     assert catalog["largeSteps.markPrayed"] == "Mark {prayer} as prayed"
     for key in ("open", "later", "hint", "close"):
         assert f"largeSteps.{key}" in catalog
+
+
+def test_prayer_tab_words_are_in_the_catalog() -> None:
+    """PRD 6.10, frame 07 (prototype/Times.dc.html): the Prayer tab's words, with their times as placeholders."""
+    catalog = load(RES / "Localizable.xcstrings")
+    assert catalog["prayerTab.title"] == "Prayer"
+    assert catalog["prayerTab.window.fajr"] == "From first light on the eastern horizon until sunrise ({sunrise})."
+    assert catalog["prayerTab.footnote"].startswith("Times: {method} method. ʿAsr at one shadow-length")
+    assert catalog["prayerTab.markLearned"] == "Mark this lesson as learned"
+    for prayer in ("fajr", "zuhr", "asr", "maghrib", "isha"):
+        assert f"prayerTab.en.{prayer}" in catalog
+    for method in ("isna", "karachi", "muslimWorldLeague", "ummAlQura", "egyptian"):
+        assert f"prayerTab.method.{method}" in catalog
 
 
 def test_guide_mode_words_are_in_the_catalog() -> None:
