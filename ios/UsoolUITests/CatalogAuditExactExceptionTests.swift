@@ -69,7 +69,8 @@ final class CatalogAuditExactExceptionTests: XCTestCase {
         let key = CatalogAuditApprovals.exactException(
             for: site, message: CatalogAuditApprovals.elementlessContrastMessage)
         XCTAssertNotNil(CatalogAuditApprovals.exactExceptions[key])
-        XCTAssertEqual(CatalogAuditApprovals.exceptionElements[key], [RecordedElement(.staticText, label: "2 of 13 done")])
+        XCTAssertEqual(
+            CatalogAuditApprovals.exceptionElements[key], [RecordedElement(.staticText, label: "2 of 13 done")])
         XCTAssertEqual(CatalogAuditApprovals.exceptionSeen(at: site, auditType: .contrast, element: nil), key)
         XCTAssertEqual(
             CatalogAuditApprovals.exceptionSeen(
