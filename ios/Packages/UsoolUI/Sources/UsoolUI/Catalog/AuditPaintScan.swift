@@ -1,6 +1,7 @@
 #if DEBUG
 import SwiftUI
 import UIKit
+import UsoolDesign
 
 /// Finds where a catalog section is painted, so `AuditPartPlan` can start each part in a gap with nothing in it.
 ///
@@ -13,8 +14,11 @@ enum AuditPaintScan {
     /// Rows to the point in the captures.
     static let rowsPerPoint: CGFloat = 2
     /// The margin left out on each side, in points: a card's side borders are painted on every row of the card, and
-    /// would make a gap inside a card look like ink.
-    static let sideMargin: CGFloat = 30
+    /// would make a gap inside a card look like ink. It reaches past the border of a card nested in a component's
+    /// own padding (TourOverlay's preview card: the page's 20 pt and the overlay's 20 pt), which at 30 pt made the
+    /// start list one band with no gap; its section was then cut inside a lesson button and the audit never
+    /// finished that part.
+    static let sideMargin: CGFloat = UsoolSpace.scale[10] + UsoolSpace.scale[10] + UsoolSpace.scale[2]
     /// Blank rows narrower than this do not split a band: the leading between lines of one paragraph.
     static let joinGap: CGFloat = 2
     /// How far a channel may differ from the row's first pixel and still be the same flat colour.
