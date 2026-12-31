@@ -58,6 +58,42 @@ final class CatalogAuditExactExceptionTests: XCTestCase {
         XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: otherPart, auditType: .contrast, element: nil))
     }
 
+    private func stageSite(section: Int, part: Int) -> AuditTarget {
+        AuditTarget(page: "StageAccordion", section: section, part: part, sections: 3, size: "accessibility5")
+    }
+
+    /// 30 Dec 2026: Josh measured then approved StageAccordion section 2 part 2, the elementless finding or the
+    /// staticText '2 of 13 done', mirroring section 1 part 2.
+    func testStageAccordionSectionTwoPartTwoIsApprovedWithItsRecordedElement() {
+        let site = stageSite(section: 2, part: 2)
+        let key = CatalogAuditApprovals.exactException(
+            for: site, message: CatalogAuditApprovals.elementlessContrastMessage)
+        XCTAssertNotNil(CatalogAuditApprovals.exactExceptions[key])
+        XCTAssertEqual(CatalogAuditApprovals.exceptionElements[key], [RecordedElement(.staticText, label: "2 of 13 done")])
+        XCTAssertEqual(CatalogAuditApprovals.exceptionSeen(at: site, auditType: .contrast, element: nil), key)
+        XCTAssertEqual(
+            CatalogAuditApprovals.exceptionSeen(
+                at: site, auditType: .contrast, element: RecordedElement(.staticText, label: "2 of 13 done")), key)
+        let other = RecordedElement(.staticText, label: "4 of 4 done")
+        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: site, auditType: .contrast, element: other))
+        // Neighbouring parts and sections stay unapproved.
+        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(
+            at: stageSite(section: 2, part: 1), auditType: .contrast, element: nil))
+        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(
+            at: stageSite(section: 3, part: 2), auditType: .contrast, element: nil))
+        // Section 1 part 2 is still approved, with its own element.
+        XCTAssertNotNil(CatalogAuditApprovals.exceptionSeen(
+            at: stageSite(section: 1, part: 2), auditType: .contrast, element: nil))
+    }
+
+    /// 30 Dec 2026: the PrayerTimeCard exception no longer fires (0 of 5 runs), so Josh removed it.
+    func testPrayerTimeCardSectionThreePartTwoIsNoLongerApproved() {
+        let site = AuditTarget(page: "PrayerTimeCard", section: 3, part: 2, sections: 3, size: "accessibility5")
+        XCTAssertNil(CatalogAuditApprovals.exceptionSeen(at: site, auditType: .contrast, element: nil))
+        XCTAssertFalse(CatalogAuditApprovals.exactExceptions.keys.contains { $0.page == "PrayerTimeCard" })
+        XCTAssertFalse(CatalogAuditApprovals.exceptionElements.keys.contains { $0.page == "PrayerTimeCard" })
+    }
+
     func testTheNameCardClipIsApprovedOnlyAtTheOneSizeAndPartTheRunReportsIt() {
         let message = CatalogAuditApprovals.elementlessTextClippedMessage
         let approved = CatalogAuditApprovals.approvedExactException(
