@@ -42,12 +42,27 @@ class CatalogAuditTests: XCTestCase {
     /// attempt; a site over its cap in `CatalogAuditApprovals.maxFindings` fails the run.
     private var exactFindingCounts: [ExactException: Int] = [:]
 
+    /// Whether the audit in progress has already kept the element tree for an unapproved finding.
+    private var keptTreeForThisAudit = false
+
     /// Counts one more finding at an exact exception's site, and fails when the site is over its cap.
     private func countExactFinding(_ exact: ExactException) {
         exactFindingCounts[exact, default: 0] += 1
         if let message = CatalogAuditApprovals.capExceededMessage(site: exact, count: exactFindingCounts[exact] ?? 0) {
             XCTFail(message)
         }
+    }
+
+    /// Keeps the page's accessibility element tree with the failure, once per audit. On CI a finding can name no
+    /// element, and the tree is then the only thing to debug from. The xcresult carries it (lifetime keepAlways).
+    @MainActor
+    private func keepElementTree(_ app: XCUIApplication, _ target: AuditTarget) {
+        guard !keptTreeForThisAudit else { return }
+        keptTreeForThisAudit = true
+        let attachment = XCTAttachment(string: app.debugDescription)
+        attachment.name = "element tree at unapproved finding: \(target)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     private let recorder = CatalogAuditRecorder()
@@ -109,6 +124,7 @@ class CatalogAuditTests: XCTestCase {
     private func runAudit(_ app: XCUIApplication, _ target: AuditTarget) throws {
         let (page, section, size) = (target.page, target.section, target.size)
         exactFindingCounts = [:]
+        keptTreeForThisAudit = false
         let visible = try recorder.visibleArea(app)
         let sectionElement = app.descendants(matching: .any)["catalogSection.\(section)"]
         try recorder.recordPart(target, section: sectionElement, visible: visible)
@@ -151,6 +167,7 @@ class CatalogAuditTests: XCTestCase {
                 return true
             }
             self.log(issue, target, "FAILED")
+            self.keepElementTree(app, target)
             // The screen as the audit saw it, kept with the failure so a finding can be looked at, not guessed at.
             let position = app.buttons["catalogNextSection"].value as? String ?? "?"
             let attachment = XCTAttachment(screenshot: app.screenshot())
