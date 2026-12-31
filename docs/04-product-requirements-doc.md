@@ -284,7 +284,7 @@ Three steps on one scrolling screen in the prototype; in the app, **one step per
 
 ### 6.6 Check-in (`.checkIn(lessonId)`) · frame 05
 
-**Layout:** back → counter "1 / 3" → segmented progress → topic kicker → prompt → options (≥ 56 pt) → after answer: verdict + why → "Next question" / "See results". Before answering: "Choose an answer. There's no penalty for getting it wrong." Results: "{score} of 3", pass message, next CTA, "Try again".
+**Layout:** back → counter "1 / 3" → segmented progress → topic kicker → prompt → options (≥ 56 pt) → after answer: verdict + why → "Next question" / "See results". Before answering: "Choose an answer. There's no penalty for getting it wrong." Results: "{score} of 3", pass message, next CTA, "Try again". The next CTA is "Next: {title}" for the reader's next lesson as Today's Continue picks it (their own order, from saved progress), opened in place of the lesson so back returns to where the lesson was opened; "Back to Today" once every lesson is complete (Josh, 31 Dec 2026: the pack's check-ins name no next lesson).
 **Rules:** one answer per question, locked after choice; score saved per attempt; no pass mark gates progress.
 **AC:** matches prototype behaviour exactly (state machine in 13 QA §4.3); correct/wrong announced to VoiceOver; Try again resets.
 
