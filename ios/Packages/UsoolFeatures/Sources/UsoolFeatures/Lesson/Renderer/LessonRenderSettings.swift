@@ -27,6 +27,8 @@ public struct LessonRenderActions {
     public var blockReached: ((String) -> Void)?
     /// The locked Reflect card's Unlock button.
     public var unlockNote: () -> Void
+    /// "Step through it" on a guide lesson (G3-09): its title and what it opens. Nil draws no button.
+    public var stepThrough: (title: String, action: () -> Void)?
 
     public init(
         openLink: @escaping (LessonLink) -> Void = { _ in },
@@ -34,7 +36,8 @@ public struct LessonRenderActions {
         continueTapped: @escaping () -> Void = {},
         previousTapped: @escaping () -> Void = {},
         blockReached: ((String) -> Void)? = nil,
-        unlockNote: @escaping () -> Void = {}
+        unlockNote: @escaping () -> Void = {},
+        stepThrough: (title: String, action: () -> Void)? = nil
     ) {
         self.openLink = openLink
         self.openWord = openWord
@@ -42,5 +45,6 @@ public struct LessonRenderActions {
         self.previousTapped = previousTapped
         self.blockReached = blockReached
         self.unlockNote = unlockNote
+        self.stepThrough = stepThrough
     }
 }

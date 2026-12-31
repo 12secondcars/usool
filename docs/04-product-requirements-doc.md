@@ -422,6 +422,7 @@ On any change to location, method, school, notification prefs, the time zone, or
 | 15 | Imam tag on Schools is 25.00 pt high with radius 9 (`Schools.dc.html:45`, padding 10 by 5) | 23.33 pt high, radius 8, 10 pt sides and 4 pt top and bottom | Nearest tokens: the spacing scale has no 5 and the radius scale has no 9; a 1 pt radius difference does not show; approved by Josh, 15 Dec 2026 (ADR 025 B4) |
 | 16 | Home and Tour tags have radius 10 (`Home.dc.html:68`, `TourBody.dc.html:99`) | Radius 8 | The radius scale has no 10; every other tag (Wudu step card, `Wudu.dc.html:43`) is 8 in the frames; approved by Josh, 15 Dec 2026 (ADR 025 B9) |
 | 17 | Next-prayer card outline is `Brand.gold` (`#AF934C`, 2.79:1 on the canvas and 2.96:1 on the card) | `Gold.s700` (`#7A6635`, 5.2:1 on the canvas and 5.6:1 on the card) | The outline is the only visual sign of "next prayer", so it needs 3:1 non-text contrast (WCAG 1.4.11); approved by Josh, 29 Dec 2026 (G2-77) |
+| 18 | No frame for guide mode (PRD 6.7 names it NEW) | "Step through it" above the wudu and ghusl steps opens a full-screen cover: close and "Step n of count" on top, one step per page (`GuideStepPage`: badge, tag, title at display size, count, instruction at 19 pt), swipe or "Next step" / "Previous step" stacked full width, "Done" on the last; no tab bar, screen kept awake | Josh approved the layout and the words (docs/09 §7.14), 31 Dec 2026 (H-46) |
 
 Any other difference from the prototype is a bug. The tab bar is drawn to match the prototype, not the iOS 26 system style.
 

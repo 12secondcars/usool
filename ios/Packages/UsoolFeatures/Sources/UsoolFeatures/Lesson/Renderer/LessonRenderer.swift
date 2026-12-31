@@ -69,7 +69,7 @@ public struct LessonRenderer<Live: View>: View {
         case .article:
             ArticleTemplate(blocks: blockList)
         case .guide:
-            GuideTemplate(blocks: blockList)
+            GuideTemplate(blocks: blockList, stepThrough: actions.stepThrough)
         case .prayerSteps:
             PrayerStepsTemplate(blocks: blockList)
         case .schools:
@@ -238,8 +238,17 @@ struct ArticleTemplate<Live: View>: View {
 /// comparisons are blocks like any other, so the template adds no layout of its own.
 struct GuideTemplate<Live: View>: View {
     let blocks: BlockList<Live>
+    /// "Step through it" (G3-09), above the blocks so it is the first thing under the header. Nil draws nothing.
+    var stepThrough: (title: String, action: () -> Void)?
 
-    var body: some View { SharedBlockList(blocks: blocks) }
+    var body: some View {
+        VStack(alignment: .leading, spacing: UsoolSpace.scale[8]) {
+            if let stepThrough {
+                UsoolButton("\(stepThrough.title)", variant: .secondary, width: .fill, action: stepThrough.action)
+            }
+            SharedBlockList(blocks: blocks)
+        }
+    }
 }
 
 /// `prayerSteps`: the prayer walkthrough. Steps that carry a posture and a label draw as `PrayerStep` (figure,

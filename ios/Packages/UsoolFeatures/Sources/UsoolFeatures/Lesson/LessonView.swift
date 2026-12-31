@@ -7,24 +7,28 @@ import UsoolUI
 /// part of each lesson's own text in the pack. Progress is saved when the lesson opens and as blocks scroll past; the
 /// note is saved a second after typing stops and when the lesson closes. Under the lesson, "Report an issue with
 /// this lesson" opens `ReportIssueSheet`; a sent report closes it and thanks the reader, one that could not be sent
-/// keeps the sheet and the text and says so.
+/// keeps the sheet and the text and says so. A guide lesson (wudu, ghusl) has "Step through it" above its blocks,
+/// which opens guide mode over the lesson.
 struct LessonView: View {
     @State private var model: LessonModel
     @State private var isReporting = false
     @State private var showsThanks = false
+    @State private var guide: GuideModel?
     private let content: LessonContent
     private let now: () -> Date
     private let biometrics: any Biometrics
+    private let idleTimer: any IdleTimerControlling
     private let onExit: (LessonExit) -> Void
 
     init(
         model: LessonModel, content: LessonContent, now: @escaping () -> Date, biometrics: any Biometrics,
-        onExit: @escaping (LessonExit) -> Void
+        idleTimer: any IdleTimerControlling, onExit: @escaping (LessonExit) -> Void
     ) {
         _model = State(initialValue: model)
         self.content = content
         self.now = now
         self.biometrics = biometrics
+        self.idleTimer = idleTimer
         self.onExit = onExit
     }
 
@@ -58,6 +62,11 @@ struct LessonView: View {
         }
         .onDisappear { Task { await model.saveNote(at: now()) } }
         .sheet(isPresented: $isReporting) { reportSheet }
+        .fullScreenCover(isPresented: Binding(get: { guide != nil }, set: { if !$0 { closeGuide() } })) {
+            if let guide {
+                GuideModeView(model: guide, content: content.guide, onClose: closeGuide)
+            }
+        }
         .onChange(of: model.reportState) { _, state in
             switch state {
             case .sent:
@@ -97,6 +106,18 @@ struct LessonView: View {
         }
     }
 
+    private func closeGuide() {
+        guide?.end()
+        guide = nil
+    }
+
+    /// "Step through it", when the lesson has guide steps.
+    private var stepThrough: (title: String, action: () -> Void)? {
+        let steps = GuideStep.steps(of: model.lesson)
+        guard !steps.isEmpty else { return nil }
+        return (content.guide.start, { guide = GuideModel(steps: steps, timer: idleTimer) })
+    }
+
     private var actions: LessonRenderActions {
         LessonRenderActions(
             openLink: { link in model.exit(for: link).map(onExit) },
@@ -104,7 +125,8 @@ struct LessonView: View {
             continueTapped: { Task { onExit(await model.finish(at: now())) } },
             previousTapped: { model.previousExit.map(onExit) },
             blockReached: { id in Task { await model.reached(id) } },
-            unlockNote: { Task { await model.unlock(with: biometrics, reason: content.unlockReason) } }
+            unlockNote: { Task { await model.unlock(with: biometrics, reason: content.unlockReason) } },
+            stepThrough: stepThrough
         )
     }
 }

@@ -81,23 +81,34 @@ public struct RichText: View {
     private let style: UsoolFont.Style
     private let weight: UsoolFonts.SansWeight?
     private let color: Color
+    private let lineHeight: UsoolText.LineHeight
 
+    /// `lineHeight` is the declared one by default (prose). `.natural` keeps the font's own line, for large type
+    /// that the design gives no declared line height (guide mode).
     public init(
         _ source: String,
         style: UsoolFont.Style = .body,
         weight: UsoolFonts.SansWeight? = nil,
-        color: Color = UsoolColor.Text.body
+        color: Color = UsoolColor.Text.body,
+        lineHeight: UsoolText.LineHeight = .declared
     ) {
         self.source = source
         self.style = style
         self.weight = weight
         self.color = color
+        self.lineHeight = lineHeight
+    }
+
+    @ViewBuilder private var text: some View {
+        let text = Text(InlineMarkup.attributed(source, style: style, weight: weight)).usoolTracking(style)
+        switch lineHeight {
+        case .declared: text.usoolLineHeight(style)
+        case .natural: text
+        }
     }
 
     public var body: some View {
-        Text(InlineMarkup.attributed(source, style: style, weight: weight))
-            .usoolTracking(style)
-            .usoolLineHeight(style)
+        text
             .foregroundStyle(color)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)

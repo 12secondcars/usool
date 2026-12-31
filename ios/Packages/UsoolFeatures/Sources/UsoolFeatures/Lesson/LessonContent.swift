@@ -10,12 +10,14 @@ struct LessonContent {
     let reportFailed: String
     let reportSent: String
     let report: ReportIssueSheet.Copy
+    let guide: GuideContent
 
     init(copy: AppCopy) {
         unlockReason = copy("permissions.faceID.reason")
         reportLink = copy("report.title")
         reportFailed = copy("report.failed")
         reportSent = copy("report.sent")
+        guide = GuideContent(copy: copy)
         report = ReportIssueSheet.Copy(
             title: "\(copy("report.title"))", message: "\(copy("report.body"))",
             fieldLabel: "\(copy("report.placeholder"))", privacyNote: "\(copy("report.privacy"))",

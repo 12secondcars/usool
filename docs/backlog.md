@@ -1574,7 +1574,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] Behaviour equals the reducer; verdict announced to VoiceOver; Try again resets
 - **Out of scope:** none
 
-#### G3-09 · Wudu guide and guide mode · ⬜
+#### G3-09 · Wudu guide and guide mode · 🟡 built 31 Dec 2026 (`GuideModelTests`, `GuideStepPageTests`, UI `GuideModeTests` with an accessibility audit): "Step through it" above the steps of a guide lesson (wudu 3.3, ghusl 3.4) opens guide mode as a full-screen cover: the pack's steps one per page (`GuideStepPage`), swipe or Next/Previous, Done on the last, close back to the lesson; the screen is held awake through `IdleTimerControlling` (`.guideMode`) and put back on close or when the model goes. Words docs/09 §7.14, layout PRD §9 #18 (H-46). Owed: fidelity gate, VoiceOver pass, a catalog page for `GuideStepPage`
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-07, G2-23
 - **Read:** PRD §6.7
 - **Prototype:** `Wudu`

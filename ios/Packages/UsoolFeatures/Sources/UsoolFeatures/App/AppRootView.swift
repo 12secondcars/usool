@@ -15,6 +15,7 @@ public struct AppRootView: View {
     @State private var readiness = OpeningReadiness.loading
     @State private var notesUnlock = NotesUnlock()
     @State private var biometrics = LiveBiometrics()
+    @State private var idleTimer = IdleTimerController()
     @Environment(\.scenePhase) private var scenePhase
 
     public init(startup: AppStartup, copy: AppCopy) {
@@ -130,7 +131,8 @@ public struct AppRootView: View {
     private func destination(_ route: AppRoute, session: AppSession) -> some View {
         if case let .lesson(id) = route, let model = lessonModel(id, session: session) {
             LessonView(
-                model: model, content: LessonContent(copy: copy), now: startup.now, biometrics: biometrics
+                model: model, content: LessonContent(copy: copy), now: startup.now, biometrics: biometrics,
+                idleTimer: idleTimer
             ) { exit in
                 switch exit {
                 case let .push(route): navigator.open(route)
