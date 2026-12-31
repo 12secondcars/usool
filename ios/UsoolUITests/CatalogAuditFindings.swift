@@ -123,6 +123,42 @@ enum CatalogAuditApprovals {
         ): [RecordedElement(.staticText, label: "Short surahs for your prayer")],
     ]
 
+    /// The most findings each exact exception's site may report in one audit of that part: an upper bound, not an
+    /// expected count, because some sites report intermittently (StageAccordion section 2 part 2 in about half the
+    /// runs) and XCUITest attributes the same finding to an element on some runs and to none on others. Elementless
+    /// findings and set-aside findings on a recorded element both count. A run that reports more fails. This caps
+    /// what was approved; it does not widen it. TourOverlay: twice in each of parts 2 and 3 (H-42 l). The other sites:
+    /// the most the recorded runs showed at the site, which is one (the run log keeps one line per distinct finding, so
+    /// a repeat would show up in the attached counts, see `exactFindingCounts`).
+    static let maxFindings: [ExactException: Int] = [
+        ExactException(
+            page: "DataTable", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
+        ): 1,
+        ExactException(
+            page: "StageAccordion", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
+        ): 1,
+        ExactException(
+            page: "StageAccordion", size: "accessibility5", section: 2, part: 2, message: elementlessContrastMessage
+        ): 1,
+        ExactException(
+            page: "TourOverlay", size: "accessibility5", section: 4, part: 2, message: elementlessContrastMessage
+        ): 2,
+        ExactException(
+            page: "TourOverlay", size: "accessibility5", section: 4, part: 3, message: elementlessContrastMessage
+        ): 2,
+        ExactException(
+            page: "NameCard", size: "standard", section: 1, part: 1, message: elementlessTextClippedMessage
+        ): 1,
+    ]
+
+    /// The failure for a site that reported more findings than its cap, or nil when the count is within it.
+    static func capExceededMessage(site: ExactException, count: Int) -> String? {
+        let cap = maxFindings[site] ?? 0
+        guard count > cap else { return nil }
+        return "\(site.page) [\(site.size)] section \(site.section) part \(site.part): \(count) findings of "
+            + "'\(site.message)', but at most \(cap) are approved at this site"
+    }
+
     /// The key an elementless finding is looked up by. The message is the issue's `detailedDescription`, the only
     /// text that names the failing type ("Contrast failed for SwiftUI.AccessibilityNode"); `compactDescription` is
     /// just "Contrast failed" and would never match.

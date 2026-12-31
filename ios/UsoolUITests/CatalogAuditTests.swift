@@ -38,6 +38,18 @@ class CatalogAuditTests: XCTestCase {
     private var seenFalsePositives: Set<Occurrence> = []
     private var seenExactExceptions: Set<ExactException> = []
 
+    /// How many findings of each exact exception's site the audit in progress has reported. Reset before every audit
+    /// attempt; a site over its cap in `CatalogAuditApprovals.maxFindings` fails the run.
+    private var exactFindingCounts: [ExactException: Int] = [:]
+
+    /// Counts one more finding at an exact exception's site, and fails when the site is over its cap.
+    private func countExactFinding(_ exact: ExactException) {
+        exactFindingCounts[exact, default: 0] += 1
+        if let message = CatalogAuditApprovals.capExceededMessage(site: exact, count: exactFindingCounts[exact] ?? 0) {
+            XCTFail(message)
+        }
+    }
+
     private let recorder = CatalogAuditRecorder()
 
     /// Every finding the system audit reported in this run, one line each, with what became of it. Read afterwards
@@ -82,6 +94,7 @@ class CatalogAuditTests: XCTestCase {
             for: target, message: issue.detailedDescription, hasElement: issue.element != nil
         ) {
             seenExactExceptions.insert(exact)
+            countExactFinding(exact)
             return "approved exact exception"
         }
         let key = KnownFalsePositive(page: target.page, type: issue.auditType, label: issue.element?.label ?? "")
@@ -95,6 +108,7 @@ class CatalogAuditTests: XCTestCase {
     @MainActor
     private func runAudit(_ app: XCUIApplication, _ target: AuditTarget) throws {
         let (page, section, size) = (target.page, target.section, target.size)
+        exactFindingCounts = [:]
         let visible = try recorder.visibleArea(app)
         let sectionElement = app.descendants(matching: .any)["catalogSection.\(section)"]
         try recorder.recordPart(target, section: sectionElement, visible: visible)
@@ -129,6 +143,7 @@ class CatalogAuditTests: XCTestCase {
                 let seen = CatalogAuditApprovals.exceptionSeen(
                     at: target, auditType: issue.auditType, element: element)
                 self.seenExactExceptions.formUnion(seen.map { [$0] } ?? [])
+                if let seen { self.countExactFinding(seen) }
                 return true
             }
             if let outcome = self.approvedOutcome(issue, target) {
