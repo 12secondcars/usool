@@ -6,9 +6,9 @@ extension CatalogAuditApprovals {
     /// expected count, because some sites report intermittently (StageAccordion section 2 part 2 in about half the
     /// runs) and XCUITest attributes the same finding to an element on some runs and to none on others. Elementless
     /// findings and set-aside findings on a recorded element both count. A run that reports more fails. This caps
-    /// what was approved; it does not widen it. TourOverlay: twice in each of parts 2 and 3 (H-42 l). The other sites:
-    /// the most a real run showed at the site, which is one (the run attaches the most in one audit, so
-    /// a repeat shows up in the "APPROVED EXACT EXCEPTIONS SEEN" attachment).
+    /// what was approved; it does not widen it. Each cap is the most a real run showed at the site, which is one
+    /// (the run attaches the most in one audit, so a repeat shows up in the "APPROVED EXACT EXCEPTIONS SEEN"
+    /// attachment).
     static let maxFindings: [ExactException: Int] = [
         ExactException(
             page: "DataTable", size: "accessibility5", section: 1, part: 2, message: elementlessContrastMessage
@@ -19,12 +19,6 @@ extension CatalogAuditApprovals {
         ExactException(
             page: "StageAccordion", size: "accessibility5", section: 2, part: 2, message: elementlessContrastMessage
         ): 1,
-        ExactException(
-            page: "TourOverlay", size: "accessibility5", section: 4, part: 2, message: elementlessContrastMessage
-        ): 2,
-        ExactException(
-            page: "TourOverlay", size: "accessibility5", section: 4, part: 3, message: elementlessContrastMessage
-        ): 2,
         ExactException(
             page: "NameCard", size: "standard", section: 1, part: 1, message: elementlessTextClippedMessage
         ): 1,

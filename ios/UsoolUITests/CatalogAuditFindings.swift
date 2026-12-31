@@ -76,10 +76,6 @@ enum CatalogAuditApprovals {
         "H-42 (j): the audit names no element; AuditSectionContrastTests measured every text and mark in the section "
             + "at AX5 and all are at least 4.5:1 (the lowest is 4.88)"
 
-    static let tourOverlayContrastReason =
-        "H-42 (l): the audit names no element; AuditSectionContrastTests tourOverlaySectionFourTextsAndMarksAtAX5 "
-            + "(4f26434) measured all 20 texts and every mark in the section at AX5, the lowest 5.23:1"
-
     /// Each is checked in the run of its own size, where it is reported; the run fails if one is no longer reported.
     static let exactExceptions: [ExactException: String] = [
         ExactException(
@@ -91,12 +87,6 @@ enum CatalogAuditApprovals {
         ExactException(
             page: "StageAccordion", size: "accessibility5", section: 2, part: 2, message: elementlessContrastMessage
         ): sectionContrastReason,
-        ExactException(
-            page: "TourOverlay", size: "accessibility5", section: 4, part: 2, message: elementlessContrastMessage
-        ): tourOverlayContrastReason,
-        ExactException(
-            page: "TourOverlay", size: "accessibility5", section: 4, part: 3, message: elementlessContrastMessage
-        ): tourOverlayContrastReason,
         // H-42 (g): the audit reports the NameCard Arabic clip with no element. Exact to the one site and message
         // where real runs report it (27 Dec 2026): the standard size, section 1, part 1. Nothing else on NameCard.
         ExactException(
@@ -118,9 +108,6 @@ enum CatalogAuditApprovals {
         ExactException(
             page: "StageAccordion", size: "accessibility5", section: 2, part: 2, message: elementlessContrastMessage
         ): [RecordedElement(.staticText, label: "2 of 13 done")],
-        ExactException(
-            page: "TourOverlay", size: "accessibility5", section: 4, part: 3, message: elementlessContrastMessage
-        ): [RecordedElement(.staticText, label: "Short surahs for your prayer")],
     ]
 
     /// The key an elementless finding is looked up by. The message is the issue's `detailedDescription`, the only
