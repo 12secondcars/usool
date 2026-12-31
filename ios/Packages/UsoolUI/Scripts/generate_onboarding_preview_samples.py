@@ -110,6 +110,7 @@ def render() -> str:
     out.append("")
     out.append("    // Approved copy: the app String Catalog.")
     for name, key in [
+        ("welcomeBismillahMeaning", "welcome.bismillahMeaning"),
         ("welcomeTitle", "welcome.title"),
         ("welcomeBody", "welcome.body"),
         ("welcomeStartQuestion", "welcome.startQuestion"),

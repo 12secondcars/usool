@@ -19,6 +19,8 @@ enum OnboardingSamples {
     }
 
     // Approved copy: the app String Catalog.
+    /// welcome.bismillahMeaning
+    static let welcomeBismillahMeaning = "In God's name, the Most Merciful"
     /// welcome.title
     static let welcomeTitle = "Welcome. We'll take this one step at a time."
     /// welcome.body

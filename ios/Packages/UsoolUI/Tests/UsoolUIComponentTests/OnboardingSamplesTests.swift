@@ -30,6 +30,7 @@ struct OnboardingSamplesTests {
     @Test func theWelcomeCopyIsByteIdenticalToTheAppCatalog() throws {
         let catalog = try CatalogReader.strings(at: CatalogReader.app)
         let pairs: [(String, String)] = [
+            (Samples.welcomeBismillahMeaning, "welcome.bismillahMeaning"),
             (Samples.welcomeTitle, "welcome.title"), (Samples.welcomeBody, "welcome.body"),
             (Samples.welcomeStartQuestion, "welcome.startQuestion"),
             (Samples.welcomeSchoolQuestion, "welcome.schoolQuestion"), (Samples.welcomeWhatsThis, "welcome.whatsThis"),

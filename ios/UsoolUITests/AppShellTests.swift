@@ -36,7 +36,7 @@ final class AppShellTests: XCTestCase {
         XCTAssertTrue(begin.waitForExistence(timeout: 10), "The Opening should show on a cold launch")
         XCTAssertTrue(app.buttons["First time here? Start with Welcome"].exists, "First launch shows the Welcome link")
         begin.tap()
-        XCTAssertTrue(app.otherElements["welcome"].waitForExistence(timeout: 5), "A first launch goes to Welcome")
+        XCTAssertTrue(app.staticTexts["Step 1 of 3"].waitForExistence(timeout: 5), "A first launch goes to Welcome")
         XCTAssertFalse(begin.exists, "The Opening is gone")
     }
 

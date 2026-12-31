@@ -52,11 +52,25 @@ public struct AppRootView: View {
         }
     }
 
+    /// Saves Welcome's answers, then opens the tour for the chosen starting point. A failed save still moves on:
+    /// the answers stay on screen for this run, and Welcome simply shows again next launch.
+    private func finishWelcome(_ model: WelcomeModel, session: AppSession) async {
+        let record = model.profile(updating: session.profile, at: startup.now())
+        try? await session.profiles.save(record)
+        self.session?.profile = record
+        root.welcomeFinished(startPoint: model.startPoint)
+    }
+
     @ViewBuilder
     private func screen(for phase: AppRootModel.Phase, session: AppSession) -> some View {
         switch phase {
         case .welcome:
-            PendingScreen(id: "welcome")
+            WelcomeView(
+                content: WelcomeContent(copy: copy), store: session.content,
+                model: WelcomeModel(profile: session.profile)
+            ) { model in
+                Task { await finishWelcome(model, session: session) }
+            }
         case .tour:
             PendingScreen(id: "tour")
         case .tabs:

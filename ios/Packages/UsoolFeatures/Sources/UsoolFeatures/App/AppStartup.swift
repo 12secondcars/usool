@@ -9,7 +9,7 @@ public struct AppSession: Sendable {
     public let content: ContentStore
     public let container: ModelContainer
     public let profiles: ProfileRepository
-    public let profile: ProfileRecord?
+    public var profile: ProfileRecord?
 
     /// No profile, or one that has not finished Welcome.
     public var isFirstLaunch: Bool { profile?.welcomeCompletedAt == nil }

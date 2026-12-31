@@ -1467,7 +1467,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
 |---|---|---|---|
 | S1 | G3-01 shell: typed routes, root phases, tab view with `UsoolTabBar`, one `NavigationStack` per tab, dependency container, launch arguments (fixed clock, fresh in-memory store, seeded returning profile); the other mocks come with the screen that needs them | everything routes through it | nothing |
 | S2 | G3-02 Opening: startup, routing, the 30-minute resume rule, tap to advance, launch signpost | first screen of every journey | nothing (every string has a key) |
-| S3 | G3-03 Welcome | E2E-1 step 2 | H-40 (p): no keys for Continue and Back on steps 1 and 2 |
+| S3 | G3-03 Welcome | E2E-1 step 2 | ~~H-40 (p)~~ settled by H-43 (c), 31 Dec 2026: Next and Back from `TourBody` |
 | S4 | G3-04 Tour | E2E-1 step 3 | H-40 (p), (q), H-41 (14) |
 | S5 | G3-06 Path | E2E-1 ends on the Path; no copy gaps | nothing |
 | S6 | G3-05 Today (without the "pray now" bridge) | E2E-1, E2E-7 | H-40 (g) default stands |
@@ -1506,7 +1506,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] First frame with no awaits before it; signpost for launch metrics
 - **Out of scope:** Welcome
 
-#### G3-03 · Welcome (three steps) · ⬜
+#### G3-03 · Welcome (three steps) · 🟡 built 31 Dec 2026 (`WelcomeModelTests`, `WelcomeContentTests`, `WelcomeHeaderTests`, UI `WelcomeTests`); words keyed under H-43 (c); fidelity and a11y gates owed. Known differences for the fidelity pass: the step label sits under the header (the frame puts it in the wordmark row), and the intention callout is drawn in the screen as the G2 catalog page draws it
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G3-01, G2-01, G2-02, G2-16, G1-16
 - **Read:** PRD §6.1; 09 §7.2
 - **Prototype:** `Main`
