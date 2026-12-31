@@ -44,10 +44,10 @@ enum AuditPartPlan {
         guard height > viewport, viewport > 0 else { return [0] }
         let maxTop = height - viewport
         let end = elements.map(\.bottom).max() ?? height
-        let starts = elements.map(\.top).sorted()
+        // Where a part may start, latest first. It does not depend on the part before, so it is worked out once.
+        let gaps = elements.map(\.top).sorted(by: >).compactMap { gapStart(above: $0, in: elements) }
         var tops: [CGFloat] = [0]
         while let current = tops.last, current + viewport < end - 0.5, current < maxTop - 0.5 {
-            let gaps = starts.reversed().compactMap { gapStart(above: $0, in: elements) }
             // The latest gap within the longest advance; failing that, the earliest gap past it that the part still
             // holds everything above (no element is across a gap, so each one before it ends inside the part).
             let limit = min(current + viewport * longestAdvance, maxTop)
