@@ -133,6 +133,50 @@
         }
       }
     },
+    "circle.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Today"
+          }
+        }
+      }
+    },
+    "circle.intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Books and apps inform you. Good friends carry you. Keep your old friends too: Islam doesn't replace who you are, it brings out the best of you."
+          }
+        }
+      }
+    },
+    "circle.mentor.ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask {partner} for a mentor"
+          }
+        }
+      }
+    },
+    "circle.mentor.find": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See masjids near you"
+          }
+        }
+      }
+    },
     "circle.nearYou.circle": {
       "extractionState": "manual",
       "localizations": {
@@ -166,6 +210,28 @@
         }
       }
     },
+    "circle.noPartners.friday": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find Friday prayer near me"
+          }
+        }
+      }
+    },
+    "circle.noPartners.tellUs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell us about your masjid"
+          }
+        }
+      }
+    },
     "circle.tellUs": {
       "extractionState": "manual",
       "localizations": {
@@ -173,6 +239,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Don't see your masjid? Tell us"
+          }
+        }
+      }
+    },
+    "circle.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your circle"
           }
         }
       }

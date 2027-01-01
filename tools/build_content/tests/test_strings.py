@@ -392,3 +392,15 @@ def test_words_and_names_words_are_in_the_catalog() -> None:
     assert not catalog["names.intro"].endswith("of 99.")
     for key in ("words.title", "words.intro", "words.namesCaption", "names.source", "names.jump"):
         assert key in catalog
+
+
+def test_circle_words_are_in_the_catalog() -> None:
+    """PRD 6.16, frame 11 (prototype/Circle.dc.html), and the Circle empty states' actions (09 §7.7)."""
+    catalog = load(RES / "Localizable.xcstrings")
+    assert catalog["circle.title"] == "Your circle"
+    assert catalog["circle.back"] == "Back to Today"
+    assert catalog["circle.intro"].startswith("Books and apps inform you.")
+    assert catalog["circle.mentor.ask"] == "Ask {partner} for a mentor"
+    assert catalog["circle.mentor.find"] == "See masjids near you"
+    assert catalog["circle.noPartners.friday"] == "Find Friday prayer near me"
+    assert catalog["circle.noPartners.tellUs"] == "Tell us about your masjid"

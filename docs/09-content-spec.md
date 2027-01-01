@@ -537,7 +537,15 @@ The compass on iOS needs no separate permission, so v1.0's motion purpose string
 v1.0's `error.compassDenied` (motion access turned off) doesn't happen on iOS and is replaced by `error.compassMagnetic`.
 
 ### 7.8 Circle (`circle.*`)
-- Intro (verbatim): Books and apps inform you. Good friends carry you. Keep your old friends too: Islam doesn't replace who you are, it brings out the best of you.
+- `title` (prototype/Circle.dc.html, the heading): Your circle
+- `back` (the frame's back button label): Back to Today
+- `intro` (verbatim): Books and apps inform you. Good friends carry you. Keep your old friends too: Islam doesn't replace who you are, it brings out the best of you.
+- The mentor empty state's two actions from §7.7, one key each, 31 Dec 2026 (`circle.mentor.*`):
+  - `ask` (a partner is set): Ask {partner} for a mentor
+  - `find` (no partner): See masjids near you
+- The no-partners empty state's two actions from §7.7, one key each, 31 Dec 2026 (`circle.noPartners.*`):
+  - `friday` (opens a Maps search for "mosque"): Find Friday prayer near me
+  - `tellUs`: Tell us about your masjid
 - `nearYou.title`: Near you · `nearYou.jumuah`: Friday prayer (Jumuʿah) · `nearYou.circle`: New Muslims circle · row: {name} · {time}
 - `tellUs`: Don't see your masjid? Tell us
 - Partner data (names, times, venues) comes only from `partner_orgs` rows that Josh has verified, served by `/directory`. **No partner is listed until it has confirmed its details in writing.**
