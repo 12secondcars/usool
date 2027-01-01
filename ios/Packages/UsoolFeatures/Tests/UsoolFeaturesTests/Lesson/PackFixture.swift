@@ -47,6 +47,12 @@ enum PackFixture {
     }
 
     /// Every lesson id in the pack, in pack order, read from the pack and never typed.
+    /// The lessons whose front matter has an `intro`.
+    static var lessonsWithAnIntroIds: [String] {
+        guard let store = try? cached.get() else { return [] }
+        return store.lessons.filter { $0.intro != nil }.map(\.id)
+    }
+
     static var allLessonIds: [String] {
         guard let store = try? cached.get() else { return [] }
         return store.lessons.map(\.id)

@@ -52,6 +52,8 @@ public struct LessonRenderer<Live: View>: View {
                 lessonNumber: context.lessonNumber, lessonCount: context.lessonCount,
                 title: lesson.title, readMinutes: lesson.minutes, isEssential: lesson.essential
             )
+            // The lesson's opening paragraph, under "n min read" as the frames draw it (`Schools.dc.html`).
+            if let intro = lesson.intro { RichText(intro) }
             template
             closing
         }
