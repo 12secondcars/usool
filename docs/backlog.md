@@ -1657,15 +1657,15 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [x] No score or history shown; selection saved
 - **Out of scope:** journal (Phase 2)
 
-#### G3-17 · Circle · ⬜
+#### G3-17 · Circle · 🟡 built 31 Dec 2026 (`CircleTests` unit 5, UI 3; `NearYouTests` 3; UsoolAPI directory tests): back and "Your circle", the intro, the mentor card ("Find a mentor", scrolls to Near you), Near you from `/directory` behind its cache, within 50 km of the saved city or position and verified in the last 12 months, nearest first, on the phone; the no-location and no-partners states. The generated client had dropped `jumuah`, `newMuslimCircle` and `contactUrl` (fixed in `normalize_contract.py`). PRD §9 #25. Owed: H-54 (Tell us address), H-55 (fails two journey audits until decided), H-12b partners, fidelity gate, VoiceOver pass
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y, privacy · **Depends:** G2-17, G2-18, G1-24, G1-18; H-12 (verified partners)
 - **Read:** PRD §6.16; 09 §7.8; ARCHITECTURE §5.5
 - **Prototype:** `Circle`
 - **Inputs:** `/directory` cache, device location
 - **Deliverable:** mentor section (partner set / find a mentor; no "Ask a teacher" section, H-15), Near you within 50 km sorted by distance computed on the device, "Tell us" mail compose
 - **Acceptance criteria:**
-  - [ ] Location never sent for this screen (SP-2 check in the network mock)
-  - [ ] No placeholder text possible; empty states from 09 §7
+  - [x] Location never sent for this screen (SP-2 check in the network mock)
+  - [x] No placeholder text possible; empty states from 09 §7
 - **Out of scope:** mentor matching (Phase 2)
 
 #### G3-18 · Settings: prayer times, learning and zakah · ⬜

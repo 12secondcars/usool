@@ -30,6 +30,8 @@ public struct AppSession: Sendable {
     let reports: any ContentReportSender
     /// Today's nisab for the zakah lesson: the API behind its cache, the UI tests' fixed values, or none.
     let nisab: any NisabLoading
+    /// Circle's verified partners: the API behind its cache, the UI tests' fixed ones, or none.
+    let directory: any DirectoryLoading
     /// The app's version, sent with a content report.
     let appVersion: String
 
@@ -37,10 +39,12 @@ public struct AppSession: Sendable {
     ///   - remote: the API's prayer times; nil when the build names no server, so times are the device's.
     ///   - api: the API client for content reports and the nisab; nil when the build names no server.
     ///   - scriptedNisab: fixed nisab values (UI tests), used in place of the API's.
+    ///   - scriptedDirectory: a fixed directory (UI tests), used in place of the API's.
     public init(
         content: ContentStore, container: ModelContainer, profiles: ProfileRepository, profile: ProfileRecord?,
         settings: SettingsRepository, clock: LocalClock = .live, remote: (any PrayerTimesRemote)? = nil,
-        api: UsoolAPIClient? = nil, scriptedNisab: LaunchOptions.Nisab? = nil, appVersion: String = "0"
+        api: UsoolAPIClient? = nil, scriptedNisab: LaunchOptions.Nisab? = nil,
+        scriptedDirectory: LaunchOptions.Directory? = nil, appVersion: String = "0"
     ) {
         self.content = content
         self.container = container
@@ -67,7 +71,20 @@ public struct AppSession: Sendable {
         } else {
             nisab = UnavailableNisab()
         }
+        directory = Self.directory(scripted: scriptedDirectory, api: api, container: container, clock: clock)
         self.appVersion = appVersion
+    }
+
+    private static func directory(
+        scripted: LaunchOptions.Directory?, api: UsoolAPIClient?, container: ModelContainer, clock: LocalClock
+    ) -> any DirectoryLoading {
+        switch (scripted, api) {
+        case (.near, _): ScriptedDirectory(partners: DirectoryPartner.uiTestPartners)
+        case (.none?, _): ScriptedDirectory(partners: [])
+        case let (nil, api?):
+            APIDirectoryLoader(client: api, cache: RemoteCacheRepository(container: container, clock: clock))
+        case (nil, nil): UnavailableDirectory()
+        }
     }
 
     /// No profile, or one that has not finished Welcome.
@@ -124,6 +141,7 @@ public struct AppStartup: Sendable {
             clock: LocalClock(now: now, calendar: .current, timeZone: .current),
             remote: Self.apiRemote(storeInMemory: options.storeInMemory),
             api: Self.apiClient(storeInMemory: options.storeInMemory), scriptedNisab: options.nisab,
+            scriptedDirectory: options.directory,
             appVersion: appVersion
         )
     }

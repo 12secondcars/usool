@@ -296,6 +296,14 @@ struct LaunchOptionsTests {
         #expect(LaunchOptions(arguments: ["Usool", "-usool-nisab", "1,2,3"]).nisab == nil)
         #expect(LaunchOptions(arguments: ["Usool"]).nisab == nil)
     }
+
+    @Test func readsAScriptedDirectory() {
+        #expect(LaunchOptions(arguments: ["Usool", "-usool-directory", "near"]).directory == .near)
+        let none = LaunchOptions(arguments: ["Usool", "-usool-directory", "none"])
+        #expect(none.directory == LaunchOptions.Directory.none)
+        #expect(LaunchOptions(arguments: ["Usool", "-usool-directory", "far"]).directory == nil)
+        #expect(LaunchOptions(arguments: ["Usool"]).directory == nil)
+    }
 }
 
 @Suite("AppCopy")

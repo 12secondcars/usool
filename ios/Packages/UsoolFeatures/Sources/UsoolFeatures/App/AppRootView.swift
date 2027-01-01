@@ -178,6 +178,8 @@ public struct AppRootView: View {
                     back: { navigator.back() }, setLocation: { navigator.open(.settings(section: .prayerTimes)) }
                 )
             )
+        } else if route == .circle {
+            circleView(session: session)
         } else if route == .names, let model = NamesModel(store: session.content) {
             NamesView(model: model, content: NamesContent(copy: copy)) { navigator.back() }
         } else if case let .schoolsCompare(part) = route,
@@ -308,6 +310,20 @@ extension AppRootView {
         )
     }
 
+    /// Circle: Near you is measured from the saved city or position, on the phone; the directory is fetched whole.
+    private func circleView(session: AppSession) -> some View {
+        CircleView(
+            model: CircleModel(
+                origin: profile(of: session).flatMap(QiblahPlace.init(profile:))?.coordinate,
+                loader: session.directory, now: startup.now
+            ),
+            content: CircleContent(copy: copy),
+            actions: CircleView.Actions(
+                back: { navigator.back() }, chooseCity: { navigator.open(.settings(section: .prayerTimes)) }
+            )
+        )
+    }
+
     /// The Heart's link: a lesson opens on the Heart tab's stack.
     private func followHeart(_ link: LessonLink) {
         if case let .lesson(id) = link { navigator.open(.lesson(id: id)) }
@@ -333,7 +349,8 @@ extension AppRootView {
         case .path:
             navigator.setPath([], for: .path)
             navigator.select(.path)
-        case .lesson, .checkIn, .circle, .heart, .names, .prayer, .unknown:
+        case .circle: navigator.open(.circle)
+        case .lesson, .checkIn, .heart, .names, .prayer, .unknown:
             break
         }
     }

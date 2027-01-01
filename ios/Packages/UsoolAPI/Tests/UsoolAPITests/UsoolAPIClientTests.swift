@@ -83,6 +83,18 @@ struct UsoolAPIClientRouteTests {
         #expect(first.newMuslimCircle?.additionalProperties.value["day"] as? String == "Sunday")
     }
 
+    @Test("G3-17 SP-2 GET /directory sends no location: no query, no body, a GET to /directory")
+    func directorySendsNoLocation() async throws {
+        let (api, host) = client(status: 200, json: #"{"partners":[]}"#)
+        _ = try await api.directory()
+        let request = try #require(StubURLProtocol.requests(for: host).first)
+        let url = try #require(request.url)
+        #expect(request.httpMethod == "GET")
+        #expect(url.path == "/directory")
+        #expect(url.query == nil)
+        #expect(request.httpBody == nil && request.httpBodyStream == nil)
+    }
+
     @Test("G1-26 GET /prayer-times decodes")
     func prayerTimes() async throws {
         let (api, _) = client(status: 200, json: #"{"days":[\#(day)]}"#)

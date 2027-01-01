@@ -15,6 +15,8 @@ import Foundation
 /// - `-usool-heading 30,45,54`: the compass sends these headings (degrees from true north), then stops.
 /// - `-usool-no-compass`: the phone has no compass.
 /// - `-usool-nisab 14223.36,1192.01`: the zakah lesson's nisab is these gold and silver values in CAD, updated now.
+/// - `-usool-directory near`: `/directory` answers with two TEST partners in Toronto (a Friday prayer and a circle);
+///   `-usool-directory none` answers with none.
 ///
 /// More switches (mock location, notification centre, authenticator, local API) arrive with the screens that need
 /// them.
@@ -35,6 +37,14 @@ public struct LaunchOptions: Equatable, Sendable {
     public var hasNoCompass = false
     /// The scripted nisab; nil for the API's.
     public var nisab: Nisab?
+    /// The scripted directory; nil for the API's.
+    public var directory: Directory?
+
+    /// Which fixed `/directory` answer the UI tests get.
+    public enum Directory: String, Sendable {
+        case near
+        case none
+    }
 
     /// Gold and silver nisab values in CAD.
     public struct Nisab: Equatable, Sendable {
@@ -60,6 +70,7 @@ public struct LaunchOptions: Equatable, Sendable {
             let values = list.split(separator: ",").map { Double($0) }
             return values.contains(nil) || values.isEmpty ? nil : values.compactMap(\.self)
         }
+        directory = Self.value(after: Switch.directory, in: arguments).flatMap(Directory.init(rawValue:))
         nisab = Self.value(after: Switch.nisab, in: arguments).flatMap { pair in
             let posix = Locale(identifier: "en_US_POSIX")
             let values = pair.split(separator: ",").map { Decimal(string: String($0), locale: posix) }
@@ -77,6 +88,7 @@ public struct LaunchOptions: Equatable, Sendable {
         static let heading = "-usool-heading"
         static let noCompass = "-usool-no-compass"
         static let nisab = "-usool-nisab"
+        static let directory = "-usool-directory"
     }
 
     private static func value(after name: String, in arguments: [String]) -> String? {
