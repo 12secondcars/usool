@@ -53,12 +53,17 @@ public enum Qiblah {
 
     /// Haversine distance from `from` to the Kaʿbah in kilometres.
     public static func distanceKm(from: Coordinate) -> Double {
-        let latitude = radians(from.latitude)
-        let kaabahLatitude = radians(kaabah.latitude)
-        let halfDeltaLatitude = (kaabahLatitude - latitude) / 2
-        let halfDeltaLongitude = radians(kaabah.longitude - from.longitude) / 2
+        distanceKm(from: from, to: kaabah)
+    }
+
+    /// Haversine distance between two points in kilometres (Circle's Near you, PRD §6.16, uses it too).
+    public static func distanceKm(from origin: Coordinate, to destination: Coordinate) -> Double {
+        let latitude = radians(origin.latitude)
+        let toLatitude = radians(destination.latitude)
+        let halfDeltaLatitude = (toLatitude - latitude) / 2
+        let halfDeltaLongitude = radians(destination.longitude - origin.longitude) / 2
         let haversine = sin(halfDeltaLatitude) * sin(halfDeltaLatitude)
-            + cos(latitude) * cos(kaabahLatitude) * sin(halfDeltaLongitude) * sin(halfDeltaLongitude)
+            + cos(latitude) * cos(toLatitude) * sin(halfDeltaLongitude) * sin(halfDeltaLongitude)
         // Rounding can push the haversine a hair past 1 at the antipode; asin would then return NaN.
         let clamped = min(max(haversine, 0), 1)
         return 2 * earthRadiusKm * asin(clamped.squareRoot())
