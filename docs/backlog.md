@@ -1636,25 +1636,25 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] Filter shows only rows including the chosen school; every issue appears in at least one lesson's `schoolDiff` (content test, backend-builder adds it to CT)
 - **Out of scope:** none
 
-#### G3-15 · Words and the 99 Names · ⬜
+#### G3-15 · Words and the 99 Names · 🟡 built 31 Dec 2026 (`WordsTests` unit 7, UI 2): the Words tab (count line from the pack, the Names card with the pack's Allah and lesson 2.4's title, the three sets as `WordSetHeader` over `BorderedList` of `WordCard`s) and the 99 Names as one list with "Go to a Name" (`JumpMenu`, NEW). A lesson's word link selects Words, scrolls to the word, tints it and moves VoiceOver to it. Words docs/09 §7.20 and §7.21. Owed: H-52 ((b) fails the Names journey audit until decided), the QA §8 scroll test, fidelity gate, VoiceOver pass
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-13
 - **Read:** PRD §6.14
 - **Prototype:** `Words`, `Names`, `NamesMore`
 - **Inputs:** content
 - **Deliverable:** Words tab (three sets) and Names as one lazy list with jump-to-number
 - **Acceptance criteria:**
-  - [ ] 58 words and 99 names in prototype order; deep link scrolls to and highlights a word
+  - [x] 58 words and 99 names in prototype order; deep link scrolls to and highlights a word
   - [ ] No scroll hitches in the perf test (QA §8)
 - **Out of scope:** flashcards (Phase 2)
 
-#### G3-16 · Heart · ⬜
+#### G3-16 · Heart · 🟡 built 31 Dec 2026 (`HeartTests` unit 6, UI 2): the pack's page (kicker, title, intro; the four states; the vices, virtues and noble character as `SectionHeading` over `BorderedList`; "Study the heart, lesson by lesson" to lesson 4.1). The states are a check-in: none open at first, choosing one opens it and saves a `HeartCheckin`, choosing it again closes it; no score or history. PRD §9 #24. Owed: H-53 (fails the chosen-state journey audit until decided), fidelity gate, VoiceOver pass
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-14, G1-17
 - **Read:** PRD §6.15
 - **Prototype:** `Heart`
 - **Inputs:** content, `HeartCheckin` repository
 - **Deliverable:** Heart tab with the selectable state check-in
 - **Acceptance criteria:**
-  - [ ] No score or history shown; selection saved
+  - [x] No score or history shown; selection saved
 - **Out of scope:** journal (Phase 2)
 
 #### G3-17 · Circle · ⬜

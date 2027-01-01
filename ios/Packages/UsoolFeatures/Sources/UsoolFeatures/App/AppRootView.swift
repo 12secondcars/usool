@@ -141,24 +141,11 @@ public struct AppRootView: View {
                 progress: session.progress
             ) { navigator.open(.lesson(id: $0)) }
         case .prayer:
-            PrayerTabView(
-                content: PrayerTabContent(copy: copy),
-                model: PrayerTabModel(store: session.content, school: school(of: session)),
-                progress: session.progress,
-                prayer: profile(of: session).flatMap { profile in
-                    PrayerSettings(profile: profile).map {
-                        PrayerTabView.PrayerSources(
-                            settings: $0, loader: session.prayerTimes, placeName: profile.placeName
-                        )
-                    }
-                },
-                settings: LessonRenderSettings(showArabic: session.settings.showArabic),
-                now: startup.now,
-                actions: PrayerTabView.Actions(
-                    open: { navigator.open($0) },
-                    setLocation: { navigator.open(.settings(section: .prayerTimes)) }
-                )
-            )
+            prayerTab(session: session)
+        case .words:
+            wordsTab(session: session)
+        case .heart:
+            heartTab(session: session)
         default:
             PendingScreen(id: "tab.\(tab.rawValue)")
         }
@@ -191,6 +178,8 @@ public struct AppRootView: View {
                     back: { navigator.back() }, setLocation: { navigator.open(.settings(section: .prayerTimes)) }
                 )
             )
+        } else if route == .names, let model = NamesModel(store: session.content) {
+            NamesView(model: model, content: NamesContent(copy: copy)) { navigator.back() }
         } else if case let .schoolsCompare(part) = route,
                   let model = SchoolsCompareModel(part: part, store: session.content, school: school(of: session)) {
             SchoolsCompareView(
@@ -287,6 +276,54 @@ extension AppRootView {
             loader: session.nisab, chosenCurrency: session.settings.currency,
             regionCurrency: Locale.current.currency?.identifier
         )
+    }
+
+    /// The Prayer tab (lesson 3.7): today's times when a place is set, the checklist, the Qiblah card.
+    private func prayerTab(session: AppSession) -> some View {
+        PrayerTabView(
+            content: PrayerTabContent(copy: copy),
+            model: PrayerTabModel(store: session.content, school: school(of: session)),
+            progress: session.progress,
+            prayer: profile(of: session).flatMap { profile in
+                PrayerSettings(profile: profile).map {
+                    PrayerTabView.PrayerSources(
+                        settings: $0, loader: session.prayerTimes, placeName: profile.placeName
+                    )
+                }
+            },
+            settings: LessonRenderSettings(showArabic: session.settings.showArabic),
+            now: startup.now,
+            actions: PrayerTabView.Actions(
+                open: { navigator.open($0) },
+                setLocation: { navigator.open(.settings(section: .prayerTimes)) }
+            )
+        )
+    }
+
+    /// The Heart tab: the pack's page, the check-in saved for the user only.
+    private func heartTab(session: AppSession) -> some View {
+        HeartView(
+            model: HeartModel(page: session.content.pack.heart, checkins: session.heartCheckins, now: startup.now),
+            showArabic: session.settings.showArabic, onLink: followHeart
+        )
+    }
+
+    /// The Heart's link: a lesson opens on the Heart tab's stack.
+    private func followHeart(_ link: LessonLink) {
+        if case let .lesson(id) = link { navigator.open(.lesson(id: id)) }
+    }
+
+    /// The Words tab, landing on the word a lesson's link asked for.
+    @ViewBuilder
+    private func wordsTab(session: AppSession) -> some View {
+        if let model = WordsModel(store: session.content) {
+            WordsView(
+                model: model, content: WordsContent(copy: copy), focus: navigator.wordFocus,
+                onFocusHandled: { navigator.consumeWordFocus() }, openNames: { navigator.open(.names) }
+            )
+        } else {
+            PendingScreen(id: "tab.words")
+        }
     }
 
     /// A link at the foot of Schools compared: the other part on top, or the Path at its top.

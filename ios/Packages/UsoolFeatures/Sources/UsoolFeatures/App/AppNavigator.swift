@@ -10,6 +10,8 @@ public final class AppNavigator {
     public var selectedTab: UsoolTab = .today
     public private(set) var cover: AppCover?
     public var stacks = TabStacks()
+    /// The word a lesson's link asked Words to land on; Words reads it once and calls `consumeWordFocus`.
+    public private(set) var wordFocus: String?
     /// The lesson that is the Prayer tab (PRD §4.2, §6.10), found by its template once the pack is loaded.
     private var prayerTabLessonId: String?
 
@@ -25,10 +27,17 @@ public final class AppNavigator {
 
     public func select(_ tab: UsoolTab) { selectedTab = tab }
 
-    /// Pushes onto the selected tab. The Prayer tab's lesson selects that tab instead.
+    /// Pushes onto the selected tab. The Prayer tab's lesson selects that tab instead, and a word opens the Words tab
+    /// at its top, landing on the word (PRD 6.14); the lesson stays on its own tab.
     public func open(_ route: AppRoute) {
         if case let .lesson(id) = route, id == prayerTabLessonId {
             select(.prayer)
+            return
+        }
+        if case let .word(_, wordId) = route {
+            stacks[.words] = []
+            wordFocus = wordId
+            select(.words)
             return
         }
         stacks[selectedTab].append(route)
@@ -52,6 +61,8 @@ public final class AppNavigator {
         guard let top = path(for: selectedTab).last else { return true }
         return top == .names
     }
+
+    public func consumeWordFocus() { wordFocus = nil }
 
     public func present(_ cover: AppCover) { self.cover = cover }
 

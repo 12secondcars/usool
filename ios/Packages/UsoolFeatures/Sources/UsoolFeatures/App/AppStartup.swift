@@ -17,6 +17,8 @@ public struct AppSession: Sendable {
     public let reflections: ReflectionRepository
     /// Every finished check-in attempt, with its answers.
     public let checkins: CheckinRepository
+    /// The Heart tab's check-ins (PRD 6.15), kept for the user only.
+    public let heartCheckins: HeartCheckinRepository
     public let settings: SettingsRepository
     /// The day's remembrance total, keyed by the local day of `clock`.
     public let dhikr: DhikrRepository
@@ -47,6 +49,7 @@ public struct AppSession: Sendable {
         progress = LessonProgressRepository(container: container)
         reflections = ReflectionRepository(container: container)
         checkins = CheckinRepository(container: container)
+        heartCheckins = HeartCheckinRepository(container: container)
         self.settings = settings
         dhikr = DhikrRepository(container: container, clock: clock)
         prayerLog = PrayerLogRepository(container: container, clock: clock)
