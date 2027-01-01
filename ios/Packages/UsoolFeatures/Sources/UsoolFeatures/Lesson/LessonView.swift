@@ -46,11 +46,15 @@ struct LessonView: View {
     private let idleTimer: any IdleTimerControlling
     private let currentPrayer: () async -> PrayerNow?
     private let onExit: (LessonExit) -> Void
+    /// Guide mode's Finish (docs/10 §2.2: the reminders prompt), told once the cover has gone.
+    private let onGuideFinished: () -> Void
+    @State private var guideFinished = false
 
     init(
         model: LessonModel, content: LessonContent, now: @escaping () -> Date, biometrics: any Biometrics,
         idleTimer: any IdleTimerControlling, currentPrayer: @escaping () async -> PrayerNow? = { nil },
-        zakat: ZakatModel? = nil, onExit: @escaping (LessonExit) -> Void
+        zakat: ZakatModel? = nil, onGuideFinished: @escaping () -> Void = {},
+        onExit: @escaping (LessonExit) -> Void
     ) {
         _model = State(initialValue: model)
         _zakat = State(initialValue: zakat)
@@ -60,6 +64,7 @@ struct LessonView: View {
         self.idleTimer = idleTimer
         self.currentPrayer = currentPrayer
         self.onExit = onExit
+        self.onGuideFinished = onGuideFinished
     }
 
     var body: some View {
@@ -90,10 +95,13 @@ struct LessonView: View {
         }
         .onDisappear { Task { await model.saveNote(at: now()) } }
         .sheet(isPresented: $isReporting) { reportSheet }
-        .fullScreenCover(item: $cover) { cover in
+        .fullScreenCover(item: $cover, onDismiss: tellGuideFinished) { cover in
             switch cover {
             case let .guide(model):
-                GuideModeView(model: model, content: content.guide) { self.cover = nil }
+                GuideModeView(
+                    model: model, content: content.guide, onClose: { self.cover = nil },
+                    onFinish: { guideFinished = true; self.cover = nil }
+                )
             case let .largeSteps(model):
                 LargeStepsView(
                     model: model, content: content.largeSteps, guide: content.guide,
@@ -170,6 +178,12 @@ struct LessonView: View {
     }
 
     /// Done on the last step: Today, offering to mark the prayer whose time is in progress now.
+    private func tellGuideFinished() {
+        guard guideFinished else { return }
+        guideFinished = false
+        onGuideFinished()
+    }
+
     private func finishLargeSteps() {
         cover = nil
         Task { onExit(.today(offerMark: await currentPrayer()?.name)) }

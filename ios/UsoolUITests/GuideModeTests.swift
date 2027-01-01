@@ -8,9 +8,9 @@ final class GuideModeTests: XCTestCase {
     }
 
     @MainActor
-    private func openWuduGuide() -> XCUIApplication {
+    private func openWuduGuide(_ extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments = ["-usool-in-memory-store", "-usool-seed", "returning"]
+        app.launchArguments = ["-usool-in-memory-store", "-usool-seed", "returning"] + extra
         app.launch()
         let path = app.buttons.matching(NSPredicate(format: "label == %@ AND value BEGINSWITH %@", "Path", "Tab, "))
             .firstMatch
@@ -28,6 +28,24 @@ final class GuideModeTests: XCTestCase {
         start.tap()
         XCTAssertTrue(app.descendants(matching: .any)["guideMode"].waitForExistence(timeout: 5))
         return app
+    }
+
+    /// docs/10 §2.2: finishing the Wudu guide, before any prayer is marked, offers reminders once the guide has
+    /// closed; closing it part way does not.
+    @MainActor
+    func testFinishingTheGuideOffersReminders() {
+        let app = openWuduGuide(["-usool-notifications", "ask"])
+        app.buttons["Close step by step"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["lesson.3.3"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["Turn on reminders"].waitForExistence(timeout: 2), "Closing is not finishing")
+        app.buttons["Step through it"].tap()
+        for number in 2...9 {
+            app.buttons["Next step"].tap()
+            XCTAssertTrue(app.staticTexts["Step \(number) of 9"].waitForExistence(timeout: 5))
+        }
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Turn on reminders"].waitForExistence(timeout: 5), "The reminders prompt")
+        XCTAssertTrue(app.staticTexts["A gentle reminder at each prayer?"].exists)
     }
 
     @MainActor

@@ -3,9 +3,10 @@ import Observation
 import UsoolData
 import UsoolPlatform
 
-/// The reminders prompt in context (docs/10 §2.2): after the first prayer the user marks, once, and only while the
-/// system has not asked yet. "Turn on reminders" lets the system ask; a yes turns on all five (docs/10 §6), then
-/// `changed` reschedules. "Not now" leaves them off; Settings can turn them on later.
+/// The reminders prompt in context (docs/10 §2.2): after the first prayer the user marks or the guide they finish,
+/// whichever comes first, once, and only while the system has not asked yet. "Turn on reminders" lets the system
+/// ask; a yes turns on all five (docs/10 §6), then `changed` reschedules. "Not now" leaves them off; Settings can
+/// turn them on later.
 @MainActor
 @Observable
 final class ReminderOffer {
@@ -20,7 +21,12 @@ final class ReminderOffer {
         self.changed = changed
     }
 
-    func prayerMarked() async {
+    func prayerMarked() async { await offer() }
+
+    /// The guide's Finish (docs/10 §2.2: "finishes the Wudu guide", whichever comes first with the first prayer).
+    func guideFinished() async { await offer() }
+
+    private func offer() async {
         guard !settings.remindersOffered, await authorizer.status() == .notDetermined else { return }
         settings.remindersOffered = true
         isShowing = true

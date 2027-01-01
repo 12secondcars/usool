@@ -10,11 +10,19 @@ struct GuideModeView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let content: GuideContent
     private let onClose: () -> Void
+    private let onFinish: () -> Void
 
-    init(model: GuideModel<GuideStep>, content: GuideContent, onClose: @escaping () -> Void) {
+    /// - Parameters:
+    ///   - onClose: the close button, before the end.
+    ///   - onFinish: Finish on the last step; closes too. Defaults to `onClose`.
+    init(
+        model: GuideModel<GuideStep>, content: GuideContent, onClose: @escaping () -> Void,
+        onFinish: (() -> Void)? = nil
+    ) {
         _model = State(initialValue: model)
         self.content = content
         self.onClose = onClose
+        self.onFinish = onFinish ?? onClose
     }
 
     var body: some View {
@@ -70,7 +78,7 @@ struct GuideModeView: View {
 
     @ViewBuilder private var nextButton: some View {
         if model.isLast {
-            UsoolButton("\(content.finish)", width: .fill, action: onClose)
+            UsoolButton("\(content.finish)", width: .fill, action: onFinish)
         } else {
             UsoolButton("\(content.next)", width: .fill) { move(model.next) }
         }

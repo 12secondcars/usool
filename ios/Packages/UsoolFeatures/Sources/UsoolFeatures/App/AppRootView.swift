@@ -164,7 +164,8 @@ public struct AppRootView: View {
             LessonView(
                 model: model, content: LessonContent(copy: copy), now: startup.now, biometrics: biometrics,
                 idleTimer: idleTimer, currentPrayer: { await prayerNow(session: session) },
-                zakat: zakatModel(for: model, session: session), onExit: follow
+                zakat: zakatModel(for: model, session: session),
+                onGuideFinished: { Task { await reminderOffer?.guideFinished() } }, onExit: follow
             )
             // The next lesson replaces this one at the same place in the stack; a new identity gives it its own
             // state instead of the replaced lesson's.

@@ -4,8 +4,8 @@ import UsoolData
 import UsoolPlatform
 @testable import UsoolFeatures
 
-// docs/10 §2.2 and §6: the reminders prompt shows once, in context, after the first prayer is marked, only while
-// the system has not asked; a yes turns on all five. It never shows at launch.
+// docs/10 §2.2 and §6: the reminders prompt shows once, in context, after the first prayer is marked or the guide is
+// finished, whichever comes first, only while the system has not asked; a yes turns on all five. Never at launch.
 @MainActor
 @Suite("Reminder offer")
 struct ReminderOfferTests {
@@ -56,6 +56,24 @@ struct ReminderOfferTests {
         await later.prayerMarked()
         later.decline()
         #expect(!later.isShowing && laterSettings.remindersOffered)
+    }
+
+    @Test("Finishing a guide offers reminders when no prayer has been marked yet, whichever comes first")
+    func guideFinishedOffersOnce() async {
+        let fix = fixture(.notDetermined)
+        await fix.offer.guideFinished()
+        #expect(fix.offer.isShowing && fix.settings.remindersOffered)
+        fix.offer.decline()
+        await fix.offer.prayerMarked()
+        #expect(!fix.offer.isShowing, "The first marked prayer does not offer again")
+        let other = fixture(.notDetermined)
+        await other.offer.prayerMarked()
+        other.offer.decline()
+        await other.offer.guideFinished()
+        #expect(!other.offer.isShowing, "Nor does the guide after a marked prayer")
+        let answered = fixture(.allowed)
+        await answered.offer.guideFinished()
+        #expect(!answered.offer.isShowing, "Nor when the system has already asked")
     }
 
     @Test("Not offered when the system has already asked")
