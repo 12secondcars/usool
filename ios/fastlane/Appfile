@@ -1,0 +1,2 @@
+# The app's identity (G3-27). The team comes from ios/Config/Base.xcconfig (H-05); nothing secret lives here.
+app_identifier("app.usool.ios")

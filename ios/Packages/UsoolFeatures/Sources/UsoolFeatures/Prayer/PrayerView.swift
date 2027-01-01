@@ -12,7 +12,7 @@ import UsoolUI
 /// for one.
 ///
 /// Owed: the Arabic prayer names (no reviewed source yet, H-44), so the cards draw none.
-struct PrayerTabView: View {
+struct PrayerView: View {
     /// Where the times come from; nil for a user with no place yet.
     struct PrayerSources {
         let settings: PrayerSettings

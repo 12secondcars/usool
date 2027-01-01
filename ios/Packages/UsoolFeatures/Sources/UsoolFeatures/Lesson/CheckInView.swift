@@ -15,7 +15,7 @@ enum CheckinExit: Equatable {
 /// A check-in (G3-08, PRD §6.6, frame `Quiz`): close, the segmented progress and "1 / 3" on top; then one question
 /// at a time (`QuizQuestion`), with "Next question" or "See results" once answered and the no-penalty line before;
 /// then `ResultCard` with the score, the pass or gentle message, the next lesson and Try again.
-struct CheckinView: View {
+struct CheckInView: View {
     @State private var model: CheckinModel
     private let content: CheckinContent
     private let now: () -> Date

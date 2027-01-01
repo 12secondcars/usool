@@ -69,15 +69,15 @@ public struct LessonRenderer<Live: View>: View {
         case .article:
             ArticleTemplate(blocks: blockList)
         case .guide:
-            GuideTemplate(blocks: blockList, stepThrough: actions.stepThrough)
+            WuduGuideView(blocks: blockList, stepThrough: actions.stepThrough)
         case .prayerSteps:
-            PrayerStepsTemplate(blocks: blockList, stepThrough: actions.stepThrough, prayNow: actions.prayNow)
+            HowToPrayView(blocks: blockList, stepThrough: actions.stepThrough, prayNow: actions.prayNow)
         case .schools:
             SchoolsTemplate(blocks: blockList)
         case .prayerTimes:
             PrayerTimesTemplate(blocks: blockList)
         case .zakat:
-            ZakatTemplate(blocks: blockList)
+            ZakahView(blocks: blockList)
         }
     }
 
@@ -234,9 +234,10 @@ struct ArticleTemplate<Live: View>: View {
     var body: some View { SharedBlockList(blocks: blocks) }
 }
 
-/// `guide`: a how-to (wudu, ghusl). It uses the same block list as an article: the steps, checklists and school
-/// comparisons are blocks like any other, so the template adds no layout of its own.
-struct GuideTemplate<Live: View>: View {
+/// `guide`, the Wudu guide of PRD §6.7 (ghusl's lesson uses it too): a how-to. It uses the same block list as an
+/// article: the steps, checklists and school comparisons are blocks like any other, so the template adds no layout
+/// of its own.
+struct WuduGuideView<Live: View>: View {
     let blocks: BlockList<Live>
     /// "Step through it" (G3-09), above the blocks so it is the first thing under the header. Nil draws nothing.
     var stepThrough: (title: String, action: () -> Void)?
@@ -251,9 +252,9 @@ struct GuideTemplate<Live: View>: View {
     }
 }
 
-/// `prayerSteps`: the prayer walkthrough. Steps that carry a posture and a label draw as `PrayerStep` (figure,
-/// "Step n of 12 · Posture", phrases), and a four-column table draws as `PrayerStructureTable`.
-struct PrayerStepsTemplate<Live: View>: View {
+/// `prayerSteps`, the prayer walkthrough of PRD §6.8. Steps that carry a posture and a label draw as
+/// `PrayerStep` (figure, "Step n of 12 · Posture", phrases), and a four-column table draws as `PrayerStructureTable`.
+struct HowToPrayView<Live: View>: View {
     let blocks: BlockList<Live>
     /// "Large steps" (G3-10), above the blocks. Nil draws nothing.
     var stepThrough: (title: String, action: () -> Void)?
@@ -299,9 +300,9 @@ struct PrayerTimesTemplate<Live: View>: View {
     }
 }
 
-/// `zakat`: the static blocks draw as they are; today's nisab and the calculator are `live` blocks, filled in place
-/// by the injected live content.
-struct ZakatTemplate<Live: View>: View {
+/// `zakat`, the Zakah lesson (PRD §6.12): the static blocks draw as they are; today's nisab and the calculator are
+/// `live` blocks, filled in place by the injected live content.
+struct ZakahView<Live: View>: View {
     let blocks: BlockList<Live>
 
     var body: some View { SharedBlockList(blocks: blocks) }

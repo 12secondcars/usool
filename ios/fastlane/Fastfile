@@ -1,0 +1,42 @@
+# Usool's release lanes (G3-27, ARCHITECTURE "Release"): a vX.Y.Z tag builds on CI and uploads to TestFlight;
+# promotion to the App Store stays manual. No secret is in the repository: the App Store Connect API key comes
+# from CI secrets as environment variables (H-10), and the signing team from ios/Config/Base.xcconfig (H-05).
+#
+# Environment (set as CI secrets, never committed):
+#   ASC_KEY_ID        the API key's id
+#   ASC_ISSUER_ID     the key's issuer id
+#   ASC_KEY_CONTENT   the .p8 file's contents, base64-encoded
+#
+# Not yet run: it needs H-05 (Apple enrolment, team id) and H-10 (App Store Connect record and API key).
+# fastlane's version is pinned by an ADR line before the first run (H-61 (c)).
+
+default_platform(:ios)
+
+platform :ios do
+  def api_key
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_CONTENT"),
+      is_key_content_base64: true,
+      in_house: false
+    )
+  end
+
+  desc "Build the app and upload it to TestFlight for the internal testers"
+  lane :beta do
+    setup_ci if ENV["CI"]
+    key = api_key
+    build = latest_testflight_build_number(api_key: key, initial_build_number: 0) + 1
+    increment_build_number(xcodeproj: "Usool.xcodeproj", build_number: build)
+    build_app(
+      project: "Usool.xcodeproj",
+      scheme: "Usool",
+      configuration: "Release",
+      export_method: "app-store",
+      xcargs: "-allowProvisioningUpdates",
+      output_directory: "../build/release"
+    )
+    upload_to_testflight(api_key: key, skip_waiting_for_build_processing: true)
+  end
+end

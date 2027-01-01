@@ -173,7 +173,7 @@ public struct AppRootView: View {
             lessonId: lessonId, store: session.content, attempts: session.checkins, progress: session.progress,
             startPoint: startPoint(of: session) ?? .new
         ) {
-            CheckinView(model: model, content: CheckinContent(copy: copy), now: startup.now, onExit: follow)
+            CheckInView(model: model, content: CheckinContent(copy: copy), now: startup.now, onExit: follow)
             .id(lessonId)
         } else if route == .qiblah, let compass, let location {
             QiblahView(
@@ -324,20 +324,20 @@ extension AppRootView {
 
     /// The Prayer tab (lesson 3.7): today's times when a place is set, the checklist, the Qiblah card.
     private func prayerTab(session: AppSession) -> some View {
-        PrayerTabView(
+        PrayerView(
             content: PrayerTabContent(copy: copy),
             model: PrayerTabModel(store: session.content, school: prayerSchool(of: session)),
             progress: session.progress,
             prayer: profile(of: session).flatMap { profile in
                 PrayerSettings(profile: profile).map {
-                    PrayerTabView.PrayerSources(
+                    PrayerView.PrayerSources(
                         settings: $0, loader: session.prayerTimes, placeName: profile.placeName
                     )
                 }
             },
             settings: LessonRenderSettings(showArabic: session.settings.showArabic),
             now: startup.now,
-            actions: PrayerTabView.Actions(
+            actions: PrayerView.Actions(
                 open: { navigator.open($0) },
                 setLocation: { navigator.open(.settings(section: .prayerTimes)) }
             )
