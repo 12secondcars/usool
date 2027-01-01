@@ -1607,6 +1607,72 @@
         }
       }
     },
+    "schools.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        }
+      }
+    },
+    "schools.filter.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All four"
+          }
+        }
+      }
+    },
+    "schools.filter.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show rulings for"
+          }
+        }
+      }
+    },
+    "schools.kicker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reference"
+          }
+        }
+      }
+    },
+    "schools.summary.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} differences on this page."
+          }
+        }
+      }
+    },
+    "schools.summary.school": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showing the {school} ruling for each of the {count} differences."
+          }
+        }
+      }
+    },
     "settings.about.content": {
       "extractionState": "manual",
       "localizations": {
@@ -2505,6 +2571,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "What's this?"
+          }
+        }
+      }
+    },
+    "zakat.calculator.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cash, bank balances, stocks and funds you held all year ({currency})"
+          }
+        }
+      }
+    },
+    "zakat.calculator.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try it with a number"
+          }
+        }
+      }
+    },
+    "zakat.loading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading today's nisab…"
+          }
+        }
+      }
+    },
+    "zakat.result.aboveBoth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Above both nisab levels"
+          }
+        }
+      }
+    },
+    "zakat.result.aboveBothNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakah owed at 2.5%, if this amount stayed above the nisab for a full lunar year."
+          }
+        }
+      }
+    },
+    "zakat.result.below": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Below the nisab"
+          }
+        }
+      }
+    },
+    "zakat.result.belowNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No zakah is owed. Voluntary charity (sadaqah) is always welcome, and even a smile counts."
+          }
+        }
+      }
+    },
+    "zakat.result.between": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Above silver, below gold"
+          }
+        }
+      }
+    },
+    "zakat.result.betweenNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owed if your teacher measures by silver. Not owed if they measure by gold. Scholars differ here."
+          }
+        }
+      }
+    },
+    "zakat.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's nisab needs the internet the first time. Connect and try again."
           }
         }
       }

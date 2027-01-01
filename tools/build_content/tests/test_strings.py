@@ -36,6 +36,8 @@ PREFIX = {
     "7.15": "largeSteps",
     "7.16": "prayerTab",
     "7.17": "qiblah",
+    "7.18": "zakat",
+    "7.19": "schools",
 }
 PLIST_KEYS = {"NSLocationWhenInUseUsageDescription", "NSFaceIDUsageDescription"}
 CUTS = (" · (", " · Buttons:", " · row:")
@@ -352,3 +354,27 @@ def test_script_is_idempotent_and_committed_catalogs_are_current(tmp_path: Path)
     for name in ("Localizable.xcstrings", "InfoPlist.xcstrings"):
         assert (RES / name).read_bytes() == first[name], f"{name} is stale: run python -m build_content.strings_import"
     assert REPORT.read_bytes() == first["strings-omitted.md"]
+
+
+def test_zakat_words_are_in_the_catalog() -> None:
+    """PRD 6.12, the Zakat frame (prototype/Zakat.dc.html): the calculator's words."""
+    catalog = load(RES / "Localizable.xcstrings")
+    assert catalog["zakat.calculator.title"] == "Try it with a number"
+    assert catalog["zakat.calculator.hint"] == "Cash, bank balances, stocks and funds you held all year ({currency})"
+    assert catalog["zakat.result.between"] == "Above silver, below gold"
+    assert catalog["zakat.result.belowNote"].startswith("No zakah is owed.")
+    for key in ("aboveBoth", "aboveBothNote", "betweenNote", "below"):
+        assert f"zakat.result.{key}" in catalog
+    assert "zakat.loading" in catalog
+    assert "zakat.unavailable" in catalog
+
+
+def test_schools_compared_words_are_in_the_catalog() -> None:
+    """PRD 6.13, frames 13 and 13b (prototype/SchoolsCompare*.dc.html): the filter and the summary line."""
+    catalog = load(RES / "Localizable.xcstrings")
+    assert catalog["schools.kicker"] == "Reference"
+    assert catalog["schools.filter.all"] == "All four"
+    assert catalog["schools.summary.all"] == "{count} differences on this page."
+    assert catalog["schools.summary.school"] == "Showing the {school} ruling for each of the {count} differences."
+    for key in ("back", "filter.label"):
+        assert f"schools.{key}" in catalog

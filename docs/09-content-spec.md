@@ -647,6 +647,28 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 - `tips.check` (line 27): Phone compasses can be off by several degrees. When you can, check it against a nearby mosque.
 - `tips.direction` (line 28): Far from Makkah, most scholars say you need to face the general direction of the Kaʿbah, so being a few degrees off does not affect your prayer.
 
+### 7.18 Zakah (`zakat.*`), verbatim from prototype/Zakat.dc.html unless marked (H-43, 31 Dec 2026; the nisab card's own words in UsoolUI, the failure line `error.nisabFailed` in 7.7)
+- `calculator.title` (line 14): Try it with a number
+- `calculator.hint` (line 15, which names CAD; here {currency} is the user's currency): Cash, bank balances, stocks and funds you held all year ({currency})
+- Results, from the frame's script (`zakat.result.*`):
+  - `aboveBoth`: Above both nisab levels
+  - `aboveBothNote`: Zakah owed at 2.5%, if this amount stayed above the nisab for a full lunar year.
+  - `between`: Above silver, below gold
+  - `betweenNote`: Owed if your teacher measures by silver. Not owed if they measure by gold. Scholars differ here.
+  - `below`: Below the nisab
+  - `belowNote`: No zakah is owed. Voluntary charity (sadaqah) is always welcome, and even a smile counts.
+- `loading` (proposed, not in the frame: the nisab card's place while the nisab loads): Loading today's nisab…
+- `unavailable` (proposed, not in the frame: no nisab has ever loaded, so there is no last value to show): Today's nisab needs the internet the first time. Connect and try again.
+
+### 7.19 Schools compared (`schools.*`), verbatim from prototype/SchoolsCompare.dc.html and SchoolsCompare2.dc.html (H-43, 31 Dec 2026; the titles, intros, issues, footer and link stay in the pack, the school names are `welcome.school.*`)
+- `back` (the back link's label in the frame): Back
+- `kicker` (line 2): Reference
+- `filter.label` (the filter group's label in the frame): Show rulings for
+- `filter.all` (the frame's script): All four
+- Summary lines, from the frame's script (`schools.summary.*`):
+  - `all`: {count} differences on this page.
+  - `school`: Showing the {school} ruling for each of the {count} differences.
+
 ## 8. Live data display rules
 
 | Field | Source | Display | Fallback |
