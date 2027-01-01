@@ -1606,14 +1606,14 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [ ] Toronto 29 Nov 2026 under mocks equals the prototype snapshot exactly
 - **Out of scope:** compass screen
 
-#### G3-12 · Qiblah compass · ⬜
+#### G3-12 · Qiblah compass · 🟡 built 31 Dec 2026 (`QiblahTests` unit and UI, E2E-4 with a scripted heading, audits off, turning, aligned and with no compass): back header, the dial following the compass the short way, turn words and aligned state, stats (Toronto 54.6° NE, 10,496 km), Turn on compass, Use my location (with the location explanation first), the note line (waiting, no reading after 3 s, no compass, magnetic north, location not shared), the manual dial, the tips. Words docs/09 §7.17; PRD §9 #21; H-49 open. Launch switches `-usool-heading`, `-usool-no-compass`. Owed: real-iPhone check of the live heading and haptic, fidelity gate, VoiceOver pass, formulas-engineer review of the heading wiring, catalog page for BackHeader
 - **Owner:** swiftui-builder (formulas-engineer reviews the heading wiring) · **Gate:** fidelity, a11y, doubt · **Depends:** G2-10, G2-11, G2-18, G1-15
 - **Read:** PRD §6.11; ARCHITECTURE §5.3
 - **Prototype:** `Qibla`
 - **Inputs:** heading and location services
 - **Deliverable:** compass with live heading, manual dial, failure copy, VoiceOver announcements throttled to one per 2 s and only on ≥ 5° change, haptic once per alignment
 - **Acceptance criteria:**
-  - [ ] Toronto → 54.6°, 10,496 km; short-way rotation; works with location off using the chosen city
+  - [x] Toronto → 54.6°, 10,496 km; short-way rotation; works with location off using the chosen city (unit and UI tests)
 - **Out of scope:** none
 
 #### G3-13 · Zakah lesson with live nisab · ⬜

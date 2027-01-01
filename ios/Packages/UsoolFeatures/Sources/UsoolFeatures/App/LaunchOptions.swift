@@ -12,8 +12,11 @@ import Foundation
 /// - `-usool-fail-first-startup`: the first startup fails as a broken content pack would, so a test can press Try
 ///   again (H-43 (a)); the next one runs normally.
 ///
-/// More switches (mock location, heading, notification centre, authenticator, local API) arrive with the screens
-/// that need them.
+/// - `-usool-heading 30,45,54`: the compass sends these headings (degrees from true north), then stops.
+/// - `-usool-no-compass`: the phone has no compass.
+///
+/// More switches (mock location, notification centre, authenticator, local API) arrive with the screens that need
+/// them.
 public struct LaunchOptions: Equatable, Sendable {
     public enum Seed: String, Sendable {
         case returning
@@ -26,6 +29,9 @@ public struct LaunchOptions: Equatable, Sendable {
     public var fixedNow: Date?
     public var holdsOpening = false
     public var failsFirstStartup = false
+    /// The scripted compass headings; nil for the real compass.
+    public var headings: [Double]?
+    public var hasNoCompass = false
 
     public init() {}
 
@@ -35,6 +41,11 @@ public struct LaunchOptions: Equatable, Sendable {
         failsFirstStartup = arguments.contains(Switch.failFirstStartup)
         seed = Self.value(after: Switch.seed, in: arguments).flatMap(Seed.init(rawValue:))
         fixedNow = Self.value(after: Switch.now, in: arguments).flatMap { try? Date($0, strategy: .iso8601) }
+        hasNoCompass = arguments.contains(Switch.noCompass)
+        headings = Self.value(after: Switch.heading, in: arguments).flatMap { list in
+            let values = list.split(separator: ",").map { Double($0) }
+            return values.contains(nil) || values.isEmpty ? nil : values.compactMap(\.self)
+        }
     }
 
     enum Switch {
@@ -43,6 +54,8 @@ public struct LaunchOptions: Equatable, Sendable {
         static let now = "-usool-now"
         static let openingHold = "-usool-opening-hold"
         static let failFirstStartup = "-usool-fail-first-startup"
+        static let heading = "-usool-heading"
+        static let noCompass = "-usool-no-compass"
     }
 
     private static func value(after name: String, in arguments: [String]) -> String? {

@@ -16,6 +16,9 @@ public struct AppRootView: View {
     @State private var notesUnlock = NotesUnlock()
     @State private var biometrics = LiveBiometrics()
     @State private var idleTimer = IdleTimerController()
+    /// The compass and the phone's position for the Qiblah screen, made on the main actor once startup has run.
+    @State private var compass: (any HeadingProviding)?
+    @State private var location: (any LocationProviding)?
     /// The prayer Today offers to mark after Large steps (PRD 6.8).
     @State private var markOffer: PrayerName?
     @Environment(\.scenePhase) private var scenePhase
@@ -57,11 +60,22 @@ public struct AppRootView: View {
         do {
             let opened = try await startup.run()
             navigator.use(opened.content)
+            if compass == nil { compass = Self.compass(for: startup.options) }
+            if location == nil { location = LiveLocationProvider() }
             session = opened
             readiness = .ready(firstLaunch: opened.isFirstLaunch)
         } catch {
             readiness = .failed
         }
+    }
+
+    /// The phone's compass, or the headings a UI test scripted (`LaunchOptions`).
+    private static func compass(for options: LaunchOptions) -> any HeadingProviding {
+        if options.hasNoCompass { return ScriptedHeadingProvider(samples: [], isHeadingAvailable: false) }
+        guard let headings = options.headings else { return LiveHeadingProvider() }
+        return ScriptedHeadingProvider(
+            samples: headings.map { HeadingSample(trueHeading: $0, magneticHeading: $0, headingAccuracy: 5) }
+        )
     }
 
     /// Saves Welcome's answers, then opens the tour for the chosen starting point. A failed save still moves on:
@@ -166,6 +180,16 @@ public struct AppRootView: View {
         ) {
             CheckinView(model: model, content: CheckinContent(copy: copy), now: startup.now, onExit: follow)
             .id(lessonId)
+        } else if route == .qiblah, let compass, let location {
+            QiblahView(
+                content: QiblahContent(copy: copy), permission: QiblahView.Permission(copy: copy),
+                model: profile(of: session).flatMap { QiblahPlace(profile: $0) }.map {
+                    QiblahModel(place: $0, heading: compass, location: location)
+                },
+                actions: QiblahView.Actions(
+                    back: { navigator.back() }, setLocation: { navigator.open(.settings(section: .prayerTimes)) }
+                )
+            )
         } else {
             PendingScreen(id: "route.\(route)")
         }

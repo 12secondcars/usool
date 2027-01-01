@@ -277,6 +277,15 @@ struct LaunchOptionsTests {
     @Test func aSwitchWithNoValueIsIgnored() {
         #expect(LaunchOptions(arguments: ["Usool", "-usool-seed"]).seed == nil)
     }
+
+    @Test func readsAScriptedHeadingOrNoCompass() {
+        let scripted = LaunchOptions(arguments: ["Usool", "-usool-heading", "30,45.5,54"])
+        #expect(scripted.headings == [30, 45.5, 54])
+        #expect(!scripted.hasNoCompass)
+        #expect(LaunchOptions(arguments: ["Usool", "-usool-no-compass"]).hasNoCompass)
+        #expect(LaunchOptions(arguments: ["Usool", "-usool-heading", "north"]).headings == nil)
+        #expect(LaunchOptions(arguments: ["Usool"]).headings == nil)
+    }
 }
 
 @Suite("AppCopy")

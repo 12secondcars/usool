@@ -5,7 +5,8 @@ extension XCUIApplication {
     /// the two the catalog audit already records as Josh's decisions (`CatalogAuditFindings`), matched to the exact
     /// element:
     /// - a tab's own name inside its tab button, Dynamic Type (`tabLabelReason`, 03 §8: tab labels cap at AX1);
-    /// - the "N" on the Qiblah mini card's dial, Dynamic Type (`qiblahLettersReason`, H-42 (c)).
+    /// - the "N" on the Qiblah mini card's dial and the N, E, S and W on the compass dial, Dynamic Type
+    ///   (`qiblahLettersReason`, H-42 (c)).
     @MainActor
     func auditJourney(_ screen: String, file: StaticString = #filePath, line: UInt = #line) throws {
         // Every type in `.all` runs and every finding fails, in two passes, contrast first: on a page scrolled away
@@ -50,7 +51,12 @@ extension XCUIApplication {
         }
         if element.label == "N" {
             let card = buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Qiblah, ")).firstMatch
-            return card.exists && card.frame.contains(center)
+            if card.exists, card.frame.contains(center) { return true }
+        }
+        if ["N", "E", "S", "W"].contains(element.label) {
+            let dial = descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Compass. "))
+                .firstMatch
+            return dial.exists && dial.frame.contains(center)
         }
         return false
     }
