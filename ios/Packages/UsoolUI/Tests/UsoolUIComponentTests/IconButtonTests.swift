@@ -46,8 +46,22 @@ struct IconButtonTests {
         #expect(taps == 1)
     }
 
+    @Test func theBackStyleIsWhiteWithABorderAndABlackIcon() {
+        let view = HStack(spacing: 8) {
+            IconButton(systemName: "chevron.left", accessibilityLabel: "Back", style: .back, action: {})
+            IconButtonBody(systemName: "chevron.left", style: .back, isPressed: true, isEnabled: true)
+                .frame(width: 44, height: 44)
+        }
+        .padding(20)
+        assertSnapshot(of: view, name: "iconbutton_back")
+        #expect(IconButton.Style.back.fill == UsoolColor.Surface.card)
+        #expect(IconButton.Style.back.iconColor == UsoolColor.Text.primary)
+        #expect(IconButton.Style.back.border == UsoolColor.Border.default)
+    }
+
     @Test func iconMeetsNonTextContrastOnItsFill() {
         #expect(Contrast.ratio(IconButton.Style.bordered.iconColor, IconButton.Style.bordered.fill) >= 3)
         #expect(Contrast.ratio(IconButton.Style.muted.iconColor, IconButton.Style.muted.fill) >= 3)
+        #expect(Contrast.ratio(IconButton.Style.back.iconColor, IconButton.Style.back.fill) >= 3)
     }
 }

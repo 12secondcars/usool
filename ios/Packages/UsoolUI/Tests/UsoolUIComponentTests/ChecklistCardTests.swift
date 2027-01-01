@@ -35,6 +35,17 @@ struct ChecklistCardTests {
         assertSnapshot(of: card.padding(20), name: "checklistcard_bullets", sizes: [.ax5])
     }
 
+    @Test func aTintedNoteSitsOnGreenAtDefaultAndAX3() {
+        let card = ChecklistCard(
+            title: "Getting an accurate reading",
+            items: ["Lay the phone flat, screen up.", "Move the phone in a slow figure-eight."],
+            note: "A closing reassurance that sits on a green tint.", noteIsTinted: true
+        )
+        assertSnapshot(of: card.padding(20), name: "checklistcard_tinted_note")
+        #expect(Contrast.ratio(ChecklistCard.tintedNoteText, ChecklistCard.tintedNoteFill) >= 4.5)
+        #expect(ChecklistCard.tintedNoteFill == UsoolColor.Surface.greenTint)
+    }
+
     @Test func numberedMarkersCountFromOne() {
         let list = MarkedList(items: ["a", "b", "c"], marker: .numbered)
         #expect((0..<3).map(list.markerText(at:)) == ["1.", "2.", "3."])

@@ -33,7 +33,8 @@ struct MarkedList: View {
 }
 
 /// A white card holding a short list: "Before you start", "What breaks wudu". An optional title sits on top and an
-/// optional closing note below. Text comes in from reviewed content.
+/// optional closing note below, plain or on a green tint (the Qiblah frame's "Far from Makkah" reassurance). Text
+/// comes in from reviewed content.
 public struct ChecklistCard: View {
     public enum Style: Sendable {
         case bullets, numbered
@@ -43,12 +44,20 @@ public struct ChecklistCard: View {
     private let items: [String]
     private let style: Style
     private let note: String?
+    private let noteIsTinted: Bool
 
-    public init(title: String? = nil, items: [String], style: Style = .bullets, note: String? = nil) {
+    static var tintedNoteFill: Color { UsoolColor.Surface.greenTint }
+    static var tintedNoteText: Color { UsoolColor.Text.secondary }
+
+    public init(
+        title: String? = nil, items: [String], style: Style = .bullets, note: String? = nil,
+        noteIsTinted: Bool = false
+    ) {
         self.title = title
         self.items = items
         self.style = style
         self.note = note
+        self.noteIsTinted = noteIsTinted
     }
 
     public var body: some View {
@@ -60,7 +69,15 @@ public struct ChecklistCard: View {
                 }
                 MarkedList(items: items, marker: style == .bullets ? .bullet : .numbered)
             }
-            if let note {
+            if let note, noteIsTinted {
+                RichText(note, style: .caption, color: Self.tintedNoteText)
+                    .padding(.horizontal, UsoolSpace.scale[6])
+                    .padding(.vertical, UsoolSpace.scale[5])
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(
+                        RoundedRectangle(cornerRadius: UsoolRadius.m, style: .continuous).fill(Self.tintedNoteFill)
+                    )
+            } else if let note {
                 RichText(note, style: .bodyXS, color: UsoolColor.Text.secondary)
             }
         }

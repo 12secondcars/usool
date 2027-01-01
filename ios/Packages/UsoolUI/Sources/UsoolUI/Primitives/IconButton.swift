@@ -9,10 +9,13 @@ public struct IconButton: View {
         case bordered
         /// Soft grey fill with a black icon (lesson back button).
         case muted
+        /// White with a 1 pt border and a black icon (the back button on the Qiblah, Circle, Names and Schools
+        /// compared frames, `BackHeader`).
+        case back
 
-        var fill: Color { self == .bordered ? UsoolColor.Surface.card : UsoolColor.Surface.muted }
+        var fill: Color { self == .muted ? UsoolColor.Surface.muted : UsoolColor.Surface.card }
         var iconColor: Color { self == .bordered ? UsoolColor.Brand.green : UsoolColor.Text.primary }
-        var border: Color? { self == .bordered ? UsoolColor.Border.default : nil }
+        var border: Color? { self == .muted ? nil : UsoolColor.Border.default }
     }
 
     static var hitSize: CGFloat { 44 }
