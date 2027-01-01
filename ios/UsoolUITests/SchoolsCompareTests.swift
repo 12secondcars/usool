@@ -30,9 +30,15 @@ final class SchoolsCompareTests: XCTestCase {
     }
 
     @MainActor
+    /// Drags of a third of the screen, without momentum: a swipe on the iPhone SE moves more than a screen, so it
+    /// can carry a button from below the view to above it between two looks.
     private func scroll(to element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<40 where !(element.exists && element.isHittable) {
-            app.scrollViews.firstMatch.swipeUp()
+        let view = app.scrollViews.firstMatch
+        for _ in 0..<60 where !(element.exists && element.isHittable) {
+            let start = view.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+            let end = view.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.37))
+            // Holding at the end leaves the view where the finger stopped.
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .default, thenHoldForDuration: 0.2)
         }
         XCTAssertTrue(element.isHittable, "\(element) can be reached")
     }
