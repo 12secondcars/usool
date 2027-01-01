@@ -44,7 +44,7 @@ E = Essential (12 total). Check-in: ✅ exists in prototype · 🆕 written in �
 | 3.3 | Worship | Wudu: the ritual washing | 6 | E | guide | 06 Wudu | Built | 🆕 (uses prototype quiz Q3) |
 | 3.4 | Worship | Ghusl: the ritual bath | 6 | E | guide | 3.4 | Built | 🆕 |
 | 3.5 | Worship | The prayer, step by step | 12 est. | E | prayerSteps | 08 How to pray | Built | 🆕 |
-| 3.6 | Worship | Calls to prayer and presence in prayer | 10 est. | | article | 08b Prayer reference | Built | P2 |
+| 3.6 | Worship | Calls to prayer and presence in prayer | 10 est. | | prayerReference | 08b Prayer reference | Built | P2 |
 | 3.7 | Worship | The five daily prayers | 6 est. | E | prayerTimes | 07 Prayer | Built | 🆕 |
 | 3.8 | Worship | Travel and joining a prayer late | 6 | | article | 3.8 | Built | P2 |
 | 3.9 | Worship | Purifying alms (zakah) | 6 est. | | zakat | 12 Zakah | Built | P2 |

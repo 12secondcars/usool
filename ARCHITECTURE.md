@@ -242,7 +242,7 @@ The Swift `Codable` models in `UsoolContent` are tested against `content-schema.
 ### 6.1 Why content is data
 
 - Reviewers check text, not code. A YAML diff is readable by `code-reviewer` and by Josh, who approves content.
-- One renderer, six templates (`article`, `guide`, `prayerSteps`, `prayerTimes`, `zakat`, `schools`) instead of 49 hand-built screens.
+- One renderer, seven templates (`article`, `guide`, `prayerSteps`, `prayerReference`, `prayerTimes`, `zakat`, `schools`; `prayerReference` added 1 Jan 2027, H-61 (a)) instead of 49 hand-built screens.
 - The same pack can feed a later website with identical, reviewed wording.
 
 ### 6.2 Extracting the prototype

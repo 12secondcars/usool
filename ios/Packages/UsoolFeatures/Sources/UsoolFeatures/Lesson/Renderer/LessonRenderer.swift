@@ -72,6 +72,8 @@ public struct LessonRenderer<Live: View>: View {
             WuduGuideView(blocks: blockList, stepThrough: actions.stepThrough)
         case .prayerSteps:
             HowToPrayView(blocks: blockList, stepThrough: actions.stepThrough, prayNow: actions.prayNow)
+        case .prayerReference:
+            PrayerReferenceView(blocks: blockList)
         case .schools:
             SchoolsTemplate(blocks: blockList)
         case .prayerTimes:
@@ -281,6 +283,15 @@ struct HowToPrayView<Live: View>: View {
 
 /// `schools`: the four schools. The `imams` block draws one `ImamCard` per imam from the pack's list, and school
 /// comparisons highlight the injected school. The blocks need nothing a plain list does not already give them.
+/// `prayerReference`, the prayer reference of PRD §6.9 (frame 08b): the blocks in the prayer treatment, so the
+/// structure table (prayers, units, first two aloud or silent, sittings) draws as `PrayerStructureTable`, which
+/// stacks into rows from AX1. The content check makes sure a lesson with this template has that table.
+struct PrayerReferenceView<Live: View>: View {
+    let blocks: BlockList<Live>
+
+    var body: some View { SharedBlockList(blocks: blocks.treated(.prayer)) }
+}
+
 struct SchoolsTemplate<Live: View>: View {
     let blocks: BlockList<Live>
 

@@ -36,10 +36,14 @@ enum PackFixture {
 
     static func store() throws -> ContentStore { try cached.get() }
 
-    /// Lesson ids whose template is `article` or `guide`, read from the pack, never typed.
+    /// The templates G1-45 snapshots and times: `article`, `guide`, and `prayerReference` (lesson 3.6 was an article
+    /// until H-61 (a), and keeps its snapshot and its open-time check).
+    static let articleLikeTemplates: Set<Template> = [.article, .guide, .prayerReference]
+
+    /// Lesson ids whose template is one of `articleLikeTemplates`, read from the pack, never typed.
     static var articleAndGuideIds: [String] {
         guard let store = try? cached.get() else { return [] }
-        return store.lessons.filter { $0.template == .article || $0.template == .guide }.map(\.id)
+        return store.lessons.filter { articleLikeTemplates.contains($0.template) }.map(\.id)
     }
 
     /// Every lesson id in the pack, in pack order, read from the pack and never typed.

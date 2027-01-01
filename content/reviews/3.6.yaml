@@ -1,5 +1,5 @@
 lessonId: '3.6'
-contentHash: sha256:52feb01063f756a3c0303378e3a40b6ed743a922ee426d79ab33f0c5a74087f2
+contentHash: sha256:b43b122c50833f4cf47c57939ffcc1b20c4ef0c4f817af9a964677ed72f24a9f
 status: pending
 reviewedBy: []
 reviewedAt: null
@@ -14,4 +14,4 @@ schoolsCovered:
 - maliki
 - shafii
 - hanbali
-notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh.
+notes: Extracted verbatim from the prototype (source-checked 29 Nov 2026, Content Spec §6.2); awaiting Josh. Template changed from article to prayerReference on 1 Jan 2027 (H-61 (a), Josh); no wording changed.

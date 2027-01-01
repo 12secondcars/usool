@@ -78,7 +78,7 @@ public enum Dimension: String, ContentEnum {
 
 /// The renderer template for a lesson (ARCHITECTURE §6.1).
 public enum Template: String, ContentEnum {
-    case article, guide, prayerSteps, prayerTimes, zakat, schools
+    case article, guide, prayerSteps, prayerReference, prayerTimes, zakat, schools
 }
 
 public enum ListStyle: String, ContentEnum {

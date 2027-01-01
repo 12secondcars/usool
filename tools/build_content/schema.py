@@ -39,7 +39,9 @@ SCHEMA_EXTENSIONS = (
 SchoolId = Literal["hanafi", "maliki", "shafii", "hanbali"]
 StartPoint = Literal["new", "months", "refresh"]
 Dimension = Literal["islam", "iman", "ihsan"]
-Template = Literal["article", "guide", "prayerSteps", "prayerTimes", "zakat", "schools"]
+Template = Literal["article", "guide", "prayerSteps", "prayerReference", "prayerTimes", "zakat", "schools"]
+# The prayer structure table's columns (prayer, units, first two, sittings): a `prayerReference` lesson has one.
+STRUCTURE_TABLE_COLUMNS = 4
 ListStyle = Literal["bullet", "check", "numbered"]
 CalloutTone = Literal["note", "aid"]
 StepTag = Literal["essential", "recommended"]
@@ -369,6 +371,11 @@ class LessonFields(Model):
             raise ValueError("block ids must be unique within a lesson")
         if self.word_chips is not None and [c.word_id for c in self.word_chips if c.word_id] != (self.word_ids or []):
             raise ValueError("wordChips must list the same words as wordIds, in order")
+        if self.template == "prayerReference" and not any(
+            isinstance(b, Table) and len(b.columns) == STRUCTURE_TABLE_COLUMNS for b in self.blocks
+        ):
+            columns = STRUCTURE_TABLE_COLUMNS
+            raise ValueError(f"a prayerReference lesson needs the {columns}-column prayer structure table")
         return self
 
 

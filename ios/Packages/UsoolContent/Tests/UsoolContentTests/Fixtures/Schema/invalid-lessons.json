@@ -41,7 +41,7 @@
     {"name": "lesson id outside the stages", "set": {"id": "8.1"}, "message": "does not match ^[1-7]\\.[0-9]{1,2}$"},
     {"name": "slug with spaces", "set": {"slug": "a lesson"}, "message": "does not match ^[a-z0-9]+(?:-[a-z0-9]+)*$"},
     {"name": "zero minutes", "set": {"minutes": 0}, "message": "0 is below the minimum 1"},
-    {"name": "bad template", "set": {"template": "video"}, "message": "\"video\" is not one of article, guide, prayerSteps, prayerTimes, zakat, schools"},
+    {"name": "bad template", "set": {"template": "video"}, "message": "\"video\" is not one of article, guide, prayerSteps, prayerReference, prayerTimes, zakat, schools"},
     {"name": "missing review", "unset": ["review"], "message": "missing key \"review\""},
     {"name": "empty content version", "set": {"contentVersion": ""}, "message": "must not be empty"},
     {"name": "empty key point", "set": {"keyPoints": ["One.", "", "Three."]}, "message": "must not be empty"},

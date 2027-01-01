@@ -137,7 +137,7 @@ struct Lesson: Codable, Identifiable {
   let pathTitle: String?      // title used on the Path if different
   let minutes: Int
   let essential: Bool
-  let template: Template      // .article | .guide | .prayerSteps | .prayerTimes | .zakat | .schools
+  let template: Template      // .article | .guide | .prayerSteps | .prayerReference | .prayerTimes | .zakat | .schools
   let intro: String?
   let blocks: [Block]
   let keyPoints: [String]?
@@ -302,7 +302,7 @@ Each step: posture label ("Step 4 of 12 · Bowing"), instruction, `PhraseBlock`(
 **"Pray now" bridge:** see Onboarding §3.1.
 **AC:** 12 steps in order with exact text; al-Fatihah and al-Ikhlas Arabic match the verified Uthmani source; large-steps mode keeps the screen awake and restores the setting on exit.
 
-### 6.9 Prayer reference (`.lesson("3.6")`) · frame 08b
+### 6.9 Prayer reference (`.lesson("3.6")`, template `prayerReference`) · frame 08b
 
 Structure table (5 prayers × units, first two aloud/silent, sittings) + aloud/silent explanation → Qunut (Maliki, recommended) → adhan and iqamah (Hanafi/Hanbali form shown, noted) → essentials ("What the prayer cannot be without") → what breaks the prayer → praying in congregation → the inner prayer (al-Ghazali) → four-school differences → footer.
 **AC:** content matches Content Spec; the table becomes stacked rows at accessibility text sizes (AX1 and above).

@@ -15,7 +15,7 @@ struct LessonOpenPerformanceTests {
     @Test("G1-45 every article and guide lesson opens in under 300 ms")
     func opensUnderBudget() throws {
         let store = try PackFixture.store()
-        let lessons = store.lessons.filter { $0.template == .article || $0.template == .guide }
+        let lessons = store.lessons.filter { PackFixture.articleLikeTemplates.contains($0.template) }
         try #require(!lessons.isEmpty)
         if let warmUp = lessons.first {
             _ = SnapshotRenderer.laidOutSize(

@@ -37,6 +37,7 @@ TEMPLATES: dict[str, str] = {
     "3.3": "guide",
     "3.4": "guide",
     "3.5": "prayerSteps",
+    "3.6": "prayerReference",
     "3.7": "prayerTimes",
     "3.9": "zakat",
 }

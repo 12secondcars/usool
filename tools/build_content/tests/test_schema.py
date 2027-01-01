@@ -219,3 +219,23 @@ def test_lesson_file_round_trips_every_block_type() -> None:
 def test_lesson_file_errors(text: str, message: str) -> None:
     with pytest.raises(LessonFileError, match=message):
         loads(text)
+
+
+STRUCTURE_TABLE = {
+    "type": "table",
+    "id": "b1",
+    "columns": ["Prayer", "Units", "First two", "Sittings"],
+    "rows": [["Fajr", "2", "Aloud", "Final sitting after unit 2"]],
+}
+
+
+def test_a_prayer_reference_lesson_carries_the_structure_table() -> None:
+    """H-61 (a): the `prayerReference` template (PRD §6.9) is the lesson drawn around the prayer structure table."""
+    fields = LessonFields.model_validate(lesson(template="prayerReference", blocks=[STRUCTURE_TABLE]))
+    assert fields.template == "prayerReference"
+
+
+def test_a_prayer_reference_lesson_without_the_structure_table_is_refused() -> None:
+    three_columns = {**STRUCTURE_TABLE, "columns": ["Prayer", "Units", "Sittings"], "rows": [["Fajr", "2", "One"]]}
+    with pytest.raises(ValidationError, match="prayerReference"):
+        LessonFields.model_validate(lesson(template="prayerReference", blocks=[three_columns]))
