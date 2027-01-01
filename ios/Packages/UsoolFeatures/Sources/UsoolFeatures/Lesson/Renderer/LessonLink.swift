@@ -7,6 +7,8 @@ public enum LessonLink: Equatable, Sendable {
     case checkIn(String)
     case schoolsCompare(Int)
     case circle, heart, names, prayer
+    /// The Path tab, at its top ("Back to the path" at the end of Schools compared part 2).
+    case path
     case unknown(String)
 
     public init(_ destination: String) {
@@ -19,6 +21,7 @@ public enum LessonLink: Equatable, Sendable {
         case ("heart", 1): self = .heart
         case ("names", 1): self = .names
         case ("prayer", 1): self = .prayer
+        case ("path", 1): self = .path
         default: self = .unknown(destination)
         }
     }
@@ -33,6 +36,7 @@ public enum LessonLink: Equatable, Sendable {
         case .heart: "heart"
         case .names: "names"
         case .prayer: "prayer"
+        case .path: "path"
         case .unknown(let raw): raw
         }
     }

@@ -1626,7 +1626,7 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [x] PRD §6.12 AC values under mocks (8,000 / 20,000 / 1,000) (unit tests and the UI journey)
 - **Out of scope:** none
 
-#### G3-14 · Four schools (1.4) and Schools compared · ⬜
+#### G3-14 · Four schools (1.4) and Schools compared · 🟡 built 31 Dec 2026 (`SchoolsCompareTests` unit 10 and UI 2): both parts from the pack under `BackHeader` ("Reference" over the pack's kicker), the filter opening on the user's school (all four when unsure) and showing only the rows that include the chosen school, tagged with it alone, the summary line, the groups as `SchoolDiffCard`s, the sources note and the link on (part 2 ends at the top of the Path; new link `path`). Lesson 1.4 was already built by the renderer (G3-07). Words docs/09 §7.19. Owed: H-51 and the AC's content test, fidelity gate, VoiceOver pass
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-08, G1-48
 - **Read:** PRD §6.13
 - **Prototype:** `Schools`, `SchoolsCompare`, `SchoolsCompare2`

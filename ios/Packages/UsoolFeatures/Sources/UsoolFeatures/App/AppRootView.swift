@@ -191,6 +191,13 @@ public struct AppRootView: View {
                     back: { navigator.back() }, setLocation: { navigator.open(.settings(section: .prayerTimes)) }
                 )
             )
+        } else if case let .schoolsCompare(part) = route,
+                  let model = SchoolsCompareModel(part: part, store: session.content, school: school(of: session)) {
+            SchoolsCompareView(
+                model: model, content: SchoolsCompareContent(copy: copy), onBack: { navigator.back() },
+                onLink: follow
+            )
+            .id(part)
         } else {
             PendingScreen(id: "route.\(route)")
         }
@@ -280,5 +287,17 @@ extension AppRootView {
             loader: session.nisab, chosenCurrency: session.settings.currency,
             regionCurrency: Locale.current.currency?.identifier
         )
+    }
+
+    /// A link at the foot of Schools compared: the other part on top, or the Path at its top.
+    private func follow(_ link: LessonLink) {
+        switch link {
+        case let .schoolsCompare(part): navigator.open(.schoolsCompare(part: part))
+        case .path:
+            navigator.setPath([], for: .path)
+            navigator.select(.path)
+        case .lesson, .checkIn, .circle, .heart, .names, .prayer, .unknown:
+            break
+        }
     }
 }

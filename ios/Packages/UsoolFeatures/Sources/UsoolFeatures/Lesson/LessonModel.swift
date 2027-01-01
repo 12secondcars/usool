@@ -132,6 +132,7 @@ final class LessonModel {
         case .names: .push(.names)
         case .circle: .push(.circle)
         case .prayer: .tab(.prayer)
+        case .path: .tab(.path)
         case .heart: .tab(.heart)
         case .unknown: nil
         }
