@@ -31,6 +31,11 @@ extension XCUIApplication {
                 }
                 let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' \($0.frame)" }
                     ?? "no element"
+                // The page as the audit has it when it reports: its own checks can move a scrolled page (H-63).
+                let shot = XCTAttachment(screenshot: self.screenshot())
+                shot.name = "\(screen), finding: \(issue.compactDescription)"
+                shot.lifetime = .keepAlways
+                XCTContext.runActivity(named: shot.name ?? screen) { $0.add(shot) }
                 let message = "\(screen): \(issue.compactDescription), \(element) | \(issue.detailedDescription)"
                 XCTFail(message, file: file, line: line)
                 return true
@@ -101,9 +106,10 @@ enum JourneyException {
     /// "Text clipped" with no element: the 99 Names, where a row stops cut in half by the tab bar (H-53, approved by
     /// Josh on 1 Jan 2027 with the contrast finding on the same row).
     case clippedWithNoElement
-    /// "Dynamic Type font sizes are partially unsupported" on the system dialog's own title label with exactly this
-    /// text: the reset confirm (H-57 (b), approved by Josh on 1 Jan 2027 with its no-element finding).
-    case systemDialogTitle(String)
+    /// "Dynamic Type font sizes are partially unsupported" on a system dialog's own label with exactly this text: the
+    /// reset confirm's title (H-57 (b), approved by Josh on 1 Jan 2027 with its no-element finding) and its message
+    /// (H-62, approved by Josh on 1 Jan 2027).
+    case systemDialogText(String)
 
     @MainActor
     func matches(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
@@ -115,9 +121,9 @@ enum JourneyException {
             return issue.element == nil && issue.compactDescription == "Potentially inaccessible text"
         case .clippedWithNoElement:
             return issue.element == nil && issue.auditType == .textClipped
-        case let .systemDialogTitle(title):
+        case let .systemDialogText(text):
             guard issue.auditType == .dynamicType, let element = issue.element else { return false }
-            return element.elementType == .staticText && element.label == title
+            return element.elementType == .staticText && element.label == text
         }
     }
 }

@@ -115,6 +115,9 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(app.switches["Fajr"].value as? String, "0", "Only the one turned on")
     }
 
+    private static let resetMessage =
+        "This clears your lessons, prayer log and notes on this phone. It can't be undone."
+
     /// Reset asks first (Cancel is the way out), then clears everything and Welcome starts again.
     @MainActor
     func testResetStartsWelcomeAgain() throws {
@@ -129,9 +132,13 @@ final class SettingsTests: XCTestCase {
         shot.name = "Settings, reset confirm"
         shot.lifetime = .keepAlways
         add(shot)
-        // The system dialog's "Potentially inaccessible text" with no element, approved by Josh on 1 Jan 2027 (H-57 b).
+        // The system dialog's findings, approved by Josh on 1 Jan 2027: no-element text and the title (H-57 b), the
+        // message (H-62).
         try app.auditJourney(
-            "Settings, reset confirm", approved: [.textWithNoElement, .systemDialogTitle("Reset all progress?")]
+            "Settings, reset confirm",
+            approved: [
+                .textWithNoElement, .systemDialogText("Reset all progress?"), .systemDialogText(Self.resetMessage),
+            ]
         )
         confirm.tap()
         XCTAssertTrue(app.staticTexts["Step 1 of 3"].waitForExistence(timeout: 10), "Welcome starts again")
