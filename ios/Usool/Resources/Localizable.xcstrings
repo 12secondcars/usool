@@ -573,6 +573,72 @@
         }
       }
     },
+    "names.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Words"
+          }
+        }
+      }
+    },
+    "names.intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "God is beyond anything the mind can picture, yet He has told us of His attributes through these Names, so we can know our Lord. Each one could fill a book, and there is benefit even in reading them slowly and reflecting."
+          }
+        }
+      }
+    },
+    "names.jump": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Go to a Name"
+          }
+        }
+      }
+    },
+    "names.jumpItem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{number}. {name}"
+          }
+        }
+      }
+    },
+    "names.source": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Names, translations and meanings: islamicapi.com, 29 Nov 2026."
+          }
+        }
+      }
+    },
+    "names.stage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stage {n}"
+          }
+        }
+      }
+    },
     "notifications.friday.body": {
       "extractionState": "manual",
       "localizations": {
@@ -2571,6 +2637,116 @@
           "stringUnit": {
             "state": "translated",
             "value": "What's this?"
+          }
+        }
+      }
+    },
+    "words.dimension.ihsan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihsan"
+          }
+        }
+      }
+    },
+    "words.dimension.iman": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iman"
+          }
+        }
+      }
+    },
+    "words.dimension.islam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Islam"
+          }
+        }
+      }
+    },
+    "words.intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Arabic terms the book asks you to learn, with what each one means. Arabic is the language of prayer and the Quran; for everything else, English works just as well."
+          }
+        }
+      }
+    },
+    "words.kicker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{count} words from the book, in three sets"
+          }
+        }
+      }
+    },
+    "words.namesCaption": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every Name, with its transliteration, translation and meaning"
+          }
+        }
+      }
+    },
+    "words.set.ihsan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The heart"
+          }
+        }
+      }
+    },
+    "words.set.iman": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belief"
+          }
+        }
+      }
+    },
+    "words.set.islam": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worship"
+          }
+        }
+      }
+    },
+    "words.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Words"
           }
         }
       }

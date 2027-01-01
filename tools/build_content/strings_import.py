@@ -48,7 +48,7 @@ PREFIX = {
     "7.16": "prayerTab",
     "7.17": "qiblah",
     "7.18": "zakat",
-    "7.19": "schools",
+    "7.19": "schools", "7.20": "words", "7.21": "names",
 }
 _KEY = re.compile(r"(?:^|\s·\s)`(?P<key>[A-Za-z][\w.]*)`(?: \([^)]*\))?: ")
 _GROUP = re.compile(r"\(`(?P<prefix>[\w.]+)\.\*`\):$")

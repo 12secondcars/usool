@@ -669,6 +669,28 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
   - `all`: {count} differences on this page.
   - `school`: Showing the {school} ruling for each of the {count} differences.
 
+### 7.20 Words (`words.*`), verbatim from prototype/Words.dc.html (H-43, 31 Dec 2026; the words themselves, the Names card's Arabic and title stay in the pack)
+- `kicker` (line 2, which says 58; {count} is the pack's number of words): {count} words from the book, in three sets
+- `title` (line 3): Words
+- `intro` (line 4): The Arabic terms the book asks you to learn, with what each one means. Arabic is the language of prayer and the Quran; for everything else, English works just as well.
+- `namesCaption` (line 7, the Names card's caption): Every Name, with its transliteration, translation and meaning
+- The sets' names, in the frame's order (`words.set.*`):
+  - `iman`: Belief
+  - `islam`: Worship
+  - `ihsan`: The heart
+- The sets' dimensions, shown beside the count (`words.dimension.*`):
+  - `iman`: Iman
+  - `islam`: Islam
+  - `ihsan`: Ihsan
+
+### 7.21 The 99 Names (`names.*`), verbatim from prototype/Names.dc.html and NamesMore.dc.html unless marked (H-43, 31 Dec 2026; the Names and the title stay in the pack)
+- `back` (the back button's label in the frame): Back to Words
+- `stage` (line 2's first part; {n} is lesson 2.4's stage number, and the screen adds the stage's kicker from the pack after a middle dot, without the frame's "Names 1–50" because the app shows one list): Stage {n}
+- `intro` (line 5, without "Names 1 to 50 of 99.", for the same reason): God is beyond anything the mind can picture, yet He has told us of His attributes through these Names, so we can know our Lord. Each one could fill a book, and there is benefit even in reading them slowly and reflecting.
+- `source` (the last line): Names, translations and meanings: islamicapi.com, 29 Nov 2026.
+- `jump` (proposed, H-52; PRD 6.14's jump-to-number control has no frame): Go to a Name
+- `jumpItem` (proposed, H-52; each row of that control's menu): {number}. {name}
+
 ## 8. Live data display rules
 
 | Field | Source | Display | Fallback |

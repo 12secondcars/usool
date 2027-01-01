@@ -37,7 +37,7 @@ PREFIX = {
     "7.16": "prayerTab",
     "7.17": "qiblah",
     "7.18": "zakat",
-    "7.19": "schools",
+    "7.19": "schools", "7.20": "words", "7.21": "names",
 }
 PLIST_KEYS = {"NSLocationWhenInUseUsageDescription", "NSFaceIDUsageDescription"}
 CUTS = (" · (", " · Buttons:", " · row:")
@@ -378,3 +378,17 @@ def test_schools_compared_words_are_in_the_catalog() -> None:
     assert catalog["schools.summary.school"] == "Showing the {school} ruling for each of the {count} differences."
     for key in ("back", "filter.label"):
         assert f"schools.{key}" in catalog
+
+
+def test_words_and_names_words_are_in_the_catalog() -> None:
+    """PRD 6.14, frames 09, 09b and 09c (prototype/Words.dc.html, Names.dc.html, NamesMore.dc.html)."""
+    catalog = load(RES / "Localizable.xcstrings")
+    assert catalog["words.kicker"] == "{count} words from the book, in three sets"
+    assert catalog["words.set.islam"] == "Worship"
+    assert catalog["words.dimension.ihsan"] == "Ihsan"
+    assert catalog["names.back"] == "Back to Words"
+    assert catalog["names.stage"] == "Stage {n}"
+    assert catalog["names.jumpItem"] == "{number}. {name}"
+    assert not catalog["names.intro"].endswith("of 99.")
+    for key in ("words.title", "words.intro", "words.namesCaption", "names.source", "names.jump"):
+        assert key in catalog
