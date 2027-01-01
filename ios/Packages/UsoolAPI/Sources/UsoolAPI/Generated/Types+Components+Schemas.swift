@@ -300,14 +300,56 @@ extension Components {
         public struct PartnerOrg: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/PartnerOrg/city`.
             public var city: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PartnerOrg/contactUrl`.
+            public var contactUrl: Swift.String?
             /// - Remark: Generated from `#/components/schemas/PartnerOrg/id`.
             public var id: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PartnerOrg/jumuah`.
+            public struct jumuahPayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
+                /// Creates a new `jumuahPayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                public init(additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                public init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                public func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/PartnerOrg/jumuah`.
+            public var jumuah: Components.Schemas.PartnerOrg.jumuahPayload?
             /// - Remark: Generated from `#/components/schemas/PartnerOrg/lat`.
             public var lat: Swift.Double
             /// - Remark: Generated from `#/components/schemas/PartnerOrg/lon`.
             public var lon: Swift.Double
             /// - Remark: Generated from `#/components/schemas/PartnerOrg/name`.
             public var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PartnerOrg/newMuslimCircle`.
+            public struct newMuslimCirclePayload: Codable, Hashable, Sendable {
+                /// A container of undocumented properties.
+                public var additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer
+                /// Creates a new `newMuslimCirclePayload`.
+                ///
+                /// - Parameters:
+                ///   - additionalProperties: A container of undocumented properties.
+                public init(additionalProperties: OpenAPIRuntime.OpenAPIObjectContainer = .init()) {
+                    self.additionalProperties = additionalProperties
+                }
+                public init(from decoder: any Swift.Decoder) throws {
+                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                }
+                public func encode(to encoder: any Swift.Encoder) throws {
+                    try encoder.encodeAdditionalProperties(additionalProperties)
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/PartnerOrg/newMuslimCircle`.
+            public var newMuslimCircle: Components.Schemas.PartnerOrg.newMuslimCirclePayload?
             /// - Remark: Generated from `#/components/schemas/PartnerOrg/schools`.
             public var schools: [Swift.String]
             /// - Remark: Generated from `#/components/schemas/PartnerOrg/slug`.
@@ -326,30 +368,39 @@ extension Components {
             ///
             /// - Parameters:
             ///   - city:
+            ///   - contactUrl:
             ///   - id:
+            ///   - jumuah:
             ///   - lat:
             ///   - lon:
             ///   - name:
+            ///   - newMuslimCircle:
             ///   - schools:
             ///   - slug:
             ///   - _type:
             ///   - verifiedAt:
             public init(
                 city: Swift.String,
+                contactUrl: Swift.String? = nil,
                 id: Swift.String,
+                jumuah: Components.Schemas.PartnerOrg.jumuahPayload? = nil,
                 lat: Swift.Double,
                 lon: Swift.Double,
                 name: Swift.String,
+                newMuslimCircle: Components.Schemas.PartnerOrg.newMuslimCirclePayload? = nil,
                 schools: [Swift.String],
                 slug: Swift.String,
                 _type: Components.Schemas.PartnerOrg._typePayload,
                 verifiedAt: Swift.String
             ) {
                 self.city = city
+                self.contactUrl = contactUrl
                 self.id = id
+                self.jumuah = jumuah
                 self.lat = lat
                 self.lon = lon
                 self.name = name
+                self.newMuslimCircle = newMuslimCircle
                 self.schools = schools
                 self.slug = slug
                 self._type = _type
@@ -357,10 +408,13 @@ extension Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case city
+                case contactUrl
                 case id
+                case jumuah
                 case lat
                 case lon
                 case name
+                case newMuslimCircle
                 case schools
                 case slug
                 case _type = "type"
@@ -589,6 +643,8 @@ extension Components {
         public struct UpstreamHealthResponse: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/UpstreamHealthResponse/checkedAt`.
             public var checkedAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/UpstreamHealthResponse/reason`.
+            public var reason: Swift.String?
             /// - Remark: Generated from `#/components/schemas/UpstreamHealthResponse/status`.
             @frozen public enum statusPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case ok = "ok"
@@ -600,16 +656,20 @@ extension Components {
             ///
             /// - Parameters:
             ///   - checkedAt:
+            ///   - reason:
             ///   - status:
             public init(
                 checkedAt: Foundation.Date,
+                reason: Swift.String? = nil,
                 status: Components.Schemas.UpstreamHealthResponse.statusPayload
             ) {
                 self.checkedAt = checkedAt
+                self.reason = reason
                 self.status = status
             }
             public enum CodingKeys: String, CodingKey {
                 case checkedAt
+                case reason
                 case status
             }
         }

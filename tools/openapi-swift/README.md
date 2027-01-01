@@ -6,7 +6,8 @@ Tool-only Swift package (ADR 020). It pins the Swift OpenAPI Generator at `exact
 `make openapi` does four things:
 1. exports `api/openapi.json` from the FastAPI app;
 2. `normalize_contract.py` writes a copy to `.build/contract.json` in which an optional query
-   parameter typed `date | None` loses its `null` member (the generator drops such parameters);
+   parameter typed `date | None`, and an optional component property typed `X | None`, lose their
+   `null` member (the generator drops such parameters and properties);
 3. generates `Types*.swift` (public) from `types-config.yaml`;
 4. generates `Client.swift` (internal, so only `UsoolAPIClient` can reach it) from `client-config.yaml`.
 

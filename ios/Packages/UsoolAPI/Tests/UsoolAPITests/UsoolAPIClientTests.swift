@@ -68,6 +68,21 @@ struct UsoolAPIClientRouteTests {
         #expect(result.partners.map(\.slug) == ["toronto-masjid"])
     }
 
+    @Test("G3-17 GET /directory keeps the optional Friday prayer, circle and contact link")
+    func directoryOptionalFields() async throws {
+        let partner = """
+        {"id":"p1","slug":"test-masjid","name":"TEST Masjid","type":"masjid","city":"TEST-CITY","lat":43.65,\
+        "lon":-79.38,"schools":[],"verifiedAt":"2026-11-01","jumuah":{"time":"13:30"},\
+        "newMuslimCircle":{"day":"Sunday","time":"10:00"},"contactUrl":"https://example.invalid/c"}
+        """
+        let (api, _) = client(status: 200, json: #"{"partners":[\#(partner)]}"#)
+        let result = try await api.directory()
+        let first = try #require(result.partners.first)
+        #expect(first.contactUrl == "https://example.invalid/c")
+        #expect(first.jumuah?.additionalProperties.value["time"] as? String == "13:30")
+        #expect(first.newMuslimCircle?.additionalProperties.value["day"] as? String == "Sunday")
+    }
+
     @Test("G1-26 GET /prayer-times decodes")
     func prayerTimes() async throws {
         let (api, _) = client(status: 200, json: #"{"days":[\#(day)]}"#)

@@ -5,7 +5,13 @@ FastAPI writes an optional query parameter typed `date | None` as
 member of a parameter schema, logs "Schema null is not supported" and silently drops the whole
 parameter, so `from` would be missing from the client. A query parameter that is not
 `required` is already optional, so the `null` member says nothing extra. This script collapses
-that one case into the remaining member. It touches nothing else and never edits api/openapi.json.
+that case into the remaining member.
+
+The generator does the same to a component property typed `X | None` (for example
+`PartnerOrg.jumuah` and `contactUrl`): it drops the property, so the client could never read a
+partner's Friday prayer time or contact link. A property not in its schema's `required` list is
+already optional, so its `null` member is collapsed the same way; required properties are left
+alone. It touches nothing else and never edits api/openapi.json.
 
 Usage: python3 normalize_contract.py <contract.json> <output.json>
 """
@@ -37,6 +43,12 @@ def normalize(contract: JSONObject) -> JSONObject:
             for parameter in operation.get("parameters", []):
                 if parameter.get("in") == "query" and not parameter.get("required", False):
                     parameter["schema"] = collapse_null(parameter.get("schema", {}))
+    for schema in contract.get("components", {}).get("schemas", {}).values():
+        required = set(schema.get("required", []))
+        properties = schema.get("properties", {})
+        for name, property_schema in properties.items():
+            if name not in required:
+                properties[name] = collapse_null(property_schema)
     return contract
 
 
