@@ -66,6 +66,9 @@ public struct TourIntroPreview: View {
             }
             .frame(width: Self.logoSize, height: Self.logoSize)
             UsoolText(verbatim: name, style: .titleM, color: UsoolColor.Text.onDark, alignment: .center)
+            // The frame's rule between the name and the tagline (line 41): 40 by 2, radius 1.
+            RoundedRectangle(cornerRadius: 1, style: .continuous).fill(UsoolColor.Brand.gold)
+                .frame(width: 40, height: 2)
             UsoolText(verbatim: tagline, style: .caption, color: UsoolColor.Text.onDarkMuted, alignment: .center)
         }
         .padding(UsoolSpace.scale[8])

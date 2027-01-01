@@ -267,3 +267,25 @@ extension TourOverlayTests {
         #expect(!Self.isTheFramesTick(ink: ink, lineWidth: lessonStroke, frame), "the control cannot tell")
     }
 }
+
+/// Filling a screen (G3-26): as a screen draws it, the overlay takes the height it is given and keeps the buttons
+/// just above the tab strip, the room going between the tips and the buttons, as `TourBody` does; left as it is, it
+/// keeps its own height (the component snapshots), so the room is left below it.
+@MainActor
+extension TourOverlayTests {
+    private static let screenHeight: CGFloat = 760
+
+    private func lowestGreen(_ view: some View) throws -> CGFloat {
+        let probe = try #require(PixelProbe(view.frame(height: Self.screenHeight, alignment: .top)))
+        return try #require(probe.box(of: .init(UsoolColor.Green.s700), tolerance: 20), "no green drawn").maxY
+    }
+
+    @Test func aFillingOverlayKeepsTheButtonsJustAboveTheStrip() throws {
+        let strip = UsoolTabBar.height + UsoolSpace.scale[7]
+        let filled = try lowestGreen(Overlay.sample(profile: 0, position: 1).fillingHeight())
+        #expect(filled >= Self.screenHeight - strip - 60, "the buttons end at \(filled) of \(Self.screenHeight)")
+        // Control: the overlay as it is ends well above the same height, so the test needs the filling.
+        let natural = try lowestGreen(Overlay.sample(profile: 0, position: 1))
+        #expect(natural < filled - 100, "the overlay alone already fills it: \(natural)")
+    }
+}

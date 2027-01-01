@@ -52,3 +52,27 @@ struct TourPreviewsTests {
         #expect(UsoolWordmark.Size.compact.style == .headline)
     }
 }
+
+// G3-26: the intro picture's gold rule between the name and the tagline (`TourBody.dc.html` line 41: 40 by 2,
+// radius 1, `#AF934C`).
+@MainActor
+extension TourPreviewsTests {
+    @Test func theIntroPictureDrawsTheGoldRuleUnderTheName() throws {
+        let probe = try #require(PixelProbe(
+            TourIntroPreview(name: PreviewSamples.openingWordmark, tagline: OnboardingSamples.welcomeTitle)
+                .frame(width: 320)
+        ))
+        let gold = PixelProbe.RGB(UsoolColor.Brand.gold)
+        // The logo is gold too, so only the rows below it count: padding, the 52 pt mark and a spacing.
+        let firstRow = Int((UsoolSpace.scale[8] + TourIntroPreview.logoSize + UsoolSpace.scale[4]) * probe.scale)
+        var rows = Set<Int>(), columns = Set<Int>()
+        for row in firstRow..<probe.pixels.height {
+            for column in 0..<probe.pixels.width where probe.color(column: column, row: row).distance(to: gold) <= 6 {
+                rows.insert(row)
+                columns.insert(column)
+            }
+        }
+        let height = CGFloat(rows.count) / probe.scale, width = CGFloat(columns.count) / probe.scale
+        #expect(abs(width - 40) <= 1 && abs(height - 2) <= 1, "gold below the mark: \(width) by \(height) pt")
+    }
+}

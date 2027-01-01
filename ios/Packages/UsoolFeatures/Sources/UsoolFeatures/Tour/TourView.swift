@@ -39,6 +39,7 @@ struct TourView: View {
                 overlay
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(UsoolColor.Surface.canvas.ignoresSafeArea())
     }
 
@@ -58,12 +59,14 @@ struct TourView: View {
                 onBack: model.back, nextTitle: nextTitle, onNext: nextTapped, onSelectTab: model.jump(to:),
                 preview: { preview }
             )
+            .fillingHeight(!typeSize.isAccessibilitySize)
         } else {
             TourOverlay(
                 stop: model.stop, position: model.position, count: model.count, lessonCount: model.lessonCount,
                 header: header, skipTitle: content.skip, onSkip: { onFinish(nil) }, backTitle: content.back,
                 onBack: model.back, nextTitle: nextTitle, onNext: nextTapped, onSelectTab: model.jump(to:)
             )
+            .fillingHeight(!typeSize.isAccessibilitySize)
         }
     }
 

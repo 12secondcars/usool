@@ -180,12 +180,15 @@ public struct TourOverlay<Preview: View>: View {
             headerRow
             TourSegments(filled: Self.filledSegments(position: position, count: count), count: count)
             if let preview { previewCard(preview) }
-            stopText
+            stopText.frame(maxHeight: fillsHeight ? .infinity : nil, alignment: .top)
             actions
         }
         .padding(.horizontal, Self.horizontalPadding)
         .padding(.bottom, UsoolSpace.scale[7])
     }
+
+    /// Set by `fillingHeight(_:)` (TourOverlay+Filling.swift).
+    var fillsHeight = false
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
