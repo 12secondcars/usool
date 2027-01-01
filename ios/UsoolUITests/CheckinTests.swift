@@ -62,6 +62,21 @@ final class CheckinTests: XCTestCase {
         XCTAssertTrue(option("Ihsan: refinement", in: app).isEnabled)
     }
 
+    /// The hint, and once answered the button, sit at the foot of the screen, as frame `Quiz` draws them
+    /// (`margin-top: auto`; H-64 (c), Josh, 1 Jan 2027), not under the answers.
+    @MainActor
+    func testTheHintAndTheButtonSitAtTheFootOfTheScreen() {
+        let app = openCheckin()
+        let foot = app.windows.firstMatch.frame.maxY - 80
+        let hint = app.staticTexts["Choose an answer. There's no penalty for getting it wrong."]
+        XCTAssertTrue(hint.exists)
+        XCTAssertGreaterThan(hint.frame.maxY, foot, "the hint ends at \(hint.frame.maxY), above the foot")
+        option("Ihsan: refinement", in: app).tap()
+        let next = app.buttons["Next question"]
+        XCTAssertTrue(next.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(next.frame.maxY, foot, "the button ends at \(next.frame.maxY), above the foot")
+    }
+
     /// The close button returns to the lesson.
     @MainActor
     func testCloseReturnsToTheLesson() {

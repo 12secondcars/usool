@@ -14,9 +14,13 @@ enum CheckinExit: Equatable {
 
 /// A check-in (G3-08, PRD §6.6, frame `Quiz`): close, the segmented progress and "1 / 3" on top; then one question
 /// at a time (`QuizQuestion`), with "Next question" or "See results" once answered and the no-penalty line before;
-/// then `ResultCard` with the score, the pass or gentle message, the next lesson and Try again.
+/// then `ResultCard` with the score, the pass or gentle message, the next lesson and Try again. The button or the line
+/// sits at the foot of the screen as the frame has it (`margin-top: auto`); when the question is taller than the
+/// screen it follows the answers.
 struct CheckInView: View {
     @State private var model: CheckinModel
+    /// The height the scroll view shows, so a question page can fill it.
+    @State private var visibleHeight: CGFloat = 0
     private let content: CheckinContent
     private let now: () -> Date
     private let onExit: (CheckinExit) -> Void
@@ -42,6 +46,11 @@ struct CheckInView: View {
             }
             .padding(.horizontal, UsoolSpace.scale[10])
             .padding(.vertical, UsoolSpace.scale[8])
+            .frame(minHeight: visibleHeight, alignment: .top)
+        }
+        // The container's size is already inside the top bar and the home indicator.
+        .onScrollGeometryChange(for: CGFloat.self) { $0.containerSize.height } action: { _, height in
+            visibleHeight = height
         }
         .accessibilityIdentifier("checkIn.\(model.checkIn.lessonId)")
         .safeAreaInset(edge: .top, spacing: 0) { topBar }
@@ -81,6 +90,7 @@ struct CheckInView: View {
                     },
                     onSelect: model.pick
                 )
+                Spacer(minLength: 0)
                 if let button = model.button {
                     UsoolButton("\(content.button(button))", width: .fill) {
                         Task { await model.next(at: now()) }
