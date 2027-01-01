@@ -23,8 +23,15 @@ final class ZakatTests: XCTestCase {
         path.tap()
         app.buttons["All lessons"].tap()
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Purifying alms")).firstMatch
+        // A full swipe can carry the row from under the tab bar to above the screen on the iPhone SE, so once it is
+        // on screen it is nudged up with a short drag instead.
         for _ in 0..<12 where !(row.exists && row.isHittable) {
-            app.swipeUp()
+            if row.exists, row.frame.minY > 0, row.frame.minY < app.frame.maxY {
+                let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+                start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -200)))
+            } else {
+                app.swipeUp()
+            }
         }
         XCTAssertTrue(row.isHittable, "The zakah lesson is on the Path")
         row.tap()
