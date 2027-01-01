@@ -12,6 +12,7 @@ struct LessonContent {
     let report: ReportIssueSheet.Copy
     let guide: GuideContent
     let largeSteps: LargeStepsContent
+    let zakat: ZakatContent
 
     init(copy: AppCopy) {
         unlockReason = copy("permissions.faceID.reason")
@@ -20,6 +21,7 @@ struct LessonContent {
         reportSent = copy("report.sent")
         guide = GuideContent(copy: copy)
         largeSteps = LargeStepsContent(copy: copy)
+        zakat = ZakatContent(copy: copy)
         report = ReportIssueSheet.Copy(
             title: "\(copy("report.title"))", message: "\(copy("report.body"))",
             fieldLabel: "\(copy("report.placeholder"))", privacyNote: "\(copy("report.privacy"))",

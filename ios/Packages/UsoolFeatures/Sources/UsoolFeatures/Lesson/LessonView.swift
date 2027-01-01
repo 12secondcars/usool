@@ -38,6 +38,8 @@ struct LessonView: View {
     @State private var cover: LessonCover?
     @State private var prayerNow: PrayerNow?
     @State private var bridgeDismissed = false
+    /// The zakah lesson's nisab and calculator; nil for every other lesson, whose live slots draw nothing.
+    @State private var zakat: ZakatModel?
     private let content: LessonContent
     private let now: () -> Date
     private let biometrics: any Biometrics
@@ -48,9 +50,10 @@ struct LessonView: View {
     init(
         model: LessonModel, content: LessonContent, now: @escaping () -> Date, biometrics: any Biometrics,
         idleTimer: any IdleTimerControlling, currentPrayer: @escaping () async -> PrayerNow? = { nil },
-        onExit: @escaping (LessonExit) -> Void
+        zakat: ZakatModel? = nil, onExit: @escaping (LessonExit) -> Void
     ) {
         _model = State(initialValue: model)
+        _zakat = State(initialValue: zakat)
         self.content = content
         self.now = now
         self.biometrics = biometrics
@@ -61,10 +64,7 @@ struct LessonView: View {
 
     var body: some View {
         ScrollView {
-            LessonRenderer(
-                lesson: model.lesson, context: model.context, settings: model.settings, actions: actions,
-                reflectNote: $model.note, isNoteLocked: model.noteLock != .hidden && model.noteLock != .unlocked
-            )
+            renderer
             UsoolButton("\(content.reportLink)", variant: .ghost) {
                 model.openReport()
                 isReporting = true
@@ -83,6 +83,7 @@ struct LessonView: View {
         .toolbarVisibility(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden()
         .task { await model.open(at: now()) }
+        .task { await zakat?.load() }
         .task(id: model.note) {
             guard (try? await Task.sleep(for: .seconds(1))) != nil else { return }
             await model.saveNote(at: now())
@@ -120,6 +121,26 @@ struct LessonView: View {
         .task(id: showsThanks) {
             guard showsThanks, (try? await Task.sleep(for: Toast.undoLifetime)) != nil else { return }
             showsThanks = false
+        }
+    }
+
+    /// The lesson's blocks. Only the zakah lesson fills the live slots; the others keep the renderer's empty ones, so
+    /// a slot that draws nothing is never tracked as a block to scroll past.
+    @ViewBuilder private var renderer: some View {
+        let isNoteLocked = model.noteLock != .hidden && model.noteLock != .unlocked
+        if let zakat {
+            let liveContent = content.zakat
+            LessonRenderer(
+                lesson: model.lesson, context: model.context, settings: model.settings, actions: actions,
+                reflectNote: $model.note, isNoteLocked: isNoteLocked
+            ) { slot in
+                ZakatLiveView(model: zakat, content: liveContent, slot: slot)
+            }
+        } else {
+            LessonRenderer(
+                lesson: model.lesson, context: model.context, settings: model.settings, actions: actions,
+                reflectNote: $model.note, isNoteLocked: isNoteLocked
+            )
         }
     }
 

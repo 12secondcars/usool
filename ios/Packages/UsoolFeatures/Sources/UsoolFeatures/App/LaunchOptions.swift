@@ -14,6 +14,7 @@ import Foundation
 ///
 /// - `-usool-heading 30,45,54`: the compass sends these headings (degrees from true north), then stops.
 /// - `-usool-no-compass`: the phone has no compass.
+/// - `-usool-nisab 14223.36,1192.01`: the zakah lesson's nisab is these gold and silver values in CAD, updated now.
 ///
 /// More switches (mock location, notification centre, authenticator, local API) arrive with the screens that need
 /// them.
@@ -32,6 +33,19 @@ public struct LaunchOptions: Equatable, Sendable {
     /// The scripted compass headings; nil for the real compass.
     public var headings: [Double]?
     public var hasNoCompass = false
+    /// The scripted nisab; nil for the API's.
+    public var nisab: Nisab?
+
+    /// Gold and silver nisab values in CAD.
+    public struct Nisab: Equatable, Sendable {
+        public let gold: Decimal
+        public let silver: Decimal
+
+        public init(gold: Decimal, silver: Decimal) {
+            self.gold = gold
+            self.silver = silver
+        }
+    }
 
     public init() {}
 
@@ -46,6 +60,12 @@ public struct LaunchOptions: Equatable, Sendable {
             let values = list.split(separator: ",").map { Double($0) }
             return values.contains(nil) || values.isEmpty ? nil : values.compactMap(\.self)
         }
+        nisab = Self.value(after: Switch.nisab, in: arguments).flatMap { pair in
+            let posix = Locale(identifier: "en_US_POSIX")
+            let values = pair.split(separator: ",").map { Decimal(string: String($0), locale: posix) }
+            guard values.count == 2, let gold = values[0], let silver = values[1] else { return nil }
+            return Nisab(gold: gold, silver: silver)
+        }
     }
 
     enum Switch {
@@ -56,6 +76,7 @@ public struct LaunchOptions: Equatable, Sendable {
         static let failFirstStartup = "-usool-fail-first-startup"
         static let heading = "-usool-heading"
         static let noCompass = "-usool-no-compass"
+        static let nisab = "-usool-nisab"
     }
 
     private static func value(after name: String, in arguments: [String]) -> String? {

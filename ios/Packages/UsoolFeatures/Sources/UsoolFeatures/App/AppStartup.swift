@@ -26,16 +26,19 @@ public struct AppSession: Sendable {
     let prayerTimes: PrayerScheduleLoader
     /// "Report an issue": the API, or a sender that always fails when the build names no server.
     let reports: any ContentReportSender
+    /// Today's nisab for the zakah lesson: the API behind its cache, the UI tests' fixed values, or none.
+    let nisab: any NisabLoading
     /// The app's version, sent with a content report.
     let appVersion: String
 
     /// - Parameters:
     ///   - remote: the API's prayer times; nil when the build names no server, so times are the device's.
-    ///   - api: the API client for content reports; nil when the build names no server.
+    ///   - api: the API client for content reports and the nisab; nil when the build names no server.
+    ///   - scriptedNisab: fixed nisab values (UI tests), used in place of the API's.
     public init(
         content: ContentStore, container: ModelContainer, profiles: ProfileRepository, profile: ProfileRecord?,
         settings: SettingsRepository, clock: LocalClock = .live, remote: (any PrayerTimesRemote)? = nil,
-        api: UsoolAPIClient? = nil, appVersion: String = "0"
+        api: UsoolAPIClient? = nil, scriptedNisab: LaunchOptions.Nisab? = nil, appVersion: String = "0"
     ) {
         self.content = content
         self.container = container
@@ -54,6 +57,13 @@ public struct AppSession: Sendable {
             device: AdhanDeviceCalculator()
         )
         reports = api.map { APIContentReports(client: $0) as any ContentReportSender } ?? UnavailableContentReports()
+        if let scriptedNisab {
+            nisab = ScriptedNisab(gold: scriptedNisab.gold, silver: scriptedNisab.silver, updated: clock.now())
+        } else if let api {
+            nisab = APINisabLoader(client: api, cache: RemoteCacheRepository(container: container, clock: clock))
+        } else {
+            nisab = UnavailableNisab()
+        }
         self.appVersion = appVersion
     }
 
@@ -110,7 +120,8 @@ public struct AppStartup: Sendable {
             settings: SettingsRepository(defaults: settingsDefaults()),
             clock: LocalClock(now: now, calendar: .current, timeZone: .current),
             remote: Self.apiRemote(storeInMemory: options.storeInMemory),
-            api: Self.apiClient(storeInMemory: options.storeInMemory), appVersion: appVersion
+            api: Self.apiClient(storeInMemory: options.storeInMemory), scriptedNisab: options.nisab,
+            appVersion: appVersion
         )
     }
 

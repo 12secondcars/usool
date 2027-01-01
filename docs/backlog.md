@@ -1616,14 +1616,14 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [x] Toronto → 54.6°, 10,496 km; short-way rotation; works with location off using the chosen city (unit and UI tests)
 - **Out of scope:** none
 
-#### G3-13 · Zakah lesson with live nisab · ⬜
+#### G3-13 · Zakah lesson with live nisab · 🟡 built 31 Dec 2026 (`ZakatTests` unit 13 and UI 2): the nisab from `/nisab` behind the 12 h cache (stale value with `error.nisabFailed` and Try again), the currency (Settings, else region, else CAD; unsupported falls back to CAD), the calculator from 8,000 with the three results. Words docs/09 §7.18; PRD §9 #22; H-50 open (the per-gram audit finding fails the UI journey until decided). Launch switch `-usool-nisab gold,silver`. Owed: H-50 (b), fidelity gate, VoiceOver pass, the Settings currency picker (G3-18)
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G1-44, G1-48, G1-18
 - **Read:** PRD §6.12
 - **Prototype:** `Zakat`
 - **Inputs:** `/nisab` via repository, currency setting
 - **Deliverable:** nisab slot filled with live data, currency from region or CAD, "Updated {date}"
 - **Acceptance criteria:**
-  - [ ] PRD §6.12 AC values under mocks (8,000 / 20,000 / 1,000)
+  - [x] PRD §6.12 AC values under mocks (8,000 / 20,000 / 1,000) (unit tests and the UI journey)
 - **Out of scope:** none
 
 #### G3-14 · Four schools (1.4) and Schools compared · ⬜

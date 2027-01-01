@@ -169,7 +169,8 @@ public struct AppRootView: View {
         if case let .lesson(id) = route, let model = lessonModel(id, session: session) {
             LessonView(
                 model: model, content: LessonContent(copy: copy), now: startup.now, biometrics: biometrics,
-                idleTimer: idleTimer, currentPrayer: { await prayerNow(session: session) }, onExit: follow
+                idleTimer: idleTimer, currentPrayer: { await prayerNow(session: session) },
+                zakat: zakatModel(for: model, session: session), onExit: follow
             )
             // The next lesson replaces this one at the same place in the stack; a new identity gives it its own
             // state instead of the replaced lesson's.
@@ -268,5 +269,16 @@ public struct AppRootView: View {
                 destination(route, session: session)
             }
         }
+    }
+}
+
+extension AppRootView {
+    /// The zakah lesson's nisab and calculator: the currency chosen in Settings, else the region's, else CAD.
+    private func zakatModel(for lesson: LessonModel, session: AppSession) -> ZakatModel? {
+        guard lesson.lesson.template == .zakat else { return nil }
+        return ZakatModel(
+            loader: session.nisab, chosenCurrency: session.settings.currency,
+            regionCurrency: Locale.current.currency?.identifier
+        )
     }
 }

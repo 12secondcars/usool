@@ -286,6 +286,16 @@ struct LaunchOptionsTests {
         #expect(LaunchOptions(arguments: ["Usool", "-usool-heading", "north"]).headings == nil)
         #expect(LaunchOptions(arguments: ["Usool"]).headings == nil)
     }
+
+    @Test func readsAScriptedNisab() {
+        let scripted = LaunchOptions(arguments: ["Usool", "-usool-nisab", "14223.36,1192.01"])
+        #expect(scripted.nisab == LaunchOptions.Nisab(
+            gold: Decimal(string: "14223.36")!, silver: Decimal(string: "1192.01")!
+        ))
+        #expect(LaunchOptions(arguments: ["Usool", "-usool-nisab", "gold"]).nisab == nil)
+        #expect(LaunchOptions(arguments: ["Usool", "-usool-nisab", "1,2,3"]).nisab == nil)
+        #expect(LaunchOptions(arguments: ["Usool"]).nisab == nil)
+    }
 }
 
 @Suite("AppCopy")
