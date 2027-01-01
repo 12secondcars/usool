@@ -552,10 +552,50 @@ v1.0's `error.compassDenied` (motion access turned off) doesn't happen on iOS an
 
 ### 7.9 Settings (`settings.*`)
 Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr time: Follows your school / Standard / Hanafi · Reminders: Fajr, Zuhr, ʿAsr, Maghrib, ʿIshaʾ · Quiet hours) · **Learning** (School of law · Where you're starting from · Show Arabic · Replay the tour) · **Zakah** (Currency) · **Privacy** (Share anonymous usage · Lock my notes with Face ID · Export my data · Reset progress) · **About** (Why Usool exists · How content is checked · Share Usool with a new Muslim · Licences · Version {v}).
+- `title` (PRD §6.17's heading): Settings
+- `back` (the back button, proposed, H-56): Back
+- The labels above get one key each below (31 Dec 2026, G3-18); the words are this section's, and the method names are PRD §6.17's.
+- Section headers (`settings.section.*`):
+  - `prayerTimes`: Prayer times
+  - `learning`: Learning
+  - `zakah`: Zakah
+  - `privacy`: Privacy
+  - `about`: About
+- Rows (`settings.row.*`):
+  - `location`: Location
+  - `method`: Calculation method
+  - `asr`: ʿAsr time
+  - `reminders` (the header over the five prayers, which use the today.prayer words): Reminders
+  - `quietHours`: Quiet hours
+  - `school`: School of law
+  - `start`: Where you're starting from
+  - `arabic`: Show Arabic
+  - `tour`: Replay the tour
+  - `currency`: Currency
+  - `export`: Export my data
+  - `reset`: Reset progress
+  - `why`: Why Usool exists
+  - `content`: How content is checked
+  - `share`: Share Usool with a new Muslim
+  - `licences`: Licences
+  - `version`: Version {v}
+- The ʿAsr time choices (`settings.asr.*`):
+  - `school`: Follows your school
+  - `standard`: Standard
+  - `hanafi`: Hanafi
+- The calculation methods, PRD §6.17 (`settings.method.*`):
+  - `isna`: ISNA
+  - `muslimWorldLeague`: Muslim World League
+  - `ummAlQura`: Umm al-Qura
+  - `egyptian`: Egyptian
+  - `karachi`: Karachi
 - `about.why`: Usool is built as a form of Sadaqah on behalf of the Rehman family. Please keep them in your duʿa. It is free, with no ads, and always will be.
 - `about.content`: Lessons follow the order of Being Muslim: A Practical Guide by Asad Tarsin. Step-by-step guides follow the Maliki school, as the book does, and show the Hanafi, Shafiʿi and Hanbali rulings wherever they differ. Every lesson is checked against classical sources and reviewed by {reviewer}. Found something that looks wrong? Use "Report an issue" at the end of any lesson. *(Book attribution wording final only after the Sandala permission decision; see Roadmap launch gate.)*
-- `privacy.analytics`: Share anonymous usage · Helps us see which lessons work. No personal details, no location, nothing you write.
-- `privacy.reset.confirm`: Reset all progress? This clears your lessons, prayer log and notes on this phone. It can't be undone. · Buttons: **Reset everything** / Cancel
+- `privacy.analytics`: Share anonymous usage
+- `privacy.analyticsNote` (the footer under it): Helps us see which lessons work. No personal details, no location, nothing you write.
+- `privacy.reset.confirm`: Reset all progress? This clears your lessons, prayer log and notes on this phone. It can't be undone.
+- `privacy.reset.button` (the confirm's button): Reset everything
+- `privacy.reset.cancel` (the confirm's other button): Cancel
 - `share.message`: I've been using Usool to learn the basics of Islam, step by step. It's free and has no ads: {storeLink}
 
 ### 7.10 Report an issue (`report.*`)

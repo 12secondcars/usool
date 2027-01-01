@@ -219,10 +219,11 @@ def test_the_report_names_the_strings_the_review_found_dropped() -> None:
         "Lock my notes with Touch ID",
         "Lock my notes with your passcode",
         "(if no intention)",
-        "Reset everything",
         "row: {name} · {time}",
     ):
         assert needle in report, needle
+    # "Reset everything" was dropped until 31 Dec 2026 (G3-18), when it got its own key.
+    assert load(RES / "Localizable.xcstrings")["settings.privacy.reset.button"] == "Reset everything"
     for number in (next(n for n, line in section7()["7.9"] if line.startswith("Sections and labels")),):
         assert f"## docs/09 line {number}\n" in report
 
@@ -404,3 +405,18 @@ def test_circle_words_are_in_the_catalog() -> None:
     assert catalog["circle.mentor.find"] == "See masjids near you"
     assert catalog["circle.noPartners.friday"] == "Find Friday prayer near me"
     assert catalog["circle.noPartners.tellUs"] == "Tell us about your masjid"
+
+
+def test_settings_words_are_in_the_catalog() -> None:
+    """PRD 6.17 (no frame): the labels of 09 §7.9, one key each, and the method names of PRD §6.17."""
+    catalog = load(RES / "Localizable.xcstrings")
+    assert catalog["settings.title"] == "Settings"
+    assert catalog["settings.section.prayerTimes"] == "Prayer times"
+    assert catalog["settings.row.asr"] == "ʿAsr time"
+    assert catalog["settings.asr.school"] == "Follows your school"
+    assert catalog["settings.method.isna"] == "ISNA"
+    assert catalog["settings.row.version"] == "Version {v}"
+    assert catalog["settings.privacy.analytics"] == "Share anonymous usage"
+    assert catalog["settings.privacy.analyticsNote"].startswith("Helps us see which lessons work.")
+    assert catalog["settings.privacy.reset.button"] == "Reset everything"
+    assert catalog["settings.privacy.reset.confirm"].endswith("It can't be undone.")
