@@ -34,6 +34,9 @@ public final class AppRootModel {
     /// "?" on Today: the tour again from its first stop, for the profile's starting point.
     public func replayTour(startPoint: PathProgress.StartPoint) { phase = .tour(startPoint) }
 
+    /// Settings' Reset progress: everything is gone, so Welcome starts again now (PRD §6.17).
+    public func progressReset() { phase = .welcome }
+
     public func didEnterBackground(at instant: ContinuousClock.Instant) { backgroundedAt = instant }
 
     /// OP-1: back after 30 minutes or more shows the Opening again; sooner, it does not.

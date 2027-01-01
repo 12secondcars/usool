@@ -8,10 +8,11 @@ final class TodayPrayerTests: XCTestCase {
     }
 
     @MainActor
-    private func openToday() -> XCUIApplication {
+    private func openToday(notifications: String = "allowed") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-usool-in-memory-store", "-usool-seed", "returning-toronto", "-usool-now", "2026-11-29T15:10:00-05:00",
+            "-usool-notifications", notifications,
         ]
         app.launch()
         XCTAssertTrue(tick("Fajr", in: app).waitForExistence(timeout: 15), "Today shows the day's ticks")
@@ -63,5 +64,24 @@ final class TodayPrayerTests: XCTestCase {
         XCTAssertTrue(walkthrough.exists)
         walkthrough.tap()
         XCTAssertTrue(app.descendants(matching: .any)["lesson.3.5"].waitForExistence(timeout: 5))
+    }
+
+    /// G3-20, docs/10 §2.2: once the first marked prayer's Undo has gone, Today offers reminders; a yes turns on all
+    /// five (the system's answer is scripted).
+    @MainActor
+    func testAMarkedPrayerOffersReminders() throws {
+        let app = openToday(notifications: "ask")
+        tick("Zuhr", in: app).tap()
+        XCTAssertTrue(app.buttons["Undo"].waitForExistence(timeout: 5), "Undo first, with nothing over it")
+        let allow = app.buttons["Turn on reminders"]
+        XCTAssertTrue(allow.waitForExistence(timeout: 15), "The reminders prompt after the toast")
+        try app.auditJourney("Today, reminders prompt")
+        allow.tap()
+        XCTAssertFalse(allow.waitForExistence(timeout: 2), "The prompt closes")
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.switches["Fajr"].waitForExistence(timeout: 5))
+        for prayer in ["Fajr", "Zuhr", "ʿAsr", "Maghrib", "ʿIshaʾ"] {
+            XCTAssertEqual(app.switches[prayer].value as? String, "1", "\(prayer)'s reminder is on")
+        }
     }
 }

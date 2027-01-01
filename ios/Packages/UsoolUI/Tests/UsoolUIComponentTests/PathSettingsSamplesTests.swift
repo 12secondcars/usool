@@ -196,7 +196,9 @@ struct PathSettingsSamplesTests {
         ] {
             #expect(line.contains(text), "\(text)")
         }
-        #expect(doc.contains("`privacy.analytics`: \(SettingsSample.shareUsage) · \(SettingsSample.shareUsageFooter)"))
+        // The switch and its footer are two keys since the Settings screen (G3-18): the same words, one each.
+        #expect(doc.contains("`privacy.analytics`: \(SettingsSample.shareUsage)\n"))
+        #expect(doc.contains("`privacy.analyticsNote` (the footer under it): \(SettingsSample.shareUsageFooter)\n"))
         let app = try CatalogReader.strings(at: CatalogReader.app)
         let label = try #require(CatalogReader.value(for: "permissions.faceID.settingLabel", in: app))
         #expect(scalars(SettingsSample.lockNotes) == scalars(label))

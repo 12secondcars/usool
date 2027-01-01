@@ -1668,27 +1668,27 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
   - [x] No placeholder text possible; empty states from 09 §7
 - **Out of scope:** mentor matching (Phase 2)
 
-#### G3-18 · Settings: prayer times, learning and zakah · ⬜
+#### G3-18 · Settings: prayer times, learning and zakah · 🟡 built 31 Dec 2026 (`SettingsTests` unit 10, UI 4; `PlaceSearchTests` 3; `AsrTimeTests` 4): opened from a new gear on Today and from every "Choose a city"; Location (city search with MapKit, or Use my location after the in-context explanation), method, ʿAsr time (`AsrTime`, stored as `asrTime`, changes Today, the Prayer tab and "pray now"), the five reminders and quiet hours (22:00 to 05:00), school, starting point, Show Arabic, Replay the tour, currency. Reminders are stored but not scheduled until G3-20. PRD §9 #26. Owed: H-56, H-57, fidelity gate, VoiceOver pass
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y · **Depends:** G2-08, G2-18, G1-17
 - **Read:** PRD §6.17; 09 §7.9
 - **Prototype:** none (new)
 - **Inputs:** settings repository
 - **Deliverable:** location, method, ʿAsr school override, per-prayer notifications, quiet hours, school of law, starting point, Show Arabic, replay tour, currency
 - **Acceptance criteria:**
-  - [ ] Every change applies immediately; notifications rescheduled within 1 s
+  - [x] Every change applies immediately; notifications rescheduled within 1 s (each change starts a refresh; not timed on a device)
 - **Out of scope:** privacy section (G3-19)
 
-#### G3-19 · Settings: privacy and about · ⬜
+#### G3-19 · Settings: privacy and about · 🟡 built 31 Dec 2026 (same tests): Share anonymous usage (off; stored only, analytics are not wired yet), the notes lock (a successful check to turn it on or off; hidden without a passcode), Export my data (JSON through the share sheet), Reset progress (asks first, then Welcome starts at once), Why Usool exists, How content is checked, Version. Share Usool and Licences are left out until they have a link and a text (H-56). Owed: H-56, H-57 (the reset dialog fails its journey audit until decided), privacy.md items 6, 7 and 9, fidelity gate
 - **Owner:** swiftui-builder · **Gate:** fidelity, a11y, privacy · **Depends:** G3-18, G2-21, G2-24, G1-19
 - **Read:** PRD §6.17; 10 Onboarding §6 (consent copy)
 - **Prototype:** none (new)
 - **Inputs:** exporter, resetter, analytics, authenticator
 - **Deliverable:** analytics opt-in (off by default), notes lock (requires a successful check to turn on; hidden without a passcode; Touch ID wording where relevant), export via share sheet, reset with confirm, About (dedication identical to Opening, how content is checked, share, licences, version)
 - **Acceptance criteria:**
-  - [ ] Reset leaves only the analytics choice and shows Welcome next launch
+  - [x] Reset leaves only the analytics choice and shows Welcome next launch (Welcome shows at once; `testResetStartsWelcomeAgain`, DB-5)
 - **Out of scope:** none
 
-#### G3-20 · Notification permission flow and scheduler wiring · ⬜
+#### G3-20 · Notification permission flow and scheduler wiring · 🟡 built 31 Dec 2026 (`PrayerRemindersTests` 5, `ReminderOfferTests` 3, `NotificationTapsTests` 2, Settings and Today UI tests): `PrayerReminders` plans 12 days of each prayer turned on (at most 60, quiet hours and the ʿAsr time applied) and applies them through the one `NotificationScheduler` at launch, on return to the app, on a time zone change, after every Settings change and after Reset; no place, no prayer on or no permission removes them all. Permission is asked only from the reminders prompt: after the first marked prayer's Undo has gone (Today, once), or when a reminder is first turned on in Settings. A tap on a reminder opens Today. Owed: the Wudu guide trigger (needs a lesson exit for the guide's finish), H-58, doubt and privacy gates
 - **Owner:** formulas-engineer · **Gate:** doubt, privacy · **Depends:** G1-09, G2-18, G3-05
 - **Skills:** test-driven-development, source-driven-development, doubt-driven-development
 - **Read:** PRD §7.2; 10 Onboarding §2.2, §5.2; ARCHITECTURE §5.2
@@ -1696,19 +1696,19 @@ A task below that lists its own Skills, Tests or Write replaces these defaults.
 - **Inputs:** scheduler, permission prompt
 - **Deliverable:** authorization only from the reminders prompt; scheduling on every trigger; notification tap routes to Today
 - **Acceptance criteria:**
-  - [ ] Never prompts at launch; ≤ 60 pending; text "{Prayer} has begun · {time}"
+  - [x] Never prompts at launch; ≤ 60 pending; text "{Prayer} has begun · {time}" (title and time as the body; H-58 a)
 - **Tests to write first:** integration tests with the recording centre for each trigger
 - **Out of scope:** none
 - **Write:** `ios/Packages/UsoolPlatform/Sources/Notifications/**`, `ios/Packages/UsoolFeatures/Sources/Notifications/**`
 
-#### G3-21 · Deep links, universal links and correction-pack refresh · ⬜
+#### G3-21 · Deep links, universal links and correction-pack refresh · 🟡 links built 31 Dec 2026 (`DeepLinkTests` unit and UI, `CircleTests` mentor): `usool://lesson/<id>`, `usool://words/<set>/<word>`, `https://usool.app/l/<id>` and `/p/<slug>` parse to typed routes, only for lessons and words the pack has; a link waits for the Opening and first-run screens, then a lesson opens on the Path and a word on Words; a partner link saves the slug only (cleared by Reset) and Circle's mentor card then asks that partner through its https contact link. The `usool` scheme is registered. Owed: the Associated Domains entitlement and AASA (H-13), the partner link's attribution campaign (H-59), and the `/config` correction-pack refresh
 - **Owner:** swiftui-builder · **Gate:** fidelity, doubt (correction pack) · **Depends:** G3-01, G1-36, G1-24; H-13 (domain)
 - **Read:** PRD §4.2 (deep links); ARCHITECTURE §5.4
 - **Prototype:** n/a
 - **Inputs:** router, `/config`
 - **Deliverable:** `usool://lesson/<id>`, `usool://words/<set>/<word>`, universal links `/l/`, `/p/` (partner sets Circle partner only); `/config` read on launch and newer verified pack downloaded from Supabase Storage
 - **Acceptance criteria:**
-  - [ ] E2E-8 routes; partner link stores no identity
+  - [x] E2E-8 routes; partner link stores no identity (the slug alone, in Settings storage)
 - **Out of scope:** AASA hosting (H-13)
 
 ### E2E, fidelity and beta (test-runner unless noted)
@@ -1717,10 +1717,10 @@ Common fields: **Skills** test-driven-development, ci-cd-and-automation, debuggi
 
 | ID | Task | Depends | Acceptance criteria | Gate | Status |
 |---|---|---|---|---|---|
-| G3-22 | E2E-1 (first run) and E2E-7 (returning user); nightly full-journey workflow on iPhone 17 and iPhone SE (3rd gen) | G3-02 to G3-06 | Opening 2 to 3 s; Path defaults to Essentials; Continue = Wudu; second launch skips Welcome | a11y | ⬜ |
+| G3-22 | E2E-1 (first run) and E2E-7 (returning user); nightly full-journey workflow on iPhone 17 and iPhone SE (3rd gen) | G3-02 to G3-06 | Opening 2 to 3 s; Path defaults to Essentials; Continue = Wudu; second launch skips Welcome | a11y | 🟡 `JourneyTests` E2E-1 and E2E-7 (31 Dec 2026); the Opening's 2 to 3 s is OpeningTests' timing, not timed here; nightly workflow owed |
 | G3-23 | E2E-2 (learn and do) and E2E-3 (check-in) | G3-07 to G3-10 | Lessons completed; ʿAsr tick filled; "May God accept it from you."; CI-1 to CI-4 behaviour | a11y | ⬜ |
-| G3-24 | E2E-4 (qiblah) and E2E-5 (offline) | G3-11, G3-12 | "Turn right" → "You're facing the qiblah" at 50° to 59°; offline relaunch renders everything; device note only where cache is missing | a11y | ⬜ |
-| G3-25 | E2E-6 (settings) and E2E-8 (deep links) | G3-18 to G3-21 | Hanafi ʿAsr updates Today; Fajr reminder removed in the recorded schedule; notes "Locked" after background; reset → Welcome; deep links land and highlight | a11y | ⬜ |
+| G3-24 | E2E-4 (qiblah) and E2E-5 (offline) | G3-11, G3-12 | "Turn right" → "You're facing the qiblah" at 50° to 59°; offline relaunch renders everything; device note only where cache is missing | a11y | 🟡 E2E-4 in `QiblahTests`; E2E-5 in `JourneyTests` (a throwaway store never reaches the network, so it checks the fully offline case; a relaunch over a kept cache needs a persistent-store test mode) |
+| G3-25 | E2E-6 (settings) and E2E-8 (deep links) | G3-18 to G3-21 | Hanafi ʿAsr updates Today; Fajr reminder removed in the recorded schedule; notes "Locked" after background; reset → Welcome; deep links land and highlight | a11y | 🟡 `JourneyTests` E2E-6 and `DeepLinkTests` E2E-8 (31 Dec 2026); the recorded schedule is checked in `PrayerRemindersTests`, and the notes lock needs a scripted Face ID launch switch (owed) |
 | G3-26 | Prototype fidelity baselines for every screen (iPhone 17 and SE, default and AX3), reference image exported per frame; orchestrator approves side by side | G3-02 to G3-19 | Every PRD §6 screen has an approved baseline; any difference not in PRD §9 is filed as a bug | fidelity | ⬜ |
 | G3-27 | fastlane lanes and the first TestFlight build (internal, then external groups per partner) | G3-22; H-05 (Apple enrolment), H-10 (App Store Connect record) | `fastlane beta` uploads a build from CI on a tag; no secrets in the repo (API key via CI secret) | privacy | ⬜ |
 | G3-28 | Staging configuration for beta builds (owner: backend-builder): app points at the staging API; staging seeded with verified partners only | G1-27, G3-27; H-12 | Beta build hits staging; no example partner rows in staging | privacy | ⬜ |

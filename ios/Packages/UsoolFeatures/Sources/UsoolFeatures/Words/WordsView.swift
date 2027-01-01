@@ -62,7 +62,14 @@ struct WordsView: View {
             .background(UsoolColor.Surface.canvas.ignoresSafeArea())
             .toolbarVisibility(.hidden, for: .navigationBar)
             .accessibilityIdentifier("tab.words")
-            .task(id: focus) { await land(on: focus, proxy: proxy) }
+            .task(id: focus) { land(on: focus, proxy: proxy) }
+            // Its own task: landing consumes `focus`, which would cancel a wait inside the task above.
+            .task(id: model.highlighted) {
+                guard model.highlighted != nil else { return }
+                try? await Task.sleep(for: .seconds(Self.highlightSeconds))
+                guard !Task.isCancelled else { return }
+                model.clearHighlight()
+            }
         }
     }
 
@@ -80,8 +87,9 @@ struct WordsView: View {
         }
     }
 
-    /// Scrolls to the word a link asked for, tints it and moves VoiceOver to it, then clears the tint.
-    private func land(on wordId: String?, proxy: ScrollViewProxy) async {
+    /// Scrolls to the word a link asked for, tints it and moves VoiceOver to it; the tint clears after
+    /// `highlightSeconds`.
+    private func land(on wordId: String?, proxy: ScrollViewProxy) {
         guard let wordId else { return }
         onFocusHandled()
         guard let target = model.land(on: wordId) else { return }
@@ -91,8 +99,5 @@ struct WordsView: View {
             withAnimation(.easeInOut(duration: UsoolMotion.base)) { proxy.scrollTo(target, anchor: .center) }
         }
         focusedWord = target
-        try? await Task.sleep(for: .seconds(Self.highlightSeconds))
-        guard !Task.isCancelled else { return }
-        model.clearHighlight()
     }
 }

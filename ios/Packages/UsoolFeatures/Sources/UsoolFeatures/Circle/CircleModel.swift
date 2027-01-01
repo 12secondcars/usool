@@ -25,24 +25,33 @@ final class CircleModel {
         case noPartners
     }
 
+    /// The partner a partner link set, with its https contact link: "Ask {partner} for a mentor" (PRD §6.16).
+    struct Mentor: Equatable {
+        let name: String
+        let contact: URL
+    }
+
     private(set) var nearYou: NearYou = .loading
+    private(set) var mentor: Mentor?
     private let origin: Qiblah.Coordinate?
+    private let partnerSlug: String?
     private let loader: any DirectoryLoading
     private let now: () -> Date
     private let calendar: Calendar
 
     init(
-        origin: Qiblah.Coordinate?, loader: any DirectoryLoading, now: @escaping () -> Date,
+        origin: Qiblah.Coordinate?, partnerSlug: String?, loader: any DirectoryLoading, now: @escaping () -> Date,
         calendar: Calendar = .autoupdatingCurrent
     ) {
         self.origin = origin
+        self.partnerSlug = partnerSlug
         self.loader = loader
         self.now = now
         self.calendar = calendar
     }
 
     func load() async {
-        guard let origin else {
+        guard origin != nil || partnerSlug != nil else {
             nearYou = .noLocation
             return
         }
@@ -50,6 +59,13 @@ final class CircleModel {
         let today = now()
         let current = partners.filter {
             UsoolDomain.NearYou.isCurrent(verifiedOn: $0.verifiedOn, today: today, calendar: calendar)
+        }
+        mentor = current.first { $0.slug == partnerSlug }.flatMap { partner in
+            partner.contactURL.flatMap { $0.scheme == "https" ? Mentor(name: partner.name, contact: $0) : nil }
+        }
+        guard let origin else {
+            nearYou = .noLocation
+            return
         }
         let rows = UsoolDomain.NearYou.within(current, of: origin) { $0.coordinate }.flatMap(rows(for:))
         nearYou = rows.isEmpty ? .noPartners : .rows(rows)

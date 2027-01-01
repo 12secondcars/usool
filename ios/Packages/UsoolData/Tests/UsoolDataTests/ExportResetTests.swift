@@ -110,6 +110,9 @@ struct ExportResetTests {
         settings.currency = "USD"
         settings.setNotifications(true, for: .isha)
         settings.quietHours = QuietHours(startMinute: 0, endMinute: 60)
+        settings.asrTime = "hanafi"
+        settings.remindersOffered = true
+        settings.partnerSlug = "masjid-al-noor"
 
         try await DataResetter(container: container, settings: settings).resetProgress()
 
@@ -134,6 +137,9 @@ struct ExportResetTests {
         #expect(settings.currency == nil)
         #expect(settings.notificationsEnabled(for: .isha) == false)
         #expect(settings.quietHours == nil)
+        #expect(settings.asrTime == nil)
+        #expect(!settings.remindersOffered)
+        #expect(settings.partnerSlug == nil)
     }
 
     @Test("DB-5 reset leaves an opted-out analytics choice opted out")

@@ -5,6 +5,7 @@ import UsoolAPI
 import UsoolContent
 import UsoolData
 import UsoolDomain
+import UsoolPlatform
 
 /// What the app holds once startup is done: the content index, the store and the profile read at launch.
 public struct AppSession: Sendable {
@@ -34,6 +35,10 @@ public struct AppSession: Sendable {
     let directory: any DirectoryLoading
     /// The app's version, sent with a content report.
     let appVersion: String
+    /// The one scheduler for prayer reminders, so refreshes run one at a time (G3-20).
+    let notifications: NotificationScheduler
+    /// The notification permission: the system's, or the UI tests' fixed answer.
+    let notificationAuthorizer: any NotificationAuthorizing
 
     /// - Parameters:
     ///   - remote: the API's prayer times; nil when the build names no server, so times are the device's.
@@ -44,7 +49,9 @@ public struct AppSession: Sendable {
         content: ContentStore, container: ModelContainer, profiles: ProfileRepository, profile: ProfileRecord?,
         settings: SettingsRepository, clock: LocalClock = .live, remote: (any PrayerTimesRemote)? = nil,
         api: UsoolAPIClient? = nil, scriptedNisab: LaunchOptions.Nisab? = nil,
-        scriptedDirectory: LaunchOptions.Directory? = nil, appVersion: String = "0"
+        scriptedDirectory: LaunchOptions.Directory? = nil, appVersion: String = "0",
+        notificationCenter: any NotificationCenterProtocol = LiveNotificationCenter(),
+        notificationAuthorizer: any NotificationAuthorizing = LiveNotificationAuthorizer()
     ) {
         self.content = content
         self.container = container
@@ -73,6 +80,8 @@ public struct AppSession: Sendable {
         }
         directory = Self.directory(scripted: scriptedDirectory, api: api, container: container, clock: clock)
         self.appVersion = appVersion
+        notifications = NotificationScheduler(center: notificationCenter)
+        self.notificationAuthorizer = notificationAuthorizer
     }
 
     private static func directory(
@@ -142,7 +151,11 @@ public struct AppStartup: Sendable {
             remote: Self.apiRemote(storeInMemory: options.storeInMemory),
             api: Self.apiClient(storeInMemory: options.storeInMemory), scriptedNisab: options.nisab,
             scriptedDirectory: options.directory,
-            appVersion: appVersion
+            appVersion: appVersion,
+            notificationCenter: options.notifications == nil ? LiveNotificationCenter() : RecordingNotificationCenter(),
+            notificationAuthorizer: options.notifications.map {
+                ScriptedNotificationAuthorizer(current: $0.authorization) as any NotificationAuthorizing
+            } ?? LiveNotificationAuthorizer()
         )
     }
 

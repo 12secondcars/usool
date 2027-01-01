@@ -7,18 +7,26 @@ import UsoolUI
 /// The app's root (ARCHITECTURE §4.4): the Opening is drawn on the first frame while startup runs, then Welcome and
 /// the tour on a first launch, else the tabs. The Opening comes back over the same screen after 30 minutes away.
 public struct AppRootView: View {
-    private let startup: AppStartup
-    private let copy: AppCopy
-    @State private var root = AppRootModel()
-    @State private var navigator = AppNavigator()
-    @State private var session: AppSession?
+    let startup: AppStartup
+    let copy: AppCopy
+    @State var root = AppRootModel()
+    @State var navigator = AppNavigator()
+    @State var session: AppSession?
     @State private var readiness = OpeningReadiness.loading
     @State private var notesUnlock = NotesUnlock()
-    @State private var biometrics = LiveBiometrics()
+    @State var biometrics = LiveBiometrics()
     @State private var idleTimer = IdleTimerController()
     /// The compass and the phone's position for the Qiblah screen, made on the main actor once startup has run.
     @State private var compass: (any HeadingProviding)?
-    @State private var location: (any LocationProviding)?
+    /// Settings' city search: MapKit's, or the UI tests' fixed one.
+    @State private var places: (any PlaceSearching)?
+    /// The reminders prompt after the first marked prayer (docs/10 §2.2).
+    @State var reminderOffer: ReminderOffer?
+    /// A link that arrived before the tabs could show it (G3-21).
+    @State var pendingLink: URL?
+    /// Today's "Use my location" while its explanation shows (docs/10 §2.2).
+    @State var locationAsk: SettingsModel?
+    @State var location: (any LocationProviding)?
     /// The prayer Today offers to mark after Large steps (PRD 6.8).
     @State private var markOffer: PrayerName?
     @Environment(\.scenePhase) private var scenePhase
@@ -48,10 +56,20 @@ public struct AppRootView: View {
             case .background:
                 root.didEnterBackground(at: .now)
                 notesUnlock.lock()
-            case .active: root.didBecomeActive(at: .now)
+            case .active:
+                root.didBecomeActive(at: .now)
+                if let session { Task { await refreshReminders(session: session) } }
             default: break
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
+            if let session { Task { await refreshReminders(session: session) } }
+        }
+        .onOpenURL { receive($0) }
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+            if let url = activity.webpageURL { receive(url) }
+        }
+        .onChange(of: linksCanOpen) { followPendingLink() }
     }
 
     /// Runs on the first frame and again on Try again after a failure (H-43 (a)).
@@ -61,55 +79,38 @@ public struct AppRootView: View {
             let opened = try await startup.run()
             navigator.use(opened.content)
             if compass == nil { compass = Self.compass(for: startup.options) }
-            if location == nil { location = LiveLocationProvider() }
+            if location == nil { location = SettingsExport.location(for: startup.options) }
+            if places == nil { places = SettingsExport.places(for: startup.options) }
             session = opened
             readiness = .ready(firstLaunch: opened.isFirstLaunch)
+            NotificationTaps.shared.onTap = { showToday() }
+            if reminderOffer == nil {
+                reminderOffer = ReminderOffer(
+                    settings: opened.settings, authorizer: opened.notificationAuthorizer,
+                    changed: { await refreshReminders(session: opened) }
+                )
+            }
+            await refreshReminders(session: opened)
         } catch {
             readiness = .failed
         }
     }
 
-    /// The phone's compass, or the headings a UI test scripted (`LaunchOptions`).
-    private static func compass(for options: LaunchOptions) -> any HeadingProviding {
-        if options.hasNoCompass { return ScriptedHeadingProvider(samples: [], isHeadingAvailable: false) }
-        guard let headings = options.headings else { return LiveHeadingProvider() }
-        return ScriptedHeadingProvider(
-            samples: headings.map { HeadingSample(trueHeading: $0, magneticHeading: $0, headingAccuracy: 5) }
-        )
-    }
-
-    /// Saves Welcome's answers, then opens the tour for the chosen starting point. A failed save still moves on:
-    /// the answers stay on screen for this run, and Welcome simply shows again next launch.
-    private func finishWelcome(_ model: WelcomeModel, session: AppSession) async {
-        let record = model.profile(updating: session.profile, at: startup.now())
-        try? await session.profiles.save(record)
-        session.settings.pathFilter = model.pathFilter.rawValue
-        self.session?.profile = record
-        root.welcomeFinished(startPoint: model.startPoint)
-    }
-
-    /// Skip, Go to Today or a start lesson: the tour is marked done, Today is selected, and a picked lesson opens.
-    private func finishTour(openingLesson lessonId: String?, session: AppSession) async {
-        if let profile = self.session?.profile ?? session.profile {
-            let record = TourModel.finished(profile, at: startup.now())
-            try? await session.profiles.save(record)
-            self.session?.profile = record
-        }
-        navigator.select(.today)
-        root.tourFinished()
-        if let lessonId { navigator.open(.lesson(id: lessonId)) }
-    }
-
-    private func profile(of session: AppSession) -> ProfileRecord? {
+    func profile(of session: AppSession) -> ProfileRecord? {
         self.session?.profile ?? session.profile
     }
 
-    private func startPoint(of session: AppSession) -> PathProgress.StartPoint? {
+    func startPoint(of session: AppSession) -> PathProgress.StartPoint? {
         profile(of: session)?.startPoint.flatMap(PathProgress.StartPoint.init(rawValue:))
     }
 
-    private func school(of session: AppSession) -> SchoolOfLaw {
+    func school(of session: AppSession) -> SchoolOfLaw {
         profile(of: session).flatMap { SchoolOfLaw(rawValue: $0.school) } ?? .unsure
+    }
+
+    /// The school prayer times follow: the user's, unless Settings' ʿAsr time overrides it.
+    func prayerSchool(of session: AppSession) -> SchoolOfLaw {
+        AsrTime(stored: session.settings.asrTime).prayerSchool(for: school(of: session))
     }
 
     @ViewBuilder
@@ -119,7 +120,7 @@ public struct AppRootView: View {
             TodayView(
                 content: TodayContent(copy: copy),
                 model: TodayModel(
-                    store: session.content, startPoint: startPoint(of: session), school: school(of: session)
+                    store: session.content, startPoint: startPoint(of: session), school: prayerSchool(of: session)
                 ),
                 progress: session.progress, dhikr: session.dhikr,
                 prayer: profile(of: session).flatMap(PrayerSettings.init(profile:)).map {
@@ -130,11 +131,16 @@ public struct AppRootView: View {
                     openLesson: { navigator.open(.lesson(id: $0)) },
                     replayTour: { root.replayTour(startPoint: startPoint(of: session) ?? .new) },
                     openCircle: { navigator.open(.circle) },
-                    setLocation: { navigator.open(.settings(section: .prayerTimes)) }
+                    openSettings: { navigator.open(.settings(section: nil)) },
+                    markedPrayer: { Task { await reminderOffer?.prayerMarked() } },
+                    setLocation: { navigator.open(.settings(section: .prayerTimes)) },
+                    useLocation: { askForLocation(session: session) }
                 ),
                 offer: markOffer,
                 onOfferDone: { markOffer = nil }
             )
+            // The view keeps its model in @State, so a school or starting point changed in Settings builds a new one.
+            .id("today.\(prayerSchool(of: session)).\(startPoint(of: session).map { "\($0)" } ?? "none")")
         case .path:
             PathView(
                 content: PathContent(copy: copy), store: session.content, settings: session.settings,
@@ -142,6 +148,7 @@ public struct AppRootView: View {
             ) { navigator.open(.lesson(id: $0)) }
         case .prayer:
             prayerTab(session: session)
+                .id("prayer.\(prayerSchool(of: session))")
         case .words:
             wordsTab(session: session)
         case .heart:
@@ -180,6 +187,8 @@ public struct AppRootView: View {
             )
         } else if route == .circle {
             circleView(session: session)
+        } else if case let .settings(section) = route, let location, let places {
+            settingsView(section: section, session: session, location: location, places: places)
         } else if route == .names, let model = NamesModel(store: session.content) {
             NamesView(model: model, content: NamesContent(copy: copy)) { navigator.back() }
         } else if case let .schoolsCompare(part) = route,
@@ -224,7 +233,7 @@ public struct AppRootView: View {
         guard let settings = profile(of: session).flatMap(PrayerSettings.init(profile:)) else { return nil }
         let now = startup.now()
         let schedule = await session.prayerTimes.schedule(for: settings, now: now)
-        guard let prayer = schedule.inProgress(at: now, school: school(of: session)) else { return nil }
+        guard let prayer = schedule.inProgress(at: now, school: prayerSchool(of: session)) else { return nil }
         return PrayerNow(name: prayer.name, title: TodayContent(copy: copy).name(of: prayer.name))
     }
 
@@ -266,11 +275,44 @@ public struct AppRootView: View {
             } destination: { route in
                 destination(route, session: session)
             }
+            .sheet(isPresented: offeringReminders) { reminderPrompt }
+            .sheet(isPresented: askingLocation) { locationPrompt }
         }
     }
 }
 
 extension AppRootView {
+    /// The phone's compass, or the headings a UI test scripted (`LaunchOptions`).
+    private static func compass(for options: LaunchOptions) -> any HeadingProviding {
+        if options.hasNoCompass { return ScriptedHeadingProvider(samples: [], isHeadingAvailable: false) }
+        guard let headings = options.headings else { return LiveHeadingProvider() }
+        return ScriptedHeadingProvider(
+            samples: headings.map { HeadingSample(trueHeading: $0, magneticHeading: $0, headingAccuracy: 5) }
+        )
+    }
+
+    /// Saves Welcome's answers, then opens the tour for the chosen starting point. A failed save still moves on:
+    /// the answers stay on screen for this run, and Welcome simply shows again next launch.
+    private func finishWelcome(_ model: WelcomeModel, session: AppSession) async {
+        let record = model.profile(updating: session.profile, at: startup.now())
+        try? await session.profiles.save(record)
+        session.settings.pathFilter = model.pathFilter.rawValue
+        self.session?.profile = record
+        root.welcomeFinished(startPoint: model.startPoint)
+    }
+
+    /// Skip, Go to Today or a start lesson: the tour is marked done, Today is selected, and a picked lesson opens.
+    private func finishTour(openingLesson lessonId: String?, session: AppSession) async {
+        if let profile = self.session?.profile ?? session.profile {
+            let record = TourModel.finished(profile, at: startup.now())
+            try? await session.profiles.save(record)
+            self.session?.profile = record
+        }
+        navigator.select(.today)
+        root.tourFinished()
+        if let lessonId { navigator.open(.lesson(id: lessonId)) }
+    }
+
     /// The zakah lesson's nisab and calculator: the currency chosen in Settings, else the region's, else CAD.
     private func zakatModel(for lesson: LessonModel, session: AppSession) -> ZakatModel? {
         guard lesson.lesson.template == .zakat else { return nil }
@@ -284,7 +326,7 @@ extension AppRootView {
     private func prayerTab(session: AppSession) -> some View {
         PrayerTabView(
             content: PrayerTabContent(copy: copy),
-            model: PrayerTabModel(store: session.content, school: school(of: session)),
+            model: PrayerTabModel(store: session.content, school: prayerSchool(of: session)),
             progress: session.progress,
             prayer: profile(of: session).flatMap { profile in
                 PrayerSettings(profile: profile).map {
@@ -315,7 +357,7 @@ extension AppRootView {
         CircleView(
             model: CircleModel(
                 origin: profile(of: session).flatMap(QiblahPlace.init(profile:))?.coordinate,
-                loader: session.directory, now: startup.now
+                partnerSlug: session.settings.partnerSlug, loader: session.directory, now: startup.now
             ),
             content: CircleContent(copy: copy),
             actions: CircleView.Actions(

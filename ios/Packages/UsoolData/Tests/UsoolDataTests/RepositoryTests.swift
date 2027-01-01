@@ -217,5 +217,14 @@ struct RepositoryTests {
         #expect(prefs.quietHours == QuietHours(startMinute: 1320, endMinute: 240))
         prefs.quietHours = nil
         #expect(prefs.quietHours == nil)
+        #expect(prefs.asrTime == nil)
+        prefs.asrTime = "standard"
+        #expect(prefs.asrTime == "standard")
+        #expect(!prefs.remindersOffered)
+        prefs.remindersOffered = true
+        #expect(prefs.remindersOffered)
+        #expect(prefs.partnerSlug == nil)
+        prefs.partnerSlug = "masjid-al-noor"
+        #expect(prefs.partnerSlug == "masjid-al-noor")
     }
 }

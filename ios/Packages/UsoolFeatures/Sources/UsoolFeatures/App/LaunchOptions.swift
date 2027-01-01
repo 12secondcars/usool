@@ -1,4 +1,5 @@
 import Foundation
+import UsoolPlatform
 
 /// Launch arguments the UI tests use to swap live services for fixed ones (QA §4.8). The app target passes the
 /// process arguments only in debug builds, so a release build always runs as `LaunchOptions()`.
@@ -39,6 +40,25 @@ public struct LaunchOptions: Equatable, Sendable {
     public var nisab: Nisab?
     /// The scripted directory; nil for the API's.
     public var directory: Directory?
+    /// A fixed city search (Ottawa and Oslo) in place of MapKit's.
+    public var scriptedPlaces = false
+    /// The phone's position is downtown Toronto, given once the scripted permission says yes (`-usool-location`).
+    public var scriptedLocation = false
+    /// A fixed notification permission, with reminders recorded in memory instead of scheduled; nil for the system.
+    public var notifications: Notifications?
+
+    /// What the notification permission answers in the UI tests (`-usool-notifications`).
+    public enum Notifications: String, Sendable {
+        case allowed, denied, ask
+
+        var authorization: NotificationAuthorization {
+            switch self {
+            case .allowed: .allowed
+            case .denied: .denied
+            case .ask: .notDetermined
+            }
+        }
+    }
 
     /// Which fixed `/directory` answer the UI tests get.
     public enum Directory: String, Sendable {
@@ -71,6 +91,9 @@ public struct LaunchOptions: Equatable, Sendable {
             return values.contains(nil) || values.isEmpty ? nil : values.compactMap(\.self)
         }
         directory = Self.value(after: Switch.directory, in: arguments).flatMap(Directory.init(rawValue:))
+        scriptedPlaces = arguments.contains(Switch.places)
+        scriptedLocation = Self.value(after: Switch.location, in: arguments) == "toronto"
+        notifications = Self.value(after: Switch.notifications, in: arguments).flatMap(Notifications.init(rawValue:))
         nisab = Self.value(after: Switch.nisab, in: arguments).flatMap { pair in
             let posix = Locale(identifier: "en_US_POSIX")
             let values = pair.split(separator: ",").map { Decimal(string: String($0), locale: posix) }
@@ -89,6 +112,9 @@ public struct LaunchOptions: Equatable, Sendable {
         static let noCompass = "-usool-no-compass"
         static let nisab = "-usool-nisab"
         static let directory = "-usool-directory"
+        static let places = "-usool-places"
+        static let location = "-usool-location"
+        static let notifications = "-usool-notifications"
     }
 
     private static func value(after name: String, in arguments: [String]) -> String? {

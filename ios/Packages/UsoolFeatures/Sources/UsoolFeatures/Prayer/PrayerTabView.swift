@@ -73,7 +73,8 @@ struct PrayerTabView: View {
         }
         .background(UsoolColor.Surface.canvas.ignoresSafeArea())
         .accessibilityIdentifier("tab.prayer")
-        .task {
+        // Keyed on the place, as Today's is, so a place saved while the tab is showing loads its times.
+        .task(id: prayer?.settings) {
             await model.reload(progress: progress)
             if let prayer {
                 model.show(await prayer.loader.schedule(for: prayer.settings, now: now()))

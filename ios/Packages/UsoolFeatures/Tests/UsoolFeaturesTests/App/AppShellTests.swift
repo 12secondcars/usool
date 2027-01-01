@@ -274,6 +274,16 @@ struct LaunchOptionsTests {
         #expect(options.fixedNow == nil)
     }
 
+    @Test func readsTheNotificationLocationAndPlaceSwitches() {
+        let options = LaunchOptions(arguments: [
+            "Usool", "-usool-notifications", "ask", "-usool-location", "toronto", "-usool-places",
+        ])
+        #expect(options.notifications == .ask)
+        #expect(options.scriptedLocation && options.scriptedPlaces)
+        let real = LaunchOptions(arguments: ["Usool", "-usool-notifications", "maybe", "-usool-location", "paris"])
+        #expect(real.notifications == nil && !real.scriptedLocation)
+    }
+
     @Test func aSwitchWithNoValueIsIgnored() {
         #expect(LaunchOptions(arguments: ["Usool", "-usool-seed"]).seed == nil)
     }

@@ -36,6 +36,8 @@ final class TodayModel {
     private(set) var schedule: PrayerSchedule?
     private var prayed: Set<PrayerName> = []
 
+    func isPrayed(_ name: PrayerName) -> Bool { prayed.contains(name) }
+
     init(store: ContentStore, startPoint: PathProgress.StartPoint?, school: SchoolOfLaw = .unsure) {
         self.store = store
         self.school = school

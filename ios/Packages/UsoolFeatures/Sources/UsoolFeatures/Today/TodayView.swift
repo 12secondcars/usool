@@ -4,13 +4,13 @@ import UsoolData
 import UsoolDomain
 import UsoolUI
 
-/// Today (PRD §6.3, frame `Home`): the header with the Hijri date, "?" and Circle; the Next prayer card with today's
-/// ticks (or its no-location state); Continue; the three dimensions; the daily remembrance. A tick shows Undo for 5 s;
-/// a prayer that has not begun says when it starts. After Large steps, Today offers to mark the prayer whose time is
-/// in progress (PRD 6.8); marking it says "May God accept it from you."
+/// Today (PRD §6.3, frame `Home`): the header with the Hijri date, "?", Circle and Settings; the Next prayer card
+/// with today's ticks (or its no-location state); Continue; the three dimensions; the daily remembrance. A tick
+/// shows Undo for 5 s; a prayer that has not begun says when it starts. After Large steps, Today offers to mark the
+/// prayer whose time is in progress (PRD 6.8); marking it says "May God accept it from you."
 ///
-/// Owed: the Arabic prayer names (no reviewed source yet, so the card draws none), the Settings gear (the frame has no
-/// word for its label), the welcome-back line and the first-Friday card.
+/// Owed: the Arabic prayer names (no reviewed source yet, so the card draws none), the welcome-back line and the
+/// first-Friday card.
 struct TodayView: View {
     private let content: TodayContent
     private let progress: LessonProgressRepository
@@ -43,7 +43,14 @@ struct TodayView: View {
         var openLesson: (String) -> Void
         var replayTour: () -> Void
         var openCircle: () -> Void
+        var openSettings: () -> Void
+        /// A marked prayer's Undo has gone without being used: the first may offer reminders (docs/10 §2.2), after
+        /// the toast, so the offer never covers Undo.
+        var markedPrayer: () -> Void = {}
+        /// "Choose a city": Settings' city search.
         var setLocation: () -> Void
+        /// "Use my location": asked here, in context (docs/10 §2.2); a city if the phone says no.
+        var useLocation: () -> Void = {}
     }
 
     init(
@@ -89,7 +96,8 @@ struct TodayView: View {
         }
         .background(UsoolColor.Surface.canvas.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) { toastView }
-        .task {
+        // Keyed on the place, so a location saved while Today stays on screen (its prompt is a sheet) shows the times.
+        .task(id: prayer?.settings) {
             await model.reload(progress: progress)
             await model.reload(dhikr: dhikr)
             if let prayer {
@@ -100,7 +108,11 @@ struct TodayView: View {
         .task(id: toast) {
             guard toast != nil else { return }
             try? await Task.sleep(for: Toast.undoLifetime)
-            if !Task.isCancelled { dismissToast() }
+            guard !Task.isCancelled else { return }
+            let ended = toast
+            dismissToast()
+            // Undo went unused: the first marked prayer may offer reminders now, with nothing left to cover.
+            if case let .undo(name) = ended, model.isPrayed(name) { actions.markedPrayer() }
         }
         .onAppear {
             Task { await model.reload(progress: progress) }
@@ -116,6 +128,9 @@ struct TodayView: View {
                 )
                 IconButton(
                     systemName: "person.2", accessibilityLabel: "\(content.circle)", action: actions.openCircle
+                )
+                IconButton(
+                    systemName: "gearshape", accessibilityLabel: "\(content.settings)", action: actions.openSettings
                 )
             }
         }
@@ -160,7 +175,7 @@ struct TodayView: View {
         } else if prayer == nil {
             NextPrayerCard(
                 kicker: content.nextPrayerKicker, noLocation: content.noLocation,
-                onUseLocation: actions.setLocation, onChooseCity: actions.setLocation
+                onUseLocation: actions.useLocation, onChooseCity: actions.setLocation
             )
         }
     }

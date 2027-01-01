@@ -1882,6 +1882,50 @@
         }
       }
     },
+    "settings.location.error": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't search right now"
+          }
+        }
+      }
+    },
+    "settings.location.noResults": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No cities match that"
+          }
+        }
+      }
+    },
+    "settings.location.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        }
+      }
+    },
+    "settings.location.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for a city"
+          }
+        }
+      }
+    },
     "settings.method.egyptian": {
       "extractionState": "manual",
       "localizations": {
@@ -1988,6 +2032,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reset all progress? This clears your lessons, prayer log and notes on this phone. It can't be undone."
+          }
+        }
+      }
+    },
+    "settings.privacy.reset.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This clears your lessons, prayer log and notes on this phone. It can't be undone."
+          }
+        }
+      }
+    },
+    "settings.privacy.reset.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset all progress?"
           }
         }
       }

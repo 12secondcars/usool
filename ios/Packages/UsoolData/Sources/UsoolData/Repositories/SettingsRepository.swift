@@ -26,6 +26,9 @@ public final class SettingsRepository: @unchecked Sendable {
         public static let currency = "currency"
         public static let quietHoursStart = "quietHoursStart"
         public static let quietHoursEnd = "quietHoursEnd"
+        public static let asrTime = "asrTime"
+        public static let remindersOffered = "remindersOffered"
+        public static let partnerSlug = "partnerSlug"
 
         public static func notifications(_ prayer: LoggedPrayer) -> String {
             "notifications.\(prayer.rawValue)"
@@ -35,7 +38,7 @@ public final class SettingsRepository: @unchecked Sendable {
         static var resettable: [String] {
             [
                 showArabic, notesLockEnabled, firstPrayerCelebrated, essentialsCardShown, pathFilter, currency,
-                quietHoursStart, quietHoursEnd,
+                quietHoursStart, quietHoursEnd, asrTime, remindersOffered, partnerSlug,
             ] + LoggedPrayer.allCases.map(notifications)
         }
     }
@@ -82,6 +85,24 @@ public final class SettingsRepository: @unchecked Sendable {
     public var currency: String? {
         get { defaults.string(forKey: Key.currency) }
         set { defaults.set(newValue, forKey: Key.currency) }
+    }
+
+    /// Settings' ʿAsr time (`AsrTime` raw value); nil follows the school of law.
+    public var asrTime: String? {
+        get { defaults.string(forKey: Key.asrTime) }
+        set { defaults.set(newValue, forKey: Key.asrTime) }
+    }
+
+    /// The partner a partner link set (PRD §4.2, G3-21): its slug only, never anything about the user.
+    public var partnerSlug: String? {
+        get { defaults.string(forKey: Key.partnerSlug) }
+        set { defaults.set(newValue, forKey: Key.partnerSlug) }
+    }
+
+    /// True once the reminders prompt has been shown (docs/10 §2.2): it is offered once, never again on its own.
+    public var remindersOffered: Bool {
+        get { bool(Key.remindersOffered, default: false) }
+        set { defaults.set(newValue, forKey: Key.remindersOffered) }
     }
 
     public func notificationsEnabled(for prayer: LoggedPrayer) -> Bool {

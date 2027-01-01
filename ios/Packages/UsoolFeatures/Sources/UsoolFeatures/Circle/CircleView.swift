@@ -3,9 +3,9 @@ import UsoolDesign
 import UsoolUI
 
 /// Circle (G3-17, PRD §6.16, prototype/Circle.dc.html): back and "Your circle" on one line, the intro, the mentor
-/// card, then Near you. With no partner set (the MVP has no way to set one yet), the mentor card offers "See masjids
-/// near you", which scrolls to Near you. There is no "Ask a teacher" section (H-15) and no "Tell us" link until there
-/// is an address to write to (H-54).
+/// card, then Near you. With a partner set by a partner link (G3-21), the mentor card asks that partner through its
+/// contact link; with none, it offers "See masjids near you", which scrolls to Near you. There is no "Ask a teacher"
+/// section (H-15) and no "Tell us" link until there is an address to write to (H-54).
 struct CircleView: View {
     struct Actions {
         let back: () -> Void
@@ -40,7 +40,7 @@ struct CircleView: View {
                     )
                     MentorCard(
                         title: "\(content.mentorTitle)", message: "\(content.mentorBody)",
-                        action: StateAction(title: "\(content.mentorFind)") { show(Self.nearYouID, with: proxy) }
+                        action: mentorAction(proxy)
                     )
                     nearYou
                         .id(Self.nearYouID)
@@ -55,6 +55,13 @@ struct CircleView: View {
         .toolbarVisibility(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden()
         .accessibilityIdentifier("route.circle")
+    }
+
+    private func mentorAction(_ proxy: ScrollViewProxy) -> StateAction {
+        if let mentor = model.mentor {
+            return StateAction(title: "\(content.mentorAsk(mentor.name))") { openURL(mentor.contact) }
+        }
+        return StateAction(title: "\(content.mentorFind)") { show(Self.nearYouID, with: proxy) }
     }
 
     private var header: some View {

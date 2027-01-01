@@ -17,6 +17,8 @@ struct DirectoryPartner: Equatable, Sendable {
     let circleDay: String?
     /// "HH:mm", 24-hour.
     let circleTime: String?
+    /// Where to ask for a mentor (`contact_url`), shown only for the partner a partner link set.
+    var contactURL: URL?
 }
 
 extension DirectoryPartner {
@@ -26,7 +28,8 @@ extension DirectoryPartner {
             verifiedOn: org.verifiedAt,
             jumuahTime: org.jumuah?.additionalProperties.value["time"] as? String,
             circleDay: org.newMuslimCircle?.additionalProperties.value["day"] as? String,
-            circleTime: org.newMuslimCircle?.additionalProperties.value["time"] as? String
+            circleTime: org.newMuslimCircle?.additionalProperties.value["time"] as? String,
+            contactURL: org.contactUrl.flatMap(URL.init(string:))
         )
     }
 }

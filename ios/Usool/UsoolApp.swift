@@ -1,11 +1,14 @@
 import SwiftUI
 import UsoolFeatures
 import UsoolUI
+import UserNotifications
 
 @main
 struct UsoolApp: App {
     init() {
         UsoolFonts.register()
+        // Set before launch finishes, so a tap on a prayer reminder that opened the app reaches Today (G3-20).
+        UNUserNotificationCenter.current().delegate = NotificationTaps.shared
     }
 
     var body: some Scene {

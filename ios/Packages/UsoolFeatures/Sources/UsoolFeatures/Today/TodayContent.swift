@@ -14,6 +14,8 @@ struct TodayContent {
     let greeting: String
     let replayTour: String
     let circle: String
+    /// The gear's label: the screen's own name (09 §7.9).
+    let settings: String
     let nextPrayerKicker: String
     let noLocation: NextPrayerCard.NoLocation
     let dimensionsTitle: String
@@ -33,6 +35,7 @@ struct TodayContent {
         greeting = copy("today.greeting")
         replayTour = copy("today.replayTour")
         circle = copy("today.circle")
+        settings = copy("settings.title")
         nextPrayerKicker = copy("today.nextPrayerKicker")
         noLocation = NextPrayerCard.NoLocation(
             title: copy("empty.noLocation.title"), message: copy("empty.noLocation.body"),

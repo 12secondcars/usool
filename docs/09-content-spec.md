@@ -583,6 +583,11 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
   - `school`: Follows your school
   - `standard`: Standard
   - `hanafi`: Hanafi
+- The city search under Location, proposed (H-40 (d) found none; H-56, 31 Dec 2026) (`settings.location.*`):
+  - `search` (the field's label): Search for a city
+  - `noResults`: No cities match that
+  - `error`: Couldn't search right now
+  - `retry`: Try again
 - The calculation methods, PRD §6.17 (`settings.method.*`):
   - `isna`: ISNA
   - `muslimWorldLeague`: Muslim World League
@@ -594,6 +599,8 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 - `privacy.analytics`: Share anonymous usage
 - `privacy.analyticsNote` (the footer under it): Helps us see which lessons work. No personal details, no location, nothing you write.
 - `privacy.reset.confirm`: Reset all progress? This clears your lessons, prayer log and notes on this phone. It can't be undone.
+- `privacy.reset.title` (the confirm's title: its first sentence, as H-40 e proposed, same words): Reset all progress?
+- `privacy.reset.message` (the confirm's message: the rest, same words): This clears your lessons, prayer log and notes on this phone. It can't be undone.
 - `privacy.reset.button` (the confirm's button): Reset everything
 - `privacy.reset.cancel` (the confirm's other button): Cancel
 - `share.message`: I've been using Usool to learn the basics of Islam, step by step. It's free and has no ads: {storeLink}

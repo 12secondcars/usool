@@ -25,24 +25,49 @@ struct CircleTests {
 
     nonisolated private static func partner(
         _ slug: String, latitude: Double = 43.65, longitude: Double = -79.38, verified: String = "2026-11-01",
-        jumuah: String? = nil, circle: (day: String, time: String)? = nil
+        jumuah: String? = nil, circle: (day: String, time: String)? = nil, contact: String? = nil
     ) -> DirectoryPartner {
         DirectoryPartner(
             slug: slug, name: "TEST \(slug)", coordinate: Qiblah.Coordinate(latitude: latitude, longitude: longitude),
-            verifiedOn: verified, jumuahTime: jumuah, circleDay: circle?.day, circleTime: circle?.time
+            verifiedOn: verified, jumuahTime: jumuah, circleDay: circle?.day, circleTime: circle?.time,
+            contactURL: contact.flatMap(URL.init(string:))
         )
     }
 
-    private func model(_ partners: [DirectoryPartner], origin: Qiblah.Coordinate? = toronto) -> CircleModel {
+    private func model(
+        _ partners: [DirectoryPartner], origin: Qiblah.Coordinate? = toronto, partnerSlug: String? = nil
+    ) -> CircleModel {
         CircleModel(
-            origin: origin, loader: ScriptedDirectory(partners: partners), now: { Self.now }, calendar: Self.calendar
+            origin: origin, partnerSlug: partnerSlug, loader: ScriptedDirectory(partners: partners),
+            now: { Self.now }, calendar: Self.calendar
         )
+    }
+
+    @Test("A partner link's partner offers its mentor contact, even with no place; a lapsed one does not")
+    func mentor() async throws {
+        let noor = Self.partner("noor", latitude: 45.5, longitude: -73.6, contact: "https://example.org/mentor")
+        let withLink = model([noor], origin: nil, partnerSlug: "noor")
+        await withLink.load()
+        #expect(withLink.mentor == CircleModel.Mentor(name: "TEST noor", contact: try #require(noor.contactURL)))
+        #expect(withLink.nearYou == .noLocation)
+        let old = Self.partner("old", verified: "2024-01-01", contact: "https://example.org")
+        let lapsed = model([old], partnerSlug: "old")
+        await lapsed.load()
+        #expect(lapsed.mentor == nil)
+        let noContact = model([Self.partner("quiet")], partnerSlug: "quiet")
+        await noContact.load()
+        #expect(noContact.mentor == nil, "No way to ask, so Find a mentor stays")
+        let insecure = model([Self.partner("http", contact: "http://example.org")], partnerSlug: "http")
+        await insecure.load()
+        #expect(insecure.mentor == nil)
     }
 
     @Test("Without a place, Near you asks for a city and never loads the directory")
     func noLocation() async {
         let loader = CountingDirectory()
-        let model = CircleModel(origin: nil, loader: loader, now: { Self.now }, calendar: Self.calendar)
+        let model = CircleModel(
+            origin: nil, partnerSlug: nil, loader: loader, now: { Self.now }, calendar: Self.calendar
+        )
         await model.load()
         #expect(model.nearYou == .noLocation)
         #expect(await loader.calls == 0)
@@ -85,7 +110,8 @@ struct CircleTests {
         await empty.load()
         #expect(empty.nearYou == .noPartners)
         let offline = CircleModel(
-            origin: Self.toronto, loader: UnavailableDirectory(), now: { Self.now }, calendar: Self.calendar
+            origin: Self.toronto, partnerSlug: nil, loader: UnavailableDirectory(), now: { Self.now },
+            calendar: Self.calendar
         )
         await offline.load()
         #expect(offline.nearYou == .noPartners)
@@ -96,12 +122,13 @@ struct CircleTests {
         let json = """
         {"id":"p1","slug":"test-masjid","name":"TEST Masjid","type":"masjid","city":"TEST-CITY","lat":43.65,\
         "lon":-79.38,"schools":[],"verifiedAt":"2026-11-01","jumuah":{"time":"13:30","language":"English"},\
-        "newMuslimCircle":{"day":"Sunday","time":"10:00","frequency":"weekly"}}
+        "newMuslimCircle":{"day":"Sunday","time":"10:00","frequency":"weekly"},"contactUrl":"https://example.org/c"}
         """
         let org = try JSONDecoder().decode(Components.Schemas.PartnerOrg.self, from: Data(json.utf8))
         #expect(DirectoryPartner(org) == DirectoryPartner(
             slug: "test-masjid", name: "TEST Masjid", coordinate: Self.toronto, verifiedOn: "2026-11-01",
-            jumuahTime: "13:30", circleDay: "Sunday", circleTime: "10:00"
+            jumuahTime: "13:30", circleDay: "Sunday", circleTime: "10:00",
+            contactURL: URL(string: "https://example.org/c")
         ))
     }
 }
