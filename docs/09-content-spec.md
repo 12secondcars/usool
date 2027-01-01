@@ -623,6 +623,30 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 - `method.isna` (line 99, the method's name in the footnote): ISNA · `method.karachi` (proposed, H-48): Karachi · `method.muslimWorldLeague` (proposed, H-48): Muslim World League · `method.ummAlQura` (proposed, H-48): Umm al-Qura · `method.egyptian` (proposed, H-48): Egyptian
 - `markLearned` (PRD 6.10, the lesson footer; completes lesson 3.7): Mark this lesson as learned
 
+### 7.17 Qiblah (`qiblah.*`), verbatim from prototype/Qibla.dc.html unless marked (H-43, 31 Dec 2026; the failure lines are `error.compass*` in 7.7, the dial's and the stats' own words in UsoolUI)
+- `back` (the back button's label in the frame): Back to prayer times
+- `kicker` (line 2): Prayer · `title` (line 3): Qiblah compass
+- `heading` (line 4): Find the qiblah
+- `instruction` (line 5): Hold your phone flat and turn until the Kaʿbah sits under the green pointer. Then lay your mat along that line.
+- Instructions, from the frame's script (`qiblah.status.*`):
+  - `off`: Turn on the compass to start
+  - `turnRight`: Turn right {degrees}°
+  - `turnLeft`: Turn left {degrees}°
+  - `facing`: You’re facing the qiblah
+  - `atKaabah` (QA QB-13, not in the frame): You're at the Kaʿbah
+- `start` (line 19): Turn on compass
+- `locate` (the frame's script): Use my location · `located`: Location updated
+- `place.approximate` (the frame's script, under the chosen city): approximate · `place.yourLocation` (under the phone's position): your location
+- `waiting` (the frame's script): Waiting for the compass…
+- `finding` (the frame's script): Finding your location…
+- `locationNotShared` (the frame's script, which names Toronto, its default place; here {place} is the chosen city): Location wasn’t shared, so the qiblah is worked out from {place}.
+- `tips.title` (line 23): Getting an accurate reading
+- `tips.flat` (line 24): Lay the phone flat, screen up, and keep it away from metal, magnets and speakers.
+- `tips.calibrate` (line 25): If the dial jumps around, move the phone in a slow figure-eight to recalibrate it.
+- `tips.point` (line 26): Point the top of the phone where the Kaʿbah sits, then line your mat up with the phone.
+- `tips.check` (line 27): Phone compasses can be off by several degrees. When you can, check it against a nearby mosque.
+- `tips.direction` (line 28): Far from Makkah, most scholars say you need to face the general direction of the Kaʿbah, so being a few degrees off does not affect your prayer.
+
 ## 8. Live data display rules
 
 | Field | Source | Display | Fallback |

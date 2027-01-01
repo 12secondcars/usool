@@ -35,6 +35,7 @@ PREFIX = {
     "7.14": "guide",
     "7.15": "largeSteps",
     "7.16": "prayerTab",
+    "7.17": "qiblah",
 }
 PLIST_KEYS = {"NSLocationWhenInUseUsageDescription", "NSFaceIDUsageDescription"}
 CUTS = (" · (", " · Buttons:", " · row:")
@@ -286,6 +287,19 @@ def test_prayer_tab_words_are_in_the_catalog() -> None:
         assert f"prayerTab.en.{prayer}" in catalog
     for method in ("isna", "karachi", "muslimWorldLeague", "ummAlQura", "egyptian"):
         assert f"prayerTab.method.{method}" in catalog
+
+
+def test_qiblah_words_are_in_the_catalog() -> None:
+    """PRD 6.11, the Qiblah frame (prototype/Qibla.dc.html): the compass screen's words."""
+    catalog = load(RES / "Localizable.xcstrings")
+    assert catalog["qiblah.heading"] == "Find the qiblah"
+    assert catalog["qiblah.status.turnRight"] == "Turn right {degrees}°"
+    assert catalog["qiblah.status.facing"] == "You’re facing the qiblah"
+    assert catalog["qiblah.locationNotShared"] == "Location wasn’t shared, so the qiblah is worked out from {place}."
+    for tip in ("flat", "calibrate", "point", "check", "direction"):
+        assert f"qiblah.tips.{tip}" in catalog
+    for key in ("back", "kicker", "title", "instruction", "start", "locate", "located", "waiting", "finding"):
+        assert f"qiblah.{key}" in catalog
 
 
 def test_guide_mode_words_are_in_the_catalog() -> None:

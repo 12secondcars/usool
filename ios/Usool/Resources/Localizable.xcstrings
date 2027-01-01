@@ -1255,6 +1255,270 @@
         }
       }
     },
+    "qiblah.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to prayer times"
+          }
+        }
+      }
+    },
+    "qiblah.finding": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finding your location…"
+          }
+        }
+      }
+    },
+    "qiblah.heading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find the qiblah"
+          }
+        }
+      }
+    },
+    "qiblah.instruction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold your phone flat and turn until the Kaʿbah sits under the green pointer. Then lay your mat along that line."
+          }
+        }
+      }
+    },
+    "qiblah.kicker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prayer"
+          }
+        }
+      }
+    },
+    "qiblah.locate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use my location"
+          }
+        }
+      }
+    },
+    "qiblah.located": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location updated"
+          }
+        }
+      }
+    },
+    "qiblah.locationNotShared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Location wasn’t shared, so the qiblah is worked out from {place}."
+          }
+        }
+      }
+    },
+    "qiblah.place.approximate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "approximate"
+          }
+        }
+      }
+    },
+    "qiblah.place.yourLocation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "your location"
+          }
+        }
+      }
+    },
+    "qiblah.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on compass"
+          }
+        }
+      }
+    },
+    "qiblah.status.atKaabah": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're at the Kaʿbah"
+          }
+        }
+      }
+    },
+    "qiblah.status.facing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You’re facing the qiblah"
+          }
+        }
+      }
+    },
+    "qiblah.status.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on the compass to start"
+          }
+        }
+      }
+    },
+    "qiblah.status.turnLeft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn left {degrees}°"
+          }
+        }
+      }
+    },
+    "qiblah.status.turnRight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn right {degrees}°"
+          }
+        }
+      }
+    },
+    "qiblah.tips.calibrate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If the dial jumps around, move the phone in a slow figure-eight to recalibrate it."
+          }
+        }
+      }
+    },
+    "qiblah.tips.check": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phone compasses can be off by several degrees. When you can, check it against a nearby mosque."
+          }
+        }
+      }
+    },
+    "qiblah.tips.direction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Far from Makkah, most scholars say you need to face the general direction of the Kaʿbah, so being a few degrees off does not affect your prayer."
+          }
+        }
+      }
+    },
+    "qiblah.tips.flat": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lay the phone flat, screen up, and keep it away from metal, magnets and speakers."
+          }
+        }
+      }
+    },
+    "qiblah.tips.point": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point the top of the phone where the Kaʿbah sits, then line your mat up with the phone."
+          }
+        }
+      }
+    },
+    "qiblah.tips.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Getting an accurate reading"
+          }
+        }
+      }
+    },
+    "qiblah.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qiblah compass"
+          }
+        }
+      }
+    },
+    "qiblah.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the compass…"
+          }
+        }
+      }
+    },
     "report.body": {
       "extractionState": "manual",
       "localizations": {
