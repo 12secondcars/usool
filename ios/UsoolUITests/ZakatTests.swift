@@ -66,7 +66,8 @@ final class ZakatTests: XCTestCase {
         let between = element(beginningWith: "Above silver, below gold", in: app)
         XCTAssertTrue(between.waitForExistence(timeout: 5), "8,000 is between the two nisab levels")
         XCTAssertTrue(between.label.contains("$200.00"), "8,000 owes $200.00: \(between.label)")
-        try app.auditJourney("the zakah lesson", lessonTitle: Self.title)
+        // The QA figure's per-gram line, proven whole by NisabCardWrapTests (H-50, Josh, 1 Jan 2027).
+        try app.auditJourney("the zakah lesson", lessonTitle: Self.title, approved: [.wholeText("$167.33 per gram")])
 
         // At the right edge, so the cursor lands after "8000" and the deletes clear it.
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()

@@ -45,8 +45,12 @@ struct MainTabsView<Root: View, Destination: View>: View {
     private func withTabBar(_ screen: some View) -> some View {
         screen.safeAreaInset(edge: .bottom, spacing: 0) {
             UsoolTabBar(selection: navigator.selectedTab) { navigator.select($0) }
+                .accessibilityIdentifier(Self.tabBarIdentifier)
         }
     }
+
+    /// The bar's container, so the journey audits can tell an element the bar cuts from one it does not (H-53).
+    static var tabBarIdentifier: String { "usool.tabBar" }
 }
 
 /// Stands in for a screen whose slice is not built yet (docs/backlog.md, G3 execution plan): the canvas colour and

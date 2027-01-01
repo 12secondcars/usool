@@ -46,7 +46,8 @@ final class WordsTests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["route.names"].waitForExistence(timeout: 5), "The Names open")
         XCTAssertTrue(app.staticTexts["Ar-Rahmaan"].exists || app.otherElements.matching(
             NSPredicate(format: "label CONTAINS %@", "Ar-Rahmaan")).firstMatch.exists, "The first Name")
-        try app.auditJourney("The 99 Names")
+        // A row the tab bar cuts in half reads as "Text clipped" with no element (H-53, Josh, 1 Jan 2027).
+        try app.auditJourney("The 99 Names", approved: [.clippedWithNoElement])
 
         app.buttons["Go to a Name"].tap()
         // The menu is the system's: a swipe over it closes it, so the test picks a row it shows without scrolling.

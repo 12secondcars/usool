@@ -3,6 +3,11 @@ import XCTest
 /// G3-17: Circle (PRD 6.16, frame 11), opened from Today's "Your circle" button. Near you lists the partners the
 /// directory gives within 50 km of the chosen city (fixed here with `-usool-directory`), or says why there are none.
 final class CircleTests: XCTestCase {
+    /// Circle's intro as the catalog has it (`circle.intro`), proven whole up to AX5 by CircleIntroWrapTests: Josh
+    /// approved its "Text clipped" finding for the journeys on 1 Jan 2027 (H-55).
+    private static let intro = "Books and apps inform you. Good friends carry you. Keep your old friends too: "
+        + "Islam doesn't replace who you are, it brings out the best of you."
+
     override func setUp() {
         continueAfterFailure = false
     }
@@ -38,7 +43,7 @@ final class CircleTests: XCTestCase {
     func testNearYouListsThePartners() throws {
         let app = openCircle(seed: "returning-toronto", directory: "near")
         XCTAssertTrue(app.staticTexts["Find a mentor"].exists, "The mentor card")
-        try app.auditJourney("Circle")
+        try app.auditJourney("Circle", approved: [.wholeText(Self.intro)])
 
         app.buttons["See masjids near you"].tap()
         let masjid = element(containing: "TEST Masjid", in: app)
@@ -46,7 +51,7 @@ final class CircleTests: XCTestCase {
         scroll(to: masjid, in: app)
         XCTAssertTrue(element(containing: "TEST Circle", in: app).exists, "The circle row")
         XCTAssertTrue(masjid.label.contains("Friday prayer"), "The row says what it is: \(masjid.label)")
-        try app.auditJourney("Circle, Near you")
+        try app.auditJourney("Circle, Near you", approved: [.wholeText(Self.intro)])
 
         app.buttons["Back to Today"].tap()
         XCTAssertFalse(app.staticTexts["Find a mentor"].waitForExistence(timeout: 2), "Back on Today")
@@ -59,7 +64,9 @@ final class CircleTests: XCTestCase {
         let title = app.staticTexts["No partner masjids near you yet"]
         XCTAssertTrue(title.waitForExistence(timeout: 5), "The no-partners state")
         scroll(to: app.buttons["Find Friday prayer near me"], in: app)
-        try app.auditJourney("Circle, no partners")
+        try app.auditJourney(
+            "Circle, no partners", approved: [.wholeText(Self.intro), .wholeText("Find Friday prayer near me")]
+        )
     }
 
     /// No city chosen: Near you asks for one, and the button opens the prayer-times settings.

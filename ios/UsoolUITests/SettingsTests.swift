@@ -129,7 +129,10 @@ final class SettingsTests: XCTestCase {
         shot.name = "Settings, reset confirm"
         shot.lifetime = .keepAlways
         add(shot)
-        try app.auditJourney("Settings, reset confirm")
+        // The system dialog's "Potentially inaccessible text" with no element, approved by Josh on 1 Jan 2027 (H-57 b).
+        try app.auditJourney(
+            "Settings, reset confirm", approved: [.textWithNoElement, .systemDialogTitle("Reset all progress?")]
+        )
         confirm.tap()
         XCTAssertTrue(app.staticTexts["Step 1 of 3"].waitForExistence(timeout: 10), "Welcome starts again")
     }

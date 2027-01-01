@@ -67,7 +67,7 @@ final class JourneyTests: XCTestCase {
         )
         app.buttons["Use my location"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Prayer times for where you are"].waitForExistence(timeout: 5), "Why first")
-        // The prompt's own audit is testTodaysLocationPromptAudit, which fails until H-59 (e) is decided.
+        // The prompt's own audit is testTodaysLocationPromptAudit.
         let allow = app.buttons.matching(NSPredicate(format: "label == %@", "Use my location"))
             .allElementsBoundByIndex.last { $0.isHittable }
         try XCTUnwrap(allow, "The prompt's Use my location").tap()
@@ -80,9 +80,9 @@ final class JourneyTests: XCTestCase {
         XCTAssertTrue(app.buttons["Essentials first"].isSelected, "The Path starts on Essentials first")
     }
 
-    /// Today's location prompt, audited on its own so E2E-1 runs to the end: the audit reports "Choose a city
-    /// instead" as clipped, the finding Josh approved on the PermissionPrompt catalog page (H-42 (d)). Whether that
-    /// approval covers the prompt in a journey is his decision (H-59 (e)); until then this test fails.
+    /// Today's location prompt, audited on its own: the audit reports "Choose a city instead" as clipped, the finding
+    /// Josh approved on the PermissionPrompt catalog page (H-42 (d)) and, on 1 Jan 2027, for this prompt in the
+    /// journeys (H-59 (e)); PermissionPromptWrapTests proves the title whole up to AX5.
     @MainActor
     func testTodaysLocationPromptAudit() throws {
         let app = XCUIApplication()
@@ -92,7 +92,7 @@ final class JourneyTests: XCTestCase {
         XCTAssertTrue(use.waitForExistence(timeout: 15), "Today's location card")
         use.tap()
         XCTAssertTrue(app.staticTexts["Prayer times for where you are"].waitForExistence(timeout: 5), "The prompt")
-        try app.auditJourney("Today, location prompt")
+        try app.auditJourney("Today, location prompt", approved: [.wholeText("Choose a city instead")])
     }
 
     /// E2E-7: a later launch shows the Opening (held here so it can be read), then Today, with no Welcome.

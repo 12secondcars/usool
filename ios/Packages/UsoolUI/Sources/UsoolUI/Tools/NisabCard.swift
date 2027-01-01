@@ -49,6 +49,16 @@ public struct NisabCard: View {
         value.formatted(.currency(code: code).locale(locale))
     }
 
+    /// The tile's last line: the price of a gram, then "per gram".
+    static func perGramLine(_ value: Decimal, code: String, locale: Locale) -> String {
+        String(localized: "\(perGram(value, code: code, locale: locale)) per gram", bundle: .module)
+    }
+
+    /// Inside a tile, around its three lines.
+    static let tilePadding = UsoolSpace.scale[6]
+    /// Between the two tiles, side by side or stacked.
+    static let tileGap = UsoolSpace.scale[5]
+
     /// The day the figures were updated, in the time zone of the environment (the user's, unless a parent sets one).
     static func day(_ date: Date, locale: Locale, timeZone: TimeZone) -> String {
         var style = Date.FormatStyle(date: .abbreviated).locale(locale)
@@ -73,15 +83,12 @@ public struct NisabCard: View {
                 color: UsoolColor.Text.onDark
             )
             UsoolText(
-                verbatim: String(
-                    localized: "\(Self.perGram(metal.perGram, code: currencyCode, locale: locale)) per gram",
-                    bundle: .module
-                ),
+                verbatim: Self.perGramLine(metal.perGram, code: currencyCode, locale: locale),
                 style: .micro, weight: .regular, color: UsoolColor.Text.onDarkMuted
             )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(UsoolSpace.scale[6])
+        .padding(Self.tilePadding)
         .background(
             RoundedRectangle(cornerRadius: UsoolRadius.l, style: .continuous).fill(UsoolColor.Text.onDark.opacity(0.12))
         )
@@ -112,8 +119,8 @@ public struct NisabCard: View {
                 )
             }
             let tiles = stacked
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: UsoolSpace.scale[5]))
-                : AnyLayout(HStackLayout(alignment: .top, spacing: UsoolSpace.scale[5]))
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: Self.tileGap))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: Self.tileGap))
             tiles {
                 tile(
                     title: String(localized: "Gold · \(gold.grams) g", bundle: .module), name: goldName,

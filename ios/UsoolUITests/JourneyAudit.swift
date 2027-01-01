@@ -9,9 +9,15 @@ extension XCUIApplication {
     ///   (`qiblahLettersReason`, H-42 (c));
     /// - `lessonTitle`, the lesson header's title, "Text clipped" (`titlesReason`, H-42 (b): the title keeps the
     ///   prototype's line height and the snapshots show every glyph drawn in full at AX5).
+    ///
+    /// And those Josh approved for the journeys on 1 Jan 2027:
+    /// - "Contrast failed" on an element the tab bar cuts, found by its frame reaching below the bar's top edge
+    ///   (H-53: the audit samples the visible part against the bar);
+    /// - what a screen names in `approved` (`JourneyException`).
     @MainActor
     func auditJourney(
-        _ screen: String, lessonTitle: String? = nil, file: StaticString = #filePath, line: UInt = #line
+        _ screen: String, lessonTitle: String? = nil, approved: [JourneyException] = [],
+        file: StaticString = #filePath, line: UInt = #line
     ) throws {
         // Every type in `.all` runs and every finding fails, in two passes, contrast first: on a page scrolled away
         // from the top the text clipping check lays the page out again and moves it (208 pt on the Prayer tab), and a
@@ -19,7 +25,10 @@ extension XCUIApplication {
         for type in [XCUIAccessibilityAuditType.contrast, XCUIAccessibilityAuditType.all.subtracting(.contrast)] {
             waitForScrollToRest()
             try performAccessibilityAudit(for: type) { issue in
-                if self.isApprovedCap(issue) || self.isApprovedTitle(issue, lessonTitle) { return true }
+                if self.isApprovedCap(issue) || self.isApprovedTitle(issue, lessonTitle) || self.isCutByTheTabBar(issue)
+                    || approved.contains(where: { $0.matches(issue) }) {
+                    return true
+                }
                 let element = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' \($0.frame)" }
                     ?? "no element"
                 let message = "\(screen): \(issue.compactDescription), \(element) | \(issue.detailedDescription)"
@@ -40,6 +49,13 @@ extension XCUIApplication {
             if now == last { return }
             last = now
         }
+    }
+
+    @MainActor
+    private func isCutByTheTabBar(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        guard issue.auditType == .contrast, let element = issue.element else { return false }
+        let bar = otherElements["usool.tabBar"]
+        return bar.exists && element.frame.maxY > bar.frame.minY + 0.5
     }
 
     @MainActor
@@ -69,5 +85,39 @@ extension XCUIApplication {
             return dial.exists && dial.frame.contains(center)
         }
         return false
+    }
+}
+
+/// A finding Josh approved for one journey screen (1 Jan 2027), matched exactly. Each screen names its own.
+enum JourneyException {
+    /// "Text clipped" on the text or the button with exactly this label, proven whole by a wrap test: the nisab's
+    /// per-gram line (H-50, NisabCardWrapTests), Circle's intro (H-55, CircleIntroWrapTests) and its "Find Friday
+    /// prayer near me" (H-55, EmptyStateActionWrapTests), and the location prompt's "Choose a city instead" (H-59 (e),
+    /// PermissionPromptWrapTests).
+    case wholeText(String)
+    /// "Potentially inaccessible text" with no element: the system's reset dialog (H-57 (b)) and Words scrolled to a
+    /// word, where a row stops under the status bar (H-60).
+    case textWithNoElement
+    /// "Text clipped" with no element: the 99 Names, where a row stops cut in half by the tab bar (H-53, approved by
+    /// Josh on 1 Jan 2027 with the contrast finding on the same row).
+    case clippedWithNoElement
+    /// "Dynamic Type font sizes are partially unsupported" on the system dialog's own title label with exactly this
+    /// text: the reset confirm (H-57 (b), approved by Josh on 1 Jan 2027 with its no-element finding).
+    case systemDialogTitle(String)
+
+    @MainActor
+    func matches(_ issue: XCUIAccessibilityAuditIssue) -> Bool {
+        switch self {
+        case let .wholeText(label):
+            guard issue.auditType == .textClipped, let element = issue.element else { return false }
+            return [.staticText, .button].contains(element.elementType) && element.label == label
+        case .textWithNoElement:
+            return issue.element == nil && issue.compactDescription == "Potentially inaccessible text"
+        case .clippedWithNoElement:
+            return issue.element == nil && issue.auditType == .textClipped
+        case let .systemDialogTitle(title):
+            guard issue.auditType == .dynamicType, let element = issue.element else { return false }
+            return element.elementType == .staticText && element.label == title
+        }
     }
 }

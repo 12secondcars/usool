@@ -35,18 +35,18 @@ final class DeepLinkTests: XCTestCase {
             .firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 5), "The word is there")
         XCTAssertTrue(card.isHittable, "The list scrolled to the word")
-        // The landed list's audit is testAWordLinksLandingAudit, which fails until H-60 is decided.
+        // The landed list's audit is testAWordLinksLandingAudit.
     }
 
     /// Words scrolled to a word, audited on its own so E2E-8 runs to the end: when a row stops half under the status
     /// bar, the audit reports "Potentially inaccessible text" with no element. It depends on where the scroll stops,
-    /// and a user's own scroll gives the same page; the decision is Josh's (H-60, with H-53).
+    /// and a user's own scroll gives the same page; Josh approved that finding here on 1 Jan 2027 (H-60, with H-53).
     @MainActor
     func testAWordLinksLandingAudit() throws {
         let app = launch()
         app.open(try XCTUnwrap(URL(string: "usool://words/islam/wudu")))
         XCTAssertTrue(app.descendants(matching: .any)["tab.words"].waitForExistence(timeout: 10), "Words opens")
-        try app.auditJourney("Deep link, word")
+        try app.auditJourney("Deep link, word", approved: [.textWithNoElement])
     }
 
     /// A link to something the pack does not have leaves the app where it was.
