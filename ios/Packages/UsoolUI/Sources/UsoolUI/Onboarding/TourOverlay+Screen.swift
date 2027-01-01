@@ -10,3 +10,13 @@ extension TourOverlay {
         return copy
     }
 }
+
+extension TourOverlay {
+    /// For a screen: the app's wordmark at the start of the header row, before the position and Skip, as `TourBody`
+    /// draws them on one row. At accessibility sizes the row stacks: wordmark, position, Skip.
+    public func branded(_ name: String) -> Self {
+        var copy = self
+        copy.brandName = name
+        return copy
+    }
+}

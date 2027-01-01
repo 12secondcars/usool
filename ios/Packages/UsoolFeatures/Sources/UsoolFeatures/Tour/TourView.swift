@@ -2,9 +2,9 @@ import SwiftUI
 import UsoolContent
 import UsoolUI
 
-/// The quick tour (PRD §6.2, frames `TourBody`, `TourMonths`, `TourRefresh`): the wordmark above `TourOverlay`, the
-/// stop's preview in its slot, and the start lessons on the last stop. Skip, Go to Today and a start lesson all end
-/// the tour through `onFinish`, the lesson's id when one was picked.
+/// The quick tour (PRD §6.2, frames `TourBody`, `TourMonths`, `TourRefresh`): `TourOverlay` with the wordmark in its
+/// header row, the stop's preview in its slot, and the start lessons on the last stop. Skip, Go to Today and a start
+/// lesson all end the tour through `onFinish`, the lesson's id when one was picked.
 ///
 /// Previews drawn so far: the intro, the Continue card (Today), the Path and the start list. The Prayer, Words,
 /// Heart and Circle stops show none yet: the frame's mock-ups use sample times, Arabic and a mentor placeholder that
@@ -30,9 +30,6 @@ struct TourView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            UsoolWordmark(OpeningContent.appName, size: .compact)
-                .padding(.horizontal, UsoolSpace.scale[10])
-                .padding(.top, UsoolSpace.scale[5])
             if typeSize.isAccessibilitySize {
                 ScrollView { overlay }
             } else {
@@ -60,6 +57,7 @@ struct TourView: View {
                 preview: { preview }
             )
             .fillingHeight(!typeSize.isAccessibilitySize)
+            .branded(OpeningContent.appName)
         } else {
             TourOverlay(
                 stop: model.stop, position: model.position, count: model.count, lessonCount: model.lessonCount,
@@ -67,6 +65,7 @@ struct TourView: View {
                 onBack: model.back, nextTitle: nextTitle, onNext: nextTapped, onSelectTab: model.jump(to:)
             )
             .fillingHeight(!typeSize.isAccessibilitySize)
+            .branded(OpeningContent.appName)
         }
     }
 

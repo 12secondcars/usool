@@ -187,8 +187,9 @@ public struct TourOverlay<Preview: View>: View {
         .padding(.bottom, UsoolSpace.scale[7])
     }
 
-    /// Set by `fillingHeight(_:)` (TourOverlay+Filling.swift).
+    /// Set by `fillingHeight(_:)` and `branded(_:)` (TourOverlay+Screen.swift).
     var fillsHeight = false
+    var brandName: String?
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -211,13 +212,16 @@ public struct TourOverlay<Preview: View>: View {
             .accessibilityAddTraits(.isStaticText)
         let skip = TourSkipButton(title: skipTitle, action: skipTapped)
         let showsSkip = Self.showsSkip(position: position, count: count)
+        let brand = brandName.map { UsoolWordmark($0, size: .compact) }
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: UsoolSpace.scale[2]) {
+                brand
                 label
                 if showsSkip { skip }
             }
         } else {
             HStack(spacing: UsoolSpace.scale[5]) {
+                brand
                 label.frame(maxWidth: .infinity, alignment: .leading)
                 if showsSkip { skip }
             }
@@ -380,20 +384,5 @@ private struct TourSegments: View {
             }
         }
         .accessibilityHidden(true)
-    }
-}
-
-struct TourSkipButton: View {
-    let title: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            UsoolText(verbatim: title, style: .bodyS, weight: .bold, color: UsoolColor.Green.s700, alignment: .trailing)
-                .padding(.horizontal, UsoolSpace.scale[2])
-                .frame(minHeight: TourOverlay<EmptyView>.minimumTargetHeight)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(PressableSurfaceStyle(cornerRadius: UsoolRadius.s))
     }
 }

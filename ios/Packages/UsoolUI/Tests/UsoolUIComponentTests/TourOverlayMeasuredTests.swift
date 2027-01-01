@@ -289,3 +289,26 @@ extension TourOverlayTests {
         #expect(natural < filled - 100, "the overlay alone already fills it: \(natural)")
     }
 }
+
+/// The screen's wordmark in the header row (H-64 (a), Josh, 1 Jan 2027): `TourBody` draws the logo, "Usool", the
+/// position and Skip on one 44 pt row. Branded, the overlay keeps its height at the default size, so the wordmark
+/// took no line of its own; its gold dot sits in that first row.
+@MainActor
+extension TourOverlayTests {
+    private func goldTop(_ view: some View) throws -> CGFloat? {
+        try #require(PixelProbe(view)).box(of: .init(UsoolColor.Brand.gold), tolerance: 20)?.minY
+    }
+
+    @Test func theBrandedHeaderPutsTheWordmarkOnTheRowWithThePositionAndSkip() throws {
+        let plain = Overlay.sample(profile: 0, position: 2)
+        let branded = plain.branded("Usool")
+        let row = Overlay.minimumTargetHeight
+        let top = try #require(try goldTop(branded), "no gold dot drawn")
+        #expect(top < row, "the wordmark's dot starts at \(top), below the first row")
+        // Control: without it, no gold is drawn in that row.
+        #expect((try goldTop(plain)).map { $0 >= row } ?? true, "gold in the first row without the wordmark")
+        let plainHeight = try #require(PixelProbe(plain)).pointSize.height
+        let brandedHeight = try #require(PixelProbe(branded)).pointSize.height
+        #expect(abs(brandedHeight - plainHeight) < 1, "the wordmark took a line: \(plainHeight) to \(brandedHeight)")
+    }
+}
