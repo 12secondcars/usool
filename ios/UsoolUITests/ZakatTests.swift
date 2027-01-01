@@ -52,6 +52,19 @@ final class ZakatTests: XCTestCase {
         XCTAssertTrue(element.isHittable, "\(element) can be reached")
     }
 
+    /// Frame `Zakat`'s compact bar (H-64 (d), Josh, 1 Jan 2027): back, the lesson's kicker and its title in one bar
+    /// at the top, with no progress segments and no large header or "6 min read" under it.
+    @MainActor
+    func testTheLessonHasTheFramesCompactBar() {
+        let app = openTheZakahLesson(withNisab: true)
+        let title = app.staticTexts[Self.title]
+        XCTAssertTrue(title.exists, "The title")
+        XCTAssertLessThan(title.frame.maxY, 160, "The title is in the bar at the top: \(title.frame)")
+        XCTAssertTrue(app.buttons["Back to the path"].exists, "The back button")
+        XCTAssertTrue(element(beginningWith: "Stage 3 · Worship · Lesson 9", in: app).exists, "The kicker")
+        XCTAssertFalse(element(beginningWith: "6 min read", in: app).exists, "No large header under the bar")
+    }
+
     /// The nisab card shows today's values, and the calculator gives the three results the PRD names.
     @MainActor
     func testTheNisabAndTheThreeResults() throws {

@@ -33,6 +33,13 @@ public struct LessonHeader: View {
     }
 
     var kicker: String {
+        Self.kicker(
+            stageNumber: stageNumber, stageTitle: stageTitle, lessonNumber: lessonNumber, lessonCount: lessonCount
+        )
+    }
+
+    /// The kicker on its own, for a lesson drawn under a compact bar (`BackHeader`) instead of this header.
+    public static func kicker(stageNumber: Int, stageTitle: String, lessonNumber: Int, lessonCount: Int) -> String {
         String(
             localized: "Stage \(stageNumber) · \(stageTitle) · Lesson \(lessonNumber) of \(lessonCount)",
             bundle: .module

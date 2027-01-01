@@ -67,6 +67,25 @@ struct LessonView: View {
         self.onGuideFinished = onGuideFinished
     }
 
+    /// The progress bar, or frame `Zakat`'s compact bar with the lesson's kicker and title (H-64 (d)).
+    @ViewBuilder private var topBar: some View {
+        let context = model.context
+        if model.lesson.template.hasCompactBar {
+            BackHeader(
+                backLabel: LessonTopBar.defaultBackLabel,
+                kicker: LessonHeader.kicker(
+                    stageNumber: context.stageNumber, stageTitle: context.stageTitle,
+                    lessonNumber: context.lessonNumber, lessonCount: context.lessonCount
+                ),
+                title: model.lesson.title, onBack: { onExit(.back) }
+            )
+            .padding(.horizontal, UsoolSpace.scale[10])
+            .padding(.vertical, UsoolSpace.scale[4])
+        } else {
+            LessonTopBar(position: context.lessonNumber, count: context.lessonCount) { onExit(.back) }
+        }
+    }
+
     var body: some View {
         ScrollView {
             renderer
@@ -78,12 +97,7 @@ struct LessonView: View {
             .padding(.bottom, UsoolSpace.scale[10])
         }
         .accessibilityIdentifier("lesson.\(model.lesson.id)")
-        .safeAreaInset(edge: .top, spacing: 0) {
-            LessonTopBar(position: model.context.lessonNumber, count: model.context.lessonCount) {
-                onExit(.back)
-            }
-            .background(UsoolColor.Surface.canvas)
-        }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar.background(UsoolColor.Surface.canvas) }
         .background(UsoolColor.Surface.canvas.ignoresSafeArea())
         .toolbarVisibility(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden()

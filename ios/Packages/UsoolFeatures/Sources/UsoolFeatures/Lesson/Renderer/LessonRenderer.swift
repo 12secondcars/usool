@@ -47,11 +47,13 @@ public struct LessonRenderer<Live: View>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[11]) {
-            LessonHeader(
-                stageNumber: context.stageNumber, stageTitle: context.stageTitle,
-                lessonNumber: context.lessonNumber, lessonCount: context.lessonCount,
-                title: lesson.title, readMinutes: lesson.minutes, isEssential: lesson.essential
-            )
+            if !lesson.template.hasCompactBar {
+                LessonHeader(
+                    stageNumber: context.stageNumber, stageTitle: context.stageTitle,
+                    lessonNumber: context.lessonNumber, lessonCount: context.lessonCount,
+                    title: lesson.title, readMinutes: lesson.minutes, isEssential: lesson.essential
+                )
+            }
             // The lesson's opening paragraph, under "n min read" as the frames draw it (`Schools.dc.html`).
             if let intro = lesson.intro { RichText(intro) }
             template
@@ -319,4 +321,10 @@ struct ZakahView<Live: View>: View {
     let blocks: BlockList<Live>
 
     var body: some View { SharedBlockList(blocks: blocks) }
+}
+
+extension Template {
+    /// The zakah template opens under frame `Zakat`'s compact bar (back, kicker and title; H-64 (d)), which the lesson
+    /// screen draws, so the renderer draws no header of its own. Every other template has `LessonHeader`.
+    var hasCompactBar: Bool { self == .zakat }
 }
