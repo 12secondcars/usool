@@ -10,6 +10,17 @@ struct ContinueCardCatalogPage: View {
     }
 }
 
+/// A term with its Arabic in a tile, as `Lesson.dc.html` draws the three dimensions; with and without a gloss.
+struct ArabicTermCardCatalogPage: View {
+    var body: some View {
+        ArabicTermCard(
+            arabic: PreviewSamples.termIslam, name: "Term", gloss: "its gloss",
+            text: "A line or two about the term, as the lesson gives it."
+        )
+        ArabicTermCard(arabic: PreviewSamples.termIman, name: "Term", gloss: nil, text: nil)
+    }
+}
+
 struct DimensionCardCatalogPage: View {
     var body: some View {
         DimensionCardRow {

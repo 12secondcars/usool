@@ -63,6 +63,7 @@ struct CalloutCatalogPage: View {
         Callout("A short remark that sits inside a lesson.")
         Callout("This is a learning aid, not a ruling. **Ask a teacher.**", tone: .aid)
         Callout("This is a learning aid, not a ruling.", tone: .aid, action: {})
+        Callout("A short story that opens a lesson, in the body size.", title: "The story")
     }
 }
 

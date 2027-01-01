@@ -28,8 +28,8 @@ enum CatalogAuditShards {
             "OptionCard",
         ],
         [
-            "TextArea", "ContinueCard", "DimensionCard", "DhikrCounter", "LessonCompleteToast", "PrayerTick",
-            "NextPrayerCard",
+            "TextArea", "ContinueCard", "DimensionCard", "ArabicTermCard", "DhikrCounter", "LessonCompleteToast",
+            "PrayerTick", "NextPrayerCard",
         ],
         [
             "UnitBlocks", "PrayerTimeCard", "FastingCard", "AvoidTimesList", "QiblahDial", "QiblahStats",

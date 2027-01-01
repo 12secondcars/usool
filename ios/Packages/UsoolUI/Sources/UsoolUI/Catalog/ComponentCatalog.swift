@@ -45,6 +45,7 @@ public struct ComponentCatalog: View {
         case textArea = "TextArea"
         case continueCard = "ContinueCard"
         case dimensionCard = "DimensionCard"
+        case arabicTermCard = "ArabicTermCard"
         case dhikrCounter = "DhikrCounter"
         case lessonCompleteToast = "LessonCompleteToast"
         case prayerTick = "PrayerTick"
@@ -188,6 +189,7 @@ private struct CatalogPageView: View {
         case .textArea: TextAreaCatalogPage()
         case .continueCard: ContinueCardCatalogPage()
         case .dimensionCard: DimensionCardCatalogPage()
+        case .arabicTermCard: ArabicTermCardCatalogPage()
         case .dhikrCounter: DhikrCounterCatalogPage()
         case .lessonCompleteToast: LessonCompleteToastCatalogPage()
         case .prayerTick: PrayerTickCatalogPage()

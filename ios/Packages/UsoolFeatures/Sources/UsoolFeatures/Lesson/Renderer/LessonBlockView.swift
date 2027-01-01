@@ -75,7 +75,8 @@ struct LessonBlockView<Live: View>: View {
         case let .schoolDiff(heading, topic, rows):
             SchoolDiffCard(heading: heading, topic: topic, rows: rows, userSchool: settings.userSchool)
         case let .callout(title, text, tone):
-            titled(title) { Callout(text, tone: tone) }
+            // A titled callout is the story box, its title a kicker inside it (`Lesson.dc.html`, H-64 (b)).
+            Callout(text, tone: tone, title: title)
         case let .recipients(title, items):
             recipients(title: title, items: items)
         case let .link(label, destination):

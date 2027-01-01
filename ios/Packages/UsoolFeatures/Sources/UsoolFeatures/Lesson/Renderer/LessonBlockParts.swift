@@ -15,24 +15,31 @@ struct LessonTerms: View {
         VStack(alignment: .leading, spacing: UsoolSpace.scale[6]) {
             if let title { SectionHeading(title, level: .subsection) }
             ForEach(items.indices, id: \.self) { index in
-                Card {
-                    if let arabic = items[index].arabic {
-                        ArabicText(arabic, style: .m)
-                    }
-                    UsoolText(verbatim: heading(index), style: .bodyL, weight: .extrabold)
-                    if let text = items[index].text {
-                        RichText(text, style: .bodyXS)
+                if let arabic = items[index].arabic {
+                    // The dimension cards of `Lesson.dc.html`: the Arabic in a tile at the left (H-64 (b)).
+                    ArabicTermCard(
+                        arabic: arabic, name: name(index), gloss: items[index].gloss, text: items[index].text
+                    )
+                } else {
+                    Card {
+                        UsoolText(verbatim: heading(index), style: .bodyL, weight: .extrabold)
+                        if let text = items[index].text {
+                            RichText(text, style: .bodyXS)
+                        }
                     }
                 }
             }
         }
     }
 
-    /// "Islam · the body": the term, then its gloss, as the pack gives them. Numbered terms lead with the number.
+    /// The term as the pack gives it; numbered terms lead with the number.
+    private func name(_ index: Int) -> String {
+        numbered ? "\(index + 1). \(items[index].term)" : items[index].term
+    }
+
+    /// "Islam · the body": the term, then its gloss, as the pack gives them.
     private func heading(_ index: Int) -> String {
-        let term = items[index]
-        let base = term.gloss.map { "\(term.term) · \($0)" } ?? term.term
-        return numbered ? "\(index + 1). \(base)" : base
+        items[index].gloss.map { "\(name(index)) · \($0)" } ?? name(index)
     }
 }
 
