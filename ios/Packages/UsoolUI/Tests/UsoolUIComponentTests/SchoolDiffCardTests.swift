@@ -40,6 +40,12 @@ struct SchoolDiffCardTests {
         assertSnapshot(of: card(.hanbali), name: "schooldiff_hanbali", sizes: [.standard], devices: [.iPhoneSE])
     }
 
+    /// G3-14: on Schools compared the page names the schools once, so each card shows its topic and rows only.
+    @Test func withoutTheKickerForSchoolsCompared() {
+        let card = SchoolDiffCard(topic: "Topic text", rows: rows, userSchool: nil, showsKicker: false).padding(20)
+        assertSnapshot(of: card, name: "schooldiff_nokicker", sizes: [.standard, .ax5])
+    }
+
     @Test("G1-41 the highlight is a fill and a label, and only for the user's school")
     func highlightRules() {
         let diff = SchoolDiffCard(heading: "H", topic: "T", rows: rows, userSchool: .maliki)

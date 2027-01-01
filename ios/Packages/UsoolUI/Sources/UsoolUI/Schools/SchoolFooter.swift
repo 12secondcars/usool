@@ -5,9 +5,17 @@ import UsoolDesign
 /// sound ..."). The words come from the content pack and are shown as given; this view only styles them and
 /// renders the Markdown emphasis (the book title is italic).
 public struct SchoolFooter: View {
-    private let text: String
+    /// Where the note sits: inside a lesson's card (a canvas inset), or on the page itself (a white box with a
+    /// border, Schools compared, G3-14).
+    public enum Placement: Sendable { case card, page }
 
-    public init(_ text: String) { self.text = text }
+    private let text: String
+    private let placement: Placement
+
+    public init(_ text: String, placement: Placement = .card) {
+        self.text = text
+        self.placement = placement
+    }
 
     static func attributed(_ markdown: String) -> AttributedString {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnly)
@@ -23,9 +31,13 @@ public struct SchoolFooter: View {
             .padding(.horizontal, UsoolSpace.scale[6])
             .padding(.vertical, UsoolSpace.scale[5])
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: UsoolRadius.m, style: .continuous).fill(UsoolColor.Surface.canvas)
-            )
+            .background {
+                let shape = RoundedRectangle(cornerRadius: UsoolRadius.m, style: .continuous)
+                switch placement {
+                case .card: shape.fill(UsoolColor.Surface.canvas)
+                case .page: shape.fill(UsoolColor.Surface.card).overlay(shape.strokeBorder(UsoolColor.Border.default))
+                }
+            }
             .accessibilityElement(children: .combine)
     }
 }
@@ -35,6 +47,12 @@ public struct SchoolFooter: View {
     SchoolFooter(PreviewSamples.schoolFooter)
         .padding(20)
         .background(UsoolColor.Surface.card)
+}
+
+#Preview("On the page") {
+    SchoolFooter(PreviewSamples.schoolFooter, placement: .page)
+        .padding(20)
+        .background(UsoolColor.Surface.canvas)
 }
 
 #Preview("Standard footer, AX3") {

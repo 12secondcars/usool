@@ -17,6 +17,13 @@ struct SchoolFooterTests {
         )
     }
 
+    /// G3-14: on the page itself (Schools compared) the note is a white box with a border, not a canvas inset.
+    @Test func onThePageAtDefaultAndAX5() {
+        let footer = SchoolFooter(PreviewSamples.schoolFooter, placement: .page).padding(20)
+            .background(UsoolColor.Surface.canvas)
+        assertSnapshot(of: footer, name: "schoolfooter_page", sizes: [.standard, .ax5])
+    }
+
     @Test func markdownEmphasisIsRenderedNotShown() {
         let spoken = String(SchoolFooter.attributed(PreviewSamples.schoolFooter).characters)
         #expect(!spoken.contains("*"))

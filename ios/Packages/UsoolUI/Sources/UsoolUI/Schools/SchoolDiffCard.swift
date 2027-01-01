@@ -38,14 +38,19 @@ public struct SchoolDiffCard: View {
     private let topic: String
     private let rows: [SchoolDiffRow]
     private let userSchool: TagSchool?
+    private let showsKicker: Bool
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .caption) private var chipWidth: CGFloat = 66
 
-    public init(heading: String? = nil, topic: String, rows: [SchoolDiffRow], userSchool: TagSchool?) {
+    /// `showsKicker: false` leaves out "The four schools" where the page already says it (Schools compared, G3-14).
+    public init(
+        heading: String? = nil, topic: String, rows: [SchoolDiffRow], userSchool: TagSchool?, showsKicker: Bool = true
+    ) {
         self.heading = heading
         self.topic = topic
         self.rows = rows
         self.userSchool = userSchool
+        self.showsKicker = showsKicker
     }
 
     static var highlightLabel: String { String(localized: "Your school", bundle: .module) }
@@ -110,11 +115,15 @@ public struct SchoolDiffCard: View {
 
     public var body: some View {
         Card {
-            VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
-                UsoolText("The four schools", style: .kicker, color: UsoolColor.Gold.s700)
-                if let heading {
-                    UsoolText(verbatim: heading, style: .headline)
-                        .accessibilityAddTraits(.isHeader)
+            if showsKicker || heading != nil {
+                VStack(alignment: .leading, spacing: UsoolSpace.scale[1]) {
+                    if showsKicker {
+                        UsoolText("The four schools", style: .kicker, color: UsoolColor.Gold.s700)
+                    }
+                    if let heading {
+                        UsoolText(verbatim: heading, style: .headline)
+                            .accessibilityAddTraits(.isHeader)
+                    }
                 }
             }
             UsoolText(verbatim: topic, style: .bodyS, weight: .extrabold)
@@ -142,6 +151,12 @@ private func previewRows() -> [SchoolDiffRow] {
 
 #Preview("No heading") {
     SchoolDiffCard(heading: nil, topic: "Topic text", rows: previewRows(), userSchool: .maliki)
+        .padding(20)
+        .background(UsoolColor.Surface.canvas)
+}
+
+#Preview("Without the kicker (Schools compared)") {
+    SchoolDiffCard(topic: "Topic text", rows: previewRows(), userSchool: nil, showsKicker: false)
         .padding(20)
         .background(UsoolColor.Surface.canvas)
 }
