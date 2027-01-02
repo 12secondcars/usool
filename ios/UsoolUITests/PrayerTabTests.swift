@@ -68,7 +68,7 @@ final class PrayerTabTests: XCTestCase {
         let bar = app.buttons.matching(NSPredicate(format: "label == %@ AND value BEGINSWITH %@", "Prayer", "Tab, "))
             .firstMatch
         XCTAssertLessThanOrEqual(mark.frame.maxY, bar.frame.minY, "At the end the lesson footer clears the tab bar")
-        try app.auditJourney("prayer tab, bottom")
+        try app.auditJourney("prayer tab, bottom", approved: [.textWithNoElement])
     }
 
     /// "How to pray" opens the walkthrough; "Mark this lesson as learned" completes 3.7 and opens its check-in.

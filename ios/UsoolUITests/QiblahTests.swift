@@ -87,6 +87,6 @@ final class QiblahTests: XCTestCase {
         dial.adjust(toNormalizedSliderPosition: 0.05)
         XCTAssertTrue(text(containing: "Turn right", in: app).waitForExistence(timeout: 5), "The dial turns the rose")
         XCTAssertTrue(app.staticTexts["Getting an accurate reading"].exists, "The tips")
-        try app.auditJourney("qiblah, no compass")
+        try app.auditJourney("qiblah, no compass", approved: [.textWithNoElement])
     }
 }

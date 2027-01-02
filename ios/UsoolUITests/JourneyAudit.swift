@@ -100,8 +100,9 @@ enum JourneyException {
     /// prayer near me" (H-55, EmptyStateActionWrapTests), and the location prompt's "Choose a city instead" (H-59 (e),
     /// PermissionPromptWrapTests).
     case wholeText(String)
-    /// "Potentially inaccessible text" with no element: the system's reset dialog (H-57 (b)) and Words scrolled to a
-    /// word, where a row stops under the status bar (H-60).
+    /// "Potentially inaccessible text" with no element: the system's reset dialog (H-57 (b)), Words scrolled to a
+    /// word, where a row stops under the status bar (H-60), and the same on the Prayer tab's bottom, Qiblah with no
+    /// compass and Settings' Learning and Zakah (H-63, approved by Josh on 2 Jan 2027).
     case textWithNoElement
     /// "Text clipped" with no element: the 99 Names, where a row stops cut in half by the tab bar (H-53, approved by
     /// Josh on 1 Jan 2027 with the contrast finding on the same row).

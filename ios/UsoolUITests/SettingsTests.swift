@@ -44,7 +44,7 @@ final class SettingsTests: XCTestCase {
         try app.auditJourney("Settings")
 
         scroll(to: app.buttons["Currency"].firstMatch, in: app)
-        try app.auditJourney("Settings, Learning and Zakah")
+        try app.auditJourney("Settings, Learning and Zakah", approved: [.textWithNoElement])
         let why = app.buttons["Why Usool exists"].firstMatch
         scroll(to: why, in: app)
         try app.auditJourney("Settings, Privacy and About")
