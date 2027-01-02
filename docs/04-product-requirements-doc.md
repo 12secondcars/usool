@@ -331,7 +331,7 @@ Intro (2.5%, nisab, lunar year) → `NisabCard` (gold 85 g and silver 595 g in t
 
 1.4: article with imams (`ImamCard` × 4: dates, city, summary, regions) and the Amman Message (2005).
 13/13b: intro → `SchoolFilter` (All + four; defaults to user's school) → summary line → grouped issues (Part 1: purity and prayer; Part 2: travel, fasting, zakah and daily life) each with rows for one or more schools → sources note → link to the other part.
-**AC:** filter shows only rows that include the chosen school; every issue in these pages appears in at least one lesson's `schoolDiff` block (content test).
+**AC:** filter shows only rows that include the chosen school; every issue in these pages but "When ʿAsr begins" appears in at least one lesson's `schoolDiff` block (content test `build_content/tests/test_schools_compared_in_lessons.py`; the ʿAsr time is on the page alone, H-51, Josh, 2 Jan 2027).
 
 ### 6.14 Words (`Tab.words`) and 99 Names (`.names`) · frames 09, 09b, 09c
 
