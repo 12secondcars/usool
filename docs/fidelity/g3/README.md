@@ -2,9 +2,9 @@
 
 For Josh's approval. One row per PRD §4.2 screen: the prototype frame's first screenful (`frames/<Frame>_top.png`, cut from the whole frame that `generate_g2_fidelity_images.py --whole` draws from `prototype/<Frame>.dc.html`; the script leaves the whole frames in `build/fidelity-g3/frames/`), then the app on the same screen in the prototype's state (Toronto, Sun 29 Nov 2026, 1:30 PM, a returning user), on the iPhone 17 and the iPhone SE (3rd generation), at the default text size and AX3.
 
-Made by `ios/Scripts/fidelity-g3.sh`, which runs `FidelityCaptureTests` on temporary simulators. The screenshots were taken on 1 Jan 2027 (iPhone 17 and iPhone SE (3rd generation), iOS 26.5 simulator, Xcode 27.3).
+Made by `ios/Scripts/fidelity-g3.sh`, which runs `FidelityCaptureTests` on temporary simulators. The screenshots were taken on 1 Jan 2027.
 
-Differences listed in PRD §9 are intended. The ones marked **Not in §9** are yours to decide: fix, or add to §9. Settings and Large steps have no frame (§9 #10, #19).
+Differences listed in PRD §9 are intended; the four the review found outside §9 are fixed to match the frames (H-64, Josh, 1 Jan 2027). Settings and Large steps have no frame (§9 #10, #19).
 
 When you approve, the approval goes in `docs/fidelity/approved.md` (the G3 gate's check looks for that file). It has not been written for you.
 
@@ -26,7 +26,7 @@ One step per screen (§9 #2), so the school chips and the intention card are on 
 
 ## Quick tour, first stop (§6.3, frame `Tour`)
 
-The frame is `TourBody` (Tour.dc.html imports it). **Fixed this round:** the tour did not fill the screen at the default size (white bands above and below), and the intro card had no gold rule under "Usool". **Not fixed, yours to decide:** the wordmark sits on its own line above "Quick tour · 1 of 8" and Skip; the frame puts all three on one row.
+The frame is `TourBody` (Tour.dc.html imports it). Fixed from the review: the tour fills the screen at the default size, the intro card has the gold rule under "Usool", and (H-64 (a), Josh) the wordmark, "Quick tour · 1 of 8" and Skip share one row; at AX3 they stack.
 
 | Frame | iPhone 17 | iPhone 17, AX3 | iPhone SE | iPhone SE, AX3 |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ Matches. The frame shows the whole accordion open; the screenshot is its first s
 
 ## Lesson 1.3 (generic renderer) (§6.5, frame `Lesson`)
 
-"3 / 4" (§9 #6). **Not in §9:** "The story" is a heading above the beige box, where the frame puts a green "THE STORY" kicker inside it; the three dimension cards put the Arabic large at the top right, where the frame has it small in a green tile at the left.
+"3 / 4" (§9 #6). Fixed from the review (H-64 (b), Josh): "THE STORY" is a green kicker inside the story box, over body text, and the three dimension cards have the Arabic in a green tile at the left (`ArabicTermCard`).
 
 | Frame | iPhone 17 | iPhone 17, AX3 | iPhone SE | iPhone SE, AX3 |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ Matches. The frame shows the whole accordion open; the screenshot is its first s
 
 ## Check-in (§6.6, frame `Quiz`)
 
-**Not in §9:** "Choose an answer. There's no penalty for getting it wrong." sits under the answers; the frame puts it at the foot of the screen.
+Fixed from the review (H-64 (c), Josh): "Choose an answer. There's no penalty for getting it wrong.", and once answered the Next button, sit at the foot of the screen.
 
 | Frame | iPhone 17 | iPhone 17, AX3 | iPhone SE | iPhone SE, AX3 |
 |---|---|---|---|---|
@@ -106,7 +106,7 @@ The buttons are plain `UsoolButton`s (§9 #21). Matches otherwise.
 
 ## Zakah (3.9) (§6.12, frame `Zakat`)
 
-With the frame's nisab (CAD 14,223 gold, 1,192 silver); the card and the calculator match. **Not in §9:** the app gives the lesson the same header as every other (progress segments, kicker, large title, "6 min read"), where frame Zakat has the compact back-and-title bar. The "Updated" date follows the phone's region (the simulator's is the US, so "Nov 29, 2026").
+With the frame's nisab (CAD 14,223 gold, 1,192 silver); the card and the calculator match. Fixed from the review (H-64 (d), Josh): the compact bar (back, kicker, title) as frame Zakat has it, with no large header. The "Updated" date follows the phone's region (the simulator's is the US, so "Nov 29, 2026").
 
 | Frame | iPhone 17 | iPhone 17, AX3 | iPhone SE | iPhone SE, AX3 |
 |---|---|---|---|---|
