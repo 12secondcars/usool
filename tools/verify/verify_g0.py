@@ -49,7 +49,6 @@ UI = "ios/Packages/UsoolUI"
 TOKENS = f"{DESIGN}/Sources/UsoolDesign/Tokens.swift"
 FONT_SOURCES = "ios/Usool/Resources/Fonts/SOURCES.md"
 SPEC_LESSONS = {"1.1.md", "1.2.md"}  # G1 writes these from docs/09 §4; the prototype has no frame to extract them from
-LESSON_RENDERER = "ios/Packages/UsoolFeatures/Sources/UsoolFeatures/Lesson/Renderer/"  # G1-45, G1-48: not a screen
 
 
 # 1 · Repository layout, build, API, Supabase ---------------------------------------------------------------------
@@ -513,11 +512,8 @@ def guardrail_checks(repo: Path) -> Problems:
 def forbidden_code(repo: Path) -> Problems:
     pattern = r"import StoreKit|import FoundationModels|\bClerk\b|SKPaymentQueue|LanguageModelSession"
     hits = grep_files(repo, ["ios/**/*.swift", "api/**/*.py"], pattern)
-    problems = [f"{p.relative_to(repo)}:{n}: forbidden in the MVP: {ln}" for p, n, ln in hits]
-    screens = grep_files(repo, ["ios/Packages/UsoolFeatures/Sources/**/*.swift"], r":\s*View\b")
-    paths = [(p.relative_to(repo).as_posix(), n) for p, n, _ in screens]
-    problems += [f"{rel}:{n}: feature screen before G3" for rel, n in paths if not rel.startswith(LESSON_RENDERER)]
-    return problems
+    # ADR 027: no screen rule. "No feature screens yet" was G0's exit criterion, met at g0-complete; G3 requires them.
+    return [f"{p.relative_to(repo)}:{n}: forbidden in the MVP: {ln}" for p, n, ln in hits]
 
 
 def privacy_docs(repo: Path) -> Problems:
