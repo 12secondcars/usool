@@ -20,14 +20,6 @@ final class HeartTests: XCTestCase {
         return app
     }
 
-    @MainActor
-    private func scroll(to element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<40 where !(element.exists && element.isHittable) {
-            app.scrollViews.firstMatch.swipeUp()
-        }
-        XCTAssertTrue(element.isHittable, "\(element) can be reached")
-    }
-
     /// No state is open at first; choosing one opens it with its phrase, choosing it again closes it.
     @MainActor
     func testTheFourStatesAreACheckIn() throws {
@@ -36,7 +28,7 @@ final class HeartTests: XCTestCase {
         try app.auditJourney("Heart")
 
         let slip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "When you slip")).firstMatch
-        scroll(to: slip, in: app)
+        app.scroll(to: slip)
         slip.tap()
         XCTAssertTrue(app.staticTexts["Astaghfirullah"].waitForExistence(timeout: 5), "The chosen state opens")
         XCTAssertTrue(slip.isSelected, "The chosen state says so")
@@ -51,7 +43,7 @@ final class HeartTests: XCTestCase {
     func testThePageLeadsIntoStageFour() {
         let app = openHeart()
         let link = app.buttons["Study the heart, lesson by lesson"]
-        scroll(to: link, in: app)
+        app.scroll(to: link)
         XCTAssertTrue(app.staticTexts["Noble character"].exists, "The last section is there")
         link.tap()
         XCTAssertTrue(app.staticTexts["Human consciousness"].waitForExistence(timeout: 5), "Lesson 4.1 opens")

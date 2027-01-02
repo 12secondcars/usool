@@ -21,26 +21,12 @@ final class SchoolsCompareTests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5), "Lesson 1.4 is on the Path")
         row.tap()
         let link = app.buttons["Compare the four schools"]
-        scroll(to: link, in: app)
+        app.scroll(to: link)
         link.tap()
         XCTAssertTrue(
             app.descendants(matching: .any)["route.schoolsCompare.1"].waitForExistence(timeout: 5), "Part 1 opens"
         )
         return app
-    }
-
-    @MainActor
-    /// Drags of a third of the screen, without momentum: a swipe on the iPhone SE moves more than a screen, so it
-    /// can carry a button from below the view to above it between two looks.
-    private func scroll(to element: XCUIElement, in app: XCUIApplication) {
-        let view = app.scrollViews.firstMatch
-        for _ in 0..<60 where !(element.exists && element.isHittable) {
-            let start = view.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-            let end = view.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.37))
-            // Holding at the end leaves the view where the finger stopped.
-            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .default, thenHoldForDuration: 0.2)
-        }
-        XCTAssertTrue(element.isHittable, "\(element) can be reached")
     }
 
     /// The filter opens on all four and narrows to one school; the summary line says which.
@@ -69,7 +55,7 @@ final class SchoolsCompareTests: XCTestCase {
     func testThePartsLinkOnAndBackToThePath() {
         let app = openPartOne()
         let next = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Part 2:")).firstMatch
-        scroll(to: next, in: app)
+        app.scroll(to: next)
         next.tap()
         XCTAssertTrue(
             app.descendants(matching: .any)["route.schoolsCompare.2"].waitForExistence(timeout: 5), "Part 2 opens"
@@ -78,11 +64,11 @@ final class SchoolsCompareTests: XCTestCase {
         XCTAssertTrue(
             app.descendants(matching: .any)["route.schoolsCompare.1"].waitForExistence(timeout: 5), "Back to part 1"
         )
-        scroll(to: next, in: app)
+        app.scroll(to: next)
         next.tap()
         let home = app.buttons["Back to the path"].firstMatch
         XCTAssertTrue(home.waitForExistence(timeout: 5), "Part 2 ends with the way back")
-        scroll(to: home, in: app)
+        app.scroll(to: home)
         home.tap()
         XCTAssertTrue(app.staticTexts["Your path"].waitForExistence(timeout: 5), "The Path, at its top")
     }
