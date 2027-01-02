@@ -12,6 +12,9 @@ final class SettingsTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "-usool-in-memory-store", "-usool-seed", seed, "-usool-places", "-usool-notifications", notifications,
+            // The fixture's afternoon: from midnight to Fajr every tick is not started and reads "Fajr starts at…",
+            // which the city test's "Fajr," query does not find.
+            "-usool-now", "2026-11-29T15:10:00-05:00",
         ]
         app.launch()
         let gear = app.buttons["Settings"]
