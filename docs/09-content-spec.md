@@ -553,7 +553,7 @@ v1.0's `error.compassDenied` (motion access turned off) doesn't happen on iOS an
 ### 7.9 Settings (`settings.*`)
 Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr time: Follows your school / Standard / Hanafi · Reminders: Fajr, Zuhr, ʿAsr, Maghrib, ʿIshaʾ · Quiet hours) · **Learning** (School of law · Where you're starting from · Show Arabic · Replay the tour) · **Zakah** (Currency) · **Privacy** (Share anonymous usage · Lock my notes with Face ID · Export my data · Reset progress) · **About** (Why Usool exists · How content is checked · Share Usool with a new Muslim · Licences · Version {v}).
 - `title` (PRD §6.17's heading): Settings
-- `back` (the back button, proposed, H-56): Back
+- `back` (the back button, approved by Josh 2 Jan 2027, H-56): Back
 - The labels above get one key each below (31 Dec 2026, G3-18); the words are this section's, and the method names are PRD §6.17's.
 - Section headers (`settings.section.*`):
   - `prayerTimes`: Prayer times
@@ -583,7 +583,7 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
   - `school`: Follows your school
   - `standard`: Standard
   - `hanafi`: Hanafi
-- The city search under Location, proposed (H-40 (d) found none; H-56, 31 Dec 2026) (`settings.location.*`):
+- The city search under Location, approved by Josh 2 Jan 2027 (H-40 (d) found none; H-56) (`settings.location.*`):
   - `search` (the field's label): Search for a city
   - `noResults`: No cities match that
   - `error`: Couldn't search right now
@@ -656,8 +656,8 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 - `open` (PRD 6.8's name for the mode, the button on the prayer walkthrough): Large steps
 - `bridge` (10 Onboarding §3.1; {prayer} is the prayer whose time is in progress): It's {prayer} time now. Ready to pray it? Keep this guide open on the floor beside you, or switch on Large steps.
 - `prayWithGuide` (10 Onboarding §3.1): Pray with the guide · `later` (10 Onboarding §3.1): Later
-- `hint` (proposed, open for Josh, H-47; PRD 6.8 "tap anywhere to advance"): Tap anywhere for the next step
-- `close` (proposed, open for Josh, H-47; VoiceOver label of the close button): Close large steps
+- `hint` (approved by Josh 2 Jan 2027, H-47; PRD 6.8 "tap anywhere to advance"): Tap anywhere for the next step
+- `close` (approved by Josh 2 Jan 2027, H-47; VoiceOver label of the close button): Close large steps
 - `markPrayed` (PRD 6.8, offered on Today after Large steps): Mark {prayer} as prayed
 
 ### 7.16 Prayer tab (`prayerTab.*`), verbatim from prototype/Times.dc.html unless marked (H-43, 31 Dec 2026; the checklist stays in lesson 3.7, the Qiblah card's words in UsoolUI)
@@ -668,14 +668,14 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
   - `fajr`: From first light on the eastern horizon until sunrise ({sunrise}).
   - `zuhr`: From when the sun passes its highest point until ʿAsr begins.
   - `asr`: From when a shadow equals its object’s length until the sun touches the horizon. Hanafi ʿAsr begins at twice the length: {hanafiAsr} today.
-  - `asrHanafi` (proposed, open for Josh, H-48; for Hanafi readers, who see the Hanafi time as the main one): From when a shadow is twice its object’s length until the sun touches the horizon. The other schools begin it at one length: {standardAsr} today.
+  - `asrHanafi` (approved by Josh 2 Jan 2027, H-48; for Hanafi readers, who see the Hanafi time as the main one): From when a shadow is twice its object’s length until the sun touches the horizon. The other schools begin it at one length: {standardAsr} today.
   - `maghrib`: Once the sun has fully set. Pray it soon after its time begins.
   - `isha`: From when the red twilight fades until first light.
 - `fasting.title` (line 70): If fasting today · `fasting.suhurEnds` (line 71): Suhur ends · `fasting.iftar` (line 72): Iftar · `fasting.length` (line 73): Length · `fasting.note` (line 74): Mondays and Thursdays are blessed days to fast.
 - `avoid.title` (line 79): Times to avoid voluntary prayer · `avoid.sunrise` (the frame's script): Sunrise · `avoid.beforeNoon`: Before noon · `avoid.sunset`: Sunset
 - `footnote` (line 99; {method} is one of the method names below): Times: {method} method. ʿAsr at one shadow-length (Maliki, Shafiʿi, Hanbali); Hanafi ʿAsr {hanafiAsr}.
-- `footnoteHanafi` (proposed, open for Josh, H-48): Times: {method} method. ʿAsr at twice the shadow-length (Hanafi); the other schools' ʿAsr {standardAsr}.
-- `method.isna` (line 99, the method's name in the footnote): ISNA · `method.karachi` (proposed, H-48): Karachi · `method.muslimWorldLeague` (proposed, H-48): Muslim World League · `method.ummAlQura` (proposed, H-48): Umm al-Qura · `method.egyptian` (proposed, H-48): Egyptian
+- `footnoteHanafi` (approved by Josh 2 Jan 2027, H-48): Times: {method} method. ʿAsr at twice the shadow-length (Hanafi); the other schools' ʿAsr {standardAsr}.
+- `method.isna` (line 99, the method's name in the footnote): ISNA · `method.karachi` (approved by Josh 2 Jan 2027, H-48): Karachi · `method.muslimWorldLeague` (approved by Josh 2 Jan 2027, H-48): Muslim World League · `method.ummAlQura` (approved by Josh 2 Jan 2027, H-48): Umm al-Qura · `method.egyptian` (approved by Josh 2 Jan 2027, H-48): Egyptian
 - `markLearned` (PRD 6.10, the lesson footer; completes lesson 3.7): Mark this lesson as learned
 
 ### 7.17 Qiblah (`qiblah.*`), verbatim from prototype/Qibla.dc.html unless marked (H-43, 31 Dec 2026; the failure lines are `error.compass*` in 7.7, the dial's and the stats' own words in UsoolUI)
@@ -712,8 +712,8 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
   - `betweenNote`: Owed if your teacher measures by silver. Not owed if they measure by gold. Scholars differ here.
   - `below`: Below the nisab
   - `belowNote`: No zakah is owed. Voluntary charity (sadaqah) is always welcome, and even a smile counts.
-- `loading` (proposed, not in the frame: the nisab card's place while the nisab loads): Loading today's nisab…
-- `unavailable` (proposed, not in the frame: no nisab has ever loaded, so there is no last value to show): Today's nisab needs the internet the first time. Connect and try again.
+- `loading` (approved by Josh 2 Jan 2027, H-50; not in the frame: the nisab card's place while the nisab loads): Loading today's nisab…
+- `unavailable` (approved by Josh 2 Jan 2027, H-50; not in the frame: no nisab has ever loaded, so there is no last value to show): Today's nisab needs the internet the first time. Connect and try again.
 
 ### 7.19 Schools compared (`schools.*`), verbatim from prototype/SchoolsCompare.dc.html and SchoolsCompare2.dc.html (H-43, 31 Dec 2026; the titles, intros, issues, footer and link stay in the pack, the school names are `welcome.school.*`)
 - `back` (the back link's label in the frame): Back
@@ -743,8 +743,8 @@ Sections and labels: **Prayer times** (Location · Calculation method · ʿAsr t
 - `stage` (line 2's first part; {n} is lesson 2.4's stage number, and the screen adds the stage's kicker from the pack after a middle dot, without the frame's "Names 1–50" because the app shows one list): Stage {n}
 - `intro` (line 5, without "Names 1 to 50 of 99.", for the same reason): God is beyond anything the mind can picture, yet He has told us of His attributes through these Names, so we can know our Lord. Each one could fill a book, and there is benefit even in reading them slowly and reflecting.
 - `source` (the last line): Names, translations and meanings: islamicapi.com, 29 Nov 2026.
-- `jump` (proposed, H-52; PRD 6.14's jump-to-number control has no frame): Go to a Name
-- `jumpItem` (proposed, H-52; each row of that control's menu): {number}. {name}
+- `jump` (approved by Josh 2 Jan 2027, H-52; PRD 6.14's jump-to-number control has no frame): Go to a Name
+- `jumpItem` (approved by Josh 2 Jan 2027, H-52; each row of that control's menu): {number}. {name}
 
 ## 8. Live data display rules
 
