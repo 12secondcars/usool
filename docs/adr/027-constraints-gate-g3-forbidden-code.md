@@ -1,7 +1,7 @@
 # ADR 027: G0's `forbidden-code` no longer fails the G3 screens
 
 ## Status
-Proposed (2 Jan 2027). Josh chose the change in chat on 2 Jan 2027 ("Drop the screen half", HUMAN-PENDING H-65) and asked for this draft the same day. It is not accepted until he approves it. The change lifts the `g0-complete` freeze on `tools/verify` (CONSTRAINTS.md §4). Merging this branch and moving the tag are his.
+Accepted (2 Jan 2027). Josh chose the change in chat on 2 Jan 2027 ("Drop the screen half", HUMAN-PENDING H-65), asked for this draft the same day, and approved it in chat ("Approve ADR 027"). The change lifts the `g0-complete` freeze on `tools/verify` (CONSTRAINTS.md §4). Merging this branch and moving the tag are his.
 
 ## Date
 2 Jan 2027
