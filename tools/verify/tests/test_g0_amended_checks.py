@@ -1,4 +1,7 @@
-"""The two G0 checks amended for G1 (ADR 022): what they now let through, and what they still stop."""
+"""The two G0 checks amended for G1 (ADR 022): what they now let through, and what they still stop.
+
+ADR 027 (G3) then took the screen rule out of `forbidden-code` altogether: see test_g0_forbidden_code_g3.py.
+"""
 
 from pathlib import Path
 
@@ -24,17 +27,6 @@ def lesson_problems(root: Path, ids: list[str]) -> list[str]:
 def test_the_lesson_renderer_may_declare_views(tmp_path: Path) -> None:
     write(tmp_path, RENDERER, "struct LessonRenderer: View {}\n")
     assert verify_g0.forbidden_code(tmp_path) == []
-
-
-def test_a_feature_screen_outside_the_renderer_still_fails(tmp_path: Path) -> None:
-    screens = [
-        f"{FEATURES}/Lesson/LessonView.swift",
-        f"{FEATURES}/Lesson/RendererExtras/Extra.swift",
-        f"{FEATURES}/Today/TodayView.swift",
-    ]
-    for rel in screens:
-        write(tmp_path, rel, "struct Screen: View {}\n")
-    assert verify_g0.forbidden_code(tmp_path) == [f"{rel}:1: feature screen before G3" for rel in screens]
 
 
 def test_forbidden_imports_still_fail_inside_the_renderer(tmp_path: Path) -> None:
